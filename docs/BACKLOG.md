@@ -140,7 +140,8 @@ barre (`propuestas/` no lo recorre `limpiarImagenesHuerfanas`).
 > charla y se cruzan: el mapa (B-2232) muestra lo que cargan los otros, y la
 > bandeja de datos faltantes (B-2233) es lo que hace que no salga vacío. **Orden
 > sugerido:** B-2229 (repite el molde de la Guía, es lo más barato) → B-2233 → B-2232
-> → B-2231 → B-2230.
+> → B-2231 → B-2230. **B-2230 sube si se quiere en el mapa desde el principio**:
+> repite el molde de B-2229.
 
 ### B-2229 · Un quinto directorio de la Guía: emprendimientos (merch literario) · P2 — pedido del dueño (2026-11-30)
 
@@ -163,25 +164,42 @@ encuadernación: gente que hace cosas para lectores. Hoy no tienen lugar.
 **Por qué vale:** completa la Guía con lo que pidió el circuito, y es lo más barato
 de los cinco: no inventa nada.
 
-### B-2230 · Ferias de libros con sus puestos · P2 — pedido del dueño (2026-11-30)
+### B-2230 · Ferias de libros (paseos permanentes) con sus puestos: un sexto directorio de la Guía · P2 — pedido del dueño (2026-11-30)
 
 «Algo parecido a las librerías pero que sea la feria de libros: son puestos en la
-feria.» El caso es **una feria puntual** —la de Plaza Italia—, no una recurrente.
+feria.» El caso es **la feria de Plaza Italia**: un **paseo de libros permanente**,
+un lugar físico con puestos fijos —como los de Parque Centenario y Parque
+Rivadavia—, **no un evento con fecha**. Corrección del dueño del 2026-11-30: la
+primera versión de este ítem la trataba como actividad, y no lo es.
 
 **Lo decidido con el dueño:**
-- **La feria** tiene como mínimo **nombre y ubicación**; el dueño averigua qué
-  más hace falta (fechas, horarios, organizador).
-- **Cada puesto:** nombre, Instagram y horario, por ahora.
+- **La feria:** nombre, ubicación y **los días que atiende** (2026-11-30).
+- **Cada puesto:** nombre, Instagram, horario, **el nombre de quien atiende** (el
+  librero o la librera) y, en algunos, **WhatsApp** (2026-11-30).
+
+**Es un sexto directorio de la Guía, no una actividad.** Una feria es a un paseo
+de libros lo que una librería es a un local: un lugar con dirección y días de
+atención. Así que repite el molde de los directorios (M-10, `lib/directorios.ts`:
+listado, ficha, `/guia/ferias/sumar`, bandeja) con una sola cosa nueva: **los
+puestos van embebidos en la ficha de la feria**, como las sesiones en una
+actividad (§2.2) —son de esa feria y se editan con ella—, cada uno con su `id`
+generado al crearse, nunca por índice (trampa 2). **Los días que atiende son un
+horario semanal, como el de una librería**, no sesiones: no hay eventos de
+Calendar. **Una plaza es espacio público**, así que su punto en el mapa sale
+siempre (B-2232), y el listado de ferias de libros de la Ciudad sirve para
+sembrar las primeras.
+
+**El librero y el WhatsApp son datos de una persona, cargados por el equipo y no
+por ella**, como la casa de B-833 («nada garantiza que quien cargó la casa sea
+quien vive ahí»). Por eso:
+- **El nombre de quien atiende sale público**, como el de un tallerista: es su
+  rol en la feria.
+- **El WhatsApp no sale si no se marca que es del puesto y se puede publicar**
+  (una casilla, apagada por defecto). Si se publica, sale como link `wa.me` y no
+  como número suelto (§5.1: un WhatsApp personal queda expuesto a bots). Pasa
+  por el `auditor-privacidad`.
 - **Un puesto que ya es una librería o un emprendimiento de la Guía se enlaza a su
   ficha** en vez de repetir los datos.
-
-**Por armar:** si la feria es una actividad (como hoy la
-`feria-del-libro-malvinas-argentinas`, con sus encuentros como sesiones) que suma
-una lista de puestos, o una entidad propia de la Guía. **La primera opción hereda
-el Calendar, el SEO de `Event` y los hubs gratis**, y es la que se recomienda salvo
-que lo que el dueño averigüe la contradiga. Los puestos van **embebidos** en la
-feria, como las sesiones en una actividad (§2.2): son de esa feria y se editan con
-ella.
 
 ### B-2231 · Una sección de publicidad en el panel: banners con vigencia y lugar · P2 — pedido del dueño (2026-11-30)
 
