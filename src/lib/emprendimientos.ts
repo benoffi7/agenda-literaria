@@ -117,6 +117,7 @@ export const emprendimientoAFormulario = (l: Emprendimiento): EmprendimientoForm
   rubros:
     l.rubros ??
     ((l as { rubro?: string }).rubro ? [(l as { rubro?: string }).rubro as string] : []),
+  rubrosOtro: l.rubrosOtro ?? '',
   tieneLocal: Boolean(l.direccion),
   direccion: l.direccion ?? '',
   // B-982 — default de lectura: las fichas anteriores al campo no lo tienen.

@@ -583,7 +583,7 @@ export const PERMITIDO_EN_LA_PROYECCION_DE_EMPRENDIMIENTOS: readonly Excepcion<R
   },
   {
     nombre: 'qué hace',
-    centinelas: ['rubros'],
+    centinelas: ['rubros', 'rubrosOtro'],
     porque:
       'los slugs de `/opciones/rubro-emprendimiento`: es un chip del listado y es lo que la gente ' +
       'busca («señaladores»). Es vocabulario del sitio, no un dato de nadie.',

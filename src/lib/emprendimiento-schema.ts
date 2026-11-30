@@ -39,6 +39,7 @@ import {
   TOPE_NOMBRE_EMPRENDIMIENTO,
   TOPE_INSTAGRAM_EMPRENDIMIENTO,
   MAX_RUBROS_EMPRENDIMIENTO,
+  TOPE_RUBROS_OTRO_EMPRENDIMIENTO,
   TOPE_SLUG_EMPRENDIMIENTO,
   TOPE_WEB_EMPRENDIMIENTO,
   TOPE_WHATSAPP_EMPRENDIMIENTO,
@@ -114,6 +115,8 @@ const base = z.object({
    * ficha que llega de afuera.
    */
   rubros: z.array(texto).default([]),
+  /* «Otro»: lo que no está en la lista, en una línea. */
+  rubrosOtro: texto.max(TOPE_RUBROS_OTRO_EMPRENDIMIENTO, 'Quedó muy largo').default(''),
   /*
    * ¿Tiene local? La dirección se exige **solo si lo tiene**: un emprendimiento
    * que vende por Instagram no tiene dónde ir. El `min` va en el `superRefine`
@@ -288,6 +291,7 @@ export const emprendimientoVacio = (): EmprendimientoForm => ({
   descripcion: '',
   imagenes: [],
   rubros: [],
+  rubrosOtro: '',
   tieneLocal: false,
   direccion: '',
   horarios: '',
@@ -388,6 +392,7 @@ export const formAEmprendimiento = (
       portada: i.portada,
     })),
     rubros,
+    rubrosOtro: oNull(f.rubrosOtro),
     direccion,
     horarios: direccion ? oNull(f.horarios) : null,
     barrio,
@@ -420,6 +425,7 @@ export const formAEmprendimiento = (
       nombre,
       descripcion: descripcion ?? '',
       rubros,
+      rubrosOtro: f.rubrosOtro.trim(),
       direccion: direccion ?? '',
       provincia,
       barrio,

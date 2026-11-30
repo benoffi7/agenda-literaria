@@ -195,6 +195,22 @@ export function EmprendimientoFormulario({ uid, inicial, onGuardado, onCancelar 
           />
         </Campo>
 
+        <Campo
+          label="Otro"
+          htmlFor="emp-rubros-otro"
+          error={errorDe('rubrosOtro')}
+          ayuda="Lo que hace y no está en la lista, en una línea."
+          className="sm:col-span-2"
+        >
+          <input
+            id="emp-rubros-otro"
+            className={claseInput}
+            maxLength={200}
+            value={form.rubrosOtro}
+            onChange={(e) => set('rubrosOtro', e.target.value)}
+          />
+        </Campo>
+
         {/*
           B-2229 — **el local es opcional**: muchos venden solo por Instagram. Sin
           local no se pide dirección, horario ni coordenadas, y lo que haya

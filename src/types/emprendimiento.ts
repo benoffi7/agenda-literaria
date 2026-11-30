@@ -87,6 +87,11 @@ export const TOPE_PROVINCIA_EMPRENDIMIENTO = 80;
 export const TOPE_CIUDAD_EMPRENDIMIENTO = 80;
 /** Cuántos rubros entran. La regla acota la lista, no cada elemento (B-842). */
 export const MAX_RUBROS_EMPRENDIMIENTO = 8;
+/**
+ * «Otro», el texto libre que acompaña a `rubros` — lo que no está en la lista.
+ * Mismo patrón y mismo tope que el `incluyeOtro` de un lugar.
+ */
+export const TOPE_RUBROS_OTRO_EMPRENDIMIENTO = 200;
 /** El handle de Instagram, **sin la arroba**. El largo real de un handle. */
 export const TOPE_INSTAGRAM_EMPRENDIMIENTO = 30;
 /** El WhatsApp, **solo dígitos y con código de país**: `5491122223333`. */
@@ -136,6 +141,13 @@ export interface Emprendimiento {
    * dejaría inguardable la ficha que llega de afuera con lo que la persona sabía.
    */
   rubros: string[];
+  /**
+   * «Otro»: lo que hace y no está en la lista, en texto libre, o `null`. Pedido
+   * del dueño: «una o varias opciones de la lista + otro». Se publica pegado a
+   * los rubros; no es un chip de filtro. El admin lo puede pasar a la lista
+   * agregándolo como rubro desde el panel.
+   */
+  rubrosOtro: string | null;
   /** La dirección del local, o **`null` si no tiene local** (vende online). */
   direccion: string | null;
   /** Texto libre, o `null`. **Siempre `null` sin local.** */
@@ -212,6 +224,7 @@ export interface EmprendimientoForm {
   descripcion: string;
   imagenes: Imagen[];
   rubros: string[];
+  rubrosOtro: string;
   /**
    * ¿Tiene local a la calle? `false` ⇒ `direccion`, `horarios` y `geo` se
    * guardan en `null` aunque el formulario tenga algo tipeado de antes.

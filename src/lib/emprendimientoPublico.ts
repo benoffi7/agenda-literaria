@@ -107,6 +107,8 @@ export interface EmprendimientoPublico {
   descripcion: string;
   /** Slugs de `/opciones/rubro-emprendimiento`, ya filtrados. `[]` si no se cargó. */
   rubros: string[];
+  /** «Otro», texto libre. `''` si no hay. */
+  rubrosOtro: string;
   /** `''` cuando **no tiene local**: vende online. */
   direccion: string;
   /**
@@ -217,6 +219,7 @@ export const searchTextDeEmprendimiento = (c: {
   nombre: string;
   descripcion: string;
   rubros: readonly string[];
+  rubrosOtro: string;
   direccion: string;
   barrio: string;
   ciudad: string;
@@ -234,6 +237,7 @@ export const searchTextDeEmprendimiento = (c: {
     [
       c.nombre,
       c.descripcion,
+      c.rubrosOtro,
       c.direccion,
       /*
        * **Los slugs entran de las dos formas, y eso arregla un bug vivo** — B-967.
@@ -282,6 +286,7 @@ export const emprendimientoPublico = (l: Emprendimiento): EmprendimientoPublico 
   nombre: l.nombre,
   descripcion: l.descripcion ?? '',
   rubros: rubrosPublicables(l.rubros),
+  rubrosOtro: l.rubrosOtro ?? '',
   direccion: l.direccion ?? '',
   // Sin local, `direccion` es `null` y arrastra al horario: no se publica el
   // horario de un local que no existe.
@@ -309,6 +314,7 @@ export const emprendimientoPublico = (l: Emprendimiento): EmprendimientoPublico 
     nombre: l.nombre,
     descripcion: l.descripcion ?? '',
     rubros: rubrosPublicables(l.rubros),
+    rubrosOtro: l.rubrosOtro ?? '',
     direccion: l.direccion ?? '',
     ...geografiaNormalizada(l),
   }),
@@ -468,7 +474,10 @@ export interface FichaDeEmprendimiento {
   slug: string;
   nombre: string;
   descripcion: string;
-  /** Las etiquetas de los rubros ya resueltas: la página no ve la taxonomía. */
+  /**
+   * Las etiquetas de los rubros ya resueltas —la página no ve la taxonomía— y, al
+   * final, el «Otro» tal como se escribió.
+   */
   rubros: string[];
   /** `''` sin local. */
   direccion: string;
@@ -550,7 +559,10 @@ export const fichaDeEmprendimiento = (
   slug: l.slug,
   nombre: l.nombre,
   descripcion: l.descripcion,
-  rubros: l.rubros.map((r) => etiquetasDeRubros[r] ?? r),
+  rubros: [
+    ...l.rubros.map((r) => etiquetasDeRubros[r] ?? r),
+    ...(l.rubrosOtro ? [l.rubrosOtro] : []),
+  ],
   direccion: l.direccion,
   horarios: l.horarios,
   barrio: etiquetaDeBarrio ?? l.barrio,

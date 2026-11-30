@@ -47,6 +47,8 @@ const RUTAS = [
   // Dónde queda. Público: es un local comercial (§ 8 del PRD).
   // B-2229 — slugs de `/opciones/rubro-emprendimiento`.
   'rubros',
+  // B-2229 — «Otro», texto libre al lado de los rubros.
+  'rubrosOtro',
   'direccion',
   // B-982 — el horario de atención. PÚBLICO: es lo que el directorio existe
   // para contestar después de la dirección, y no identifica a nadie.
@@ -98,6 +100,7 @@ export const CENTINELA_EMPRENDIMIENTO = {
   // Normalizado (§6): sin mayúsculas ni acentos, como lo deja `formAEmprendimiento`.
   searchText: 'centinela.searchtext',
   rubros: 'centinela-rubros',
+  rubrosOtro: 'CENTINELA.rubrosOtro',
   direccion: 'CENTINELA.direccion',
   // B-982 — el horario de atención. Es público a propósito: la lista de
   // permitidos lo tiene, y por eso el barrido no lo marca.
@@ -171,6 +174,7 @@ export const emprendimientoCentinela = (): Emprendimiento => ({
     },
   ],
   rubros: [CENTINELA_EMPRENDIMIENTO.rubros],
+  rubrosOtro: CENTINELA_EMPRENDIMIENTO.rubrosOtro,
   direccion: CENTINELA_EMPRENDIMIENTO.direccion,
   horarios: CENTINELA_EMPRENDIMIENTO.horarios,
   provincia: CENTINELA_EMPRENDIMIENTO.provincia,

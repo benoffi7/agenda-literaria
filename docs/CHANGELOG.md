@@ -4,7 +4,7 @@
 
 - **Espacios suma su quinta sección: emprendimientos** (B-2229). Gente que hace cosas
   para lectores —señaladores, ilustración, encuadernación, tote bags—, con sus
-  rubros (selección múltiple) de una lista que se agranda con «Otro» y el local opcional: sin local no pide
+  rubros (selección múltiple de la lista, más un «Otro» de texto libre) y el local opcional: sin local no pide
   dirección ni horario y no se publica ningún punto. Se cargan desde el panel o se
   suman solos desde `/guia/emprendimientos/sumar`, y esperan decisión. Las
   editoriales no van acá.

@@ -204,6 +204,7 @@ export const CAMPOS_PUBLICOS_POR_DIRECTORIO = {
     'nombre',
     'descripcion',
     'rubros',
+    'rubrosOtro',
     'direccion',
     'horarios',
     'provincia',

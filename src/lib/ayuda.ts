@@ -1256,8 +1256,8 @@ export const CAPITULOS: CapituloAyuda[] = [
       {
         texto:
           'Los rubros se eligen de una lista, y se pueden marcar varios: quien hace señaladores ' +
-          'suele hacer también stickers. Si uno no está, se escribe y queda agregado para la ' +
-          'próxima. La lista se administra en «Opciones».',
+          'suele hacer también stickers. Lo que no está en la lista va en «Otro», en texto libre; ' +
+          'si se repite, conviene sumarlo a la lista desde «Opciones».',
       },
       {
         texto:

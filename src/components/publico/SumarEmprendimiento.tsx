@@ -10,6 +10,7 @@ import {
   TOPE_DESCRIPCION_EMPRENDIMIENTO,
   TOPE_DIRECCION_EMPRENDIMIENTO,
   TOPE_HORARIOS_EMPRENDIMIENTO,
+  TOPE_RUBROS_OTRO_EMPRENDIMIENTO,
   TOPE_MAIL_EMPRENDIMIENTO,
   TOPE_NOMBRE_EMPRENDIMIENTO,
   TOPE_WEB_EMPRENDIMIENTO,
@@ -161,6 +162,22 @@ export function SumarEmprendimiento({
             opciones={rubrosOfrecidos}
             value={form.rubros}
             onChange={(v) => set('rubros', v)}
+          />
+        </Campo>
+
+        <Campo
+          label="Otro"
+          htmlFor="emp-pub-rubros-otro"
+          error={errorDe('rubrosOtro')}
+          ayuda="Si hacés algo que no está en la lista, contalo acá."
+          className="sm:col-span-2"
+        >
+          <input
+            id="emp-pub-rubros-otro"
+            className={claseInput}
+            maxLength={TOPE_RUBROS_OTRO_EMPRENDIMIENTO}
+            value={form.rubrosOtro}
+            onChange={(e) => set('rubrosOtro', e.target.value)}
           />
         </Campo>
 

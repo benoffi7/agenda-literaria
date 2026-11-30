@@ -57,6 +57,7 @@ import {
   ORIGENES_EMPRENDIMIENTO,
   TOPE_BARRIO_EMPRENDIMIENTO,
   MAX_RUBROS_EMPRENDIMIENTO,
+  TOPE_RUBROS_OTRO_EMPRENDIMIENTO,
   TOPE_PROVINCIA_EMPRENDIMIENTO,
   TOPE_CIUDAD_EMPRENDIMIENTO,
   TOPE_CONTACTO_EMPRENDIMIENTO,
@@ -180,6 +181,7 @@ describe('los topes se dicen en dos runtimes y son el mismo número (B-364, clas
       ['d.barrio', '<=', TOPE_BARRIO_EMPRENDIMIENTO],
       // B-2229 — los rubros: la regla acota la lista, no cada elemento (B-842).
       ['d.rubros', '<=', MAX_RUBROS_EMPRENDIMIENTO],
+      ['d.rubrosOtro', '<=', TOPE_RUBROS_OTRO_EMPRENDIMIENTO],
       /*
        * B-967 — `d.ciudad` **perdió su `>= 1`**: pasó a ser slug de taxonomía y
        * ganó el `matches`, cuyo `+` ya exige un carácter, que es la misma poda

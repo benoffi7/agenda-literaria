@@ -3257,7 +3257,7 @@ service cloud.firestore {
 
     function formaDeEmprendimiento() {
       let d = request.resource.data;
-      let obligatorios = ['nombre', 'slug', 'descripcion', 'imagenes', 'rubros',
+      let obligatorios = ['nombre', 'slug', 'descripcion', 'imagenes', 'rubros', 'rubrosOtro',
                           'direccion', 'horarios', 'provincia', 'barrio',
                           'ciudad', 'geo', 'instagram', 'whatsapp', 'web', 'mail',
                           'contactoDeQuienCargo', 'estado', 'origen', 'searchText',
@@ -3271,6 +3271,8 @@ service cloud.firestore {
              || (d.descripcion is string && d.descripcion.size() <= 1000))
         && d.imagenes is list && d.imagenes.size() <= 4
         && d.rubros is list && d.rubros.size() <= 8
+        && (d.get('rubrosOtro', null) == null
+             || (d.rubrosOtro is string && d.rubrosOtro.size() <= 200))
         // El local: con dirección, el horario es opcional; sin dirección, el
         // horario y el punto tienen que estar vacíos.
         && ((d.get('direccion', null) == null
