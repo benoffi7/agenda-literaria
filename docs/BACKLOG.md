@@ -173,33 +173,68 @@ Rivadavia—, **no un evento con fecha**. Corrección del dueño del 2026-11-30:
 primera versión de este ítem la trataba como actividad, y no lo es.
 
 **Lo decidido con el dueño:**
-- **La feria:** nombre, ubicación y **los días que atiende** (2026-11-30).
+- **La feria:** nombre, ubicación y **los días que atiende**. **La carga el
+  equipo**, desde el panel: no hay formulario público para sumar una feria.
 - **Cada puesto:** nombre, Instagram, horario, **el nombre de quien atiende** (el
-  librero o la librera) y, en algunos, **WhatsApp** (2026-11-30).
+  librero o la librera) y, en algunos, **WhatsApp**.
+- **Un puesto que ya es una librería o un emprendimiento de la Guía se enlaza a su
+  ficha** en vez de repetir los datos.
+- **Hay ferias fijas y ferias eventuales** (2026-11-30). Las ocho de abajo son
+  fijas. **La Feria del Libro es eventual**: se carga cuando está por empezar y
+  vale solo durante sus fechas. O sea que la feria lleva una **vigencia opcional**
+  (desde/hasta): sin vigencia es fija, y con vigencia sale del sitio y del mapa
+  cuando termina. Es el mismo problema que la vigencia de un banner (B-2231):
+  el sitio es estático, así que quien la saca es el rebuild diario o el navegador
+  por fecha, no el paso del tiempo.
+- **🟡 A confirmar:** que los puestos se sumen solos con un **formulario público**
+  que tiene un **selector de feria** y la opción de **sugerir una nueva** (la
+  sugerencia no crea la feria: llega a la bandeja y la carga el equipo).
 
 **Es un sexto directorio de la Guía, no una actividad.** Una feria es a un paseo
 de libros lo que una librería es a un local: un lugar con dirección y días de
-atención. Así que repite el molde de los directorios (M-10, `lib/directorios.ts`:
-listado, ficha, `/guia/ferias/sumar`, bandeja) con una sola cosa nueva: **los
-puestos van embebidos en la ficha de la feria**, como las sesiones en una
-actividad (§2.2) —son de esa feria y se editan con ella—, cada uno con su `id`
-generado al crearse, nunca por índice (trampa 2). **Los días que atiende son un
-horario semanal, como el de una librería**, no sesiones: no hay eventos de
-Calendar. **Una plaza es espacio público**, así que su punto en el mapa sale
-siempre (B-2232), y el listado de ferias de libros de la Ciudad sirve para
-sembrar las primeras.
+atención. Repite el molde de los directorios (M-10, `lib/directorios.ts`: listado,
+ficha, bandeja), **sin** `/guia/ferias/sumar`. Lo nuevo: **los puestos van
+embebidos en la ficha de la feria**, como las sesiones en una actividad (§2.2)
+—son de esa feria y se editan con ella—, cada uno con su `id` generado al
+crearse, nunca por índice (trampa 2). Si se confirma el formulario de puestos, lo
+que manda alguien entra como propuesta y al aprobarla se agrega a la lista de esa
+feria. **Los días que atiende son un horario semanal, como el de una librería**,
+no sesiones: no hay eventos de Calendar. **Una plaza es espacio público**, así que
+su punto en el mapa sale siempre (B-2232).
 
-**El librero y el WhatsApp son datos de una persona, cargados por el equipo y no
-por ella**, como la casa de B-833 («nada garantiza que quien cargó la casa sea
-quien vive ahí»). Por eso:
+**El librero y el WhatsApp son datos de una persona.** Si los carga el equipo,
+nada garantiza que esa persona esté de acuerdo, como con la casa de B-833. Por
+eso:
 - **El nombre de quien atiende sale público**, como el de un tallerista: es su
   rol en la feria.
 - **El WhatsApp no sale si no se marca que es del puesto y se puede publicar**
-  (una casilla, apagada por defecto). Si se publica, sale como link `wa.me` y no
-  como número suelto (§5.1: un WhatsApp personal queda expuesto a bots). Pasa
-  por el `auditor-privacidad`.
-- **Un puesto que ya es una librería o un emprendimiento de la Guía se enlaza a su
-  ficha** en vez de repetir los datos.
+  (una casilla, apagada por defecto; en el formulario público, la pregunta «¿lo
+  publicamos?»). Si se publica, sale como link `wa.me` y no como número suelto
+  (§5.1: un WhatsApp personal queda expuesto a bots). Pasa por el
+  `auditor-privacidad`.
+
+**Las ferias para sembrar** — las ocho de la página de la Ciudad
+(<https://buenosaires.gob.ar/gcaba_historico/ferias-de-libros>, leída el
+2026-11-30; la página no dice cuándo se actualizó ni cuántos puestos tiene cada
+una). **La de Plaza Italia es la «Plazoleta Santa Fe».** Todas son CABA, así que
+llevan barrio y no ciudad (D-710). Horarios: otoño-invierno / primavera-verano.
+
+| Nombre en la página | Ubicación | Barrio | Días | Horario |
+|---|---|---|---|---|
+| Plazoleta Tango | Av. Leandro N. Alem y Juan Domingo Perón | San Nicolás | lun. a sáb. | 10–18 / 10–19 |
+| Plaza Lavalle | Lavalle y Talcahuano | San Nicolás | lun. a vie. | 10–18 |
+| Plaza Houssay | Av. Córdoba y Junín | Recoleta | lun. a sáb. | 10–18 / 10–19 |
+| Parque Patricios | Av. Caseros y Monteagudo | Parque Patricios | todos los días | 10–18 / 10–20 |
+| Parque Rivadavia | Av. Rivadavia y Beauchef | Caballito | todos los días | 10–18 / 10–20 |
+| Plazoleta Primera Junta | Av. Rivadavia y Del Barco Centenera | Caballito | lun. a sáb. | 10–18 / 10–20 |
+| Parque Centenario | Franklin y Leopoldo Marechal | Caballito | todos los días | 10–18 / 10–20 |
+| Plazoleta Santa Fe (Plaza Italia) | Av. Santa Fe entre Uriarte y Thames | Palermo | todos los días | 10–18 / 10–21 |
+
+**El horario cambia con la temporada**, y el horario de la Guía hoy es uno solo: hay
+que decidir si se guardan los dos o uno con una nota. La misma página lista, en
+Rosario y Doblas, una feria de filatelia y otra de antigüedades: **no son de
+libros y quedan afuera**. Las coordenadas de las ocho se pegan desde Google Maps
+(D-46) al cargarlas.
 
 ### B-2231 · Una sección de publicidad en el panel: banners con vigencia y lugar · P2 — pedido del dueño (2026-11-30)
 
