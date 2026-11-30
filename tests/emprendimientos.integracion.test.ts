@@ -997,6 +997,58 @@ describe.skipIf(!vivo)('emprendimientos contra el emulador — B-831', () => {
       ).resolves.toBeUndefined();
     });
 
+    /*
+     * **El logo** (pedido del dueño, 2026-11-30): va aparte de la galería, en
+     * `logoPropuesto`, y solo como un `storagePath` de `propuestas/` — adonde
+     * escribe la callable con App Check.
+     */
+    describe('el logo que manda el formulario público', () => {
+      const anonConLogo = (logoPropuesto: unknown) => ({
+        ...formAEmprendimiento(form(), 'formulario-publico'),
+        logoPropuesto,
+        creadoEn: serverTimestamp(),
+      });
+
+      it('un anónimo lo manda con el path que devolvió la callable', async () => {
+        await signOut(auth());
+        await expect(
+          setDoc(
+            doc(db(), 'emprendimientos', 'l_anon_logo'),
+            anonConLogo({ storagePath: 'propuestas/flyer_abc-123.jpg' }),
+          ),
+        ).resolves.toBeUndefined();
+      });
+
+      it.each([
+        ['la foto de otra ficha', { storagePath: 'imagenes/img_abc.jpg' }],
+        ['un path anidado', { storagePath: 'propuestas/a/b.jpg' }],
+        ['una extensión que no es de imagen', { storagePath: 'propuestas/x.svg' }],
+        ['una URL de afuera', { url: 'https://ejemplo.test/logo.png' }],
+        ['una clave de más', { storagePath: 'propuestas/x.jpg', otro: 1 }],
+      ])('pero no %s', async (_caso, logo) => {
+        await signOut(auth());
+        await denegada(setDoc(doc(db(), 'emprendimientos', 'l_anon_logo_mal'), anonConLogo(logo)));
+      });
+
+      it('desde el panel no nace con logo: el admin sube directo a la galería', async () => {
+        await entrarComo(UID, { admin: true });
+        await denegada(
+          setDoc(
+            doc(db(), 'emprendimientos', 'l_panel_logo'),
+            documento({ logoPropuesto: { storagePath: 'propuestas/x.jpg' } }),
+          ),
+        );
+      });
+
+      it('el admin lo conserva o lo suelta, pero no lo cambia por otro objeto', async () => {
+        await entrarComo(UID, { admin: true });
+        const ref = doc(db(), 'emprendimientos', 'l_anon_logo');
+        await expect(updateDoc(ref, { descripcion: 'Editada' })).resolves.toBeUndefined();
+        await denegada(updateDoc(ref, { logoPropuesto: { storagePath: 'propuestas/otro.jpg' } }));
+        await expect(updateDoc(ref, { logoPropuesto: null })).resolves.toBeUndefined();
+      });
+    });
+
     it('y leer, editar o borrar sigue siendo de un admin: mandar no es ver', async () => {
       // Lo que separa un buzón de una bandeja, y es lo que hace que abrir el
       // `create` no abra el directorio entero con los contactos adentro.

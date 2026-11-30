@@ -183,12 +183,21 @@ export const crearEmprendimiento = async (f: EmprendimientoForm, publicar = fals
  * el formulario, y `slugDeEmprendimientoCongelado` en `firestore.rules` es lo que lo
  * impide de verdad. Las dos mitades, como siempre.
  */
-export const guardarEmprendimiento = async (id: string, f: EmprendimientoForm): Promise<void> => {
+export const guardarEmprendimiento = async (
+  id: string,
+  f: EmprendimientoForm,
+  /**
+   * `soltarLogo`: el logo que mandaron ya pasó a la galería («Usar como foto»),
+   * así que la ficha deja de nombrarlo y el barrido de `propuestas/` se lleva el
+   * original. Sin esto, `logoPropuesto` no se toca: `updateDoc` no lo pisa.
+   */
+  { soltarLogo = false }: { soltarLogo?: boolean } = {},
+): Promise<void> => {
   const { estado, origen, revision, ...contenido } = formAEmprendimiento(f, 'panel');
   void estado;
   void origen;
   void revision;
-  await updateDoc(doc(db(), COL, id), contenido);
+  await updateDoc(doc(db(), COL, id), soltarLogo ? { ...contenido, logoPropuesto: null } : contenido);
 };
 
 /**

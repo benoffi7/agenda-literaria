@@ -78,6 +78,10 @@ const RUTAS = [
   // ⚠️ INTERNO — el segundo dato personal de un tercero que guarda el proyecto.
   'contactoDeQuienCargo.valor',
 
+  // INTERNO — el logo que mandaron por el formulario público: un objeto de
+  // `propuestas/`, que solo lee un admin. Sale recién cuando pasa a la galería.
+  'logoPropuesto.storagePath',
+
   // El ciclo de vida: quién revisó y por qué descartó. Interno.
   'revision.porUid',
   'revision.motivo',
@@ -122,6 +126,7 @@ export const CENTINELA_EMPRENDIMIENTO = {
   web: 'https://centinela.web.example/CENTINELA.web',
   mail: 'centinela.mail@example.com',
   'contactoDeQuienCargo.valor': 'CENTINELA.contactoDeQuienCargo.valor',
+  'logoPropuesto.storagePath': 'CENTINELA.logoPropuesto.storagePath',
   'revision.porUid': 'CENTINELA.revision.porUid',
   'revision.motivo': 'CENTINELA.revision.motivo',
 } as const satisfies Record<RutaDeEmprendimiento, string>;
@@ -189,6 +194,7 @@ export const emprendimientoCentinela = (): Emprendimiento => ({
     via: 'mail',
     valor: CENTINELA_EMPRENDIMIENTO['contactoDeQuienCargo.valor'],
   },
+  logoPropuesto: { storagePath: CENTINELA_EMPRENDIMIENTO['logoPropuesto.storagePath'] },
   estado: 'publicado',
   origen: 'formulario-publico',
   searchText: CENTINELA_EMPRENDIMIENTO.searchText,

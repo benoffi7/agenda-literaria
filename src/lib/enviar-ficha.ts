@@ -133,9 +133,18 @@ export const enviarBiblioteca = async (f: BibliotecaForm): Promise<string> => {
  * Manda un emprendimiento — B-2229. Igual que una librería: un solo reloj del
  * servidor, el de `creadoEn`, porque no tiene ningún dato con fecha.
  */
-export const enviarEmprendimiento = async (f: EmprendimientoForm): Promise<string> => {
+/**
+ * `logo` es el `storagePath` que devolvió la callable del flyer
+ * (`subirFlyerPorCallable`), o `null`. Va aparte de `imagenes`, que desde afuera
+ * nace vacía: lo pasa a la galería el admin con «Usar como foto».
+ */
+export const enviarEmprendimiento = async (
+  f: EmprendimientoForm,
+  logo: string | null = null,
+): Promise<string> => {
   const ref = await addDoc(collection(db(), 'emprendimientos'), {
     ...formAEmprendimiento(f, 'formulario-publico'),
+    logoPropuesto: logo ? { storagePath: logo } : null,
     // La regla exige `creadoEn == request.time`: así nadie antedata su ficha.
     creadoEn: serverTimestamp(),
   });

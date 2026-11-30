@@ -1,7 +1,9 @@
 import { Campo, claseInput } from '@/components/campos/Campo';
 import { TagsInput, TaxonomiaSelect } from '@/components/admin/campos-del-panel';
 import { CoordenadasSede } from '@/components/admin/CoordenadasSede';
+import { useRef, useState } from 'react';
 import { GaleriaEditor } from '@/components/admin/GaleriaEditor';
+import { LogoPropuesto } from '@/components/admin/LogoPropuesto';
 import {
   MarcoDeFicha,
   useEtiquetasNuevas,
@@ -69,6 +71,13 @@ interface Props {
 
 export function EmprendimientoFormulario({ uid, inicial, onGuardado, onCancelar }: Props) {
   const { recordar, recordarMultivalor, registrarTodas } = useEtiquetasNuevas();
+  /*
+   * El logo que mandaron desde el formulario público. Al usarlo pasa a la
+   * galería y la ficha lo suelta al guardar (`soltarLogo`). Un ref además del
+   * estado: el guardado lo lee en el momento, no en el render que armó el hook.
+   */
+  const [logoPendiente, setLogoPendiente] = useState(inicial?.logoPropuesto?.storagePath ?? null);
+  const soltarLogo = useRef(false);
   const { form, set, errorDe, fallo, aviso, guardando, slugResultante, congelado, guardar } =
     useFichaDeDirectorio<EmprendimientoForm, EmprendimientoConId>({
       inicial,
@@ -79,7 +88,7 @@ export function EmprendimientoFormulario({ uid, inicial, onGuardado, onCancelar 
       slugDisponible: slugDeEmprendimientoDisponible,
       slugTomado: 'Ya hay otro emprendimiento con esta dirección web.',
       crear: crearEmprendimiento,
-      guardarExistente: (id, f) => guardarEmprendimiento(id, f),
+      guardarExistente: (id, f) => guardarEmprendimiento(id, f, { soltarLogo: soltarLogo.current }),
       medicion: 'emprendimiento-guardar',
       respaldo: 'No se pudo guardar el emprendimiento',
       /*
@@ -413,6 +422,27 @@ export function EmprendimientoFormulario({ uid, inicial, onGuardado, onCancelar 
           />
         </Campo>
       </div>
+
+      {logoPendiente && (
+        <Campo
+          label="Logo que mandaron"
+          htmlFor="emp-logo-propuesto"
+          comoGrupo
+          ayuda="Llegó con el formulario público. Para que se vea en la ficha, pasalo a las fotos."
+        >
+          <LogoPropuesto
+            storagePath={logoPendiente}
+            onUsar={(imagen) => {
+              set('imagenes', [
+                ...form.imagenes,
+                { ...imagen, portada: !form.imagenes.some((i) => i.portada) },
+              ]);
+              soltarLogo.current = true;
+              setLogoPendiente(null);
+            }}
+          />
+        </Campo>
+      )}
 
       <Campo label="Fotos" htmlFor="lib-imagenes" comoGrupo error={errorDe('imagenes')}>
         <GaleriaEditor

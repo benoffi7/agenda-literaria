@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import { Campo, claseInput } from '@/components/campos/Campo';
 import { conProvincia, subdivisionDe } from '@/lib/geografia.mjs';
-import { claseBotonPrimario, claseRotulo } from '@/components/sitio/estilos';
+import { claseBotonPrimario, claseBotonSecundario, claseEnlace, claseRotulo } from '@/components/sitio/estilos';
 import { CampoTrampa, Gracias, useAltaPublica } from '@/components/publico/altaPublica';
 import { CampoDeEtiquetas, CampoDeTaxonomia } from '@/components/publico/camposDeTaxonomia';
 import type { OpcionOfrecida } from '@/components/publico/camposDeTaxonomia';
@@ -15,6 +16,9 @@ import {
   TOPE_NOMBRE_EMPRENDIMIENTO,
   TOPE_WEB_EMPRENDIMIENTO,
   VIAS_CONTACTO_EMPRENDIMIENTO,
+  ASUNTO_EMPRENDEDORES,
+  MAIL_EMPRENDEDORES,
+  MAIL_EMPRENDEDORES_HREF,
 } from '@/types/emprendimiento';
 import type { EmprendimientoForm, ViaContactoEmprendimiento } from '@/types/emprendimiento';
 
@@ -27,14 +31,14 @@ import type { EmprendimientoForm, ViaContactoEmprendimiento } from '@/types/empr
  * `slug` —lo deriva el admin del nombre— y **sin** la gestión. El tipo es uno
  * solo (`EmprendimientoForm`) y los schemas son dos con una regla de diferencia.
  *
- * ── Y sin foto, que es la decisión del 2026-09-15 ────────────────────────
- * El PRD pedía «URL o archivo» (DEC-11). La ficha que llega de afuera nace con
- * la galería vacía, y eso lo **fuerza la regla**
- * (`d.origen == 'panel' || d.imagenes.size() == 0`), no este componente. Es lo
- * que hace que abrir el `create` anónimo no arrastre `storage.rules`, la
- * callable de B-896 generalizada, el objeto huérfano ni un `imagenValida()` por
- * entidad. Las fotos las pone el admin al publicar, donde está el editor de
- * galería. Queda anotado como **B-924**.
+ * ── El logo, y solo el logo (pedido del dueño, 2026-11-30) ────────────────
+ * La galería sigue naciendo vacía desde afuera —lo **fuerza la regla**
+ * (`d.origen == 'panel' || d.imagenes.size() == 0`)— y el logo va aparte, en
+ * `logoPropuesto`. Sube **al elegir el archivo** por la misma callable que el
+ * flyer de `/proponer` (`subirFlyerPorCallable`: App Check y saneado en el
+ * servidor), y el documento guarda solo el `storagePath`. El admin lo pasa a la
+ * galería con «Usar como foto». Antes de esto, desde la decisión del 2026-09-15,
+ * el formulario no pedía ninguna foto (B-924).
  *
  * ── Lo que este componente NO decide ─────────────────────────────────────
  * Ni la validación (`emprendimientoPublicoFormSchema`), ni el armado del documento
@@ -88,6 +92,29 @@ export function SumarEmprendimiento({
   ciudadesOfrecidas,
   rubrosOfrecidos,
 }: Props) {
+  // El logo ya subido: el `storagePath` que devolvió la callable y el nombre del archivo.
+  const [logo, setLogo] = useState<{ path: string; nombre: string } | null>(null);
+  const [subiendoLogo, setSubiendoLogo] = useState(false);
+  const [falloLogo, setFalloLogo] = useState<string | null>(null);
+
+  const alElegirLogo = async (archivo: File | undefined) => {
+    if (!archivo) return;
+    setSubiendoLogo(true);
+    setFalloLogo(null);
+    try {
+      // `import()`: App Check y Storage entran al elegir el archivo, no al abrir la página.
+      const { subirImagenDePropuesta } = await import('@/lib/enviar-propuesta');
+      const path = await subirImagenDePropuesta(archivo);
+      setLogo({ path, nombre: archivo.name });
+    } catch (e: unknown) {
+      setFalloLogo(
+        e instanceof Error ? `No se pudo subir el logo: ${e.message}` : 'No se pudo subir el logo.',
+      );
+    } finally {
+      setSubiendoLogo(false);
+    }
+  };
+
   const alta = useAltaPublica<EmprendimientoForm>({
     inicial: emprendimientoVacio,
     schema: emprendimientoPublicoFormSchema,
@@ -95,7 +122,7 @@ export function SumarEmprendimiento({
       // `import()` y no un import de arriba: es lo que hace que App Check entre
       // en el submit y no al abrir la página. Ver `lib/enviar-ficha.ts`.
       const { enviarEmprendimiento } = await import('@/lib/enviar-ficha');
-      return enviarEmprendimiento(f);
+      return enviarEmprendimiento(f, logo?.path ?? null);
     },
     textoDeFallo:
       'No pudimos recibir el emprendimiento. Lo que escribiste sigue acá: probá de nuevo en un ' +
@@ -112,7 +139,12 @@ export function SumarEmprendimiento({
           escribimos por donde nos dijiste.
         </p>
         <p className="body-lectura mt-3 max-w-[65ch] text-super">
-          Las fotos las sumamos nosotros al publicarla, así que no hace falta que mandes nada más.
+          Dudas, modificaciones, o si querés agregar más información o productos: mandanos un mail
+          a{' '}
+          <a className={claseEnlace} href={MAIL_EMPRENDEDORES_HREF}>
+            {MAIL_EMPRENDEDORES}
+          </a>{' '}
+          con el asunto «{ASUNTO_EMPRENDEDORES}».
         </p>
       </Gracias>
     );
@@ -360,6 +392,35 @@ export function SumarEmprendimiento({
         </div>
       </fieldset>
 
+      <Campo
+        label="Logo"
+        htmlFor="emp-pub-logo"
+        error={falloLogo ?? undefined}
+        ayuda="Opcional. Un JPG o un PNG de hasta 3 MB."
+      >
+        <div className="flex flex-col gap-2">
+          {!logo && (
+            <input
+              id="emp-pub-logo"
+              type="file"
+              accept="image/jpeg,image/png"
+              className={claseInput}
+              disabled={subiendoLogo}
+              onChange={(e) => void alElegirLogo(e.target.files?.[0])}
+            />
+          )}
+          {subiendoLogo && <p className="body-sm text-super">Subiendo…</p>}
+          {logo && (
+            <p className="body-sm text-super">
+              Subiste «{logo.nombre}».{' '}
+              <button type="button" className={claseBotonSecundario} onClick={() => setLogo(null)}>
+                Quitar
+              </button>
+            </p>
+          )}
+        </div>
+      </Campo>
+
       {/*
         **El contacto de quien manda la ficha: interno, no sale nunca.** Es el
         segundo dato personal de un tercero que el proyecto guarda, y la
@@ -375,8 +436,8 @@ export function SumarEmprendimiento({
       <fieldset className="min-w-0">
         <legend className={claseRotulo}>Cómo te escribimos</legend>
         <p className="body-sm mt-1 max-w-[65ch] text-super">
-          Esto <strong>no se publica</strong>. Es solo por si hay que preguntarte algo antes de
-          sumarla, y se borra si al final la ficha no entra.
+          Esto <strong>no se publica</strong>: es para contactarte por consultas sobre la
+          publicación.
         </p>
         <div className="mt-3 grid gap-6 sm:grid-cols-2">
           <Campo label="Por dónde" htmlFor="lib-pub-contacto-via">
@@ -428,7 +489,11 @@ export function SumarEmprendimiento({
       )}
 
       <div>
-        <button type="submit" className={claseBotonPrimario} disabled={alta.enviando}>
+        <button
+          type="submit"
+          className={claseBotonPrimario}
+          disabled={alta.enviando || subiendoLogo}
+        >
           {alta.enviando ? 'Mandando…' : 'Mandar el emprendimiento'}
         </button>
       </div>

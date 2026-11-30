@@ -1286,13 +1286,20 @@ describe('borrarFlyer — no borra lo que no le toca (B-871)', () => {
     existe = true,
     version = 'v1',
     nombrado = false,
-  }: { existe?: boolean; version?: string; nombrado?: boolean } = {}) => {
+    deFicha = false,
+  }: { existe?: boolean; version?: string; nombrado?: boolean; deFicha?: boolean } = {}) => {
     const borrados: string[] = [];
     const db = {
       collection: () => ({
         doc: (id: string) => ({ id }),
         where: () => ({
-          select: () => ({ limit: () => ({ get: async () => ({ empty: !nombrado }) }) }),
+          select: () => ({
+            limit: () => ({ get: async () => ({ empty: !nombrado }) }),
+            // `fichasQueNombran`: el logo que espera en una ficha. Acá ninguna.
+            get: async () => ({
+              docs: deFicha ? [{ get: () => 'propuestas/logo_a.jpg' }] : [],
+            }),
+          }),
         }),
       }),
       getAll: async () => [
@@ -1358,6 +1365,20 @@ describe('borrarFlyer — no borra lo que no le toca (B-871)', () => {
     const { db, bucket, borrados } = dobles({ nombrado: true });
     const final = await borrarFlyer(db as never, bucket as never, {
       objeto: 'propuestas/prop_c.jpg',
+      propuesta: null,
+      visto: null,
+    });
+    expect(final).toBe('lo-nombran');
+    expect(borrados).toEqual([]);
+  });
+
+  it('el logo que espera en una ficha de emprendimiento no es un huérfano', async () => {
+    // Pedido del dueño del 2026-11-30: el logo del formulario público sube al
+    // mismo prefijo que los flyers. Sin `fichasQueNombran`, a las 72 horas el
+    // barrido se lo llevaría de una ficha que todavía está esperando revisión.
+    const { db, bucket, borrados } = dobles({ deFicha: true });
+    const final = await borrarFlyer(db as never, bucket as never, {
+      objeto: 'propuestas/logo_a.jpg',
       propuesta: null,
       visto: null,
     });

@@ -87,6 +87,40 @@ export const propuestasQueNombran = async (db, nombres) => {
 };
 
 /**
+ * **Las colecciones cuyas fichas pueden nombrar un objeto de `propuestas/`** —
+ * el logo que manda el formulario público de emprendimientos (pedido del dueño
+ * del 2026-11-30, `logoPropuesto`).
+ *
+ * El objeto lo sube la misma callable que el flyer de `/proponer`, así que vive
+ * en el mismo prefijo y lo ve este barrido. Sin esta lista, un logo que espera
+ * en una ficha pendiente sería un «no lo nombra nadie» a las 72 horas.
+ */
+export const FICHAS_CON_LOGO_PROPUESTO = ['emprendimientos'];
+
+/**
+ * Los nombres que **alguna ficha** nombra en `logoPropuesto`. Solo ids
+ * (`select()` vacío): el contacto de quien cargó no entra a la memoria.
+ *
+ * @param {string[]} nombres
+ * @returns {Promise<Set<string>>}
+ */
+export const fichasQueNombran = async (db, nombres) => {
+  const nombrados = new Set();
+  for (const coleccion of FICHAS_CON_LOGO_PROPUESTO) {
+    for (let i = 0; i < nombres.length; i += MAXIMO_DEL_IN) {
+      const tanda = nombres.slice(i, i + MAXIMO_DEL_IN);
+      const snap = await db
+        .collection(coleccion)
+        .where('logoPropuesto.storagePath', 'in', tanda)
+        .select('logoPropuesto.storagePath')
+        .get();
+      for (const d of snap.docs) nombrados.add(d.get('logoPropuesto.storagePath'));
+    }
+  }
+  return nombrados;
+};
+
+/**
  * La lectura completa y la decisión pura en el medio. Es lo que el informe del
  * script imprime **y** lo que la Function ejecuta — B-871.
  *
@@ -105,7 +139,20 @@ export const relevarFlyeresSinPlazo = async (db, bucket, { ahora = Date.now() } 
     .map((o) => o.nombre)
     .filter((n) => objetoDePropuesta({ storagePath: n }) === n);
   const propuestas = await propuestasQueNombran(db, nombres);
-  return { ...decidirFlyeresSinPlazo({ objetos, propuestas, ahora }), objetos: objetos.length };
+  /*
+   * Lo que nombra una ficha (el logo de un emprendimiento) **no entra a la
+   * decisión**: no es de ninguna propuesta y no tiene plazo propio. Se va cuando
+   * la ficha lo suelta («Usar como foto») o cuando la ficha se borra — y
+   * entonces es un huérfano más.
+   */
+  const deFichas = await fichasQueNombran(db, nombres);
+  const decision = decidirFlyeresSinPlazo({
+    objetos: objetos.filter((o) => !deFichas.has(o.nombre)),
+    propuestas,
+    ahora,
+  });
+  for (const n of deFichas) decision.motivos[n] = 'lo-nombra-una-ficha';
+  return { ...decision, objetos: objetos.length };
 };
 
 /**
@@ -182,6 +229,8 @@ export const borrarFlyer = async (db, bucket, { objeto, propuesta, visto }) => {
       .limit(1)
       .get();
     if (!nombrado.empty) return 'lo-nombran';
+    // El logo que espera en una ficha, que pudo llegar después de la lectura.
+    if ((await fichasQueNombran(db, [objeto])).size > 0) return 'lo-nombran';
   }
 
   await bucket.file(objeto).delete({ ignoreNotFound: true });

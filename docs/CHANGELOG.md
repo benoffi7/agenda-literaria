@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+- **Un emprendimiento puede mandar su logo** desde `/guia/emprendimientos/sumar`
+  (pedido del dueño, 2026-11-30). Sube por la misma vía segura que el flyer de
+  «Proponer actividad» y queda aparte de las fotos: en el panel, «Usar como foto»
+  lo pasa a la galería. El texto del contacto se simplificó y la página suma el
+  mail de emprendedores para dudas y cambios.
+
 - **Espacios suma su quinta sección: emprendimientos** (B-2229). Gente que hace cosas
   para lectores —señaladores, ilustración, encuadernación, tote bags—, con sus
   rubros (selección múltiple de la lista, más un «Otro» de texto libre) y el local opcional: sin local no pide

@@ -183,6 +183,20 @@ export interface Emprendimiento {
    * fixture `tests/fixtures/centinelas-emprendimiento.ts`).
    */
   contactoDeQuienCargo: { via: ViaContactoEmprendimiento; valor: string } | null;
+  /**
+   * **El logo que mandaron con el formulario público**, todavía sin usar — pedido
+   * del dueño del 2026-11-30. Interno: vive en `propuestas/`, que solo lee un
+   * admin, y la proyección no lo lleva.
+   *
+   * Sube por la misma callable que el flyer de `/proponer`
+   * (`subirFlyerDePropuesta`, App Check + saneado en el servidor), y desde el
+   * panel se pasa a la galería con «Usar como foto», que lo vuelve `null`. El
+   * objeto que nadie nombra lo borra el barrido de `retencion-flyers` — y una
+   * ficha que lo nombra lo protege (`fichasQueNombran`).
+   *
+   * Opcional en el tipo porque las fichas anteriores y las del panel no lo traen.
+   */
+  logoPropuesto?: { storagePath: string } | null;
 
   // ── el ciclo de vida, que es el de `lib/directorios.ts` ──────────────────
   /** Lo fuerza la regla en `'pendiente'` al crearse. */
@@ -243,3 +257,13 @@ export interface EmprendimientoForm {
   mail: string;
   contactoDeQuienCargo: { via: ViaContactoEmprendimiento; valor: string };
 }
+
+/**
+ * **Adónde escribe un emprendimiento que ya está en la guía** — pedido del dueño
+ * (2026-11-30): «Dudas, modificaciones o si querés agregar más info y/o
+ * productos, envianos un mail a agendaleh@gmail.com, asunto: emprendedores».
+ * Lo muestran `/guia/emprendimientos/sumar` y el «gracias» del formulario.
+ */
+export const MAIL_EMPRENDEDORES = 'agendaleh@gmail.com';
+export const ASUNTO_EMPRENDEDORES = 'Emprendedores';
+export const MAIL_EMPRENDEDORES_HREF = `mailto:${MAIL_EMPRENDEDORES}?subject=${encodeURIComponent(ASUNTO_EMPRENDEDORES)}`;

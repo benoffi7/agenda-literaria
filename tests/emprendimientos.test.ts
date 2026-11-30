@@ -241,8 +241,10 @@ describe('los topes se dicen en dos runtimes y son el mismo número (B-364, clas
     expect(obligatorios).toEqual(delDocumento);
     // Y el opcional va en `hasOnly` y **no** en `hasAll`: lo escribe un trigger
     // con el Admin SDK, así que hoy está ausente en todos los documentos.
+    // `logoPropuesto` tampoco: solo lo trae la ficha que llegó de afuera con logo.
     expect(obligatorios).not.toContain('publicadaAlgunaVez');
-    expect(bloque).toContain("hasOnly(obligatorios.concat(['publicadaAlgunaVez']))");
+    expect(obligatorios).not.toContain('logoPropuesto');
+    expect(bloque).toContain("hasOnly(obligatorios.concat(['publicadaAlgunaVez', 'logoPropuesto']))");
     expect(bloque).toContain('hasAll(obligatorios)');
   });
 });

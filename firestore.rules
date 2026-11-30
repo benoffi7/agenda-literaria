@@ -3255,6 +3255,21 @@ service cloud.firestore {
         || previo.get('estado', '') == 'publicado';
     }
 
+    /*
+     * El logo que manda el formulario público (pedido del dueño, 2026-11-30): solo
+     * un `storagePath` de `propuestas/`, que es adonde escribe la callable con App
+     * Check (`subirFlyerDePropuesta`). Acotado al prefijo por lo mismo que en
+     * `imagenValida()`: sin eso, un anónimo podría nombrar la foto de otra ficha.
+     */
+    function logoPropuestoValido(l) {
+      return l == null || (
+        l is map
+        && l.keys().hasOnly(['storagePath'])
+        && l.get('storagePath', '') is string
+        && l.get('storagePath', '').matches('^propuestas/[A-Za-z0-9_-]+[.](jpg|jpeg|png|webp)$')
+      );
+    }
+
     function formaDeEmprendimiento() {
       let d = request.resource.data;
       let obligatorios = ['nombre', 'slug', 'descripcion', 'imagenes', 'rubros', 'rubrosOtro',
@@ -3262,7 +3277,7 @@ service cloud.firestore {
                           'ciudad', 'geo', 'instagram', 'whatsapp', 'web', 'mail',
                           'contactoDeQuienCargo', 'estado', 'origen', 'searchText',
                           'creadoEn', 'revision'];
-      return d.keys().hasOnly(obligatorios.concat(['publicadaAlgunaVez']))
+      return d.keys().hasOnly(obligatorios.concat(['publicadaAlgunaVez', 'logoPropuesto']))
         && d.keys().hasAll(obligatorios)
         && d.nombre is string && d.nombre.size() >= 2 && d.nombre.size() <= 80
         && d.slug is string && d.slug.size() <= 120
@@ -3270,6 +3285,7 @@ service cloud.firestore {
         && (d.get('descripcion', null) == null
              || (d.descripcion is string && d.descripcion.size() <= 1000))
         && d.imagenes is list && d.imagenes.size() <= 4
+        && logoPropuestoValido(d.get('logoPropuesto', null))
         && d.rubros is list && d.rubros.size() <= 8
         && (d.get('rubrosOtro', null) == null
              || (d.rubrosOtro is string && d.rubrosOtro.size() <= 200))
@@ -3321,8 +3337,11 @@ service cloud.firestore {
         && d.get('publicadaAlgunaVez', false) == false
         && ((d.origen == 'formulario-publico' && !esAdmin())
              || (d.origen == 'panel' && esAdmin()))
-        // Desde afuera, sin fotos: no hay editor de galería en el formulario público.
+        // Desde afuera, sin fotos en la galería: no hay editor de galería en el
+        // formulario público. El logo va aparte, en `logoPropuesto`, y solo desde
+        // afuera — el panel sube directo a la galería.
         && (d.origen == 'panel' || d.imagenes.size() == 0)
+        && (d.origen == 'formulario-publico' || d.get('logoPropuesto', null) == null)
         && d.creadoEn == request.time;
     }
 
@@ -3337,6 +3356,10 @@ service cloud.firestore {
         && d.get('publicadaAlgunaVez', false) == previo.get('publicadaAlgunaVez', false)
         && (!slugDeEmprendimientoCongelado(previo) || d.slug == previo.slug)
         && (previo.get('estado', '') != 'rechazado' || d.estado != 'publicado')
+        // El logo mandado se conserva o se suelta («Usar como foto»), nunca se
+        // cambia por otro objeto.
+        && (d.get('logoPropuesto', null) == null
+             || d.get('logoPropuesto', null) == previo.get('logoPropuesto', null))
         && (!d.diff(previo).affectedKeys().hasAny(['revision'])
              || (d.revision.get('porUid', '') == request.auth.uid
                   && d.revision.get('en', null) == request.time));

@@ -40,6 +40,11 @@ import { opcionesPublicas } from '@/lib/toPublic';
 import { NOMBRE } from '@/lib/identidad';
 import { RUTA_CONTACTO, RUTA_EMPRENDIMIENTOS, RUTA_PROPONER } from '@/lib/rutasPublicas';
 import { claseBloque, claseEnlace, claseRotulo } from '@/components/sitio/estilos';
+import {
+  ASUNTO_EMPRENDEDORES,
+  MAIL_EMPRENDEDORES,
+  MAIL_EMPRENDEDORES_HREF,
+} from '@/types/emprendimiento';
 
 export const prerender = true;
 
@@ -86,17 +91,19 @@ const rubrosOfrecidos = ofrecidas('rubro-emprendimiento');
         puede que le corrijamos algo, y puede que al final no la sumemos.
       </p>
       <p class="body-lectura mt-3 max-w-[65ch] text-super">
-        Las fotos las ponemos nosotros al publicarla, así que este formulario no las pide.
+        Si tenés un logo, podés sumarlo al final del formulario.
       </p>
 
       <p class={`mt-5 ${claseRotulo}`}>Tu contacto</p>
       <p class="body-lectura mt-2 max-w-[65ch] text-super">
-        Pedimos una forma de escribirte porque no volvés a entrar acá: si falta un dato, es lo
-        único que nos deja preguntártelo. <strong>No se publica</strong> en ninguna parte.
+        <strong>No se publica</strong>: es para contactarte por consultas sobre la publicación.
       </p>
+
+      <p class={`mt-5 ${claseRotulo}`}>Después</p>
       <p class="body-lectura mt-2 max-w-[65ch] text-super">
-        Si al final la ficha no entra, tu contacto se borra a los 30 días. Si entra, lo guardamos
-        para poder avisarte de algo sobre el emprendimiento.
+        Dudas, modificaciones, o si querés agregar más información o productos: mandanos un mail
+        a <a class={claseEnlace} href={MAIL_EMPRENDEDORES_HREF}>{MAIL_EMPRENDEDORES}</a> con el
+        asunto «{ASUNTO_EMPRENDEDORES}».
       </p>
     </section>
 
