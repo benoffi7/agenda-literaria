@@ -167,19 +167,18 @@ primera versión de este ítem la trataba como actividad, y no lo es.
 - **En el panel se gestiona cada feria con cada uno de sus puestos**: la ficha de
   la feria tiene la lista de puestos para agregar, editar y sacar, como el editor
   de sesiones de una actividad.
-- **🟡 A confirmar:** que los puestos se sumen solos con un **formulario público**
-  que tiene un **selector de feria** y la opción de **sugerir una nueva** (la
-  sugerencia no crea la feria: llega a la bandeja y la carga el equipo).
+- **Los puestos también los carga el equipo** (decidido el 2026-11-30): **no hay
+  formulario público** ni para las ferias ni para los puestos. Todo entra desde el
+  panel, así que no hay bandeja de propuestas ni `create` anónimo en la regla.
 
 **Es un sexto directorio de la Guía, no una actividad.** Una feria es a un paseo
 de libros lo que una librería es a un local: un lugar con dirección y días de
 atención. Repite el molde de los directorios (M-10, `lib/directorios.ts`: listado,
-ficha, bandeja), **sin** `/guia/ferias/sumar`. Lo nuevo: **los puestos van
+ficha), **sin** `/guia/ferias/sumar` y sin bandeja: lo carga el equipo y nace
+publicado o en borrador. Lo nuevo: **los puestos van
 embebidos en la ficha de la feria**, como las sesiones en una actividad (§2.2)
 —son de esa feria y se editan con ella—, cada uno con su `id` generado al
-crearse, nunca por índice (trampa 2). Si se confirma el formulario de puestos, lo
-que manda alguien entra como propuesta y al aprobarla se agrega a la lista de esa
-feria. **Los días que atiende son un horario semanal, como el de una librería**,
+crearse, nunca por índice (trampa 2). **Los días que atiende son un horario semanal, como el de una librería**,
 no sesiones: no hay eventos de Calendar. **Una plaza es espacio público**, así que
 su punto en el mapa sale siempre (B-2232).
 
@@ -189,8 +188,7 @@ eso:
 - **El nombre de quien atiende sale público**, como el de un tallerista: es su
   rol en la feria.
 - **El WhatsApp no sale si no se marca que es del puesto y se puede publicar**
-  (una casilla, apagada por defecto; en el formulario público, la pregunta «¿lo
-  publicamos?»). Si se publica, sale como link `wa.me` y no como número suelto
+  (una casilla, apagada por defecto). Si se publica, sale como link `wa.me` y no como número suelto
   (§5.1: un WhatsApp personal queda expuesto a bots). Pasa por el
   `auditor-privacidad`.
 
