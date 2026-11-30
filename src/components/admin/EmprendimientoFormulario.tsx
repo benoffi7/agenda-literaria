@@ -1,5 +1,5 @@
 import { Campo, claseInput } from '@/components/campos/Campo';
-import { TaxonomiaSelect } from '@/components/admin/campos-del-panel';
+import { TagsInput, TaxonomiaSelect } from '@/components/admin/campos-del-panel';
 import { CoordenadasSede } from '@/components/admin/CoordenadasSede';
 import { GaleriaEditor } from '@/components/admin/GaleriaEditor';
 import {
@@ -68,7 +68,7 @@ interface Props {
 
 
 export function EmprendimientoFormulario({ uid, inicial, onGuardado, onCancelar }: Props) {
-  const { recordar, registrarUnaPorUna } = useEtiquetasNuevas();
+  const { recordar, recordarMultivalor, registrarTodas } = useEtiquetasNuevas();
   const { form, set, errorDe, fallo, aviso, guardando, slugResultante, congelado, guardar } =
     useFichaDeDirectorio<EmprendimientoForm, EmprendimientoConId>({
       inicial,
@@ -88,16 +88,11 @@ export function EmprendimientoFormulario({ uid, inicial, onGuardado, onCancelar 
        * `/opciones/*`, así que tirar el label sería B-914 esperando a que alguien
        * lo use.
        */
-      registrarEtiquetas: () =>
-        registrarUnaPorUna(
-          [
-            ['barrio', 'barrio'],
-            ['ciudad', 'ciudad'],
-            ['provincia', 'provincia'],
-            ['rubro-emprendimiento', 'rubro'],
-          ],
-          uid,
-        ),
+      /*
+       * `registrarTodas` y no `registrarUnaPorUna`: los rubros son de selección
+       * múltiple, y el que da de alta varias de una vez es éste, como en lugares.
+       */
+      registrarEtiquetas: () => registrarTodas(uid),
       onGuardado,
     });
 
@@ -177,21 +172,26 @@ export function EmprendimientoFormulario({ uid, inicial, onGuardado, onCancelar 
         </Campo>
 
         {/*
-          B-2229 — **el rubro**, la taxonomía propia de esta entidad: «los tipos de
-          merch que estén normalizados y vamos agregando». Mismo control y mismo
-          «Otro» que el tipo de una biblioteca; opcional por el mismo motivo.
+          B-2229 — **los rubros**, la taxonomía propia de esta entidad: «los tipos
+          de merch que estén normalizados y vamos agregando». De selección múltiple,
+          con el mismo control y el mismo «Otro» que el `incluye` de un lugar.
         */}
-        <Campo label="Qué hace" htmlFor="emp-rubro" error={errorDe('rubro')}>
-          <TaxonomiaSelect
+        <Campo
+          label="Qué hace"
+          htmlFor="emp-rubros"
+          comoGrupo
+          error={errorDe('rubros')}
+          className="sm:col-span-2"
+        >
+          <TagsInput
             campo="rubro-emprendimiento"
             uid={uid}
-            id="emp-rubro"
-            value={form.rubro}
-            onChange={(v, label) => {
-              set('rubro', v);
-              recordar('rubro-emprendimiento', label);
+            id="emp-rubros"
+            value={form.rubros}
+            onChange={(slugs, nuevos) => {
+              set('rubros', slugs);
+              recordarMultivalor('rubro-emprendimiento', nuevos);
             }}
-            placeholder="Señaladores, ilustración, encuadernación…"
           />
         </Campo>
 

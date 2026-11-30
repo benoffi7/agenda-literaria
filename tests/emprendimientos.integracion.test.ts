@@ -78,7 +78,7 @@ const form = (over: Partial<EmprendimientoForm> = {}): EmprendimientoForm => ({
   ...emprendimientoVacio(),
   nombre: 'Emprendimiento Del Otro Lado',
   descripcion: 'Señaladores ilustrados a mano y encuadernación artesanal.',
-  rubro: 'senaladores',
+  rubros: ['senaladores', 'stickers'],
   tieneLocal: true,
   direccion: 'Thames 1762',
   barrio: 'villa-crespo',
@@ -270,10 +270,10 @@ describe.skipIf(!vivo)('emprendimientos contra el emulador — B-831', () => {
       });
     });
 
-    it('el rubro es un slug, o vacío', async () => {
-      await acepta('rubro_vacio', { rubro: '' });
-      await rechaza('rubro_no_slug', { rubro: 'Tote Bags' });
-      await rechaza('rubro_largo', { rubro: 'x'.repeat(81) });
+    it('los rubros son una lista de hasta 8, o vacía', async () => {
+      await acepta('rubros_vacio', { rubros: [] });
+      await rechaza('rubros_no_lista', { rubros: 'senaladores' });
+      await rechaza('rubros_nueve', { rubros: Array.from({ length: 9 }, (_, i) => `r${i}`) });
     });
 
     it('un barrio que no es un slug de `/opciones/barrio`', async () => {

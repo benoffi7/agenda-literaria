@@ -56,9 +56,7 @@ export type CampoLabelUnico =
   // formulario de actividad, y sin ella el «Otro» de `BibliotecaFormulario`
   // funcionaría en pantalla y la opción no se daría de alta nunca en
   // `/opciones/*`.
-  | 'tipo-biblioteca'
-  // B-2229 — el rubro de un emprendimiento, de un solo slug, por el mismo motivo.
-  | 'rubro-emprendimiento';
+  | 'tipo-biblioteca';
 
 /**
  * El buffer de las taxonomías **multivalor**: `campo → slug → label`.

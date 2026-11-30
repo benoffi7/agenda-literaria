@@ -1016,5 +1016,7 @@ export const CAMPOS_MULTIVALOR = [
   // `condicion-de-uso` no están: guardan **un** slug, así que su buffer es el de
   // valor único (`CampoLabelUnico`).
   'incluye-lugar',
+  // B-2229 — los rubros de un emprendimiento, de selección múltiple.
+  'rubro-emprendimiento',
 ] as const;
 export type CampoMultivalor = (typeof CAMPOS_MULTIVALOR)[number];

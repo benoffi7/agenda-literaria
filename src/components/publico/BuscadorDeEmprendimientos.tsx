@@ -69,7 +69,7 @@ const COINCIDE: Record<EjeDeEmprendimiento, (l: EmprendimientoPublico, slug: str
   provincia: (l, slug) => l.provincia === slug,
   barrio: (l, slug) => l.barrio === slug,
   ciudad: (l, slug) => l.ciudad === slug,
-  'rubro-emprendimiento': (l, slug) => l.rubro === slug,
+  'rubro-emprendimiento': (l, slug) => l.rubros.includes(slug),
 };
 
 type Carga =
@@ -123,7 +123,9 @@ export function BuscadorDeEmprendimientos({ version, idListadoEstatico }: Props)
   const fichas: FichaDeEmprendimiento[] = useMemo(() => {
     if (!indice) return [];
     const etiquetas = new Map(indice.filtros.barrio.map((b) => [b.slug, b.label]));
-    const deRubro = new Map(indice.filtros['rubro-emprendimiento'].map((r) => [r.slug, r.label]));
+    const deRubros = Object.fromEntries(
+      indice.filtros['rubro-emprendimiento'].map((r) => [r.slug, r.label]),
+    );
     const aguja = normalize(texto).trim();
     return indice.emprendimientos
       /*
@@ -142,7 +144,7 @@ export function BuscadorDeEmprendimientos({ version, idListadoEstatico }: Props)
       .map((l) =>
         fichaDeEmprendimiento(l, {
           etiquetaDeBarrio: etiquetas.get(l.barrio),
-          etiquetaDeRubro: deRubro.get(l.rubro),
+          etiquetasDeRubros: deRubros,
         }),
       );
   }, [indice, texto, elegidos]);

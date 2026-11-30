@@ -11,9 +11,10 @@
  * son los de una librería (`types/libreria.ts`). Las dos cosas que cambian, las
  * dos decididas por el dueño el 2026-11-30:
  *
- * 1. **`rubro`**, una taxonomía del §4 (`/opciones/rubro-emprendimiento`): «los
- *    tipos de merch que estén normalizados y vamos agregando». Es el mismo trato
- *    que `tipo` de una biblioteca.
+ * 1. **`rubros`**, una taxonomía del §4 (`/opciones/rubro-emprendimiento`): «los
+ *    tipos de merch que estén normalizados y vamos agregando». **De selección
+ *    múltiple** (decisión del dueño, 2026-11-30): quien hace señaladores suele
+ *    hacer también stickers. Es el mismo trato que `incluye` de un lugar.
  * 2. **El local es opcional.** Un emprendimiento puede vender solo por Instagram.
  *    `direccion: null` es «no tiene local», y entonces `horarios` y `geo` también
  *    son `null`: un horario o un punto en el mapa colgados de un local que no
@@ -84,8 +85,8 @@ export const TOPE_SLUG_EMPRENDIMIENTO = 120;
 export const TOPE_BARRIO_EMPRENDIMIENTO = 80;
 export const TOPE_PROVINCIA_EMPRENDIMIENTO = 80;
 export const TOPE_CIUDAD_EMPRENDIMIENTO = 80;
-/** Slug de `/opciones/rubro-emprendimiento`. Mismo tope que los demás de taxonomía. */
-export const TOPE_RUBRO_EMPRENDIMIENTO = 80;
+/** Cuántos rubros entran. La regla acota la lista, no cada elemento (B-842). */
+export const MAX_RUBROS_EMPRENDIMIENTO = 8;
 /** El handle de Instagram, **sin la arroba**. El largo real de un handle. */
 export const TOPE_INSTAGRAM_EMPRENDIMIENTO = 30;
 /** El WhatsApp, **solo dígitos y con código de país**: `5491122223333`. */
@@ -128,14 +129,13 @@ export interface Emprendimiento {
   /** Reusa `Imagen` de `types/actividad.ts` — D-125. Exactamente una `portada`. */
   imagenes: Imagen[];
   /**
-   * Slug de `/opciones/rubro-emprendimiento` — señaladores, ilustración,
-   * encuadernación, tote bags…
+   * Slugs de `/opciones/rubro-emprendimiento` — señaladores, ilustración,
+   * encuadernación, tote bags… **Varios**: es de selección múltiple.
    *
-   * **Opcional**, con `''` como «no lo dijo», por lo mismo que el `tipo` de una
-   * biblioteca: exigirlo dejaría inguardable la ficha que llega de afuera con lo
-   * que la persona sabía.
+   * **Puede ir vacío**, por lo mismo que el `tipo` de una biblioteca: exigirlo
+   * dejaría inguardable la ficha que llega de afuera con lo que la persona sabía.
    */
-  rubro: string;
+  rubros: string[];
   /** La dirección del local, o **`null` si no tiene local** (vende online). */
   direccion: string | null;
   /** Texto libre, o `null`. **Siempre `null` sin local.** */
@@ -211,7 +211,7 @@ export interface EmprendimientoForm {
   slug: string;
   descripcion: string;
   imagenes: Imagen[];
-  rubro: string;
+  rubros: string[];
   /**
    * ¿Tiene local a la calle? `false` ⇒ `direccion`, `horarios` y `geo` se
    * guardan en `null` aunque el formulario tenga algo tipeado de antes.

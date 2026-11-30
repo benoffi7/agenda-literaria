@@ -32,6 +32,10 @@ vi.mock('@/components/admin/campos-del-panel', () => ({
   TaxonomiaSelect: ({ id, value }: { id: string; value: string }) => (
     <input id={id} defaultValue={value} readOnly />
   ),
+  // B-2229 — los rubros son de selección múltiple.
+  TagsInput: ({ id, value }: { id: string; value: string[] }) => (
+    <input id={id} defaultValue={value.join(',')} readOnly />
+  ),
 }));
 
 vi.mock('@/lib/analytics', () => ({ medirFuncion: vi.fn() }));
@@ -92,7 +96,7 @@ describe('el link de la ficha se congela al publicar — trampa 10', () => {
     slug: 'del-otro-lado',
     descripcion: null,
     imagenes: [],
-    rubro: '',
+    rubros: [],
     direccion: 'Thames 1762',
     // B-982 — el horario de atención, texto libre.
     horarios: null,

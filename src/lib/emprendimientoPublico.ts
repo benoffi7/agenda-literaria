@@ -1,7 +1,7 @@
 /**
  * **La proyección pública de un emprendimiento** — B-2229. El molde es el de
- * `libreriaPublica.ts`, con el `rubro` como eje de filtro (como el `tipo` de una
- * biblioteca) y la dirección que puede faltar (sin local).
+ * `libreriaPublica.ts`, con los `rubros` como eje de filtro (como el `incluye`
+ * de un lugar) y la dirección que puede faltar (sin local).
  *
  * ── Es una whitelist, y ahí está toda la seguridad de esto ────────────────
  * §5.2 del `CLAUDE.md`, y el recuadro del § 1.2 del inventario de los PRDs:
@@ -54,6 +54,7 @@ import { desSlug } from '@calendario';
 import { imagenesDeFichaPublica } from '@/lib/imagenesDeFicha';
 import { NOMBRE } from '@/lib/identidad';
 import { normalize } from '@/lib/normalize';
+import { slugify } from '@/lib/slugify';
 import {
   RUTA_AGENDA,
   RUTA_GUIA,
@@ -64,6 +65,7 @@ import {
 import { NOMBRE_DE_LA_GUIA } from '@/lib/directorios';
 import { opcionesPublicas, type OpcionPublica } from '@/lib/toPublic';
 import {
+  MAX_RUBROS_EMPRENDIMIENTO,
   MIN_WHATSAPP_EMPRENDIMIENTO,
   TOPE_WHATSAPP_EMPRENDIMIENTO,
   type Emprendimiento,
@@ -103,8 +105,8 @@ export interface EmprendimientoPublico {
   nombre: string;
   /** `''` cuando no hay: un `<input>` vacío y un `null` significan lo mismo acá. */
   descripcion: string;
-  /** Slug de `/opciones/rubro-emprendimiento`. `''` cuando no se cargó. */
-  rubro: string;
+  /** Slugs de `/opciones/rubro-emprendimiento`, ya filtrados. `[]` si no se cargó. */
+  rubros: string[];
   /** `''` cuando **no tiene local**: vende online. */
   direccion: string;
   /**
@@ -214,7 +216,7 @@ const imagenesDeEmprendimiento = (l: Emprendimiento): ImagenDeEmprendimientoPubl
 export const searchTextDeEmprendimiento = (c: {
   nombre: string;
   descripcion: string;
-  rubro: string;
+  rubros: readonly string[];
   direccion: string;
   barrio: string;
   ciudad: string;
@@ -246,11 +248,26 @@ export const searchTextDeEmprendimiento = (c: {
        * proyección y `formAEmprendimiento`, y ninguna de las dos las tiene. Indexar de
        * más no produce falsos negativos; resolver mal, sí.
        */
-      ...[c.barrio, c.ciudad, c.provincia, c.rubro].flatMap((slug) =>
+      ...[c.barrio, c.ciudad, c.provincia, ...c.rubros].flatMap((slug) =>
         slug ? [slug, desSlug(slug)] : [],
       ),
     ].join(' '),
   ).trim();
+
+/**
+ * Los rubros que se pueden publicar: slugs de vocabulario, sin repetidos y hasta
+ * el tope. **La regla no itera la lista** (B-842), así que un `curl` puede mandar
+ * ocho strings arbitrarios: lo que no es un slug se descarta acá, que es el mismo
+ * criterio que `slugsPublicables` de un lugar.
+ */
+const rubrosPublicables = (valores: readonly unknown[] | undefined): string[] =>
+  [
+    ...new Set(
+      (valores ?? []).filter(
+        (v): v is string => typeof v === 'string' && v.length > 0 && slugify(v) === v,
+      ),
+    ),
+  ].slice(0, MAX_RUBROS_EMPRENDIMIENTO);
 
 /**
  * Documento → ficha pública. **Campo por campo, sin un solo spread.**
@@ -264,7 +281,7 @@ export const emprendimientoPublico = (l: Emprendimiento): EmprendimientoPublico 
   slug: l.slug,
   nombre: l.nombre,
   descripcion: l.descripcion ?? '',
-  rubro: l.rubro ?? '',
+  rubros: rubrosPublicables(l.rubros),
   direccion: l.direccion ?? '',
   // Sin local, `direccion` es `null` y arrastra al horario: no se publica el
   // horario de un local que no existe.
@@ -291,7 +308,7 @@ export const emprendimientoPublico = (l: Emprendimiento): EmprendimientoPublico 
   searchText: searchTextDeEmprendimiento({
     nombre: l.nombre,
     descripcion: l.descripcion ?? '',
-    rubro: l.rubro ?? '',
+    rubros: rubrosPublicables(l.rubros),
     direccion: l.direccion ?? '',
     ...geografiaNormalizada(l),
   }),
@@ -318,7 +335,7 @@ export const emprendimientoPublico = (l: Emprendimiento): EmprendimientoPublico 
  */
 export const descripcionDeEmprendimiento = (f: FichaDeEmprendimiento): string =>
   f.descripcion ||
-  `${f.nombre}: ${f.rubro ? `${f.rubro.toLowerCase()}, ` : ''}emprendimiento literario de ` +
+  `${f.nombre}: ${f.rubros.length ? `${f.rubros.join(', ').toLowerCase()}, ` : ''}emprendimiento literario de ` +
     `${[f.barrio, f.ciudad].filter(Boolean).join(', ')}.${f.direccion ? ` ${f.direccion}.` : ''}`;
 
 /**
@@ -389,7 +406,7 @@ const VALORES_DEL_EJE: Record<EjeDeEmprendimiento, (l: EmprendimientoPublico) =>
   barrio: (l) => (l.barrio ? [l.barrio] : []),
   ciudad: (l) => (l.ciudad ? [l.ciudad] : []),
   // El eje se llama como el vocabulario de `/opciones/`, como `tipo-biblioteca`.
-  'rubro-emprendimiento': (l) => (l.rubro ? [l.rubro] : []),
+  'rubro-emprendimiento': (l) => l.rubros,
 };
 
 /**
@@ -451,8 +468,8 @@ export interface FichaDeEmprendimiento {
   slug: string;
   nombre: string;
   descripcion: string;
-  /** La etiqueta del rubro ya resuelta: la página no ve la taxonomía. `''` si no hay. */
-  rubro: string;
+  /** Las etiquetas de los rubros ya resueltas: la página no ve la taxonomía. */
+  rubros: string[];
   /** `''` sin local. */
   direccion: string;
   /** B-982 — texto libre, `''` si no se cargó. No entra al JSON-LD: ver `TOPE_HORARIOS_EMPRENDIMIENTO`. */
@@ -520,20 +537,20 @@ export const fichaDeEmprendimiento = (
     etiquetaDeCiudad,
     rutaDeLaCiudad = null,
     etiquetaDeProvincia,
-    etiquetaDeRubro,
+    etiquetasDeRubros = {},
   }: {
     etiquetaDeBarrio?: string;
     rutaDelBarrio?: string | null;
     etiquetaDeCiudad?: string;
     rutaDeLaCiudad?: string | null;
     etiquetaDeProvincia?: string;
-    etiquetaDeRubro?: string;
+    etiquetasDeRubros?: Readonly<Record<string, string>>;
   } = {},
 ): FichaDeEmprendimiento => ({
   slug: l.slug,
   nombre: l.nombre,
   descripcion: l.descripcion,
-  rubro: etiquetaDeRubro ?? l.rubro,
+  rubros: l.rubros.map((r) => etiquetasDeRubros[r] ?? r),
   direccion: l.direccion,
   horarios: l.horarios,
   barrio: etiquetaDeBarrio ?? l.barrio,

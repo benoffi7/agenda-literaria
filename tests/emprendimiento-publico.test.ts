@@ -569,7 +569,7 @@ describe('las dos frases del `<head>`, que son texto público — salida 21', ()
       [
         {
           nombre: 'la ficha mínima',
-          centinelas: ['nombre', 'descripcion', 'rubro', 'direccion', 'barrio', 'ciudad'],
+          centinelas: ['nombre', 'descripcion', 'rubros', 'direccion', 'barrio', 'ciudad'],
           porque:
             'la frase dice qué es el emprendimiento y dónde queda, que es lo que alguien lee en el ' +
             'resultado de Google antes de decidir si entra. Los cinco ya se publican en la ' +

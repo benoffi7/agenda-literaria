@@ -3218,8 +3218,9 @@ service cloud.firestore {
      * bloque de `/librerias` con dos diferencias, las dos de
      * `src/types/emprendimiento.ts`:
      *
-     *   1. `rubro`, un slug de `/opciones/rubro-emprendimiento` u `''`, con el
-     *      mismo trato que el `tipo` de una biblioteca.
+     *   1. `rubros`, una lista de slugs de `/opciones/rubro-emprendimiento`, de
+     *      selección múltiple. **La regla no itera una lista** (B-842): acota la
+     *      cantidad, y cada elemento lo filtra la proyección (`rubrosPublicables`).
      *   2. **El local es opcional**: `direccion` puede ser `null`, y entonces
      *      `horarios` y `geo` **tienen** que ser `null`. Un horario o un punto en
      *      el mapa colgados de un local que no existe contradicen al dato de al
@@ -3256,7 +3257,7 @@ service cloud.firestore {
 
     function formaDeEmprendimiento() {
       let d = request.resource.data;
-      let obligatorios = ['nombre', 'slug', 'descripcion', 'imagenes', 'rubro',
+      let obligatorios = ['nombre', 'slug', 'descripcion', 'imagenes', 'rubros',
                           'direccion', 'horarios', 'provincia', 'barrio',
                           'ciudad', 'geo', 'instagram', 'whatsapp', 'web', 'mail',
                           'contactoDeQuienCargo', 'estado', 'origen', 'searchText',
@@ -3269,8 +3270,7 @@ service cloud.firestore {
         && (d.get('descripcion', null) == null
              || (d.descripcion is string && d.descripcion.size() <= 1000))
         && d.imagenes is list && d.imagenes.size() <= 4
-        && d.rubro is string && d.rubro.size() <= 80
-        && (d.rubro == '' || d.rubro.matches('^[a-z0-9]+(-[a-z0-9]+)*$'))
+        && d.rubros is list && d.rubros.size() <= 8
         // El local: con dirección, el horario es opcional; sin dirección, el
         // horario y el punto tienen que estar vacíos.
         && ((d.get('direccion', null) == null
@@ -3346,7 +3346,7 @@ service cloud.firestore {
       allow list: if esAdmin();
       /*
        * El formulario público de `/guia/emprendimientos/sumar`, sin login. Los
-       * testigos: `tests/emprendimientos.integracion.test.ts` (sin local, rubro,
+       * testigos: `tests/emprendimientos.integracion.test.ts` (sin local, rubros,
        * anónimo sin fotos) y `'emprendimientos'` en `COLECCIONES_ABIERTAS` de
        * `tests/escritura-anonima.integracion.test.ts`.
        */

@@ -1721,8 +1721,8 @@ genérica de `DirectorioPanel`, formulario propio y formulario público en
 para lectores»: no venden libros, así que no entran en «Espacios para comprar
 libros».
 
-- **El rubro** es una taxonomía (`/opciones/rubro-emprendimiento`) con «Otro»
-  en el panel; en el formulario público el «Otro» no da de alta la opción, como en
+- **Los rubros** son una taxonomía de selección múltiple
+  (`/opciones/rubro-emprendimiento`) con «Otro» en el panel; en el formulario público el «Otro» no da de alta la opción, como en
   los demás directorios. Es un filtro del listado («Qué hace»).
 - **El local es opcional.** Una casilla «Tiene local a la calle» muestra
   dirección, horario y coordenadas; sin ella la ficha dice «Vende online» y el

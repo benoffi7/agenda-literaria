@@ -118,8 +118,8 @@ const contactos = [
             )}
           </>
         ))}
-        {/* B-2229 — el rubro va pegado a la zona, sin enlace: no hay hub de rubro. */}
-        {ficha.rubro && ` · ${ficha.rubro}`}
+        {/* B-2229 — los rubros van pegados a la zona, sin enlace: no hay hub de rubro. */}
+        {ficha.rubros.length > 0 && ` · ${ficha.rubros.join(', ')}`}
       </p>
 
       {/* B-2229 — sin local no hay dirección ni horario: vende online. */}

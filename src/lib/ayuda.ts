@@ -1255,8 +1255,9 @@ export const CAPITULOS: CapituloAyuda[] = [
       },
       {
         texto:
-          'El rubro sale de una lista que se administra en «Opciones», como el tipo de una ' +
-          'biblioteca. Si no está, se elige «Otro» y queda agregado para la próxima.',
+          'Los rubros se eligen de una lista, y se pueden marcar varios: quien hace señaladores ' +
+          'suele hacer también stickers. Si uno no está, se escribe y queda agregado para la ' +
+          'próxima. La lista se administra en «Opciones».',
       },
       {
         texto:

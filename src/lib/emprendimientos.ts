@@ -109,7 +109,14 @@ export const emprendimientoAFormulario = (l: Emprendimiento): EmprendimientoForm
   slug: l.slug,
   descripcion: l.descripcion ?? '',
   imagenes: l.imagenes ?? [],
-  rubro: l.rubro ?? '',
+  /*
+   * Los rubros. Las fichas de las primeras horas guardaban **un** `rubro`
+   * (texto) antes de que pasara a ser de selección múltiple: se leen como una
+   * lista de uno.
+   */
+  rubros:
+    l.rubros ??
+    ((l as { rubro?: string }).rubro ? [(l as { rubro?: string }).rubro as string] : []),
   tieneLocal: Boolean(l.direccion),
   direccion: l.direccion ?? '',
   // B-982 — default de lectura: las fichas anteriores al campo no lo tienen.

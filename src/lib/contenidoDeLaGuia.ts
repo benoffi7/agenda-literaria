@@ -191,7 +191,7 @@ const DIRECTORIOS_DEL_BUILD: { [D in IdDirectorio]: DirectorioDelBuild<Entidades
         etiquetaDeCiudad: etiquetas.ciudad?.[e.ciudad],
         rutaDeLaCiudad: ciudadesConHub.has(e.ciudad) ? rutaDeCiudad(e.ciudad) : null,
         etiquetaDeProvincia: etiquetas.provincia?.[e.provincia],
-        etiquetaDeRubro: etiquetas['rubro-emprendimiento']?.[e.rubro],
+        etiquetasDeRubros: etiquetas['rubro-emprendimiento'] ?? {},
       }),
   },
   suscripciones: {

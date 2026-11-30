@@ -733,7 +733,7 @@ const CAMPOS_DE_LA_PROYECCION_EMPRENDIMIENTO = [
   'slug',
   'nombre',
   'descripcion',
-  'rubro',
+  'rubros',
   'direccion',
   'horarios',
   'provincia',

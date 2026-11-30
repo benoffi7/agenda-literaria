@@ -1508,7 +1508,7 @@ diferencias** (decididas por el dueño el 2026-11-30; el detalle está en
 
 | Campo | Qué es |
 |---|---|
-| `rubro` | slug de `/opciones/rubro-emprendimiento` u `''`. Taxonomía del §4, sembrada con ocho rubros `fijo: true` (señaladores, ilustración, encuadernación, tote bags, papelería, stickers, fanzines, accesorios de lectura); el resto entra por «Otro». Opcional, como el `tipo` de una biblioteca |
+| `rubros` | lista de slugs de `/opciones/rubro-emprendimiento`, **de selección múltiple** (hasta 8). Taxonomía del §4, sembrada con ocho rubros `fijo: true` (señaladores, ilustración, encuadernación, tote bags, papelería, stickers, fanzines, accesorios de lectura); el resto entra por «Otro». Puede ir vacía. La regla acota la cantidad y la proyección descarta lo que no es un slug (B-842). Las fichas de la primera hora guardaban un `rubro` suelto y se leen como lista de uno |
 | `direccion` | **`null` es «no tiene local»** (vende online). Sin dirección, `horarios` y `geo` **tienen** que ser `null`: lo exigen el schema, la regla (`formaDeEmprendimiento()`) y, además, la proyección los descarta aunque el documento los traiga |
 
 La geografía (`provincia`, `barrio`, `ciudad`) se pide **tenga local o no**: es

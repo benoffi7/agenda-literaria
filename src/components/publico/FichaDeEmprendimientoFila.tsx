@@ -36,7 +36,7 @@ export function FichaDeEmprendimientoFila({ ficha }: { ficha: FichaDeEmprendimie
         sería un ancla anidada — el mismo criterio que la cartelera.
       */}
       <p className={claseRotulo}>
-        {[...ficha.zona.map((p) => p.texto), ficha.rubro].filter(Boolean).join(' · ')}
+        {[...ficha.zona.map((p) => p.texto), ficha.rubros.join(', ')].filter(Boolean).join(' · ')}
       </p>
 
       <h2 className="headline-sm mt-1 text-tinta">

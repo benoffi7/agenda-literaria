@@ -56,7 +56,7 @@ import {
   MIN_NOMBRE_EMPRENDIMIENTO,
   ORIGENES_EMPRENDIMIENTO,
   TOPE_BARRIO_EMPRENDIMIENTO,
-  TOPE_RUBRO_EMPRENDIMIENTO,
+  MAX_RUBROS_EMPRENDIMIENTO,
   TOPE_PROVINCIA_EMPRENDIMIENTO,
   TOPE_CIUDAD_EMPRENDIMIENTO,
   TOPE_CONTACTO_EMPRENDIMIENTO,
@@ -129,7 +129,7 @@ const form = (over: Partial<EmprendimientoForm> = {}): EmprendimientoForm => ({
   ...emprendimientoVacio(),
   nombre: 'Emprendimiento Del Otro Lado',
   descripcion: 'Señaladores ilustrados a mano.',
-  rubro: 'senaladores',
+  rubros: ['senaladores', 'stickers'],
   tieneLocal: true,
   direccion: 'Thames 1762',
   barrio: 'villa-crespo',
@@ -178,8 +178,8 @@ describe('los topes se dicen en dos runtimes y son el mismo número (B-364, clas
       ['d.direccion', '>=', MIN_DIRECCION_EMPRENDIMIENTO],
       ['d.direccion', '<=', TOPE_DIRECCION_EMPRENDIMIENTO],
       ['d.barrio', '<=', TOPE_BARRIO_EMPRENDIMIENTO],
-      // B-2229 — el rubro, slug de `/opciones/rubro-emprendimiento`.
-      ['d.rubro', '<=', TOPE_RUBRO_EMPRENDIMIENTO],
+      // B-2229 — los rubros: la regla acota la lista, no cada elemento (B-842).
+      ['d.rubros', '<=', MAX_RUBROS_EMPRENDIMIENTO],
       /*
        * B-967 — `d.ciudad` **perdió su `>= 1`**: pasó a ser slug de taxonomía y
        * ganó el `matches`, cuyo `+` ya exige un carácter, que es la misma poda
@@ -214,8 +214,7 @@ describe('los topes se dicen en dos runtimes y son el mismo número (B-364, clas
      * **Cuatro apariciones** contando la del `slug` de la URL: con `toContain`
      * sola, borrar el `matches` de la ciudad no habría movido nada.
      */
-    // B-2229 — y el rubro: cinco apariciones, seis pedazos.
-    expect(bloque.split(`'${RE_SLUG}'`)).toHaveLength(6);
+    expect(bloque.split(`'${RE_SLUG}'`)).toHaveLength(5);
   });
 
   it('la web tiene que traer esquema http(s), y eso está en la regla y no solo en el saneador', () => {
@@ -308,10 +307,12 @@ describe('el schema — lo que se le avisa a quien completa antes de mandar', ()
     expect(valida({ tieneLocal: false, direccion: '' }).success).toBe(true);
   });
 
-  it('el rubro es un slug de `/opciones/rubro-emprendimiento`, y es opcional — B-2229', () => {
-    expect(rutas(valida({ rubro: 'Tote Bags' }))).toContain('rubro');
-    expect(valida({ rubro: 'tote-bags' }).success).toBe(true);
-    expect(valida({ rubro: '' }).success).toBe(true);
+  it('los rubros son slugs de `/opciones/rubro-emprendimiento`, varios o ninguno — B-2229', () => {
+    expect(rutas(valida({ rubros: ['Tote Bags'] }))).toContain('rubros');
+    expect(valida({ rubros: ['tote-bags', 'stickers'] }).success).toBe(true);
+    expect(valida({ rubros: [] }).success).toBe(true);
+    const demasiados = Array.from({ length: MAX_RUBROS_EMPRENDIMIENTO + 1 }, (_, i) => `r${i}`);
+    expect(rutas(valida({ rubros: demasiados }))).toContain('rubros');
   });
 
   it('un nombre que no produce ninguna dirección web se avisa en el slug — trampa 10', () => {

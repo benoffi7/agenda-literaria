@@ -1,7 +1,7 @@
 /**
  * Validación y armado de un emprendimiento — B-2229. Es el schema de una
- * librería (`libreria-schema.ts`) con dos cosas más: el `rubro`, que es un slug
- * de taxonomía como el `tipo` de una biblioteca, y **el local opcional**
+ * librería (`libreria-schema.ts`) con dos cosas más: los `rubros`, una lista de
+ * slugs de taxonomía como el `incluye` de un lugar, y **el local opcional**
  * (`tieneLocal`). Lógica pura: sin Firestore ni navegador.
  *
  * **No es la defensa.** El formulario público de `/guia/emprendimientos/sumar`
@@ -38,7 +38,7 @@ import {
   TOPE_MAIL_EMPRENDIMIENTO,
   TOPE_NOMBRE_EMPRENDIMIENTO,
   TOPE_INSTAGRAM_EMPRENDIMIENTO,
-  TOPE_RUBRO_EMPRENDIMIENTO,
+  MAX_RUBROS_EMPRENDIMIENTO,
   TOPE_SLUG_EMPRENDIMIENTO,
   TOPE_WEB_EMPRENDIMIENTO,
   TOPE_WHATSAPP_EMPRENDIMIENTO,
@@ -109,10 +109,11 @@ const base = z.object({
   descripcion: texto.max(TOPE_DESCRIPCION_EMPRENDIMIENTO, 'Quedó muy largo, resumilo').default(''),
   imagenes: z.array(imagenSchema).default([]),
   /*
-   * Slug de `/opciones/rubro-emprendimiento`. **Opcional**, como el `tipo` de
-   * una biblioteca: exigirlo dejaría inguardable la ficha que llega de afuera.
+   * Slugs de `/opciones/rubro-emprendimiento`, de selección múltiple. **Puede ir
+   * vacío**, como el `tipo` de una biblioteca: exigirlo dejaría inguardable la
+   * ficha que llega de afuera.
    */
-  rubro: texto.max(TOPE_RUBRO_EMPRENDIMIENTO, 'Quedó muy largo').default(''),
+  rubros: z.array(texto).default([]),
   /*
    * ¿Tiene local? La dirección se exige **solo si lo tiene**: un emprendimiento
    * que vende por Instagram no tiene dónde ir. El `min` va en el `superRefine`
@@ -177,8 +178,11 @@ export const emprendimientoFormSchema = base.superRefine((v, ctx) => {
   if (v.barrio && !new RegExp(RE_BARRIO).test(v.barrio)) {
     falta(['barrio'], 'Elegí el barrio de la lista');
   }
-  if (v.rubro && !new RegExp(RE_RUBRO).test(v.rubro)) {
-    falta(['rubro'], 'Elegí el rubro de la lista');
+  if (v.rubros.some((r) => !new RegExp(RE_RUBRO).test(r))) {
+    falta(['rubros'], 'Elegí los rubros de la lista');
+  }
+  if (v.rubros.length > MAX_RUBROS_EMPRENDIMIENTO) {
+    falta(['rubros'], `Hasta ${MAX_RUBROS_EMPRENDIMIENTO} rubros`);
   }
 
   /*
@@ -283,7 +287,7 @@ export const emprendimientoVacio = (): EmprendimientoForm => ({
   slug: '',
   descripcion: '',
   imagenes: [],
-  rubro: '',
+  rubros: [],
   tieneLocal: false,
   direccion: '',
   horarios: '',
@@ -344,7 +348,7 @@ export const formAEmprendimiento = (
     Number.isFinite(lng);
   const nombre = f.nombre.trim();
   const descripcion = oNull(f.descripcion);
-  const rubro = f.rubro.trim();
+  const rubros = [...new Set(f.rubros.map((r) => r.trim()).filter(Boolean))];
   /* Sin local, los tres datos del local se guardan en `null` (ver el tipo). */
   const direccion = f.tieneLocal ? f.direccion.trim() || null : null;
   /*
@@ -383,7 +387,7 @@ export const formAEmprendimiento = (
       ...(i.alto === undefined ? {} : { alto: i.alto }),
       portada: i.portada,
     })),
-    rubro,
+    rubros,
     direccion,
     horarios: direccion ? oNull(f.horarios) : null,
     barrio,
@@ -415,7 +419,7 @@ export const formAEmprendimiento = (
     searchText: searchTextDeEmprendimiento({
       nombre,
       descripcion: descripcion ?? '',
-      rubro,
+      rubros,
       direccion: direccion ?? '',
       provincia,
       barrio,

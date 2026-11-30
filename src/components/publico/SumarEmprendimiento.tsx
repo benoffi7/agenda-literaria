@@ -2,7 +2,7 @@ import { Campo, claseInput } from '@/components/campos/Campo';
 import { conProvincia, subdivisionDe } from '@/lib/geografia.mjs';
 import { claseBotonPrimario, claseRotulo } from '@/components/sitio/estilos';
 import { CampoTrampa, Gracias, useAltaPublica } from '@/components/publico/altaPublica';
-import { CampoDeTaxonomia } from '@/components/publico/camposDeTaxonomia';
+import { CampoDeEtiquetas, CampoDeTaxonomia } from '@/components/publico/camposDeTaxonomia';
 import type { OpcionOfrecida } from '@/components/publico/camposDeTaxonomia';
 import { emprendimientoPublicoFormSchema, emprendimientoVacio } from '@/lib/emprendimiento-schema';
 import {
@@ -149,13 +149,18 @@ export function SumarEmprendimiento({
       </Campo>
 
       <div className="grid gap-6 sm:grid-cols-2">
-        <Campo label="Qué hacés" htmlFor="emp-pub-rubro" error={errorDe('rubro')}>
-          <CampoDeTaxonomia
-            id="emp-pub-rubro"
+        <Campo
+          label="Qué hacés"
+          htmlFor="emp-pub-rubros"
+          comoGrupo
+          error={errorDe('rubros')}
+          className="sm:col-span-2"
+        >
+          <CampoDeEtiquetas
+            id="emp-pub-rubros"
             opciones={rubrosOfrecidos}
-            value={form.rubro}
-            onChange={(v) => set('rubro', v)}
-            placeholder="Señaladores, ilustración, encuadernación…"
+            value={form.rubros}
+            onChange={(v) => set('rubros', v)}
           />
         </Campo>
 

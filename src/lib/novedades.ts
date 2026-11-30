@@ -71,7 +71,8 @@ export const NOVEDADES: Novedad[] = [
     titulo: 'Espacios suma una sección nueva: emprendimientos',
     detalle:
       'Gente que hace cosas para lectores: señaladores, ilustración, encuadernación, tote ' +
-      'bags. Cada ficha tiene su rubro, que sale de una lista que vas agrandando con «Otro». ' +
+      'bags. Cada ficha tiene sus rubros —se pueden marcar varios—, de una lista que vas ' +
+      'agrandando con «Otro». ' +
       'El local es opcional: si vende solo por Instagram, no pide dirección ni horario. Las ' +
       'editoriales no van acá. También se pueden sumar solos desde el sitio, y esperan tu ' +
       'decisión.',
