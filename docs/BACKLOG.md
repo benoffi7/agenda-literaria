@@ -179,13 +179,15 @@ primera versión de este ítem la trataba como actividad, y no lo es.
   librero o la librera) y, en algunos, **WhatsApp**.
 - **Un puesto que ya es una librería o un emprendimiento de la Guía se enlaza a su
   ficha** en vez de repetir los datos.
-- **Hay ferias fijas y ferias eventuales** (2026-11-30). Las ocho de abajo son
-  fijas. **La Feria del Libro es eventual**: se carga cuando está por empezar y
-  vale solo durante sus fechas. O sea que la feria lleva una **vigencia opcional**
-  (desde/hasta): sin vigencia es fija, y con vigencia sale del sitio y del mapa
-  cuando termina. Es el mismo problema que la vigencia de un banner (B-2231):
-  el sitio es estático, así que quien la saca es el rebuild diario o el navegador
-  por fecha, no el paso del tiempo.
+- **Solo ferias fijas, sin vigencia** (2026-11-30): días y horarios en que están
+  abiertas, y sus puestos. **La Feria del Libro no entra acá**: es eventual y se
+  carga como **actividad**, como cualquier otro evento con fecha.
+- **El horario lleva dos temporadas**, otoño-invierno y primavera-verano, y el
+  sitio muestra el que corresponde a la fecha (2026-11-30). Como el sitio es
+  estático, lo decide el navegador, o se imprimen los dos.
+- **En el panel se gestiona cada feria con cada uno de sus puestos**: la ficha de
+  la feria tiene la lista de puestos para agregar, editar y sacar, como el editor
+  de sesiones de una actividad.
 - **🟡 A confirmar:** que los puestos se sumen solos con un **formulario público**
   que tiene un **selector de feria** y la opción de **sugerir una nueva** (la
   sugerencia no crea la feria: llega a la bandeja y la carga el equipo).
@@ -230,8 +232,8 @@ llevan barrio y no ciudad (D-710). Horarios: otoño-invierno / primavera-verano.
 | Parque Centenario | Franklin y Leopoldo Marechal | Caballito | todos los días | 10–18 / 10–20 |
 | Plazoleta Santa Fe (Plaza Italia) | Av. Santa Fe entre Uriarte y Thames | Palermo | todos los días | 10–18 / 10–21 |
 
-**El horario cambia con la temporada**, y el horario de la Guía hoy es uno solo: hay
-que decidir si se guardan los dos o uno con una nota. La misma página lista, en
+**El horario de la Guía hoy es uno solo**: el de las ferias necesita las dos
+temporadas (decidido arriba). La misma página lista, en
 Rosario y Doblas, una feria de filatelia y otra de antigüedades: **no son de
 libros y quedan afuera**. Las coordenadas de las ocho se pegan desde Google Maps
 (D-46) al cargarlas.
