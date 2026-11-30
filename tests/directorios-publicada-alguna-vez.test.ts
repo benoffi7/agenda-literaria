@@ -35,6 +35,7 @@ import { libreriaCentinela } from './fixtures/centinelas-libreria';
 import { suscripcionCentinela } from './fixtures/centinelas-suscripcion';
 import { lugarCentinela } from './fixtures/centinelas-lugar';
 import { bibliotecaCentinela } from './fixtures/centinelas-biblioteca';
+import { emprendimientoCentinela } from './fixtures/centinelas-emprendimiento';
 
 type Doc = Record<string, unknown>;
 
@@ -57,6 +58,11 @@ const DIRECTORIOS: { coleccion: string; tipo: string; documento: () => Doc }[] =
     coleccion: 'bibliotecas',
     tipo: 'src/types/biblioteca.ts',
     documento: () => sinMarca(bibliotecaCentinela()),
+  },
+  {
+    coleccion: 'emprendimientos',
+    tipo: 'src/types/emprendimiento.ts',
+    documento: () => sinMarca(emprendimientoCentinela()),
   },
 ];
 

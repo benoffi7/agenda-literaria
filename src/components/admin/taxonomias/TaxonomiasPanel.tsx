@@ -63,6 +63,7 @@ const TITULO: Record<CampoTaxonomia, string> = {
   // B-960 — la única de las bibliotecas: de los cuatro campos propios, el tipo
   // es el único que es eje de filtro.
   'tipo-biblioteca': 'Bibliotecas · qué biblioteca es',
+  'rubro-emprendimiento': 'Emprendimientos · qué hacen',
 };
 
 const DONDE: Record<CampoTaxonomia, string> = {
@@ -96,7 +97,9 @@ const DONDE: Record<CampoTaxonomia, string> = {
   'tipo-biblioteca':
     'Qué biblioteca es: popular, municipal, provincial, nacional, universitaria, ' +
     'especializada, comunitaria o escolar. Es uno de los filtros de Espacios, y se ' +
-    'elige al cargar la ficha.',
+    'elige al cargar la ficha.',  'rubro-emprendimiento':
+    'Qué hace un emprendimiento: señaladores, ilustración, encuadernación, tote bags. ' +
+    'Es uno de los filtros de Espacios, y se elige al cargar la ficha.',
 };
 
 /**

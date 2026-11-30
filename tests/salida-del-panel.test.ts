@@ -63,12 +63,12 @@ describe('todas las salidas del panel pasan por el aviso (B-35)', () => {
     fuente('components/admin/pantallas/PantallaDelPanel.tsx'),
   ].join('\n');
 
-  it('los nueve caminos que abandonan un formulario están envueltos en salirDe', () => {
+  it('los diez caminos que abandonan un formulario están envueltos en salirDe', () => {
     /*
      * Uno por camino: "← Volver", "Reportar algo", "Salir", el "Cancelar" del
      * formulario de actividad, el del de librería (**B-901**), el del de
      * suscripción (**B-832**), el del de lugar (**B-833**) y el del de
-     * biblioteca (**B-960**) y el de efeméride (**B-959**). "Calendario", "Opciones", "Estadísticas",
+     * biblioteca (**B-960**), el de emprendimiento (**B-2229**) y el de efeméride (**B-959**). "Calendario", "Opciones", "Estadísticas",
      * "Propuestas" y las cuatro secciones de la Guía solo se ofrecen desde el
      * listado, donde no hay nada que perder.
      *
@@ -76,7 +76,7 @@ describe('todas las salidas del panel pasan por el aviso (B-35)', () => {
      * `BibliotecasPanel` —o al de cualquiera de los otros tres— deja este caso
      * en rojo (7 usos + la definición = 8).
      */
-    expect([...ADMIN_APP.matchAll(/salirDe\(/g)]).toHaveLength(10); // 9 usos + la definición
+    expect([...ADMIN_APP.matchAll(/salirDe\(/g)]).toHaveLength(11); // 10 usos + la definición
   });
 
   it('la salida del formulario respeta a dónde volver', () => {

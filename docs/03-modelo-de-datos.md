@@ -1500,6 +1500,25 @@ tres lados, y cada uno cubre lo que el anterior no:
 
 ---
 
+## `/emprendimientos/{id}` — el quinto directorio (B-2229)
+
+Gente que hace cosas para lectores. **Es el modelo de `/librerias` con dos
+diferencias** (decididas por el dueño el 2026-11-30; el detalle está en
+`src/types/emprendimiento.ts`):
+
+| Campo | Qué es |
+|---|---|
+| `rubro` | slug de `/opciones/rubro-emprendimiento` u `''`. Taxonomía del §4, sembrada con ocho rubros `fijo: true` (señaladores, ilustración, encuadernación, tote bags, papelería, stickers, fanzines, accesorios de lectura); el resto entra por «Otro». Opcional, como el `tipo` de una biblioteca |
+| `direccion` | **`null` es «no tiene local»** (vende online). Sin dirección, `horarios` y `geo` **tienen** que ser `null`: lo exigen el schema, la regla (`formaDeEmprendimiento()`) y, además, la proyección los descarta aunque el documento los traiga |
+
+La geografía (`provincia`, `barrio`, `ciudad`) se pide **tenga local o no**: es
+«de dónde es», y es lo que lo deja aparecer en el hub de su barrio. El formulario
+tiene un `tieneLocal` que no se guarda: se deriva de `direccion` al abrir la ficha.
+
+El resto —ciclo de vida, contactos públicos, `contactoDeQuienCargo` interno,
+galería, slug congelado, retención a los 30 días— es el de los otros cuatro.
+**Las editoriales no van acá.**
+
 ## `/efemerides/{id}` — el dato del día (B-959)
 
 «Hoy nació Cortázar», «se publicó *Rayuela*»: **sin lugar ni horario**. No es una

@@ -43,7 +43,9 @@ import type { LibreriaForm } from '@/types/libreria';
 import type { SuscripcionLiterariaForm } from '@/types/suscripcion-literaria';
 import type { LugarForm } from '@/types/lugar';
 import { formABiblioteca } from '@/lib/biblioteca-schema';
+import { formAEmprendimiento } from '@/lib/emprendimiento-schema';
 import type { BibliotecaForm } from '@/types/biblioteca';
+import type { EmprendimientoForm } from '@/types/emprendimiento';
 
 /**
  * El sentinel, tipado como el `Timestamp` que va a quedar.
@@ -122,6 +124,19 @@ export const enviarLugar = async (f: LugarForm): Promise<string> => {
 export const enviarBiblioteca = async (f: BibliotecaForm): Promise<string> => {
   const ref = await addDoc(collection(db(), 'bibliotecas'), {
     ...formABiblioteca(f, ahoraDelServidor(), 'formulario-publico'),
+    creadoEn: serverTimestamp(),
+  });
+  return ref.id;
+};
+
+/**
+ * Manda un emprendimiento — B-2229. Igual que una librería: un solo reloj del
+ * servidor, el de `creadoEn`, porque no tiene ningún dato con fecha.
+ */
+export const enviarEmprendimiento = async (f: EmprendimientoForm): Promise<string> => {
+  const ref = await addDoc(collection(db(), 'emprendimientos'), {
+    ...formAEmprendimiento(f, 'formulario-publico'),
+    // La regla exige `creadoEn == request.time`: así nadie antedata su ficha.
     creadoEn: serverTimestamp(),
   });
   return ref.id;

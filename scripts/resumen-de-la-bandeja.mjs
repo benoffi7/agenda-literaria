@@ -42,6 +42,7 @@ export const COLECCIONES_DE_FICHAS = [
   { coleccion: 'suscripciones', nombre: 'suscripción', plural: 'suscripciones' },
   { coleccion: 'lugares', nombre: 'lugar', plural: 'lugares' },
   { coleccion: 'bibliotecas', nombre: 'biblioteca', plural: 'bibliotecas' },
+  { coleccion: 'emprendimientos', nombre: 'emprendimiento', plural: 'emprendimientos' },
 ];
 
 /** Las propuestas que esperan una decisión. */

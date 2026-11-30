@@ -143,27 +143,6 @@ barre (`propuestas/` no lo recorre `limpiarImagenesHuerfanas`).
 > → B-2231 → B-2230. **B-2230 sube si se quiere en el mapa desde el principio**:
 > repite el molde de B-2229.
 
-### B-2229 · Un quinto directorio de la Guía: emprendimientos (merch literario) · P2 — pedido del dueño (2026-11-30)
-
-«¿Dónde ponemos lo de los emprendedores?» Señaladores, tote bags, ilustración,
-encuadernación: gente que hace cosas para lectores. Hoy no tienen lugar.
-
-**Lo decidido con el dueño:**
-- **Directorio nuevo de la Guía**, con el mismo esqueleto que los otros cuatro
-  (librerías, bibliotecas, lugares, suscripciones: M-10, `lib/directorios.ts`):
-  listado, ficha propia, formulario público `/guia/emprendimientos/sumar` y
-  bandeja en el panel.
-- **Las editoriales van aparte**, no entran acá.
-- **El rubro es una taxonomía del §4** (desplegable + «Otro» que se incorpora),
-  no texto libre: «los tipos de merch que estén normalizados y vamos agregando».
-- **Puede ser solo online o tener local.** Si tiene local, lleva la misma
-  geografía que una librería (provincia → barrio o ciudad, `geo` opcional) y
-  aparece en el mapa (B-2232); si no, se ordena por rubro.
-- **Se suman solos** con el formulario y el dueño aprueba, como las librerías.
-
-**Por qué vale:** completa la Guía con lo que pidió el circuito, y es lo más barato
-de los cinco: no inventa nada.
-
 ### B-2230 · Ferias de libros (paseos permanentes) con sus puestos: un sexto directorio de la Guía · P2 — pedido del dueño (2026-11-30)
 
 «Algo parecido a las librerías pero que sea la feria de libros: son puestos en la

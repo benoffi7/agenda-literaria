@@ -3212,6 +3212,152 @@ service cloud.firestore {
     }
 
     /*
+     * ══ EMPRENDIMIENTOS — B-2229 ═════════════════════════════════════════
+     *
+     * El quinto directorio de la Guía: gente que hace cosas para lectores. Es el
+     * bloque de `/librerias` con dos diferencias, las dos de
+     * `src/types/emprendimiento.ts`:
+     *
+     *   1. `rubro`, un slug de `/opciones/rubro-emprendimiento` u `''`, con el
+     *      mismo trato que el `tipo` de una biblioteca.
+     *   2. **El local es opcional**: `direccion` puede ser `null`, y entonces
+     *      `horarios` y `geo` **tienen** que ser `null`. Un horario o un punto en
+     *      el mapa colgados de un local que no existe contradicen al dato de al
+     *      lado, y la proyección los descarta igual, pero un documento así no se
+     *      guarda.
+     *
+     * Los topes son los de `src/types/emprendimiento.ts` y los ata
+     * `tests/emprendimientos.test.ts`, que lee **este** bloque: por eso las
+     * funciones de geo, contacto y slug congelado están acá, con el nombre de
+     * esta colección, igual que cada directorio tiene las suyas.
+     */
+    function geoDeEmprendimientoValida(g) {
+      return g == null || (
+        g.keys().hasOnly(['lat', 'lng'])
+        && g.get('lat', 999.0) >= -90 && g.get('lat', 999.0) <= 90
+        && g.get('lng', 999.0) >= -180 && g.get('lng', 999.0) <= 180
+      );
+    }
+
+    function contactoDeEmprendimientoValido(c) {
+      return c == null || (
+        c.keys().hasOnly(['via', 'valor'])
+        && c.get('via', '') in ['mail', 'whatsapp', 'instagram']
+        && c.get('valor', '') is string
+        && c.get('valor', '').size() >= 3
+        && c.get('valor', '').size() <= 200
+      );
+    }
+
+    function slugDeEmprendimientoCongelado(previo) {
+      return previo.get('publicadaAlgunaVez', false) == true
+        || previo.get('estado', '') == 'publicado';
+    }
+
+    function formaDeEmprendimiento() {
+      let d = request.resource.data;
+      let obligatorios = ['nombre', 'slug', 'descripcion', 'imagenes', 'rubro',
+                          'direccion', 'horarios', 'provincia', 'barrio',
+                          'ciudad', 'geo', 'instagram', 'whatsapp', 'web', 'mail',
+                          'contactoDeQuienCargo', 'estado', 'origen', 'searchText',
+                          'creadoEn', 'revision'];
+      return d.keys().hasOnly(obligatorios.concat(['publicadaAlgunaVez']))
+        && d.keys().hasAll(obligatorios)
+        && d.nombre is string && d.nombre.size() >= 2 && d.nombre.size() <= 80
+        && d.slug is string && d.slug.size() <= 120
+        && d.slug.matches('^[a-z0-9]+(-[a-z0-9]+)*$')
+        && (d.get('descripcion', null) == null
+             || (d.descripcion is string && d.descripcion.size() <= 1000))
+        && d.imagenes is list && d.imagenes.size() <= 4
+        && d.rubro is string && d.rubro.size() <= 80
+        && (d.rubro == '' || d.rubro.matches('^[a-z0-9]+(-[a-z0-9]+)*$'))
+        // El local: con dirección, el horario es opcional; sin dirección, el
+        // horario y el punto tienen que estar vacíos.
+        && ((d.get('direccion', null) == null
+              && d.get('horarios', null) == null
+              && d.get('geo', null) == null)
+             || (d.direccion is string
+                  && d.direccion.size() >= 4 && d.direccion.size() <= 160
+                  && (d.get('horarios', null) == null
+                       || (d.horarios is string && d.horarios.size() <= 200))))
+        && d.barrio is string && d.barrio.size() <= 80
+        && (d.barrio == '' || d.barrio.matches('^[a-z0-9]+(-[a-z0-9]+)*$'))
+        && d.ciudad is string && d.ciudad.size() <= 80
+        && (d.ciudad == '' || d.ciudad.matches('^[a-z0-9]+(-[a-z0-9]+)*$'))
+        && d.provincia is string && d.provincia.size() <= 80
+        && d.provincia.matches('^[a-z0-9]+(-[a-z0-9]+)*$')
+        && esProvinciaValida(d.provincia)
+        && geoDeEmprendimientoValida(d.geo)
+        && (d.get('instagram', null) == null
+             || (d.instagram is string && d.instagram.matches('^[A-Za-z0-9._]{1,30}$')))
+        && (d.get('whatsapp', null) == null
+             || (d.whatsapp is string && d.whatsapp.matches('^[0-9]{8,15}$')))
+        && (d.get('web', null) == null
+             || (d.web is string && d.web.size() <= 500
+                  && d.web.matches('^https?://.*')))
+        && (d.get('mail', null) == null
+             || (d.mail is string && d.mail.size() >= 3 && d.mail.size() <= 200))
+        && contactoDeEmprendimientoValido(d.contactoDeQuienCargo)
+        && d.estado in ['pendiente', 'publicado', 'rechazado']
+        && d.searchText is string && d.searchText.size() <= 2000
+        && d.revision.keys().hasOnly(['porUid', 'en', 'motivo'])
+        && d.revision.keys().hasAll(['porUid', 'en', 'motivo'])
+        && (d.revision.get('motivo', null) == null
+             || (d.revision.get('motivo', '') is string
+                  && d.revision.get('motivo', '').size() <= 500));
+    }
+
+    // Lo que solo vale al crearse: lo mismo que `libreriaValida()`.
+    function emprendimientoValido() {
+      let d = request.resource.data;
+      return formaDeEmprendimiento()
+        && (d.estado == 'pendiente'
+             || (d.estado == 'publicado' && d.origen == 'panel' && esAdmin()))
+        && d.revision.get('porUid', 'x') == null
+        && d.revision.get('en', 'x') == null
+        && d.revision.get('motivo', 'x') == null
+        && d.get('publicadaAlgunaVez', false) == false
+        && ((d.origen == 'formulario-publico' && !esAdmin())
+             || (d.origen == 'panel' && esAdmin()))
+        // Desde afuera, sin fotos: no hay editor de galería en el formulario público.
+        && (d.origen == 'panel' || d.imagenes.size() == 0)
+        && d.creadoEn == request.time;
+    }
+
+    // Lo que un admin puede cambiarle a un emprendimiento ya creado: lo mismo que
+    // `libreriaActualizable()`.
+    function emprendimientoActualizable() {
+      let d = request.resource.data;
+      let previo = resource.data;
+      return formaDeEmprendimiento()
+        && d.creadoEn == previo.creadoEn
+        && d.origen == previo.origen
+        && d.get('publicadaAlgunaVez', false) == previo.get('publicadaAlgunaVez', false)
+        && (!slugDeEmprendimientoCongelado(previo) || d.slug == previo.slug)
+        && (previo.get('estado', '') != 'rechazado' || d.estado != 'publicado')
+        && (!d.diff(previo).affectedKeys().hasAny(['revision'])
+             || (d.revision.get('porUid', '') == request.auth.uid
+                  && d.revision.get('en', null) == request.time));
+    }
+
+    match /emprendimientos/{id} {
+      // Solo el admin lee: lo público sale por el build (§2.4, D-128).
+      allow get: if esAdmin();
+      allow list: if esAdmin();
+      /*
+       * El formulario público de `/guia/emprendimientos/sumar`, sin login. Los
+       * testigos: `tests/emprendimientos.integracion.test.ts` (sin local, rubro,
+       * anónimo sin fotos) y `'emprendimientos'` en `COLECCIONES_ABIERTAS` de
+       * `tests/escritura-anonima.integracion.test.ts`.
+       */
+      allow create: if emprendimientoValido();
+      allow update: if esAdmin() && emprendimientoActualizable();
+      // La retención (`borrarFichasVencidas`) recorre `COLECCIONES_DE_DIRECTORIO`
+      // y la incluye sola; el borrado manual es para el «borrame» de hoy.
+      allow delete: if esAdmin();
+    }
+
+    /*
      * ══ EFEMÉRIDES — B-959 ═══════════════════════════════════════════════
      *
      * El dato del día —«nació Cortázar»—, sin lugar ni horario. **No es una

@@ -89,6 +89,8 @@ import { esSlugDeFicha } from '@/lib/rutasPublicas';
 import type { Libreria } from '@/types/libreria';
 import { bibliotecaPublica, type BibliotecaPublica } from '@/lib/bibliotecaPublica';
 import type { Biblioteca } from '@/types/biblioteca';
+import { emprendimientoPublico, type EmprendimientoPublico } from '@/lib/emprendimientoPublico';
+import type { Emprendimiento } from '@/types/emprendimiento';
 // B-959 — las efemérides: su propia proyección whitelist, como cada directorio.
 import {
   CAMPOS_DE_LA_PROYECCION_EFEMERIDE,
@@ -214,6 +216,8 @@ export interface ContenidoDelSitio {
    */
   librerias: LibreriaPublica[];
   bibliotecas: BibliotecaPublica[];
+  /** Los emprendimientos publicados, ya proyectados — B-2229. */
+  emprendimientos: EmprendimientoPublico[];
   /**
    * **Las suscripciones literarias publicadas, ya proyectadas** — B-832.
    *
@@ -722,6 +726,41 @@ const bibliotecasPublicadas = async (): Promise<BibliotecaPublica[]> => {
 };
 
 /**
+ * B-2229 — los campos que la proyección de un emprendimiento lee, y ninguno más:
+ * `contactoDeQuienCargo` no viaja ni hasta el build.
+ */
+const CAMPOS_DE_LA_PROYECCION_EMPRENDIMIENTO = [
+  'slug',
+  'nombre',
+  'descripcion',
+  'rubro',
+  'direccion',
+  'horarios',
+  'provincia',
+  'barrio',
+  'ciudad',
+  'geo',
+  'imagenes',
+  'instagram',
+  'whatsapp',
+  'web',
+  'mail',
+  'searchText',
+] as const;
+
+const emprendimientosPublicados = async (): Promise<EmprendimientoPublico[]> => {
+  const snap = await adminDb()
+    .collection('emprendimientos')
+    .where('estado', '==', ESTADO_PUBLICO_DE_FICHA)
+    .select(...CAMPOS_DE_LA_PROYECCION_EMPRENDIMIENTO)
+    .get();
+
+  return snap.docs
+    .map((d) => emprendimientoPublico(d.data() as Emprendimiento))
+    .filter((e) => esSlugDeFicha(e.slug));
+};
+
+/**
  * **Las efemérides publicadas** — B-959.
  *
  * El `where` es el mismo de siempre —la primera de las nueve cosas que se
@@ -769,6 +808,7 @@ const leer = async (): Promise<ContenidoDelSitio> => {
       suscripciones,
       lugares,
       bibliotecas,
+      emprendimientos,
       efemerides,
     ] = await Promise.all([
       publicadas(),
@@ -778,6 +818,7 @@ const leer = async (): Promise<ContenidoDelSitio> => {
       suscripcionesPublicadas(),
       lugaresPublicados(),
       bibliotecasPublicadas(),
+      emprendimientosPublicados(),
       efemeridesPublicadas(),
     ]);
     return {
@@ -790,6 +831,7 @@ const leer = async (): Promise<ContenidoDelSitio> => {
       suscripciones,
       lugares,
       bibliotecas,
+      emprendimientos,
       efemerides,
     };
   }
@@ -825,6 +867,7 @@ const leer = async (): Promise<ContenidoDelSitio> => {
     suscripciones: [],
     lugares: [],
     bibliotecas: [],
+    emprendimientos: [],
     efemerides: [],
   };
 };
@@ -1520,6 +1563,7 @@ export const sitemapDelSitio = async (
     suscripciones,
     lugares,
     bibliotecas,
+    emprendimientos,
     efemerides,
   } = await contenidoDelSitio();
   const instante = relojDelBuild(ahora, indice.generadoEn);
@@ -1543,6 +1587,8 @@ export const sitemapDelSitio = async (
     // la sección y no tocó el sitemap, así que las fichas quedaron sin ofrecerle
     // al buscador hasta el pase de auditores.
     bibliotecas: bibliotecas.map((b) => ({ slug: b.slug })),
+    // B-2229 — las fichas del quinto directorio, por el mismo camino filtrado.
+    emprendimientos: emprendimientos.map((e) => ({ slug: e.slug })),
     // B-959 — las efemérides publicadas, por el mismo camino: salen de la lectura
     // filtrada, así que un borrador no puede llegar acá.
     efemerides: efemerides.map((e) => ({ slug: e.slug })),

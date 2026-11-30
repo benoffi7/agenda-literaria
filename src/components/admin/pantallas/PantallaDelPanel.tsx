@@ -2,6 +2,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import {
   ActividadFormulario,
   BibliotecasPanel,
+  EmprendimientosPanel,
   BoletinPanel,
   CalendarioActividades,
   EfemeridesPanel,
@@ -240,6 +241,20 @@ export function PantallaDelPanel({
             setVista({ tipo: 'biblioteca', ficha });
           }}
           onGuardado={() => setVista({ tipo: 'bibliotecas' })}
+          onCancelar={() => salirDe(() => setVista(destinoDeVolver()))}
+        />
+      )}
+
+      {/* B-2229 — ídem para los emprendimientos, el quinto directorio. */}
+      {(vista.tipo === 'emprendimientos' || vista.tipo === 'emprendimiento') && (
+        <EmprendimientosPanel
+          usuario={{ uid: usuario.uid }}
+          editando={vista.tipo === 'emprendimiento' ? (vista.ficha ?? 'nueva') : null}
+          onAbrirFormulario={(ficha) => {
+            setVolverA('emprendimientos');
+            setVista({ tipo: 'emprendimiento', ficha });
+          }}
+          onGuardado={() => setVista({ tipo: 'emprendimientos' })}
           onCancelar={() => salirDe(() => setVista(destinoDeVolver()))}
         />
       )}

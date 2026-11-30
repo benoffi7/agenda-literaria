@@ -368,6 +368,12 @@ export const FUNCIONES = [
   'bibliotecas-abrir',
   'biblioteca-guardar',
   /*
+   * B-2229 — la Guía, quinta entidad: `/guia/emprendimientos`. El mismo par que
+   * los otros cuatro, sin `detalle`.
+   */
+  'emprendimientos-abrir',
+  'emprendimiento-guardar',
+  /*
    * B-959 — las efemérides. El mismo par que las pantallas de la Guía, por el
    * mismo riesgo: que la sección exista y nadie la cargue. `efemerides-abrir`
    * lleva cuántas hay **publicadas** al abrir (acá no hay bandeja: el número que

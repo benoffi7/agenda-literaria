@@ -18669,6 +18669,32 @@ hay casilla para nada que la tabla de privacidad de `placas.ts` deja afuera.
 `tests/placas.test.ts` (`conLosCampos`, la lectura robusta de lo guardado) y
 `tests/placa-de-actividad.render.test.tsx`.
 
+### B-2229 · Un quinto directorio de la Guía: emprendimientos (merch literario) · P2 — pedido del dueño (2026-11-30) — ✅ hecho (2026-11-30)
+
+> **Hecho el 2026-11-30.** Colección `/emprendimientos`, panel, `/guia/emprendimientos`
+> con su formulario público y su `/emprendimientos.json`. Falta sumarlo al gate del build
+> (`scripts/gate-build/semilla.mjs` y `08-directorios.mjs`), que hoy no siembra ningún
+> emprendimiento: el barrido de `dist/` no tiene centinela que buscar en esa sección.
+
+«¿Dónde ponemos lo de los emprendedores?» Señaladores, tote bags, ilustración,
+encuadernación: gente que hace cosas para lectores. Hoy no tienen lugar.
+
+**Lo decidido con el dueño:**
+- **Directorio nuevo de la Guía**, con el mismo esqueleto que los otros cuatro
+  (librerías, bibliotecas, lugares, suscripciones: M-10, `lib/directorios.ts`):
+  listado, ficha propia, formulario público `/guia/emprendimientos/sumar` y
+  bandeja en el panel.
+- **Las editoriales van aparte**, no entran acá.
+- **El rubro es una taxonomía del §4** (desplegable + «Otro» que se incorpora),
+  no texto libre: «los tipos de merch que estén normalizados y vamos agregando».
+- **Puede ser solo online o tener local.** Si tiene local, lleva la misma
+  geografía que una librería (provincia → barrio o ciudad, `geo` opcional) y
+  aparece en el mapa (B-2232); si no, se ordena por rubro.
+- **Se suman solos** con el formulario y el dueño aprueba, como las librerías.
+
+**Por qué vale:** completa la Guía con lo que pidió el circuito, y es lo más barato
+de los cinco: no inventa nada.
+
 ## P3 — cuando sobre tiempo
 
 ### B-1132 · Un `rejects.toThrow()` pelado en un test de reglas sigue sin red, y es más débil que lo que B-1130 sacó — ✅ hecho (2026-09-21) · P3 — del `auditor-trampas` sobre el cierre de B-1130 (2026-09-18)

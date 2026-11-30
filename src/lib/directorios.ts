@@ -34,9 +34,11 @@
 import { slugify } from '@/lib/slugify';
 import {
   RUTA_BIBLIOTECAS,
+  RUTA_EMPRENDIMIENTOS,
   RUTA_LIBRERIAS,
   RUTA_LUGARES,
   RUTA_SUMAR_BIBLIOTECA,
+  RUTA_SUMAR_EMPRENDIMIENTO,
   RUTA_SUMAR_LIBRERIA,
   RUTA_SUMAR_LUGAR,
   RUTA_SUMAR_SUSCRIPCION,
@@ -288,7 +290,12 @@ export const slugBloqueado = (ficha: {
 // ─────────────────────────────────────────────────────────────────
 
 /** El identificador de un directorio. Es también el segmento de su URL bajo `/guia/`. */
-export type IdDirectorio = 'librerias' | 'suscripciones' | 'lugares' | 'bibliotecas';
+export type IdDirectorio =
+  | 'librerias'
+  | 'suscripciones'
+  | 'lugares'
+  | 'bibliotecas'
+  | 'emprendimientos';
 
 export interface Directorio {
   id: IdDirectorio;
@@ -431,6 +438,20 @@ export const DIRECTORIOS: readonly Directorio[] = [
      */
     disponible: true,
   },
+  {
+    id: 'emprendimientos',
+    titulo: 'Emprendimientos',
+    singular: 'emprendimiento',
+    que: 'Señaladores, ilustración, encuadernación y más cosas hechas para lectores.',
+    ruta: RUTA_EMPRENDIMIENTOS,
+    rutaSumar: RUTA_SUMAR_EMPRENDIMIENTO,
+    /*
+     * **La quinta** — B-2229, pedido del dueño del 2026-11-30. El molde de
+     * librerías con el rubro como taxonomía y el local opcional (ver
+     * `types/emprendimiento.ts`). Las editoriales no van acá.
+     */
+    disponible: true,
+  },
 ];
 
 /**
@@ -463,6 +484,11 @@ export const GRUPOS_DE_ESPACIOS: readonly GrupoDeEspacios[] = [
     directorios: ['bibliotecas'],
   },
   { titulo: 'Espacios para hacer tu evento literario', directorios: ['lugares'] },
+  /*
+   * B-2229 — grupo propio y no «comprar libros»: un emprendimiento no vende
+   * libros, y meterlo ahí le cambiaba el sentido al título del dueño.
+   */
+  { titulo: 'Cosas hechas para lectores', directorios: ['emprendimientos'] },
 ];
 
 /** El directorio con ese id, o `undefined`. Lo usan el panel y los tests. */

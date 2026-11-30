@@ -132,6 +132,15 @@
         ]
       },
       {
+        "source": "/emprendimientos.json",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
         "source": "/bibliotecas.json",
         "headers": [
           {

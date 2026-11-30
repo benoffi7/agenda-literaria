@@ -1241,6 +1241,44 @@ export const CAPITULOS: CapituloAyuda[] = [
     ],
   },
   {
+    id: 'emprendimientos',
+    titulo: 'Los emprendimientos',
+    paraQue:
+      'Cargar y revisar el directorio de emprendimientos: gente que hace cosas para lectores, ' +
+      'como señaladores, ilustración, encuadernación o tote bags.',
+    puntos: [
+      {
+        texto:
+          'Es la quinta sección de Espacios y funciona igual que las otras: se carga desde el ' +
+          'botón «Emprendimientos» del listado, guardar no publica, y la ficha espera decisión ' +
+          'hasta que toques «Publicar».',
+      },
+      {
+        texto:
+          'El rubro sale de una lista que se administra en «Opciones», como el tipo de una ' +
+          'biblioteca. Si no está, se elige «Otro» y queda agregado para la próxima.',
+      },
+      {
+        texto:
+          'El local es opcional: muchos venden solo por Instagram. Si no tiene local, la ficha ' +
+          'no pide dirección ni horario y no aparece como punto en el mapa, pero sí en su barrio ' +
+          'o su ciudad.',
+      },
+      {
+        texto:
+          'Las editoriales no van acá.',
+      },
+      {
+        texto:
+          'Un emprendimiento también puede llegar solo, desde el formulario público de «Sumar un ' +
+          'emprendimiento» que está en Espacios. Entra a la bandeja esperando decisión, sin ' +
+          'ninguna foto, y se borra solo a los 30 días si nadie lo publica, igual que en las ' +
+          'otras secciones.',
+        cuidado: true,
+      },
+    ],
+  },
+  {
     id: 'efemerides',
     titulo: 'Las efemérides',
     paraQue:
@@ -2796,6 +2834,8 @@ export const CAPITULO_POR_CONTEXTO = {
   lugares: 'lugares',
   // B-960 — la cuarta pantalla de la Guía. Mismo motivo que las otras tres.
   bibliotecas: 'bibliotecas',
+  // B-2229 — la quinta pantalla de la Guía.
+  emprendimientos: 'emprendimientos',
   // B-959 — las efemérides. Tampoco son una actividad: abrir la ayuda en el
   // flujo de carga sería mandar a leer lo que no se está mirando.
   efemerides: 'efemerides',

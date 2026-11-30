@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { TRIGGERS } from '../fixtures/clases-de-bug';
 
 describe('el descubrimiento de triggers sigue viendo lo que hay', () => {
-  it('encuentra los dieciocho triggers del proyecto', () => {
+  it('encuentra los diecinueve triggers del proyecto', () => {
     // Si esto se rompe, todos los chequeos de abajo dejaron de mirar algo y
     // pasarían en verde sin verificar nada.
     expect(TRIGGERS.map((t) => t.nombre).sort()).toEqual([
@@ -123,6 +123,8 @@ describe('el descubrimiento de triggers sigue viendo lo que hay', () => {
        * es llamador de `marcarPublicada` en el chequeo de la trampa 3.
        */
       'rebuildPorEfemerides',
+      // B-2229 — el quinto directorio, con el mismo trigger que los otros cuatro.
+      'rebuildPorEmprendimientos',
       /*
        * B-901 — el rebuild cuando cambia una ficha de directorio (`/librerias`).
        * Es la trampa 8 con otra cara: sin él se publica una librería desde el

@@ -283,3 +283,38 @@ export const rebuildPorBibliotecas = onDocumentWritten(
     }
   },
 );
+
+/**
+ * B-2229 — los emprendimientos, el quinto directorio. La misma marca y la misma
+ * guarda que los otros cuatro; el motivo del rebuild lleva solo el id.
+ */
+export const rebuildPorEmprendimientos = onDocumentWritten(
+  {
+    ...OPCIONES_BASE,
+    document: 'emprendimientos/{id}',
+  },
+  async (event) => {
+    const antes = event.data?.before?.data() ?? null;
+    const despues = event.data?.after?.data() ?? null;
+    const { id } = event.params;
+
+    if (faltaMarcarPublicada(despues, antes)) {
+      try {
+        await marcarPublicada(getFirestore(), id, 'emprendimientos');
+        logger.info('ficha marcada como publicada alguna vez', { id, coleccion: 'emprendimientos' });
+      } catch (e) {
+        logger.warn('no se pudo marcar la ficha como publicada', {
+          id,
+          coleccion: 'emprendimientos',
+          error: e?.message,
+        });
+      }
+    }
+
+    if (cambioAmeritaRebuild(antes, despues, 'emprendimientos')) {
+      await marcarRebuild(getFirestore(), `emprendimiento ${id}`);
+    } else {
+      logger.debug('cambio de emprendimiento sin efecto en el sitio: no se rebuildea', { id });
+    }
+  },
+);

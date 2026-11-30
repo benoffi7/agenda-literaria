@@ -43,6 +43,15 @@ import {
   type IndiceDeBibliotecas,
 } from '@/lib/bibliotecaPublica';
 import {
+  EJES_DE_EMPRENDIMIENTO,
+  construirIndiceDeEmprendimientos,
+  fichaDeEmprendimiento,
+  type EmprendimientoPublico,
+  type EjeDeEmprendimiento,
+  type FichaDeEmprendimiento,
+  type IndiceDeEmprendimientos,
+} from '@/lib/emprendimientoPublico';
+import {
   EJES_DE_SUSCRIPCION,
   construirIndiceDeSuscripciones,
   fichaDeSuscripcion,
@@ -74,6 +83,12 @@ interface Entidades {
     ficha: FichaDeBiblioteca;
     indice: IndiceDeBibliotecas;
     eje: EjeDeBiblioteca;
+  };
+  emprendimientos: {
+    publica: EmprendimientoPublico;
+    ficha: FichaDeEmprendimiento;
+    indice: IndiceDeEmprendimientos;
+    eje: EjeDeEmprendimiento;
   };
   suscripciones: {
     publica: SuscripcionPublica;
@@ -160,6 +175,23 @@ const DIRECTORIOS_DEL_BUILD: { [D in IdDirectorio]: DirectorioDelBuild<Entidades
         rutaDeLaCiudad: ciudadesConHub.has(b.ciudad) ? rutaDeCiudad(b.ciudad) : null,
         etiquetaDeProvincia: etiquetas.provincia?.[b.provincia],
         etiquetaDeTipo: etiquetas['tipo-biblioteca']?.[b.tipo],
+      }),
+  },
+  emprendimientos: {
+    ejes: EJES_DE_EMPRENDIMIENTO,
+    publicas: (c) => c.emprendimientos,
+    delIndice: (i) => i.emprendimientos,
+    filtrosDelIndice: (i, eje) => i.filtros[eje],
+    construirIndice: ({ publicas, ...resto }) =>
+      construirIndiceDeEmprendimientos({ emprendimientos: publicas, ...resto }),
+    ficha: (e, { etiquetas, barriosConHub, ciudadesConHub }) =>
+      fichaDeEmprendimiento(e, {
+        etiquetaDeBarrio: etiquetas.barrio?.[e.barrio],
+        rutaDelBarrio: barriosConHub.has(e.barrio) ? rutaDeBarrio(e.barrio) : null,
+        etiquetaDeCiudad: etiquetas.ciudad?.[e.ciudad],
+        rutaDeLaCiudad: ciudadesConHub.has(e.ciudad) ? rutaDeCiudad(e.ciudad) : null,
+        etiquetaDeProvincia: etiquetas.provincia?.[e.provincia],
+        etiquetaDeRubro: etiquetas['rubro-emprendimiento']?.[e.rubro],
       }),
   },
   suscripciones: {
@@ -331,16 +363,18 @@ export const caminosDeFichas = <F extends { slug: string }>(
  * cuentan sus fichas.
  */
 export const fichasPorDirectorio = async (): Promise<Record<IdDirectorio, number>> => {
-  const [librerias, suscripciones, lugares, bibliotecas] = await Promise.all([
+  const [librerias, suscripciones, lugares, bibliotecas, emprendimientos] = await Promise.all([
     vistaDeDirectorio('librerias'),
     vistaDeDirectorio('suscripciones'),
     vistaDeDirectorio('lugares'),
     vistaDeDirectorio('bibliotecas'),
+    vistaDeDirectorio('emprendimientos'),
   ]);
   return {
     librerias: librerias.fichas.length,
     suscripciones: suscripciones.fichas.length,
     lugares: lugares.fichas.length,
     bibliotecas: bibliotecas.fichas.length,
+    emprendimientos: emprendimientos.fichas.length,
   };
 };

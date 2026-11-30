@@ -974,6 +974,11 @@ export const CAMPOS_TAXONOMIA = [
    */
   'tipo-biblioteca',
   /*
+   * B-2229 — el rubro de un emprendimiento («los tipos de merch»). Mismo trato
+   * que `tipo-biblioteca`: no viaja al `events.json` ni al evento de Calendar.
+   */
+  'rubro-emprendimiento',
+  /*
    * Roadmap 1.5 (D-723 punto 8) — el organizador, que era texto libre y no podía
    * tener página. De valor único. **No viaja al índice ni al evento** con su lista
    * (ver `TAXONOMIAS_FUERA_DEL_INDICE` y `functions/etiquetas.js`): un organizador

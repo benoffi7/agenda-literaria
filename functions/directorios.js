@@ -193,6 +193,29 @@ export const CAMPOS_PUBLICOS_POR_DIRECTORIO = {
     'web',
     'mail',
   ],
+  /*
+   * B-2229 — los emprendimientos. Los mismos que lee su proyección
+   * (`CAMPOS_DE_LA_PROYECCION_EMPRENDIMIENTO`): `rubro` porque es un chip del
+   * listado, y `direccion` porque sacarla (cerrar el local) apaga horario y punto.
+   */
+  emprendimientos: [
+    'estado',
+    'slug',
+    'nombre',
+    'descripcion',
+    'rubro',
+    'direccion',
+    'horarios',
+    'provincia',
+    'barrio',
+    'ciudad',
+    'geo',
+    'imagenes',
+    'instagram',
+    'whatsapp',
+    'web',
+    'mail',
+  ],
 };
 
 /**

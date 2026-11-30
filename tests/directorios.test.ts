@@ -367,7 +367,7 @@ describe('la Guía y sus tres filas — B-835', () => {
     ...over,
   });
 
-  it('son los cuatro, en el orden en que se construyen', () => {
+  it('son los cinco, en el orden en que se construyen', () => {
     // Control positivo: con un arreglo vacío, los cruces de abajo pasarían sin
     // haber mirado una sola fila.
     //
@@ -381,6 +381,8 @@ describe('la Guía y sus tres filas — B-835', () => {
       'suscripciones',
       'lugares',
       'bibliotecas',
+      // B-2229 — el quinto: el pedido del dueño del 2026-11-30.
+      'emprendimientos',
     ]);
     expect(directorioPorId('librerias')?.titulo).toBe('Librerías');
     expect(directorioPorId('no-existe')).toBeUndefined();
@@ -531,11 +533,13 @@ describe('`/guia` se llama «Espacios» y agrupa por para qué vas — D-1274', 
     expect([...agrupados].sort()).toEqual(DIRECTORIOS.map((d) => d.id).sort());
   });
 
-  it('son los tres grupos del dueño, en su orden', () => {
+  it('son los grupos del dueño, en su orden', () => {
     expect(GRUPOS_DE_ESPACIOS.map((g) => g.titulo)).toEqual([
       'Espacios para comprar libros',
       'Espacios para leer, consultar o retirar libros',
       'Espacios para hacer tu evento literario',
+      // B-2229 — los emprendimientos no venden libros: grupo propio.
+      'Cosas hechas para lectores',
     ]);
   });
 

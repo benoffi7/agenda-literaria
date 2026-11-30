@@ -65,6 +65,19 @@ export interface Novedad {
  */
 export const NOVEDADES: Novedad[] = [
   {
+    id: 'guia-de-emprendimientos',
+    fecha: '2026-11-30',
+    version: '1.11.0',
+    titulo: 'Espacios suma una sección nueva: emprendimientos',
+    detalle:
+      'Gente que hace cosas para lectores: señaladores, ilustración, encuadernación, tote ' +
+      'bags. Cada ficha tiene su rubro, que sale de una lista que vas agrandando con «Otro». ' +
+      'El local es opcional: si vende solo por Instagram, no pide dirección ni horario. Las ' +
+      'editoriales no van acá. También se pueden sumar solos desde el sitio, y esperan tu ' +
+      'decisión.',
+    donde: 'El botón «Emprendimientos» del listado. En el sitio, la pestaña «Espacios».',
+  },
+  {
     id: 'placa-configurable',
     fecha: '2026-10-21',
     version: '1.11.0',

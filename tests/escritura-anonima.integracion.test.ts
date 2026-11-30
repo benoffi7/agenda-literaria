@@ -168,6 +168,12 @@ const COLECCIONES_ABIERTAS: readonly string[] = [
    * sigue en pie — si se derivara, no sería un testigo de nada.
    */
   'bibliotecas',
+  /*
+   * **`/emprendimientos` — B-2229**, el quinto formulario de `/guia/<x>/sumar`,
+   * con las mismas cinco cláusulas. Entró por acá a propósito, en el mismo
+   * cambio que abrió la regla.
+   */
+  'emprendimientos',
 ];
 
 const UID_ADMIN = uidDe('uid_anon_admin');

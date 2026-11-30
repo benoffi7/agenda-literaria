@@ -921,5 +921,71 @@
       "aprobada": true
     }
   ],
+  "rubro-emprendimiento": [
+    {
+      "slug": "senaladores",
+      "label": "Señaladores",
+      "orden": 1,
+      "fijo": true,
+      "usos": 0,
+      "aprobada": true
+    },
+    {
+      "slug": "ilustracion",
+      "label": "Ilustración",
+      "orden": 2,
+      "fijo": true,
+      "usos": 0,
+      "aprobada": true
+    },
+    {
+      "slug": "encuadernacion",
+      "label": "Encuadernación",
+      "orden": 3,
+      "fijo": true,
+      "usos": 0,
+      "aprobada": true
+    },
+    {
+      "slug": "tote-bags",
+      "label": "Tote bags",
+      "orden": 4,
+      "fijo": true,
+      "usos": 0,
+      "aprobada": true
+    },
+    {
+      "slug": "papeleria",
+      "label": "Papelería",
+      "orden": 5,
+      "fijo": true,
+      "usos": 0,
+      "aprobada": true
+    },
+    {
+      "slug": "stickers",
+      "label": "Stickers",
+      "orden": 6,
+      "fijo": true,
+      "usos": 0,
+      "aprobada": true
+    },
+    {
+      "slug": "fanzines",
+      "label": "Fanzines",
+      "orden": 7,
+      "fijo": true,
+      "usos": 0,
+      "aprobada": true
+    },
+    {
+      "slug": "accesorios-de-lectura",
+      "label": "Accesorios de lectura",
+      "orden": 8,
+      "fijo": true,
+      "usos": 0,
+      "aprobada": true
+    }
+  ],
   "organizador": []
 }

@@ -64,6 +64,8 @@ export const VISTAS_CON_FORMULARIO = [
    * es barato; lo que no vuelve es la fecha en que se había cargado.
    */
   'biblioteca',
+  // B-2229 — el de un emprendimiento: la galería, igual que en una librería.
+  'emprendimiento',
   /*
    * `'efemeride'` entra con B-959. Es un formulario chico, pero la descripción
    * es texto tipeado a mano y abandonarlo sin aviso es exactamente B-35.

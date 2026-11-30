@@ -20,6 +20,7 @@ import type { RutaDeLibreria } from './centinelas-libreria';
 import type { RutaDeSuscripcion } from './centinelas-suscripcion';
 import type { RutaDeLugar } from './centinelas-lugar';
 import type { RutaDeBiblioteca } from './centinelas-biblioteca';
+import type { RutaDeEmprendimiento } from './centinelas-emprendimiento';
 
 export type Excepcion<R extends string> = {
   nombre: string;
@@ -566,4 +567,93 @@ export const PERMITIDO_EN_EL_MARCADO_DE_BIBLIOTECAS: readonly Excepcion<RutaDeBi
    *   amplifica: Google lo mostraría como un precio comparable, que es
    *   exactamente lo que la frase con fecha existe para impedir.
    */
+];
+
+// ───────────────────────────────────────────────────────────────────────────
+// Emprendimientos — B-2229, barrido en `tests/emprendimiento-publico.test.ts`.
+// ───────────────────────────────────────────────────────────────────────────
+
+export const PERMITIDO_EN_LA_PROYECCION_DE_EMPRENDIMIENTOS: readonly Excepcion<RutaDeEmprendimiento>[] = [
+  {
+    nombre: 'identidad',
+    centinelas: ['nombre', 'slug', 'descripcion'],
+    porque:
+      'son la ficha: el nombre que se busca, la dirección web permanente (trampa 10) y qué hace ' +
+      'el emprendimiento. Sin esto no hay página.',
+  },
+  {
+    nombre: 'qué hace',
+    centinelas: ['rubro'],
+    porque:
+      'el slug de `/opciones/rubro-emprendimiento`: es un chip del listado y es lo que la gente ' +
+      'busca («señaladores»). Es vocabulario del sitio, no un dato de nadie.',
+  },
+  {
+    nombre: 'el local',
+    centinelas: ['direccion', 'horarios'],
+    porque:
+      'salen **solo si tiene local**, que es una puerta a la calle y no la casa de nadie: quien ' +
+      'marca «tengo local» está pidiendo que lo encuentren. Sin local los dos son `null` y la ' +
+      'proyección no publica ni el horario ni el punto aunque el documento los traiga colgados. ' +
+      'El horario no entra al JSON-LD por el mismo motivo que en una librería (B-982).',
+  },
+  {
+    nombre: 'de dónde es',
+    centinelas: ['provincia', 'barrio', 'ciudad'],
+    porque:
+      'las tres etiquetas de la geografía (D-710), el mismo vocabulario que las actividades: es ' +
+      'lo que lo deja aparecer en el hub de su barrio o su ciudad. Son zonas, no una dirección.',
+  },
+  {
+    nombre: 'los cuatro contactos públicos',
+    centinelas: ['instagram', 'whatsapp', 'web', 'mail'],
+    porque:
+      'salen a propósito y **ése es el punto de la ficha**: existe para que la gente le compre. ' +
+      'Como un emprendimiento suele ser una persona, el formulario público dice arriba del ' +
+      'WhatsApp «este número se publica en el sitio» (§5.1).',
+  },
+  {
+    nombre: 'la galería',
+    centinelas: ['imagenes.url', 'imagenes.epigrafe'],
+    porque:
+      'la ficha muestra **todas** las imágenes (criterio de B-296) y el epígrafe es el texto que ' +
+      'alguien escribió para que se lea debajo. La URL sale **saneada**, no cruda.',
+  },
+];
+
+/** La ficha es la proyección entera, por lo mismo que en librerías. */
+export const PERMITIDO_EN_LA_FICHA_DE_EMPRENDIMIENTOS: readonly Excepcion<RutaDeEmprendimiento>[] =
+  PERMITIDO_EN_LA_PROYECCION_DE_EMPRENDIMIENTOS;
+
+/**
+ * Lo que sale al **marcado estructurado** (`Store` u `Organization` + migas +
+ * `CollectionPage`). La lista más corta: lo lee una máquina.
+ */
+export const PERMITIDO_EN_EL_MARCADO_DE_EMPRENDIMIENTOS: readonly Excepcion<RutaDeEmprendimiento>[] = [
+  {
+    nombre: 'identidad',
+    centinelas: ['nombre', 'slug', 'descripcion'],
+    porque:
+      '`name`, `description` y el `url` canónico. **El rubro no entra**: no tiene propiedad de ' +
+      '`schema.org` donde caer sin inventarla.',
+  },
+  {
+    nombre: 'la dirección postal',
+    centinelas: ['direccion', 'ciudad', 'provincia'],
+    porque:
+      '`PostalAddress`: `streetAddress` solo con local, `addressLocality` y `addressRegion`. El ' +
+      '**barrio no entra**, por lo mismo que en una librería.',
+  },
+  {
+    nombre: 'los perfiles',
+    centinelas: ['instagram', 'web'],
+    porque:
+      '`sameAs` es «las otras direcciones de esta misma entidad». El **WhatsApp y el mail no ' +
+      'entran**: son canales de contacto, no perfiles.',
+  },
+  {
+    nombre: 'la imagen',
+    centinelas: ['imagenes.url'],
+    porque: '`image` es una lista de URLs. El **epígrafe no entra**.',
+  },
 ];

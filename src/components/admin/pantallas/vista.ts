@@ -3,6 +3,7 @@ import type { LibreriaConId } from '@/types/libreria';
 import type { SuscripcionLiterariaConId } from '@/types/suscripcion-literaria';
 import type { LugarConId } from '@/types/lugar';
 import type { BibliotecaConId } from '@/types/biblioteca';
+import type { EmprendimientoConId } from '@/types/emprendimiento';
 import type { EfemerideConId } from '@/types/efemeride';
 
 /**
@@ -92,6 +93,9 @@ export type Vista =
    */
   | { tipo: 'bibliotecas' }
   | { tipo: 'biblioteca'; ficha?: BibliotecaConId }
+  // B-2229 — la Guía, quinta entidad, con las mismas dos vistas.
+  | { tipo: 'emprendimientos' }
+  | { tipo: 'emprendimiento'; ficha?: EmprendimientoConId }
   /*
    * B-959 — las efemérides. Dos vistas por el mismo motivo que las de la Guía
    * (el aviso de salida, B-35), montando el mismo componente para que la
@@ -119,6 +123,7 @@ export type DestinoDeVolver =
   | 'suscripciones'
   | 'lugares'
   | 'bibliotecas'
+  | 'emprendimientos'
   | 'efemerides'
   // Roadmap 2.8 — después de cancelar un encuentro desde los recordatorios, se
   // vuelve al lunes de difusión: hay más recordatorios para mirar.
@@ -170,6 +175,10 @@ export const tituloDeLaVista = (vista: Vista): string => {
       return 'Bibliotecas';
     case 'biblioteca':
       return vista.ficha ? vista.ficha.nombre : 'Biblioteca nueva';
+    case 'emprendimientos':
+      return 'Emprendimientos';
+    case 'emprendimiento':
+      return vista.ficha ? vista.ficha.nombre : 'Emprendimiento nuevo';
     case 'efemerides':
       return 'Efemérides';
     case 'efemeride':

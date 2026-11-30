@@ -73,6 +73,9 @@ export const PANTALLAS_DEL_PANEL = [
    */
   'bibliotecas',
   'biblioteca',
+  // B-2229 — la quinta entidad de la Guía, con las mismas dos vistas.
+  'emprendimientos',
+  'emprendimiento',
   /*
    * B-1230 — el borrador del correo semanal. Es la única pantalla del panel que
    * **no lee Firestore** (se arma con el `/events.json` publicado, D-801), así

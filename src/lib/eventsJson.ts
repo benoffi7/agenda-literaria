@@ -329,6 +329,8 @@ export const TAXONOMIAS_FUERA_DEL_INDICE: readonly CampoTaxonomia[] = [
    * los arma `/bibliotecas.json`, que baja solo quien abre `/guia/bibliotecas`.
    */
   'tipo-biblioteca',
+  // B-2229 — el rubro de un emprendimiento: sus chips los arma `/emprendimientos.json`.
+  'rubro-emprendimiento',
 ];
 
 export const LARGO_RESUMEN = 160;

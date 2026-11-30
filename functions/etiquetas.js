@@ -96,6 +96,8 @@ export const TAXONOMIAS_FUERA_DEL_EVENTO = [
    * Calendar donde pudiera aparecer.
    */
   'tipo-biblioteca',
+  // B-2229 — el rubro de un emprendimiento: otra colección, sin encuentros.
+  'rubro-emprendimiento',
 ];
 
 /**

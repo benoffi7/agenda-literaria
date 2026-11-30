@@ -81,6 +81,7 @@ import {
   rutaDeLibreria,
   rutaDeLugar,
   rutaDeBiblioteca,
+  rutaDeEmprendimiento,
   rutaDeEfemeride,
   rutaDeMes,
   rutaDeSuscripcion,
@@ -381,6 +382,8 @@ export interface EntradaDelSitio {
    * rutas dinámicas del chequeo de cobertura.
    */
   bibliotecas?: readonly { slug: string }[];
+  /** B-2229 — las fichas de emprendimientos publicados. */
+  emprendimientos?: readonly { slug: string }[];
   /** B-959 — las efemérides publicadas. Con ninguna, `/efemerides/` no se ofrece. */
   efemerides?: readonly { slug: string }[];
   /**
@@ -432,6 +435,7 @@ export const rutasDelSitemap = ({
   suscripciones = [],
   lugares = [],
   bibliotecas = [],
+  emprendimientos = [],
   efemerides = [],
   organizadores = [],
   ahora,
@@ -501,6 +505,7 @@ export const rutasDelSitemap = ({
     // Ídem para el cuarto — B-960. El listado `/guia/bibliotecas/` entra arriba
     // por `directoriosDisponibles`; acá van las fichas.
     ...bibliotecas.filter((b) => b.slug).map((b) => rutaDeBiblioteca(b.slug)),
+    ...emprendimientos.filter((e) => e.slug).map((e) => rutaDeEmprendimiento(e.slug)),
     /*
      * B-959 — las efemérides: el listado **solo si hay alguna** (una página que
      * dice «todavía no hay ninguna» no es algo que ofrecerle a un buscador) y

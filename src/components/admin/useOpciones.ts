@@ -263,6 +263,8 @@ export function useTodasLasOpciones(): {
   // B-960 — la de las bibliotecas, por el mismo motivo que las de arriba: esta
   // pantalla la **administra**.
   const tipoBiblioteca = useOpciones('tipo-biblioteca');
+  // B-2229 — el rubro de los emprendimientos: esta pantalla lo administra.
+  const rubroEmprendimiento = useOpciones('rubro-emprendimiento');
   // Roadmap 1.5 — el organizador: esta pantalla lo administra (renombrar una
   // opción cambia el nombre en todas sus páginas).
   const organizador = useOpciones('organizador');
@@ -288,6 +290,7 @@ export function useTodasLasOpciones(): {
         'incluye-lugar': incluyeLugar.valores,
         'condicion-de-uso': condicionDeUso.valores,
         'tipo-biblioteca': tipoBiblioteca.valores,
+        'rubro-emprendimiento': rubroEmprendimiento.valores,
         organizador: organizador.valores,
       },
       cargando:

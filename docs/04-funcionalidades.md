@@ -1712,6 +1712,24 @@ así a propósito— y sus 25 casos pasaron sin tocarlos. Lo que sí hubo que es
 a mano es el trigger de rebuild: `onDocumentWritten` no matchea un comodín en el
 segmento de colección.
 
+### Emprendimientos — el quinto directorio de la Guía (B-2229)
+
+Gente que hace cosas para lectores: señaladores, ilustración, encuadernación, tote
+bags. Pantalla propia en el panel («Emprendimientos» desde el listado), la bandeja
+genérica de `DirectorioPanel`, formulario propio y formulario público en
+`/guia/emprendimientos/sumar`. En `/guia` va en su propio grupo, «Cosas hechas
+para lectores»: no venden libros, así que no entran en «Espacios para comprar
+libros».
+
+- **El rubro** es una taxonomía (`/opciones/rubro-emprendimiento`) con «Otro»
+  en el panel; en el formulario público el «Otro» no da de alta la opción, como en
+  los demás directorios. Es un filtro del listado («Qué hace»).
+- **El local es opcional.** Una casilla «Tiene local a la calle» muestra
+  dirección, horario y coordenadas; sin ella la ficha dice «Vende online» y el
+  JSON-LD es una `Organization` sin `streetAddress` en vez de un `Store`.
+- `/emprendimientos.json` es su índice propio, como los otros cuatro; el trigger
+  `rebuildPorEmprendimientos` rehace el sitio y escribe la marca de B-905.
+
 ### Efemérides — el dato del día (B-959)
 
 «Hoy nació Cortázar»: sin lugar ni horario, y **no va al calendario público**.

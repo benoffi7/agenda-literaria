@@ -225,6 +225,7 @@ const PAGINAS_QUE_ESCRIBEN = [
   'src/pages/guia/suscripciones/sumar.astro',
   'src/pages/guia/lugares/sumar.astro',
   'src/pages/guia/bibliotecas/sumar.astro',
+  'src/pages/guia/emprendimientos/sumar.astro',
 ];
 
 /**
@@ -287,7 +288,7 @@ describe('la plomería del panel no llega al sitio público — B-841', () => {
     ).toEqual([]);
   });
 
-  it('y de forma diferida, solo las que escriben — que hoy son cinco', () => {
+  it('y de forma diferida, solo las que escriben — que hoy son seis', () => {
     const alcanzan = paginas()
       .filter((p) => p !== ES_EL_PANEL)
       .filter((p) => caminoHasta(p, FIREBASE_DEL_CLIENTE) !== null);

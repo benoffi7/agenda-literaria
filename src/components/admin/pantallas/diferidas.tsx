@@ -12,6 +12,7 @@ import type { LibreriasPanel as TipoLibrerias } from '@/components/admin/Libreri
 import type { SuscripcionesPanel as TipoSuscripciones } from '@/components/admin/SuscripcionesPanel';
 import type { LugaresPanel as TipoLugares } from '@/components/admin/LugaresPanel';
 import type { BibliotecasPanel as TipoBibliotecas } from '@/components/admin/BibliotecasPanel';
+import type { EmprendimientosPanel as TipoEmprendimientos } from '@/components/admin/EmprendimientosPanel';
 import type { EfemeridesPanel as TipoEfemerides } from '@/components/admin/EfemeridesPanel';
 
 /*
@@ -149,6 +150,13 @@ export const LugaresPanel = diferido<Parameters<typeof TipoLugares>[0]>(() =>
 // además `firebase/storage`.
 export const BibliotecasPanel = diferido<Parameters<typeof TipoBibliotecas>[0]>(() =>
   import('@/components/admin/BibliotecasPanel').then((m) => ({ default: m.BibliotecasPanel })),
+);
+
+// Diferida por lo mismo que las otras: lee y escribe `/emprendimientos` (B-2229).
+export const EmprendimientosPanel = diferido<Parameters<typeof TipoEmprendimientos>[0]>(() =>
+  import('@/components/admin/EmprendimientosPanel').then((m) => ({
+    default: m.EmprendimientosPanel,
+  })),
 );
 
 // Diferida por lo mismo que las otras vistas: lee y escribe `/efemerides`, así
