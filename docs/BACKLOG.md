@@ -136,6 +136,130 @@ barre (`propuestas/` no lo recorre `limpiarImagenesHuerfanas`).
 
 ## P2 — mejoras reales
 
+> **Cinco pedidos del dueño del 2026-11-30, B-2229 a B-2233.** Salieron de la misma
+> charla y se cruzan: el mapa (B-2232) muestra lo que cargan los otros, y la
+> bandeja de datos faltantes (B-2233) es lo que hace que no salga vacío. **Orden
+> sugerido:** B-2229 (repite el molde de la Guía, es lo más barato) → B-2233 → B-2232
+> → B-2231 → B-2230.
+
+### B-2229 · Un quinto directorio de la Guía: emprendimientos (merch literario) · P2 — pedido del dueño (2026-11-30)
+
+«¿Dónde ponemos lo de los emprendedores?» Señaladores, tote bags, ilustración,
+encuadernación: gente que hace cosas para lectores. Hoy no tienen lugar.
+
+**Lo decidido con el dueño:**
+- **Directorio nuevo de la Guía**, con el mismo esqueleto que los otros cuatro
+  (librerías, bibliotecas, lugares, suscripciones: M-10, `lib/directorios.ts`):
+  listado, ficha propia, formulario público `/guia/emprendimientos/sumar` y
+  bandeja en el panel.
+- **Las editoriales van aparte**, no entran acá.
+- **El rubro es una taxonomía del §4** (desplegable + «Otro» que se incorpora),
+  no texto libre: «los tipos de merch que estén normalizados y vamos agregando».
+- **Puede ser solo online o tener local.** Si tiene local, lleva la misma
+  geografía que una librería (provincia → barrio o ciudad, `geo` opcional) y
+  aparece en el mapa (B-2232); si no, se ordena por rubro.
+- **Se suman solos** con el formulario y el dueño aprueba, como las librerías.
+
+**Por qué vale:** completa la Guía con lo que pidió el circuito, y es lo más barato
+de los cinco: no inventa nada.
+
+### B-2230 · Ferias de libros con sus puestos · P2 — pedido del dueño (2026-11-30)
+
+«Algo parecido a las librerías pero que sea la feria de libros: son puestos en la
+feria.» El caso es **una feria puntual** —la de Plaza Italia—, no una recurrente.
+
+**Lo decidido con el dueño:**
+- **La feria** tiene como mínimo **nombre y ubicación**; el dueño averigua qué
+  más hace falta (fechas, horarios, organizador).
+- **Cada puesto:** nombre, Instagram y horario, por ahora.
+- **Un puesto que ya es una librería o un emprendimiento de la Guía se enlaza a su
+  ficha** en vez de repetir los datos.
+
+**Por armar:** si la feria es una actividad (como hoy la
+`feria-del-libro-malvinas-argentinas`, con sus encuentros como sesiones) que suma
+una lista de puestos, o una entidad propia de la Guía. **La primera opción hereda
+el Calendar, el SEO de `Event` y los hubs gratis**, y es la que se recomienda salvo
+que lo que el dueño averigüe la contradiga. Los puestos van **embebidos** en la
+feria, como las sesiones en una actividad (§2.2): son de esa feria y se editan con
+ella.
+
+### B-2231 · Una sección de publicidad en el panel: banners con vigencia y lugar · P2 — pedido del dueño (2026-11-30)
+
+«¿Podemos decirle a las librerías que si nos dan un código de descuento las ponemos
+en un banner?» Sí. **El descuento lo maneja el equipo por afuera**; el banner es
+solo **una imagen con un link**.
+
+**Lo decidido con el dueño:**
+- **Se cargan desde el panel, no commiteando archivos** como el de Biblioguía
+  (B-961/B-962): una sección «Publicidad» con las dos piezas (2400×600 y
+  1200×900, las de `MEDIDA_ANCHA`/`MEDIDA_COMPACTA`), el link, el texto
+  alternativo, **en qué lugares sale** y **desde/hasta cuándo**.
+- **Sin rótulo visible «Publicidad»** (decisión del dueño).
+- **Nunca en un lugar donde compita con quien está publicitado:** la publicidad de
+  una librería no puede salir en la ficha de otra.
+
+**Lugares sugeridos** (neutrales, a confirmar):
+
+| Lugar | Por qué |
+|---|---|
+| Home, intercalado en el listado (después de la 6.ª tarjeta) | El de más alcance |
+| Hubs: `/barrio/*`, `/ciudad/*`, `/tipo/*`, `/gratis`, `/online`, `/agenda/*` | Permiten segmentar: una librería de Palermo en `/barrio/palermo` |
+| `/efemerides` y su detalle | Tráfico propio, sin terceros en la página |
+| El mapa (B-2232) | Neutral por construcción |
+| La portada de `/guia` | Solo el índice, no los directorios |
+
+**Afuera:** las fichas y el listado de librerías y emprendimientos, el detalle de
+una actividad (puede organizarla o alojarla una librería), los formularios
+(`/sumar`, `/proponer`), `/apoyar` y el panel.
+
+**Tres cosas técnicas que van con el pedido:**
+1. **El link lleva `rel="sponsored"`.** No se ve, pero Google pide marcar los links
+   pagos o canjeados; sin eso, el sitio arriesga quedar como esquema de enlaces.
+   No contradice el «sin rótulo» del dueño. El banner de ciudad de Biblioguía
+   sigue sin él, porque no es un espacio canjeado (`bannerDeCiudad.ts`).
+2. **El sitio es estático:** la vigencia la tiene que decidir el navegador o el
+   build. Un banner vencido no puede quedar impreso hasta el próximo rebuild; o
+   el rebuild diario lo saca, o la isla lo oculta por fecha.
+3. **La imagen sube por el panel** y tiene que pasar por el saneador de imágenes
+   (sin EXIF), que es lo que `webp.ts` le exige hoy al archivo commiteado.
+
+### B-2232 · «Leer cerca»: un mapa con bibliotecas, librerías, emprendimientos y actividades · P2 — pedido del dueño (2026-11-30)
+
+Una sección nueva con un mapa y filtros por tipo (biblioteca, librería,
+emprendimiento, actividad), por barrio, etc. Nombre de trabajo: **«Leer cerca»**
+(el dueño pidió uno mejor que «Súper mapa lector»; queda abierto).
+
+**Reabre una decisión cerrada, y el dueño la reabre a sabiendas:** el roadmap
+descartó «Mapa con todas las sedes» por la librería pesada, los tiles de terceros
+y una API que puede ser paga (`17-roadmap.md`, `12-sitio-publico.md` §12). Lo que
+cambia el balance es que hoy hay cuatro directorios, no solo actividades. Hay que
+actualizar las dos tablas al hacerlo.
+
+**Lo decidido con el dueño:**
+- **OpenStreetMap, no Google Maps:** gratis sin cuota y sin tarjeta en la cuenta.
+  La librería del mapa va **solo en esa ruta**, como el panel, para que no pese en
+  el resto del sitio.
+- **Por barrio, y con punto exacto cuando lo hay.** El 2026-11-30 tenían `geo`
+  **0 de 7 librerías y 1 de 13 bibliotecas** publicadas; un mapa solo de puntos
+  saldría vacío. Lo que sí tienen todos es barrio o ciudad.
+- **Actividades: solo las presenciales próximas.** Las virtuales no tienen lugar.
+- **Un lugar que es una casa no muestra su punto** (lo decide hoy
+  `lib/lugarPublico.ts`): sale solo en su barrio.
+
+**Privacidad:** el mapa lee los JSON que ya son públicos, no agrega datos. Pasa
+por el `auditor-privacidad` igual, porque es una salida nueva.
+
+### B-2233 · Una bandeja de datos faltantes en el panel · P2 — pedido del dueño (2026-11-30)
+
+Para que el mapa (B-2232) se llene: una sección del panel que liste **qué ficha
+publicada no tiene qué dato**, empezando por el punto en el mapa (`geo`) de
+librerías, bibliotecas, lugares, emprendimientos y sedes de actividades, y que
+lleve a la ficha para completarlo.
+
+**Por qué vale:** las coordenadas se pegan a mano desde Google Maps (D-46) y
+nadie sabe cuáles faltan. Sin esta lista, el mapa sale vacío y queda vacío.
+Después puede crecer a otros huecos (sin imagen, sin horarios, sin Instagram).
+
 ### B-2203 · El panel relee la colección entera de `/actividades` cada vez que se vuelve al listado · P2 — 🟡 entre vistas resuelto (2026-10-19), falta la vuelta del formulario
 
 `useActividades.ts` hace `getDocs` completo sin caché, y `ListaActividades` /
