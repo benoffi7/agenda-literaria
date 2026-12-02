@@ -326,12 +326,15 @@ jobs:
           ROJAS='?'
           ID_WORKFLOW=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID" --jq '.workflow_id') || ID_WORKFLOW=''
           if [ -n "$ID_WORKFLOW" ]; then
+            # Sin la corrida actual: mientras este job corre, ella todavía no
+            # tiene `conclusion`, y por eso se suma a mano abajo. Contarla del
+            # historial daba «0 corridas rojas» en la primera falla (B-2234).
             HISTORIAL=$(gh api "repos/$GH_REPO/actions/workflows/$ID_WORKFLOW/runs?per_page=50" \
-              --jq '[.workflow_runs[]
-                     | select(.conclusion == "success" or .conclusion == "failure")
-                     | {c: .conclusion, t: .updated_at}]') || HISTORIAL=''
+              --jq "[.workflow_runs[] | select(.id != $RUN_ID)
+                     | select(.conclusion == \"success\" or .conclusion == \"failure\")
+                     | {c: .conclusion, t: .updated_at}]") || HISTORIAL=''
             if [ -n "$HISTORIAL" ]; then
-              ROJAS=$(printf '%s' "$HISTORIAL" | jq '[.[].c] | (index("success") // length)')
+              ROJAS=$(printf '%s' "$HISTORIAL" | jq '[.[].c] | (index("success") // length) + 1')
               DESDE=$(printf '%s' "$HISTORIAL" | jq -r '[.[] | select(.c == "success")][0].t // ""')
               if [ -n "$DESDE" ]; then
                 # §14 — la zona del proyecto y no la del runner: leer un instante
@@ -345,8 +348,23 @@ jobs:
             fi
           fi
 
-          PASO=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/jobs" \
-            --jq '[.jobs[].steps[] | select(.conclusion == "failure") | .name][0] // ""') || PASO=''
+          # ── Qué paso se rompió ─────────────────────────────────────────
+          # La API tarda en asentar la `conclusion` de cada paso: el 2026-12-02
+          # el job ya había terminado en rojo y la consulta volvió vacía, y la
+          # misma consulta minutos después nombraba el paso (B-2234). Por eso se
+          # reintenta, y si igual no aparece se nombra al menos el job rojo.
+          PASO=''
+          for intento in 1 2 3 4; do
+            PASO=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/jobs" \
+              --jq '[.jobs[] | (.steps // [])[] | select(.conclusion == "failure") | .name][0] // ""') || PASO=''
+            [ -n "$PASO" ] && break
+            [ "$intento" -lt 4 ] && sleep 15
+          done
+          if [ -z "$PASO" ]; then
+            JOB=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/jobs" \
+              --jq '[.jobs[] | select(.conclusion == "failure") | .name][0] // ""') || JOB=''
+            [ -n "$JOB" ] && PASO="algun paso del job \"$JOB\""
+          fi
           [ -n "$PASO" ] || PASO='no se pudo averiguar'
 
           ASUNTO='Agenda LEH: el sitio no se esta publicando'

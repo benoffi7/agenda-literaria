@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+- **El mail de «el sitio no se publica» dice bien cuántas corridas van rojas y qué
+  paso se rompió** (B-2234). Antes la primera falla decía «0 corridas rojas» y, si
+  GitHub tardaba en asentar el resultado, «no se pudo averiguar» el paso.
+
 - **Un emprendimiento puede mandar su logo** desde `/guia/emprendimientos/sumar`
   (pedido del dueño, 2026-11-30). Sube por la misma vía segura que el flyer de
   «Proponer actividad» y queda aparte de las fotos: en el panel, «Usar como foto»

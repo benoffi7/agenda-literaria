@@ -3220,6 +3220,12 @@ Cuando el deploy falla, llega un mail. Antes se abría un issue; el cambio es
 decisión del dueño y el porqué está en **B-1140** — el issue hay que ir a
 mirarlo.
 
+El mail dice desde cuándo el sitio está atrasado (la última corrida verde),
+cuántas corridas van rojas **contando la que avisa** —que mientras corre el aviso
+todavía no tiene resultado, y por eso se suma a mano— y qué paso se rompió. Ese
+último dato la API lo asienta con unos segundos de atraso, así que el aviso
+reintenta hasta un minuto y, si igual no aparece, nombra el job (B-2234).
+
 ### Los tres secrets
 
 | Secret | Qué va |

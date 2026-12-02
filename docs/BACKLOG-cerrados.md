@@ -18695,6 +18695,27 @@ encuadernación: gente que hace cosas para lectores. Hoy no tienen lugar.
 **Por qué vale:** completa la Guía con lo que pidió el circuito, y es lo más barato
 de los cinco: no inventa nada.
 
+### B-2234 · El mail de «el sitio no se publica» decía 0 corridas rojas y no nombraba el paso · P2 — ✅ hecho (2026-12-02)
+
+El deploy de la corrida
+[46953785623](https://github.com/benoffi7/agenda-literaria/actions/runs/46953785623)
+falló en «Deploy a Firebase Hosting» —`populateFiles` devolvió una página HTML en
+vez de JSON, un error pasajero de la API de Hosting— y la corrida siguiente, diez
+minutos después, publicó sola y mandó el «volvió a publicar». El sitio no quedó
+atrasado. Pero el mail de aviso traía dos datos mal:
+
+- **«Corridas rojas seguidas: 0».** El job `avisar` corre dentro de la corrida que
+  falló, que todavía no tiene `conclusion`: el historial nunca la contaba, así que
+  la primera falla siempre decía 0. Ahora se la excluye por id y se suma a mano.
+- **«Paso que se rompio: no se pudo averiguar».** La consulta era correcta —minutos
+  después devolvía el paso—, pero a los segundos de terminar el job la API todavía
+  no tenía asentada la `conclusion` de cada paso. Ahora reintenta cuatro veces con
+  15 s de pausa, y si igual no aparece nombra el job rojo.
+
+Verificado contra la API de esa misma corrida. Con un solo rojo pasajero no hace
+falta nada más: si el error de Hosting se repite, recién ahí vale un reintento del
+deploy.
+
 ## P3 — cuando sobre tiempo
 
 ### B-1132 · Un `rejects.toThrow()` pelado en un test de reglas sigue sin red, y es más débil que lo que B-1130 sacó — ✅ hecho (2026-09-21) · P3 — del `auditor-trampas` sobre el cierre de B-1130 (2026-09-18)
