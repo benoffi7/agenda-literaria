@@ -1317,6 +1317,13 @@ motivó D-272: un cero durante tres semanas parece un tablero roto, y el dueño 
 puede distinguirlo de un enganche que no funciona. Las distingue
 `src/lib/resumenDelSitio.ts`, que es puro y está testeado caso por caso.
 
+**Una lentitud de la API no es una falla** (B-2235). Cada informe de GA4 tiene 20 s
+y, si no contesta a tiempo o devuelve un 5xx, se reintenta **una vez** a los 3 s:
+la Data API a veces se cuelga en un pedido que todos los otros días contesta en
+segundos, y sin el reintento eso dejaba la mitad de GA4 en «falla» un día entero y
+mandaba el mail de alerta. Un 4xx (permiso, property equivocada) no se reintenta:
+daría lo mismo. Si la alerta llega igual, ya no es un timeout suelto.
+
 ### 9.4 · Los pasos de consola del dueño
 
 > **Settings de propiedad, vistos el 2026-09-25** (B-773, con capturas del dueño):

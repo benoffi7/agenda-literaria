@@ -79,6 +79,10 @@ const OPCIONES = {
   timeZone: 'America/Argentina/Buenos_Aires',
   region: 'southamerica-east1',
   maxInstances: 1,
+  // B-2235 — el default de 60 s no alcanza si un informe se reintenta: son
+  // cuatro tandas en serie de hasta 20 s cada pedido, y cada uno puede ir dos
+  // veces. Una corrida normal tarda 12-20 s.
+  timeoutSeconds: 300,
   serviceAccount: 'calendar-sync@agenda-literaria.iam.gserviceaccount.com',
 };
 
@@ -182,15 +186,44 @@ const clientes = async () => {
  * la Data API es de 10 pedidos concurrentes por propiedad. Ver el comentario de
  * `leerGa4`.
  */
+/**
+ * Un informe de la Data API, **con un reintento** si no contestó a tiempo o
+ * devolvió un 5xx — B-2235. La Data API a veces tarda más de `TIMEOUT_MS` en
+ * un pedido que el resto de los días contesta en segundos: pasó el 2026-11-09,
+ * el 2026-11-13 y el 2026-12-02, las tres veces `TimeoutError` y las tres con
+ * la corrida siguiente en verde. Sin el reintento, cada una dejaba la mitad de
+ * GA4 en `falla` por un día y disparaba la alerta del mail.
+ *
+ * Un 4xx no se reintenta: un 403 o un 400 van a dar lo mismo la segunda vez.
+ */
+const PAUSA_REINTENTO_MS = 3_000;
+const esPasajero = (e) =>
+  e?.name === 'TimeoutError' || e?.code === 'TimeoutError' ||
+  Number(e?.response?.status ?? e?.code) >= 500;
+
+const informe = async (ga4, property, requestBody) => {
+  const pedir = () =>
+    ga4.properties
+      .runReport({ property, requestBody }, { timeout: TIMEOUT_MS })
+      .then((r) => r.data);
+  try {
+    return await pedir();
+  } catch (e) {
+    if (!esPasajero(e)) throw e;
+    logger.warn('un informe de GA4 no contestó; se reintenta una vez', {
+      error: e?.message,
+      codigo: e?.code ?? e?.response?.status ?? null,
+    });
+    await new Promise((r) => setTimeout(r, PAUSA_REINTENTO_MS));
+    return pedir();
+  }
+};
+
 const informesDe = async (ga4, property, ventana) => {
   const pedidos = pedidosGa4(ventana);
   const nombres = Object.keys(pedidos);
   const respuestas = await Promise.all(
-    nombres.map((n) =>
-      ga4.properties
-        .runReport({ property, requestBody: pedidos[n] }, { timeout: TIMEOUT_MS })
-        .then((r) => r.data),
-    ),
+    nombres.map((n) => informe(ga4, property, pedidos[n])),
   );
   return Object.fromEntries(nombres.map((n, i) => [n, respuestas[i]]));
 };
@@ -218,15 +251,11 @@ const leerGa4 = async (ahora) => {
      */
     const actual = await informesDe(ga4, property, v.actual);
     const anterior = await informesDe(ga4, property, v.anterior);
-    const primerDia = await ga4.properties
-      .runReport({ property, requestBody: pedidoPrimerDia(ahora) }, { timeout: TIMEOUT_MS })
-      .then((r) => r.data);
+    const primerDia = await informe(ga4, property, pedidoPrimerDia(ahora));
     // Roadmap 3.3 — el último mes cerrado, para `/anunciar`. Un pedido chico más,
     // en la misma tanda serie: la cuota de concurrencia no se mueve.
     const mes = mesCerrado(ahora);
-    const delMes = await ga4.properties
-      .runReport({ property, requestBody: pedidoDelMes(mes) }, { timeout: TIMEOUT_MS })
-      .then((r) => r.data);
+    const delMes = await informe(ga4, property, pedidoDelMes(mes));
     /*
      * Las taxonomías contra las que se contrasta el desglose de
      * `filtro_sin_resultados` — B-2161. Seis documentos chicos en una sola

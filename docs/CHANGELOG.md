@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+- **La lectura diaria de la analítica aguanta una demora de Google** (B-2235). Si
+  un informe de GA4 tarda de más, se reintenta una vez en lugar de dejar la mitad
+  de GA4 del panel en «falla» por un día y mandar la alerta por mail.
+
 - **El mail de «el sitio no se publica» dice bien cuántas corridas van rojas y qué
   paso se rompió** (B-2234). Antes la primera falla decía «0 corridas rojas» y, si
   GitHub tardaba en asentar el resultado, «no se pudo averiguar» el paso.

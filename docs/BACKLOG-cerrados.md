@@ -18716,6 +18716,23 @@ Verificado contra la API de esa misma corrida. Con un solo rojo pasajero no hace
 falta nada más: si el error de Hosting se repite, recién ahí vale un reintento del
 deploy.
 
+### B-2235 · La lectura diaria de GA4 fallaba de a ratos por timeout y mandaba la alerta · P2 — ✅ hecho (2026-12-02)
+
+La alerta de Cloud Monitoring «Agenda LEH — algo necesita atención»
+(`alerta: analitica-sitio-ga4`) llegó a las 7:00 del 2026-12-02. En los logs de
+`traerAnaliticaDelSitio`, la misma causa las tres veces que pasó en un mes
+(2026-11-09, 2026-11-13 y 2026-12-02): `TimeoutError` en un informe de la Data API,
+que tiene 20 s por pedido, mientras el resto de los días la corrida entera tarda
+12-20 s. Search Console contestó bien, y la corrida del día siguiente siempre salió
+`ok`. El daño era un día con la mitad de GA4 del panel en «falla» y un mail que no
+pedía nada.
+
+**Arreglo:** cada informe se reintenta una vez si no contestó a tiempo o dio un 5xx
+(`informe()` en `functions/analitica-trigger.js`), y la Function pasa a
+`timeoutSeconds: 300`, porque el default de 60 s no entra con un reintento en una
+tanda en serie. Un 4xx no se reintenta. El reintento deja un `warn` sin `alerta`,
+así que no dispara el mail; si la alerta vuelve, ya no es un timeout suelto.
+
 ## P3 — cuando sobre tiempo
 
 ### B-1132 · Un `rejects.toThrow()` pelado en un test de reglas sigue sin red, y es más débil que lo que B-1130 sacó — ✅ hecho (2026-09-21) · P3 — del `auditor-trampas` sobre el cierre de B-1130 (2026-09-18)
