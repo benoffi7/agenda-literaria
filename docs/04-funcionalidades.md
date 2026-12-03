@@ -1839,6 +1839,9 @@ alternativo obligatorio, la UTM del sitio y las dos piezas. Las piezas suben por
 1200×900; la **vista previa** muestra cada una en computadora y teléfono con el
 mismo marco que el sitio.
 
+
+Los lugares con recorte (barrio, ciudad) se acotan eligiendo de la lista de barrios o
+ciudades de las opciones (B-2243), no tipeando slugs: lo guardado sigue siendo el slug.
 ### Leer cerca — el mapa del sitio público (B-2232)
 
 `/leer-cerca` (pestaña «Leer cerca» del encabezado, en el sitemap) muestra

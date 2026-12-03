@@ -23,6 +23,7 @@ import {
 } from '@/lib/publicidad/modelo';
 import { borrarCampana, crearCampana, guardarCampana } from '@/lib/publicidad/datos';
 import { slotPorId } from '@/lib/publicidad/slots';
+import { useOpciones } from '@/components/admin/useOpciones';
 import { MarcoDeBanner } from '@/components/admin/publicidad/MarcoDeBanner';
 import {
   ESTADOS_DE_CAMPANA,
@@ -66,11 +67,70 @@ interface Props {
   onListo: () => void;
 }
 
-const lista = (s: string): string[] =>
-  s
-    .split(',')
-    .map((x) => x.trim())
-    .filter(Boolean);
+/**
+ * **Elegir barrios o ciudades de la lista** — B-2243. Los elegidos se ven como
+ * chips con «Quitar»; el desplegable ofrece los que faltan, con su nombre y no
+ * con su slug. Lo que se guarda sigue siendo el slug, que es lo que el sitio
+ * compara.
+ */
+function SelectorDeZonas({
+  id,
+  campo,
+  titulo,
+  vacio,
+  elegidos,
+  onCambio,
+}: {
+  id: string;
+  campo: 'barrio' | 'ciudad';
+  titulo: string;
+  vacio: string;
+  elegidos: readonly string[];
+  onCambio: (slugs: string[]) => void;
+}) {
+  const { valores } = useOpciones(campo);
+  const etiqueta = (slug: string) => valores.find((v) => v.slug === slug)?.label ?? slug;
+  const disponibles = valores.filter((v) => !elegidos.includes(v.slug));
+  return (
+    <Campo label={titulo} htmlFor={id} ayuda={elegidos.length === 0 ? vacio : undefined}>
+      {elegidos.length > 0 && (
+        <ul className="flex flex-wrap gap-2" aria-label={`${titulo}: elegidos`}>
+          {elegidos.map((slug) => (
+            <li
+              key={slug}
+              className="flex items-center gap-1 rounded-full border border-borde bg-white px-3 py-1 text-xs"
+            >
+              {etiqueta(slug)}
+              <button
+                type="button"
+                className="rounded px-1 text-tinta/70 hover:text-acento"
+                aria-label={`Quitar ${etiqueta(slug)}`}
+                onClick={() => onCambio(elegidos.filter((x) => x !== slug))}
+              >
+                ×
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <select
+        id={id}
+        className={claseInput}
+        value=""
+        onChange={(e) => {
+          if (e.target.value) onCambio([...elegidos, e.target.value]);
+        }}
+      >
+        <option value="">{campo === 'barrio' ? 'Sumar un barrio…' : 'Sumar una ciudad…'}</option>
+        {disponibles.map((v) => (
+          <option key={v.slug} value={v.slug}>
+            {v.label}
+          </option>
+        ))}
+      </select>
+    </Campo>
+  );
+}
 
 export function CampanaFormulario({ uid, inicial, anunciantes, onListo }: Props) {
   const [f, setF] = useState<CampanaForm>(() => (inicial ? campanaAForm(inicial) : campanaVacia()));
@@ -322,21 +382,30 @@ function EditorDeBanner({ banner: c, anunciante, errores, onCambio, onDuplicar, 
           ))}
         </Campo>
         <div className="flex flex-col gap-3">
+          {/*
+            B-2243 — se eligen de la lista de barrios y ciudades, no se tipean
+            slugs: «villa-crespo» escrito a mano con un error no recortaba nada
+            y no avisaba.
+          */}
           {conSegmento('barrio') && (
-            <Campo label="Solo en estos barrios" htmlFor={`${c.id}-barrios`}
-              ayuda="Separados por coma (palermo, villa-crespo). Vacío: en todos.">
-              <input id={`${c.id}-barrios`} className={claseInput}
-                defaultValue={c.segmentoBarrio.join(', ')}
-                onBlur={(e) => onCambio({ segmentoBarrio: lista(e.target.value) })} />
-            </Campo>
+            <SelectorDeZonas
+              id={`${c.id}-barrios`}
+              campo="barrio"
+              titulo="Solo en estos barrios"
+              vacio="Ninguno elegido: sale en todos los barrios."
+              elegidos={c.segmentoBarrio}
+              onCambio={(segmentoBarrio) => onCambio({ segmentoBarrio })}
+            />
           )}
           {conSegmento('ciudad') && (
-            <Campo label="Solo en estas ciudades" htmlFor={`${c.id}-ciudades`}
-              ayuda="Separadas por coma (rosario, mar-del-plata). Vacío: en todas.">
-              <input id={`${c.id}-ciudades`} className={claseInput}
-                defaultValue={c.segmentoCiudad.join(', ')}
-                onBlur={(e) => onCambio({ segmentoCiudad: lista(e.target.value) })} />
-            </Campo>
+            <SelectorDeZonas
+              id={`${c.id}-ciudades`}
+              campo="ciudad"
+              titulo="Solo en estas ciudades"
+              vacio="Ninguna elegida: sale en todas las ciudades."
+              elegidos={c.segmentoCiudad}
+              onCambio={(segmentoCiudad) => onCambio({ segmentoCiudad })}
+            />
           )}
           <div className="grid grid-cols-2 gap-3">
             <Campo label="Desde" htmlFor={`${c.id}-desde`} requerido error={errores.desde}

@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+- **Publicidad: los barrios y las ciudades de una campaña se eligen de la lista**
+  (B-2243) en vez de tipearlos separados por coma: los elegidos se ven con su nombre y
+  se sacan con «×».
+
 - **El sitio público, más fácil en el celular** (B-2243): los formularios públicos
   (proponer, sumar a Espacios) nombran lo que falta y llevan al primer campo con error
   en vez de decir «están marcadas abajo» al pie; «Sumá tu emprendimiento» tiene textos
