@@ -342,6 +342,7 @@ cambio.
 - [D-1277](06-decisiones.md#d-1277--la-huella-de-lo-que-calendar-aceptó-vive-aparte-y-el-sync-que-llega-tarde-corta) · La huella de lo que Calendar aceptó vive aparte, y el sync que llega tarde corta
 - [D-1278](06-decisiones.md#d-1278--una-placa-por-actividad-y-por-efeméride-además-de-la-imagen-de-la-semana) · Una placa por actividad y por efeméride, además de la imagen de la semana
 - [D-1279](06-decisiones.md#d-1279--la-publicidad-del-sitio-slots-en-código-campañas-en-firestore-la-vigencia-la-decide-el-navegador) · La publicidad del sitio: slots en código, campañas en Firestore, la vigencia la decide el navegador
+- [D-1280](06-decisiones.md#d-1280--el-contador-de-los-banners-no-pasa-por-el-consentimiento-y-el-aviso-lo-dice) · El contador de los banners no pasa por el consentimiento, y el aviso lo dice
 
 ## Otras secciones del registro
 
