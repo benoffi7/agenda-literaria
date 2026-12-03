@@ -283,7 +283,7 @@ export function EstadisticasPanel({ onEditar }: Props) {
               tabIndex={activa ? 0 : -1}
               onClick={() => setPestania(p.id)}
               onKeyDown={alTeclaEnPestania(i)}
-              className={`-mb-px min-h-touch border-b-2 px-4 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-acento/40 ${
+              className={`-mb-px min-h-touch border-b-2 px-4 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-acento ${
                 activa
                   ? 'border-acento text-tinta'
                   : 'border-transparent text-tinta/65 hover:border-borde hover:text-tinta'

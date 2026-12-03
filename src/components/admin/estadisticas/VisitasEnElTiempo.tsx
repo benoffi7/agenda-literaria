@@ -216,11 +216,18 @@ export function VisitasEnElTiempo({ serie }: { serie: SerieDelSitio | null }) {
           ))}
         </div>
         <div className="min-w-0 flex-1">
+          {/*
+            B-2242: `group` con `aria-roledescription`, no `img`. Un `img` es una hoja
+            para el lector de pantalla —lo de adentro no existe—, así que el anuncio
+            del punto activo que vivía acá no se oía nunca. El anuncio va afuera, en
+            un `aria-live` propio.
+          */}
           <div
-            role="img"
+            role="group"
+            aria-roledescription="gráfico"
             aria-label={`${info.nombre} por ${unidad}, ${nombreDelRango}: ${numero(total)} en total. Los números están en la tabla de abajo; con las flechas se recorre punto por punto.`}
             tabIndex={0}
-            className="relative cursor-crosshair touch-pan-y focus:outline-none focus-visible:ring-2 focus-visible:ring-acento/40"
+            className="relative cursor-crosshair touch-pan-y focus:outline-none focus-visible:ring-2 focus-visible:ring-acento"
             style={{ height: ALTO }}
             onPointerMove={alMover}
             onPointerDown={alMover}
@@ -287,7 +294,7 @@ export function VisitasEnElTiempo({ serie }: { serie: SerieDelSitio | null }) {
             )}
             {sel && (
               <div
-                role="status"
+                aria-hidden="true"
                 className="pointer-events-none absolute top-0 z-10 max-w-[16rem] border border-tinta bg-white px-2 py-1.5 text-xs"
                 style={
                   xDe(activo!) > 60
@@ -302,6 +309,10 @@ export function VisitasEnElTiempo({ serie }: { serie: SerieDelSitio | null }) {
               </div>
             )}
           </div>
+          {/* Lo que dice el tooltip, para quien no lo ve: afuera del gráfico. */}
+          <p className="sr-only" aria-live="polite">
+            {sel ? `${sel.titulo}: ${numero(sel.valor)} ${info.nombre.toLowerCase()}` : ''}
+          </p>
           {/* El eje horizontal: unas pocas fechas, nunca una por punto. */}
           <div aria-hidden="true" className="relative mt-1 h-4 text-xs tabular-nums text-tinta/65">
             {puntos.map((p, i) =>

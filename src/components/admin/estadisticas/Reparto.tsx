@@ -120,7 +120,7 @@ export function Reparto({
                 type="button"
                 aria-pressed={vista === v}
                 onClick={() => elegir(v)}
-                className={`px-2 py-1 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-acento/40 ${
+                className={`px-2 py-1 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-acento ${
                   vista === v ? 'bg-tinta text-papel' : 'text-tinta/65 hover:text-tinta'
                 }`}
               >

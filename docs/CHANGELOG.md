@@ -2,6 +2,13 @@
 
 ## Sin publicar
 
+- **Accesibilidad, lo que quedaba de la revisión WCAG 2.2 AA** (B-2242). El gráfico de
+  visitas se recorre con las flechas y ahora el lector de pantalla dice cada punto
+  (antes el anuncio estaba adentro de una imagen y no se oía). Los anillos de foco de
+  Estadísticas dejan de estar al 40 % y se ven; un test frena cualquier anillo atenuado
+  en todo el código. Las pestañas de Publicidad se recorren con las flechas, como las
+  de Estadísticas y Espacios, y comparten el mismo componente.
+
 - **Espacios suma su sexta sección: las ferias de libros, con sus puestos** (B-2230).
   Los paseos de libros de plazas y parques —Plaza Italia (la Plazoleta Santa Fe),
   Parque Rivadavia, Parque Centenario y las otras cinco de la Ciudad— en

@@ -12,6 +12,7 @@ import {
 } from '@/components/admin/publicidad/CampanaFormulario';
 import { ReportePublicidad } from '@/components/admin/publicidad/ReportePublicidad';
 import { OcupacionPublicidad } from '@/components/admin/publicidad/OcupacionPublicidad';
+import { Pestanias } from '@/components/admin/Pestanias';
 import { porVencer } from '@/lib/publicidad/ocupacion';
 import { textoDeFallo } from '@/lib/fallosDelPanel';
 import {
@@ -62,6 +63,13 @@ interface Props {
 }
 
 type Pestania = 'campanas' | 'ocupacion' | 'anunciantes' | 'reportes';
+
+const PESTANIAS_DE_PUBLICIDAD = [
+  ['campanas', 'Campañas'],
+  ['ocupacion', 'Ocupación'],
+  ['anunciantes', 'Anunciantes'],
+  ['reportes', 'Reportes'],
+] as const satisfies readonly (readonly [Pestania, string])[];
 
 type Editando =
   | { tipo: 'campana'; campana?: CampanaConId }
@@ -152,235 +160,218 @@ export function PublicidadPanel({ usuario }: Props) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div role="tablist" aria-label="Publicidad" className="flex flex-wrap gap-2">
-        {(
-          [
-            ['campanas', 'Campañas'],
-            ['ocupacion', 'Ocupación'],
-            ['anunciantes', 'Anunciantes'],
-            ['reportes', 'Reportes'],
-          ] as const
-        ).map(([id, texto]) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={pestania === id}
-            onClick={() => setPestania(id)}
-            className={`min-h-touch rounded-md px-3 text-sm ${
-              pestania === id ? 'bg-tinta text-white' : 'border border-borde bg-white'
-            }`}
+      <Pestanias
+        etiqueta="Publicidad"
+        pestanias={PESTANIAS_DE_PUBLICIDAD}
+        actual={pestania}
+        irA={setPestania}
+      >
+        {fallo && (
+          <p
+            role="alert"
+            className="rounded-md border border-acento/30 bg-acento/5 px-3 py-2 text-sm text-acento"
           >
-            {texto}
-          </button>
-        ))}
-      </div>
-
-      {fallo && (
-        <p
-          role="alert"
-          className="rounded-md border border-acento/30 bg-acento/5 px-3 py-2 text-sm text-acento"
-        >
-          {fallo}
-        </p>
-      )}
-
-      {pestania === 'campanas' && (
-        <section className="flex flex-col gap-3">
-          <p className="text-xs text-tinta/65">
-            Una campaña es el acuerdo con un anunciante; sus banners son las piezas que salen en el
-            sitio. Solo sale lo de una campaña activa, entre sus fechas. Pausar o reanudar se ve en
-            el sitio al rato, sin esperar nada más.
+            {fallo}
           </p>
-          {porVencer(campanas, ahora).length > 0 && (
-            <div
-              role="status"
-              className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900"
-            >
-              {porVencer(campanas, ahora).map(({ campana, banner }) => (
-                <p key={banner.id}>
-                  «{banner.alt}» de {campana.nombre} vence el {fecha(banner.hasta)}.
-                </p>
-              ))}
-            </div>
-          )}
-          <div>
-            <button
-              type="button"
-              disabled={anunciantes.length === 0}
-              onClick={() => setEditando({ tipo: 'campana' })}
-              className={claseBotonPrimario}
-            >
-              Cargar una campaña
-            </button>
-            {anunciantes.length === 0 && (
-              <span className="ml-2 text-xs text-tinta/65">
-                Primero cargá un anunciante, en la otra pestaña.
-              </span>
-            )}
-          </div>
+        )}
 
-          {ordenadas.length === 0 && !fallo && (
-            <p className="rounded-md border border-dashed border-borde px-3 py-8 text-center text-sm text-tinta/65">
-              Todavía no hay ninguna campaña.
+        {pestania === 'campanas' && (
+          <section className="flex flex-col gap-3">
+            <p className="text-xs text-tinta/65">
+              Una campaña es el acuerdo con un anunciante; sus banners son las piezas que salen en el
+              sitio. Solo sale lo de una campaña activa, entre sus fechas. Pausar o reanudar se ve en
+              el sitio al rato, sin esperar nada más.
             </p>
-          )}
+            {porVencer(campanas, ahora).length > 0 && (
+              <div
+                role="status"
+                className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900"
+              >
+                {porVencer(campanas, ahora).map(({ campana, banner }) => (
+                  <p key={banner.id}>
+                    «{banner.alt}» de {campana.nombre} vence el {fecha(banner.hasta)}.
+                  </p>
+                ))}
+              </div>
+            )}
+            <div>
+              <button
+                type="button"
+                disabled={anunciantes.length === 0}
+                onClick={() => setEditando({ tipo: 'campana' })}
+                className={claseBotonPrimario}
+              >
+                Cargar una campaña
+              </button>
+              {anunciantes.length === 0 && (
+                <span className="ml-2 text-xs text-tinta/65">
+                  Primero cargá un anunciante, en la otra pestaña.
+                </span>
+              )}
+            </div>
 
-          <ul className="flex flex-col gap-3">
-            {ordenadas.map((c) => (
-              <li key={c.id} className="rounded-md border border-borde bg-white px-3 py-2.5">
-                <div className="flex flex-wrap items-start gap-2">
+            {ordenadas.length === 0 && !fallo && (
+              <p className="rounded-md border border-dashed border-borde px-3 py-8 text-center text-sm text-tinta/65">
+                Todavía no hay ninguna campaña.
+              </p>
+            )}
+
+            <ul className="flex flex-col gap-3">
+              {ordenadas.map((c) => (
+                <li key={c.id} className="rounded-md border border-borde bg-white px-3 py-2.5">
+                  <div className="flex flex-wrap items-start gap-2">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-serif font-semibold">{c.nombre}</p>
+                      <p className="text-xs text-tinta/65">
+                        {porId.get(c.anuncianteId)?.nombre ?? 'Anunciante borrado'}
+                        {' · '}
+                        {TEXTO_MODALIDAD[c.modalidad] ?? c.modalidad}
+                        {' · '}
+                        {c.creatividades.length === 1
+                          ? '1 banner'
+                          : `${c.creatividades.length} banners`}
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-black/[0.05] px-2 py-0.5 text-xs">
+                      {TEXTO_ESTADO_CAMPANA[c.estado] ?? c.estado}
+                    </span>
+                  </div>
+
+                  {c.creatividades.length > 0 && (
+                    <ul className="mt-2 flex flex-col gap-1.5">
+                      {c.creatividades.map((k) => {
+                        const estado = estadoDeBanner(k, c.estado, ahora);
+                        return (
+                          <li
+                            key={k.id}
+                            className="flex flex-wrap items-center gap-2 border-t border-borde pt-1.5 text-xs"
+                          >
+                            {k.compacta && (
+                              <img
+                                src={k.compacta.url}
+                                alt=""
+                                width={48}
+                                height={36}
+                                className="h-9 w-12 object-cover"
+                              />
+                            )}
+                            <span className="min-w-0 flex-1">
+                              {k.slots.map((s) => slotPorId(s)?.nombre ?? s).join(', ')}
+                              {' · '}
+                              {fecha(k.desde)} al {fecha(k.hasta)}
+                              {' · peso '}
+                              {k.peso}
+                            </span>
+                            <span
+                              className={`rounded-full px-2 py-0.5 ${ESTILO_ESTADO_DE_BANNER[estado]}`}
+                            >
+                              {TEXTO_ESTADO_DE_BANNER[estado]}
+                            </span>
+                            <button
+                              type="button"
+                              disabled={moviendo === k.id}
+                              onClick={() =>
+                                void conMovimiento(k.id, () =>
+                                  pausarBanner(c, k.id, !k.pausada, usuario.uid),
+                                )
+                              }
+                              className="rounded border border-borde px-2 py-0.5 disabled:opacity-50"
+                            >
+                              {k.pausada ? 'Reanudar' : 'Pausar'}
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setEditando({ tipo: 'campana', campana: c })}
+                      className={claseBotonSecundario}
+                    >
+                      Abrir
+                    </button>
+                    {(c.estado === 'activa' || c.estado === 'pausada') && (
+                      <button
+                        type="button"
+                        disabled={moviendo === c.id}
+                        onClick={() =>
+                          void conMovimiento(c.id, () =>
+                            moverCampana(
+                              c.id,
+                              c.estado === 'activa' ? 'pausada' : 'activa',
+                              usuario.uid,
+                            ),
+                          )
+                        }
+                        className={`${claseBotonSecundario} disabled:opacity-50`}
+                      >
+                        {c.estado === 'activa' ? 'Pausar la campaña' : 'Reanudar la campaña'}
+                      </button>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {pestania === 'ocupacion' && <OcupacionPublicidad campanas={campanas} />}
+
+        {pestania === 'reportes' && (
+          <ReportePublicidad anunciantes={ordenados} campanas={campanas} />
+        )}
+
+        {pestania === 'anunciantes' && (
+          <section className="flex flex-col gap-3">
+            <p className="text-xs text-tinta/65">
+              Quién compra o canjea un espacio. Nada de esto sale en el sitio: ni el nombre, ni el
+              contacto, ni lo que se acordó.
+            </p>
+            <div>
+              <button
+                type="button"
+                onClick={() => setEditando({ tipo: 'anunciante' })}
+                className={claseBotonPrimario}
+              >
+                Cargar un anunciante
+              </button>
+            </div>
+            {ordenados.length === 0 && !fallo && (
+              <p className="rounded-md border border-dashed border-borde px-3 py-8 text-center text-sm text-tinta/65">
+                Todavía no hay ningún anunciante.
+              </p>
+            )}
+            <ul className="flex flex-col gap-2">
+              {ordenados.map((a) => (
+                <li
+                  key={a.id}
+                  className="flex flex-wrap items-center gap-2 rounded-md border border-borde bg-white px-3 py-2.5"
+                >
                   <div className="min-w-0 flex-1">
-                    <p className="font-serif font-semibold">{c.nombre}</p>
+                    <p className="font-serif font-semibold">{a.nombre}</p>
                     <p className="text-xs text-tinta/65">
-                      {porId.get(c.anuncianteId)?.nombre ?? 'Anunciante borrado'}
+                      {a.rubro || 'Sin rubro'}
+                      {a.fichaGuia ? ' · con ficha en Espacios' : ''}
                       {' · '}
-                      {TEXTO_MODALIDAD[c.modalidad] ?? c.modalidad}
-                      {' · '}
-                      {c.creatividades.length === 1
-                        ? '1 banner'
-                        : `${c.creatividades.length} banners`}
+                      {campanas.filter((c) => c.anuncianteId === a.id).length} campañas
                     </p>
                   </div>
-                  <span className="rounded-full bg-black/[0.05] px-2 py-0.5 text-xs">
-                    {TEXTO_ESTADO_CAMPANA[c.estado] ?? c.estado}
-                  </span>
-                </div>
-
-                {c.creatividades.length > 0 && (
-                  <ul className="mt-2 flex flex-col gap-1.5">
-                    {c.creatividades.map((k) => {
-                      const estado = estadoDeBanner(k, c.estado, ahora);
-                      return (
-                        <li
-                          key={k.id}
-                          className="flex flex-wrap items-center gap-2 border-t border-borde pt-1.5 text-xs"
-                        >
-                          {k.compacta && (
-                            <img
-                              src={k.compacta.url}
-                              alt=""
-                              width={48}
-                              height={36}
-                              className="h-9 w-12 object-cover"
-                            />
-                          )}
-                          <span className="min-w-0 flex-1">
-                            {k.slots.map((s) => slotPorId(s)?.nombre ?? s).join(', ')}
-                            {' · '}
-                            {fecha(k.desde)} al {fecha(k.hasta)}
-                            {' · peso '}
-                            {k.peso}
-                          </span>
-                          <span
-                            className={`rounded-full px-2 py-0.5 ${ESTILO_ESTADO_DE_BANNER[estado]}`}
-                          >
-                            {TEXTO_ESTADO_DE_BANNER[estado]}
-                          </span>
-                          <button
-                            type="button"
-                            disabled={moviendo === k.id}
-                            onClick={() =>
-                              void conMovimiento(k.id, () =>
-                                pausarBanner(c, k.id, !k.pausada, usuario.uid),
-                              )
-                            }
-                            className="rounded border border-borde px-2 py-0.5 disabled:opacity-50"
-                          >
-                            {k.pausada ? 'Reanudar' : 'Pausar'}
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-
-                <div className="mt-2 flex flex-wrap gap-2">
                   <button
                     type="button"
-                    onClick={() => setEditando({ tipo: 'campana', campana: c })}
+                    onClick={() => setEditando({ tipo: 'anunciante', anunciante: a })}
                     className={claseBotonSecundario}
                   >
                     Abrir
                   </button>
-                  {(c.estado === 'activa' || c.estado === 'pausada') && (
-                    <button
-                      type="button"
-                      disabled={moviendo === c.id}
-                      onClick={() =>
-                        void conMovimiento(c.id, () =>
-                          moverCampana(
-                            c.id,
-                            c.estado === 'activa' ? 'pausada' : 'activa',
-                            usuario.uid,
-                          ),
-                        )
-                      }
-                      className={`${claseBotonSecundario} disabled:opacity-50`}
-                    >
-                      {c.estado === 'activa' ? 'Pausar la campaña' : 'Reanudar la campaña'}
-                    </button>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {pestania === 'ocupacion' && <OcupacionPublicidad campanas={campanas} />}
-
-      {pestania === 'reportes' && (
-        <ReportePublicidad anunciantes={ordenados} campanas={campanas} />
-      )}
-
-      {pestania === 'anunciantes' && (
-        <section className="flex flex-col gap-3">
-          <p className="text-xs text-tinta/65">
-            Quién compra o canjea un espacio. Nada de esto sale en el sitio: ni el nombre, ni el
-            contacto, ni lo que se acordó.
-          </p>
-          <div>
-            <button
-              type="button"
-              onClick={() => setEditando({ tipo: 'anunciante' })}
-              className={claseBotonPrimario}
-            >
-              Cargar un anunciante
-            </button>
-          </div>
-          {ordenados.length === 0 && !fallo && (
-            <p className="rounded-md border border-dashed border-borde px-3 py-8 text-center text-sm text-tinta/65">
-              Todavía no hay ningún anunciante.
-            </p>
-          )}
-          <ul className="flex flex-col gap-2">
-            {ordenados.map((a) => (
-              <li
-                key={a.id}
-                className="flex flex-wrap items-center gap-2 rounded-md border border-borde bg-white px-3 py-2.5"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="font-serif font-semibold">{a.nombre}</p>
-                  <p className="text-xs text-tinta/65">
-                    {a.rubro || 'Sin rubro'}
-                    {a.fichaGuia ? ' · con ficha en Espacios' : ''}
-                    {' · '}
-                    {campanas.filter((c) => c.anuncianteId === a.id).length} campañas
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setEditando({ tipo: 'anunciante', anunciante: a })}
-                  className={claseBotonSecundario}
-                >
-                  Abrir
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </Pestanias>
     </div>
   );
 }

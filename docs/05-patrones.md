@@ -838,6 +838,18 @@ barrido recorre el árbol JSX de cada archivo, y `contraste-del-arbol.render.tes
 monta los avisos de color y compone sobre el DOM (D-1125). Lo que no ve: el tinte
 que pone otro componente fuera de los avisos (B-1870).
 
+**El anillo de foco nunca lleva opacidad, en el sitio ni en el panel** (B-2242).
+`ring-acento/40` daba 1,97:1 contra el papel y quedó en tres lugares del tablero
+aunque B-2199 ya había arreglado el de los campos: el test miraba solo
+`claseInput`. `tests/anillos-de-foco.test.ts` barre todo `src/` y frena cualquier
+`ring-*/NN` u `outline-*/NN`, y mide además los colores de `COLOR_DEL_TIPO` del
+mapa de Leer cerca contra el papel con piso 3:1 (WCAG 1.4.11).
+
+**Pestañas del panel: `components/admin/Pestanias.tsx`** (B-2242). El patrón entero
+de WAI-ARIA APG —`aria-controls`, `tabpanel`, foco itinerante, flechas, Inicio y
+Fin— en un solo lugar; lo usan Publicidad y Espacios. No se escribe un
+`role="tab"` suelto: así quedó Publicidad, con el rol y sin nada de lo demás.
+
 > Los dos comparten **una sola hoja de fuentes** (`Base.astro`), así que bajar una
 > familia solo para el panel se lo cobra a las cinco páginas públicas. Es el motivo
 > por el que el serif del panel es una face del sistema y no una webfont.

@@ -13,6 +13,10 @@ import { leerSerieDelSitio } from '@/lib/serieDelSitio';
 
 afterEach(cleanup);
 
+/** El gráfico: un `group` con `aria-roledescription`, no un `img` — B-2242. */
+const grafico = (): HTMLElement =>
+  screen.getByRole('group', { name: /en total/ });
+
 const serie = leerSerieDelSitio({
   hasta: '2026-12-02',
   dias: [
@@ -26,18 +30,18 @@ describe('VisitasEnElTiempo', () => {
   it('sin serie dice que todavía no hay, sin dibujar un gráfico en cero', () => {
     render(<VisitasEnElTiempo serie={null} />);
     expect(screen.getByText(/Todavía no hay serie de visitas por día/)).toBeTruthy();
-    expect(screen.queryByRole('img')).toBeNull();
+    expect(screen.queryByRole('group', { name: /en total/ })).toBeNull();
   });
 
   it('arranca en 30 días por día, y el período cambia el total', () => {
     render(<VisitasEnElTiempo serie={serie} />);
-    expect(screen.getByRole('img').getAttribute('aria-label')).toMatch(
+    expect(grafico().getAttribute('aria-label')).toMatch(
       /Visitas por día.*: 10 en total/,
     );
     fireEvent.click(screen.getByRole('button', { name: 'Todo el histórico' }));
-    expect(screen.getByRole('img').getAttribute('aria-label')).toMatch(/110 en total/);
+    expect(grafico().getAttribute('aria-label')).toMatch(/110 en total/);
     fireEvent.click(screen.getByRole('button', { name: 'Páginas vistas' }));
-    expect(screen.getByRole('img').getAttribute('aria-label')).toMatch(
+    expect(grafico().getAttribute('aria-label')).toMatch(
       /Páginas vistas.*329 en total/,
     );
   });
@@ -60,5 +64,17 @@ describe('VisitasEnElTiempo', () => {
     const filas = screen.getAllByRole('row').slice(1);
     expect(filas).toHaveLength(4);
     expect(filas[0]!.textContent).toMatch(/Diciembre de 2026.*3/);
+  });
+
+  it('con las flechas anuncia el punto, afuera del gráfico — B-2242', () => {
+    render(<VisitasEnElTiempo serie={serie} />);
+    const g = grafico();
+    expect(g.getAttribute('aria-roledescription')).toBe('gráfico');
+    // Un `img` es una hoja: un anuncio adentro no se oye. Tiene que no estar.
+    expect(g.querySelector('[role="status"], [aria-live]')).toBeNull();
+    fireEvent.keyDown(g, { key: 'End' });
+    const vivo = document.querySelector('[aria-live="polite"]');
+    expect(vivo?.textContent).toMatch(/visitas$/);
+    expect(g.contains(vivo)).toBe(false);
   });
 });
