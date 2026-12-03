@@ -1664,8 +1664,9 @@ Ninguno urgente, y ninguno bloquea a otro — que era lo que pasaba antes.
 
 > **Actualizado el 2026-10-20 (B-2208):** `firebase` 12.19, `firebase-admin` 14,
 > `vitest` 5, `zod` 4, `google-auth-library` 11, `@astrojs/react` 7 y los parches
-> de `astro` y `react` ya están subidos. Quedan `firebase` 13 (sin parches todavía)
-> y TypeScript 7 (bloqueado por `@astrojs/check`).
+> de `astro` y `react` ya están subidos. Queda TypeScript 7 (bloqueado por
+> `@astrojs/check`). **El 2026-12-03** subió `firebase` a 13.4; las 4 altas de
+> `@grpc/grpc-js` siguen, porque `@firebase/firestore` todavía fija la 1.9.
 
 ### 6.3 Lo que la pasada anterior dejó cerrado, reverificado
 

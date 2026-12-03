@@ -92,7 +92,7 @@ Las ya resueltas, con sus tablas
 
 ## P2 — mejoras reales
 
-### B-2208 · Dependencias mayores atrasadas · P2 — 🟡 casi todo hecho (2026-10-20), faltan firebase 13 y TypeScript 7
+### B-2208 · Dependencias mayores atrasadas · P2 — 🟡 casi todo hecho (2026-12-03), falta TypeScript 7
 
 **La foto del 2026-10-19** (lo que sigue ya está casi todo hecho; ver abajo). Raíz: `firebase` 11→13, `vitest` 3→5, `@astrojs/react` 6→7, `zod` 3→4,
 `typescript` 5.9→7, `firebase-admin` 13→14; patches de `astro` (7.3.8) y `react`
@@ -157,8 +157,23 @@ punta contra el calendario real.
 él los `.astro` vuelven a quedar sin chequear (B-2198). Se retoma cuando Astro lo
 soporte.
 
-**Falta:** `firebase` 12→13 cuando tenga parches (las 4 altas de `@grpc/grpc-js`
-se van con ella) y TypeScript 7, bloqueado por `@astrojs/check`.
+**`firebase` 12.19→13.4, hecho (2026-12-03):** la 13 ya tiene cuatro menores
+encima de la .0 (13.4.0 es del 2026-11-16). La mayor rompió solo AI Logic, que no
+usamos; de App Check, Firestore, Auth, Storage y Functions no cambió ninguna API
+que llamemos. Lo único a tener en cuenta es de la 13.4: Auth, App Check y
+Analytics cargan sus scripts externos con una política de Trusted Types llamada
+`firebase-js-sdk-policy`, y si algún día la CSP de B-2245 agrega la directiva
+`trusted-types` tiene que permitir ese nombre. `tsc`, `astro check`, el build
+contra el emulador y el gate del artefacto en verde. El panel pesa casi igual:
+140,3 KB gzip al abrir (antes 139,6) y 571,5 KB contando lo que carga a demanda
+(antes 562,3); `/proponer`, 102,8 al abrir (igual) y 295,6 con lo diferido (antes
+286,3); el listado no cambia. **Lo que no pasó:** las 4 altas de `@grpc/grpc-js`
+no se fueron, porque `@firebase/firestore` 4.20 sigue fijando `@grpc/grpc-js`
+`~1.9`; en el navegador Firestore no usa gRPC, así que siguen sin superficie, y
+forzar la 1.14 con un `overrides` sería cambiarle al SDK una dependencia que no
+probó. Se van cuando el SDK la suba.
+
+**Falta:** TypeScript 7, bloqueado por `@astrojs/check`.
 
 ### B-370 a B-379, B-480 y B-481 · La analítica del sitio público · P2 — todo hecho salvo B-379, futuro con condición (roadmap D5, 2026-12-03)
 

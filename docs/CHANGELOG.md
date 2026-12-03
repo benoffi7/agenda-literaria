@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+- **El SDK de Firebase del navegador pasa a la versión 13** (B-2208). Es el que usan
+  el panel —el login con Google, el guardado, las imágenes— y los formularios
+  públicos. No cambia nada a la vista: la 13 rompió solo una parte del SDK que no
+  usamos. El panel pesa casi lo mismo (unos 9 KB más comprimido, contando lo que
+  carga a demanda).
+
 - **Una política de seguridad de contenido, por ahora en modo observación** (B-2245).
   El sitio y el panel declaran de qué lugares pueden cargar scripts, imágenes y
   conexiones; el navegador todavía no bloquea nada, solo anota en la consola lo que
