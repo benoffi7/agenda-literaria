@@ -289,16 +289,6 @@ export function AdminApp() {
     globalThis.addEventListener?.('hashchange', alCambiar);
     return () => globalThis.removeEventListener?.('hashchange', alCambiar);
   });
-  const [linkCopiado, setLinkCopiado] = useState(false);
-  const copiarLink = async () => {
-    try {
-      await navigator.clipboard.writeText(globalThis.location.href);
-      setLinkCopiado(true);
-      setTimeout(() => setLinkCopiado(false), 2000);
-    } catch {
-      setLinkCopiado(false);
-    }
-  };
 
   const salirDe = (accion: () => void): void => {
     if (debeConfirmarSalida(vista.tipo, hayCambiosSinGuardar())) {
@@ -543,15 +533,7 @@ export function AdminApp() {
             ← Volver
           </button>
         )}
-        {hashDeVista(vista.tipo) && (
-          <button
-            type="button"
-            onClick={() => void copiarLink()}
-            className="min-h-touch shrink-0 rounded-md px-3 text-xs text-tinta/65 hover:bg-black/5"
-          >
-            {linkCopiado ? 'Link copiado' : 'Copiar link'}
-          </button>
-        )}
+
         {vista.tipo === 'lista' && (
           <button
             type="button"

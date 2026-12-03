@@ -10,7 +10,7 @@
 
 - **Cada sección del panel tiene su link** (pedido del dueño): `/admin#estadisticas`,
   `/admin#estadisticas/sitio-publico`, `/admin#publicidad`, etc. La barra de direcciones
-  cambia al moverse y un botón «Copiar link» lo deja listo para mandar. Quien lo abre
+  cambia al moverse: se copia de ahí y se manda. Quien lo abre
   entra a esa sección después de iniciar sesión, si su cuenta la puede ver.
 
 - **«Leer cerca», ajustes del dueño**: el mapa ya no se monta sobre el encabezado al
