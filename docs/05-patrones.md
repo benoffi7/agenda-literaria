@@ -850,6 +850,14 @@ de WAI-ARIA APG —`aria-controls`, `tabpanel`, foco itinerante, flechas, Inicio
 Fin— en un solo lugar; lo usan Publicidad y Espacios. No se escribe un
 `role="tab"` suelto: así quedó Publicidad, con el rol y sin nada de lo demás.
 
+**`Campo` ata la ayuda y el error al control** (B-2242). El control con
+`id={htmlFor}` recibe `aria-describedby` con `${htmlFor}-ayuda` o
+`${htmlFor}-error` —sumado a lo que ya traiga— y `aria-invalid` mientras haya
+error; con `comoGrupo` lo lleva el `role="group"`. **El error de un campo no es un
+`role="alert"`**: lo que se anuncia es un solo resumen por formulario, el de
+`publico/primerError.ts`, que nombra los campos y lleva el foco al primero. No
+pongas un id `-ayuda` o `-error` propio con el mismo prefijo que un `htmlFor`.
+
 > Los dos comparten **una sola hoja de fuentes** (`Base.astro`), así que bajar una
 > familia solo para el panel se lo cobra a las cinco páginas públicas. Es el motivo
 > por el que el serif del panel es una face del sistema y no una webfont.

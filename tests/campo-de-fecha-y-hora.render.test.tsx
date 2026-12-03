@@ -187,14 +187,17 @@ describe('tipear', () => {
     await userEvent.type(minutos, '75');
 
     expect(onChange).toHaveBeenLastCalledWith('');
-    expect(screen.getByRole('alert').textContent).toContain('«75» no son minutos');
+    const aviso = screen.getByText(/«75» no son minutos/);
     expect(minutos.getAttribute('aria-invalid')).toBe('true');
+    // B-2242: atado a la cajita, no un `role="alert"` por campo.
+    expect(minutos.getAttribute('aria-describedby')).toBe(aviso.id);
+    expect(screen.queryByRole('alert')).toBeNull();
 
     await userEvent.clear(minutos);
     await userEvent.type(minutos, '45');
 
     expect(onChange).toHaveBeenLastCalledWith('2026-10-07T19:45');
-    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByText(/no son minutos/)).toBeNull();
     expect(minutos.getAttribute('aria-invalid')).toBeNull();
   });
 
@@ -205,7 +208,7 @@ describe('tipear', () => {
     await userEvent.clear(hora);
     await userEvent.type(hora, '25');
 
-    expect(screen.getByRole('alert').textContent).toContain('«25» no es una hora');
+    expect(screen.getByText(/«25» no es una hora/)).toBeTruthy();
     expect(hora.getAttribute('aria-invalid')).toBe('true');
   });
 

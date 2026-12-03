@@ -255,9 +255,9 @@ describe('el campo avisa lo que no reconoce, sin frenar nada — B-1190', () => 
       const aviso = screen.getByText(AVISO);
       expect(aviso.textContent).toMatch(/se va a publicar tal cual/);
       expect(
-        input.getAttribute('aria-describedby'),
+        input.getAttribute('aria-describedby')?.split(' '),
         'el aviso tiene que estar atado al campo, o un lector de pantalla no lo asocia',
-      ).toBe(aviso.id);
+      ).toContain(aviso.id);
       expect(input.value, 'avisar no es tocar: D-767').toBe('Casa Brandon / IG');
     });
 
@@ -266,7 +266,8 @@ describe('el campo avisa lo que no reconoce, sin frenar nada — B-1190', () => 
       const input = tipearYSalir(etiqueta, 'https://www.instagram.com/casabrandon/?igsh=MWx4bGs');
       expect(input.value).toBe('casabrandon');
       expect(screen.queryByText(AVISO)).toBeNull();
-      expect(input.getAttribute('aria-describedby')).toBeNull();
+      // B-2242: queda la ayuda del campo, que `Campo` ata siempre; el aviso, no.
+      expect(input.getAttribute('aria-describedby') ?? '').not.toMatch(/-aviso/);
     });
 
     it('con el campo vacío tampoco', () => {

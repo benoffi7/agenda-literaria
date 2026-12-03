@@ -7,7 +7,9 @@
   (antes el anuncio estaba adentro de una imagen y no se oía). Los anillos de foco de
   Estadísticas dejan de estar al 40 % y se ven; un test frena cualquier anillo atenuado
   en todo el código. Las pestañas de Publicidad se recorren con las flechas, como las
-  de Estadísticas y Espacios, y comparten el mismo componente.
+  de Estadísticas y Espacios, y comparten el mismo componente. En todos los formularios,
+  al entrar a un campo el lector de pantalla lee su ayuda o su error y sabe si está
+  mal cargado; los errores ya no interrumpen uno por campo: se anuncia un solo resumen.
 
 - **Espacios suma su sexta sección: las ferias de libros, con sus puestos** (B-2230).
   Los paseos de libros de plazas y parques —Plaza Italia (la Plazoleta Santa Fe),

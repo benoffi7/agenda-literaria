@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
 interface Props {
   label: string;
@@ -43,6 +43,19 @@ interface Props {
  * orden que importa —cuál es el primero— es el del documento, y el DOM ya lo
  * sabe: `querySelector` devuelve justo ese, sin que nadie mantenga el orden a
  * mano.
+ *
+ * **La ayuda y el error quedan atados al control** (B-2242, WCAG 1.3.1 y 3.3.1):
+ * el control con `id={htmlFor}` recibe `aria-describedby` con `${htmlFor}-ayuda`
+ * o `${htmlFor}-error`, y `aria-invalid` cuando hay error, así el lector de
+ * pantalla los lee al entrar al campo y no solo quien los ve. Se pone desde el
+ * DOM —y no con `cloneElement`— porque el control no siempre es el hijo directo
+ * (un `div` con el input y un botón al lado), y se **suma** a lo que el control ya
+ * traiga, no lo pisa. Con `comoGrupo` lo lleva el `role="group"`.
+ *
+ * **El error no es un `role="alert"`**: con uno por campo, un guardado con cinco
+ * errores eran cinco interrupciones seguidas que el lector pisaba entre sí. Lo que
+ * se anuncia es **un** resumen —el que arma `primerError.ts` y lleva al primero—,
+ * y cada campo dice el suyo cuando se llega a él.
  */
 export function Campo({
   label,
@@ -61,9 +74,42 @@ export function Campo({
     </>
   );
   const claseRotulo = 'text-sm font-medium text-tinta';
+  const idAyuda = `${htmlFor}-ayuda`;
+  const idError = `${htmlFor}-error`;
+  const describe = error ? idError : ayuda ? idAyuda : null;
+  const contenedor = useRef<HTMLDivElement>(null);
+  const invalidoPropio = useRef(false);
+
+  // Sin dependencias a propósito: si el control se vuelve a dibujar con su
+  // propio `aria-describedby`, React pisa el atributo y esto lo vuelve a sumar.
+  useLayoutEffect(() => {
+    if (comoGrupo) return;
+    const control = contenedor.current?.querySelector<HTMLElement>(
+      `[id="${htmlFor.replace(/["\\]/g, '\\$&')}"]`,
+    );
+    if (!control) return;
+    const propios = (control.getAttribute('aria-describedby') ?? '')
+      .split(/\s+/)
+      .filter((x) => x && x !== idAyuda && x !== idError);
+    const todos = describe ? [...propios, describe] : propios;
+    if (todos.length > 0) control.setAttribute('aria-describedby', todos.join(' '));
+    else control.removeAttribute('aria-describedby');
+    // Solo se saca el `aria-invalid` que puso esto: uno que el control traiga
+    // por su cuenta no es de Campo.
+    if (error) {
+      if (control.getAttribute('aria-invalid') !== 'true') {
+        control.setAttribute('aria-invalid', 'true');
+        invalidoPropio.current = true;
+      }
+    } else if (invalidoPropio.current) {
+      control.removeAttribute('aria-invalid');
+      invalidoPropio.current = false;
+    }
+  });
 
   return (
     <div
+      ref={contenedor}
       data-campo-con-error={error ? '' : undefined}
       className={`flex min-w-0 scroll-mt-16 flex-col gap-1.5 ${className}`}
     >
@@ -82,6 +128,7 @@ export function Campo({
         <div
           role="group"
           aria-labelledby={`${htmlFor}-rotulo`}
+          aria-describedby={describe ?? undefined}
           className="flex min-w-0 flex-col gap-1.5"
         >
           {children}
@@ -89,9 +136,13 @@ export function Campo({
       ) : (
         children
       )}
-      {ayuda && !error && <p className="text-xs text-tinta/65">{ayuda}</p>}
+      {ayuda && !error && (
+        <p id={idAyuda} className="text-xs text-tinta/65">
+          {ayuda}
+        </p>
+      )}
       {error && (
-        <p role="alert" className="text-xs font-medium text-acento">
+        <p id={idError} className="text-xs font-medium text-acento">
           {error}
         </p>
       )}

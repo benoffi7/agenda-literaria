@@ -148,8 +148,9 @@ export function CampoDeFechaYHora({
    * B-1236: una pieza imposible le gana al error de afuera, porque es más
    * precisa — el schema solo sabe decir «falta la fecha», y la causa es que la
    * cajita de los minutos dice `75`. Va por `Campo` y no por un `<p>` propio para
-   * que sea el mismo `role="alert"` y el mismo `data-campo-con-error` que usa el
-   * scroll al primer error (B-184).
+   * que sea el mismo `data-campo-con-error` que usa el scroll al primer error
+   * (B-184). Desde B-2242 el mensaje no es un `role="alert"`: la cajita mal
+   * tipeada lo lleva en su `aria-describedby`, junto con su `aria-invalid`.
    */
   const fueraDeRango = piezaFueraDeRango(estado.piezas, formato);
 
@@ -161,6 +162,8 @@ export function CampoDeFechaYHora({
    * cuál de los dos nombra al grupo.
    */
   const idDelRotulo = `${id}-rotulo`;
+  /** El id que `Campo` le pone al mensaje de error — B-2242. */
+  const idDelError = `${idDelRotulo}-error`;
 
   return (
     <Campo
@@ -189,6 +192,7 @@ export function CampoDeFechaYHora({
           value={estado.piezas.hora}
           onChange={(e) => editarHora(e.target.value)}
           aria-invalid={fueraDeRango?.pieza === 'hora' || undefined}
+          aria-describedby={fueraDeRango?.pieza === 'hora' ? idDelError : undefined}
           aria-label={`${label} — hora, de 1 a 12`}
           className={`${claseInput} w-14 text-center`}
         />
@@ -204,6 +208,7 @@ export function CampoDeFechaYHora({
           value={estado.piezas.minutos}
           onChange={(e) => editar({ minutos: soloDosDigitos(e.target.value) })}
           aria-invalid={fueraDeRango?.pieza === 'minutos' || undefined}
+          aria-describedby={fueraDeRango?.pieza === 'minutos' ? idDelError : undefined}
           aria-label={`${label} — minutos`}
           className={`${claseInput} w-14 text-center`}
         />
