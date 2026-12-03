@@ -25,6 +25,7 @@
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firestore-client';
 import { leerResumenDelSitio, type ResumenDelSitio } from '@/lib/resumenDelSitio';
+import { leerSerieDelSitio, type SerieDelSitio } from '@/lib/serieDelSitio';
 
 /**
  * El documento que escribe `functions/analitica-trigger.js`.
@@ -52,5 +53,22 @@ export const leerAnaliticaDelSitio = async (): Promise<ResumenDelSitio> => {
     return leerResumenDelSitio(snap.exists() ? snap.data() : null);
   } catch {
     return leerResumenDelSitio(null);
+  }
+};
+
+/**
+ * B-2236 — la serie diaria de visitas, que escribe la misma Function en su
+ * propio documento. Una lectura más, también colgada de la pestaña, y con la
+ * misma regla: **no tira nunca**. Sin serie, el gráfico dice que todavía no hay
+ * y el resto de la pestaña sale igual.
+ */
+export const RUTA_SERIE = ['sistema', 'analitica-serie'] as const;
+
+export const leerSerieDeVisitas = async (): Promise<SerieDelSitio | null> => {
+  try {
+    const snap = await getDoc(doc(db(), ...RUTA_SERIE));
+    return leerSerieDelSitio(snap.exists() ? snap.data() : null);
+  } catch {
+    return null;
   }
 };

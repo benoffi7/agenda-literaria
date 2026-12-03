@@ -1,4 +1,6 @@
 import { Barra } from '@/components/admin/estadisticas/Barra';
+import { VisitasEnElTiempo } from '@/components/admin/estadisticas/VisitasEnElTiempo';
+import type { SerieDelSitio } from '@/lib/serieDelSitio';
 /*
  * El vocabulario de los eventos del **sitio público**, no del panel. Es un
  * `EVENTOS_SITIO` de puros tipos y strings: importarlo acá no arrastra nada del
@@ -427,9 +429,12 @@ function QueFalta({
  */
 export function PanelSitioPublico({
   resumen,
+  serie = null,
   titulos = new Map(),
 }: {
   resumen: ResumenDelSitio;
+  /** B-2236 — la serie diaria de visitas; `null` si todavía no hay. */
+  serie?: SerieDelSitio | null;
   /** `slug → título` de las actividades que el panel ya cargó: los nombres en vez de las rutas. */
   titulos?: ReadonlyMap<string, string>;
 }) {
@@ -496,6 +501,9 @@ export function PanelSitioPublico({
           </p>
         )}
       </div>
+
+      {/* ── B-2236 — las visitas en el tiempo, el gráfico de líneas ─────── */}
+      <VisitasEnElTiempo serie={serie} />
 
       {/* ── Para ofrecer a un anunciante — la mitad a del §2 ────────────── */}
       {hayNumerosDeGa4 && ga4.sesiones && ga4.personas && ga4.vistas ? (

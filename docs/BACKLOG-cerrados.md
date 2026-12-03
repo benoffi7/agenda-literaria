@@ -18716,6 +18716,23 @@ Verificado contra la API de esa misma corrida. Con un solo rojo pasajero no hace
 falta nada más: si el error de Hosting se repite, recién ahí vale un reintento del
 deploy.
 
+### B-2236 · Las visitas del sitio en el tiempo: un gráfico de líneas con día, semana, mes e histórico · P2 — pedido del dueño (2026-12-03) — ✅ hecho (2026-12-03)
+
+«Mejorar lo de estadísticas del sitio público. Necesito tipo gráficos lineales con
+las visitas diarias, filtros por día, por semana, por mes, históricos.» Hasta acá la
+pestaña mostraba solo totales de 28 días contra los 28 anteriores: no había ninguna
+serie guardada.
+
+**Hecho:** la lectura diaria de GA4 suma un informe con una fila por día
+(`pedidoSerieDiaria`, dimensión `date`, sesiones, páginas vistas y gente nueva, sin
+el panel) desde el 2026-09-01, y lo une con lo guardado en `sistema/analitica-serie`
+(`unirSerie`, en transacción, aparte del resumen). En el panel, «Las visitas en el
+tiempo» arriba de la pestaña «El sitio público»: línea en SVG propio, selectores de
+métrica, período (7/30/90 días, 12 meses, todo) y agrupación (día/semana/mes),
+tooltip, teclado y tabla (`VisitasEnElTiempo.tsx`, `src/lib/serieDelSitio.ts`). Sin
+«personas» por semana o mes a propósito: no se pueden sumar. Detalle en el §9.3bis de
+`16-analitica-del-sitio.md`.
+
 ### B-2235 · La lectura diaria de GA4 fallaba de a ratos por timeout y mandaba la alerta · P2 — ✅ hecho (2026-12-02)
 
 La alerta de Cloud Monitoring «Agenda LEH — algo necesita atención»

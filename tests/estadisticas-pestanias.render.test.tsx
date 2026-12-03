@@ -51,6 +51,8 @@ vi.mock('@/components/admin/useOpciones', () => ({
  */
 vi.mock('@/lib/analiticaDelSitio', () => ({
   leerAnaliticaDelSitio: vi.fn(async () => leerResumenDelSitio(null)),
+  // B-2236 — sin serie todavía: el gráfico dice que falta, no se rompe.
+  leerSerieDeVisitas: vi.fn(async () => null),
 }));
 
 import { EstadisticasPanel } from '@/components/admin/EstadisticasPanel';

@@ -19,7 +19,8 @@ import { resumenDeSedes } from '@/lib/sedesRepetidas';
  */
 import { tonosDeTipo } from '@/lib/listadoPublico';
 import { legible } from '@/lib/filtrosActividades';
-import { leerAnaliticaDelSitio } from '@/lib/analiticaDelSitio';
+import { leerAnaliticaDelSitio, leerSerieDeVisitas } from '@/lib/analiticaDelSitio';
+import type { SerieDelSitio } from '@/lib/serieDelSitio';
 import type { ResumenDelSitio } from '@/lib/resumenDelSitio';
 import type { ActividadConId, CampoTaxonomia } from '@/types/actividad';
 
@@ -103,6 +104,8 @@ export function EstadisticasPanel({ onEditar }: Props) {
    * tiene nada nuevo que traer.
    */
   const [resumenDelSitio, setResumenDelSitio] = useState<ResumenDelSitio | null>(null);
+  /** B-2236 — la serie diaria del gráfico. Se pide junto con el resumen. */
+  const [serieDelSitio, setSerieDelSitio] = useState<SerieDelSitio | null>(null);
   const labels = useLabelsTaxonomia();
   /** Los valores crudos de `tipo`, que son los que llevan el matiz elegido (D-150). */
   const opcionesDeTipo = useOpciones('tipo');
@@ -159,8 +162,11 @@ export function EstadisticasPanel({ onEditar }: Props) {
   useEffect(() => {
     if (pestania !== 'sitio-publico' || resumenDelSitio) return;
     let vivo = true;
-    leerAnaliticaDelSitio().then((r) => {
-      if (vivo) setResumenDelSitio(r);
+    // Las dos lecturas en paralelo; ninguna tira (las dos devuelven su vacío).
+    Promise.all([leerAnaliticaDelSitio(), leerSerieDeVisitas()]).then(([r, serie]) => {
+      if (!vivo) return;
+      setSerieDelSitio(serie);
+      setResumenDelSitio(r);
     });
     return () => {
       vivo = false;
@@ -288,7 +294,7 @@ export function EstadisticasPanel({ onEditar }: Props) {
             tonosDeTipo={tonos}
           />
         ) : resumenDelSitio ? (
-          <PanelSitioPublico resumen={resumenDelSitio} titulos={titulos} />
+          <PanelSitioPublico resumen={resumenDelSitio} serie={serieDelSitio} titulos={titulos} />
         ) : (
           <p className="text-sm text-tinta/65">Cargando…</p>
         )}

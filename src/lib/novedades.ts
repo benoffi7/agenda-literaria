@@ -65,6 +65,17 @@ export interface Novedad {
  */
 export const NOVEDADES: Novedad[] = [
   {
+    id: 'visitas-en-el-tiempo',
+    fecha: '2026-12-03',
+    version: '1.11.0',
+    titulo: 'Las visitas al sitio, en un gráfico',
+    detalle:
+      'Una línea con las visitas, las páginas vistas o la gente nueva, por día, por semana ' +
+      'o por mes, de la última semana hasta todo lo que se midió desde septiembre. Pasando ' +
+      'el mouse ves el número de cada punto, y abajo está la tabla con todos.',
+    donde: 'Estadísticas → «El sitio público», arriba de todo.',
+  },
+  {
     id: 'datos-que-faltan',
     fecha: '2026-12-03',
     version: '1.11.0',

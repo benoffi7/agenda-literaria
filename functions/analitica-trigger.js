@@ -48,15 +48,21 @@ import {
   RETRASO,
   audienciaDelMes,
   documentoDeAnalitica,
+  documentoDeSerie,
   mesCerrado,
   pedidoDelMes,
   pedidoPrimerDia,
+  pedidoSerieDiaria,
   pedidosGa4,
   pedidosSearchConsole,
   resumenGa4,
   CAMPO_DE_EJE,
   vocabularioDelDesglose,
   resumenSearchConsole,
+  serieDiaria,
+  sumarDias,
+  claveDeDia,
+  unirSerie,
   ventanas,
 } from './analitica.js';
 
@@ -98,6 +104,13 @@ const DOC = 'sistema/analitica-sitio';
 const DOC_AUDIENCIA = 'sistema/audiencia-del-mes';
 
 /**
+ * B-2236 — **la serie diaria de visitas**, que dibuja el gráfico de líneas de la
+ * pestaña «El sitio público». Documento propio: el de arriba es una foto que se
+ * reescribe entera, éste crece día a día (`unirSerie`).
+ */
+const DOC_SERIE = 'sistema/analitica-serie';
+
+/**
  * Escribe la audiencia si cambió, y **marca el rebuild cuando cambia el mes**:
  * sin eso `/anunciar` seguiría diciendo «en septiembre» hasta que alguien edite
  * algo en noviembre. Dentro del mismo mes GA4 a veces corrige un número de días
@@ -127,6 +140,52 @@ const guardarAudiencia = async (db, audiencia) => {
     logger.error('no se pudo guardar la audiencia del mes', {
       alerta: 'analitica-sitio-audiencia',
       error: e?.message,
+    });
+  }
+};
+
+/**
+ * Trae la serie diaria entera y la une con la guardada — B-2236.
+ *
+ * **Después del resumen y aparte de él**, con su propio `try`: si este informe
+ * falla, el resumen del día ya se escribió y la serie se queda como estaba
+ * (le faltará un día, que mañana vuelve a pedirse entero). Nunca tira.
+ *
+ * **En transacción** (la clase de B-85): leer lo guardado para unirlo y
+ * escribir después, con dos corridas solapadas, podría pisar la serie con una
+ * versión más corta.
+ */
+const actualizarSerie = async (ahora) => {
+  if (!GA4_PROPERTY_ID) return;
+  try {
+    const { ga4 } = await clientes();
+    const respuesta = await informe(ga4, `properties/${GA4_PROPERTY_ID}`, pedidoSerieDiaria(ahora));
+    const nueva = serieDiaria(respuesta);
+    const db = getFirestore();
+    const ref = db.doc(DOC_SERIE);
+    const total = await db.runTransaction(async (tx) => {
+      const antes = (await tx.get(ref)).data();
+      const dias = unirSerie(antes?.dias, nueva);
+      tx.set(ref, {
+        ...documentoDeSerie({
+          dias,
+          hasta: sumarDias(claveDeDia(ahora), -RETRASO.ga4),
+          generadoEn: ahora.toISOString(),
+        }),
+        actualizado: FieldValue.serverTimestamp(),
+      });
+      return dias.length;
+    });
+    logger.info('serie diaria de visitas actualizada', {
+      dias: total,
+      filasDeHoy: nueva.length,
+    });
+  } catch (e) {
+    logger.error('no se pudo actualizar la serie diaria de visitas', {
+      alerta: 'analitica-sitio-serie',
+      error: e?.message,
+      codigo: e?.code ?? e?.response?.status ?? null,
+      detalle: e?.response?.data ?? null,
     });
   }
 };
@@ -383,6 +442,9 @@ export const traerAnaliticaDelSitio = onSchedule(OPCIONES, async () => {
     );
 
   if (ga4.ok && ga4.audiencia) await guardarAudiencia(getFirestore(), ga4.audiencia);
+  // B-2236 — la serie del gráfico, en serie con lo anterior: no suma concurrencia
+  // a la cuota de la Data API.
+  await actualizarSerie(ahora);
 
   logger.info('analítica del sitio actualizada', {
     ga4: ga4.ok ? 'ok' : 'falla',

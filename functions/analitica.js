@@ -540,6 +540,151 @@ export const audienciaDelMes = (respuesta, mes) => {
 };
 
 // ─────────────────────────────────────────────────────────────────
+// La serie diaria de visitas — B-2236
+// ─────────────────────────────────────────────────────────────────
+
+/**
+ * Desde cuándo se pide la serie. **Antes del primer día medido a propósito**
+ * (el tag empezó el 2026-09-03): GA4 no devuelve filas de días sin datos, así
+ * que pedir de más no cuesta nada y la serie arranca sola en el primer día con
+ * visitas. Es el backfill: como cada corrida vuelve a pedir **todo** el
+ * histórico, la primera corrida después del deploy ya trae septiembre entero.
+ */
+export const INICIO_DE_LA_SERIE = '2026-09-01';
+
+/**
+ * Las métricas de la serie, en el orden de las columnas de la respuesta.
+ *
+ * **Solo métricas que se pueden sumar**, y es la decisión que manda: el panel
+ * agrupa por semana y por mes sumando días. `sessions`, `screenPageViews` y
+ * `newUsers` suman bien —una visita, una vista o una persona nueva de un día no
+ * vuelve a contarse otro día—; `activeUsers` **no**: la misma persona que entra
+ * lunes y martes son dos «personas» en la suma y una en la semana. Una serie de
+ * personas por semana con números inflados es la clase de número que se cae en
+ * la primera pregunta, así que no se guarda.
+ */
+export const METRICAS_DE_LA_SERIE = [
+  ['visitas', 'sessions'],
+  ['vistas', 'screenPageViews'],
+  ['nuevos', 'newUsers'],
+];
+
+/**
+ * El pedido de la serie: **una fila por día**, del `INICIO_DE_LA_SERIE` hasta el
+ * último día medido (`RETRASO.ga4`). La única dimensión es `date`, que ya está en
+ * `DIMENSIONES_PERMITIDAS`: un agregado por día, sin persona.
+ *
+ * **Sin el panel**, con el mismo filtro que `pedidoDelMes`: la propiedad es la
+ * misma para el sitio y el panel (B-801), y quien trabaja en el panel no es una
+ * visita al sitio. Por eso la suma de un mes de esta serie puede dar un poco
+ * menos que el total de 28 días de arriba, que no filtra.
+ *
+ * `limit` explícito: el default de la Data API es 10.000 filas, o sea 27 años.
+ * Escrito para que nadie se pregunte si la serie se corta.
+ *
+ * @param {Date} ahora
+ */
+export const pedidoSerieDiaria = (ahora) => ({
+  dateRanges: [
+    {
+      startDate: INICIO_DE_LA_SERIE,
+      endDate: sumarDias(claveDeDia(ahora), -RETRASO.ga4),
+    },
+  ],
+  dimensions: [dimension('date')],
+  metrics: METRICAS_DE_LA_SERIE.map(([, nombre]) => ({ name: nombre })),
+  orderBys: [{ dimension: { dimensionName: 'date' } }],
+  dimensionFilter: {
+    notExpression: {
+      filter: {
+        fieldName: 'pagePath',
+        stringFilter: { matchType: 'BEGINS_WITH', value: RUTA_DEL_PANEL },
+      },
+    },
+  },
+  limit: 10_000,
+});
+
+/** Un día de la serie bien formado: la fecha y los tres enteros, nada más. */
+const diaValido = (d) =>
+  !!d &&
+  typeof d.dia === 'string' &&
+  /^\d{4}-\d{2}-\d{2}$/.test(d.dia) &&
+  METRICAS_DE_LA_SERIE.every(([clave]) => Number.isFinite(d[clave]) && d[clave] >= 0);
+
+/**
+ * La respuesta de `pedidoSerieDiaria` → `[{ dia, visitas, vistas, nuevos }]`,
+ * ordenada por día. Una fila con una fecha que no se entiende se descarta: un
+ * día inventado en la serie es peor que un hueco, y el hueco el panel lo dibuja
+ * como cero.
+ *
+ * @param {any} respuesta
+ */
+export const serieDiaria = (respuesta) =>
+  (respuesta?.rows ?? [])
+    .map((fila) => {
+      const dia = fechaDeGa4(fila?.dimensionValues?.[0]?.value);
+      if (!dia) return null;
+      const salida = { dia };
+      METRICAS_DE_LA_SERIE.forEach(([clave], i) => {
+        salida[clave] = Math.round(numero(fila?.metricValues?.[i]?.value));
+      });
+      return salida;
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.dia.localeCompare(b.dia));
+
+/**
+ * **Acumulativa:** une lo guardado con lo que trajo la corrida de hoy, día por
+ * día, y lo de hoy gana.
+ *
+ * Lo de hoy gana porque GA4 corrige los últimos dos o tres días a medida que le
+ * llegan eventos atrasados. Lo guardado se queda cuando hoy no vino: si GA4
+ * dejara de devolver días viejos —un cambio de retención, una propiedad nueva—,
+ * la serie del panel no se acorta. Un día guardado mal formado se descarta.
+ *
+ * @param {any[] | undefined} guardada
+ * @param {any[]} nueva
+ */
+export const unirSerie = (guardada, nueva) => {
+  const porDia = new Map();
+  for (const d of Array.isArray(guardada) ? guardada : []) {
+    if (diaValido(d)) porDia.set(d.dia, d);
+  }
+  for (const d of nueva) if (diaValido(d)) porDia.set(d.dia, d);
+  return [...porDia.values()]
+    .map((d) =>
+      Object.fromEntries([['dia', d.dia], ...METRICAS_DE_LA_SERIE.map(([c]) => [c, d[c]])]),
+    )
+    .sort((a, b) => a.dia.localeCompare(b.dia));
+};
+
+export const VERSION_DE_LA_SERIE = 1;
+
+/**
+ * El documento de `sistema/analitica-serie`. **Aparte de `analitica-sitio`**,
+ * porque aquél es una foto que se reescribe entera (`merge: false`) y éste es
+ * una serie que crece; y porque si la serie falla un día, el resumen sale igual.
+ *
+ * `hasta` es el último día **pedido**, no el último con filas: GA4 no devuelve
+ * los días en cero, así que sin `hasta` el panel no podría distinguir «ayer no
+ * entró nadie» de «ayer todavía no se midió».
+ *
+ * Una fila por día son ~60 bytes: el tope de 1 MB de un documento de Firestore
+ * se alcanza en unos 40 años.
+ *
+ * @param {{ dias: any[], hasta: string, generadoEn: string }} p
+ */
+export const documentoDeSerie = ({ dias, hasta, generadoEn }) => ({
+  version: VERSION_DE_LA_SERIE,
+  generadoEn,
+  zona: ZONA,
+  desde: dias[0]?.dia ?? null,
+  hasta,
+  dias,
+});
+
+// ─────────────────────────────────────────────────────────────────
 // Las respuestas de GA4
 // ─────────────────────────────────────────────────────────────────
 

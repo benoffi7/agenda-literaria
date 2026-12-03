@@ -2,6 +2,15 @@
 
 ## Sin publicar
 
+- **El panel dibuja las visitas al sitio en el tiempo** (B-2236, pedido del dueño). En
+  Estadísticas → «El sitio público», arriba de todo, un gráfico de líneas con las
+  visitas, las páginas vistas o la gente nueva, por día, por semana o por mes, de los
+  últimos 7, 30 o 90 días, de los últimos 12 meses o de todo el histórico, con el
+  número de cada punto al pasar el mouse y una tabla con todos. Los datos salen de
+  Google Analytics: la lectura diaria de las 7:00 ahora guarda además una fila por día
+  en `sistema/analitica-serie`, acumulativa, y cada corrida vuelve a pedir todo desde
+  el primer día medido (2026-09-03), así que el histórico entra entero en la primera.
+
 - **«Leer cerca», el mapa** (B-2232): `/leer-cerca` muestra librerías, bibliotecas,
   lugares, emprendimientos con local y las actividades presenciales que vienen, con
   filtros por tipo y por barrio. Lo que tiene punto va al mapa (OpenStreetMap); todo

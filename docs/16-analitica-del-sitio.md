@@ -1324,6 +1324,31 @@ segundos, y sin el reintento eso dejaba la mitad de GA4 en «falla» un día ent
 mandaba el mail de alerta. Un 4xx (permiso, property equivocada) no se reintenta:
 daría lo mismo. Si la alerta llega igual, ya no es un timeout suelto.
 
+**La serie diaria de visitas** (B-2236, pedido del dueño: «gráficos lineales con
+las visitas diarias, filtros por día, por semana, por mes, históricos»). Un
+informe más, `pedidoSerieDiaria`, con la dimensión `date` —que ya estaba en la
+lista blanca— y tres métricas: `sessions`, `screenPageViews` y `newUsers`. **Solo
+métricas sumables**, porque el panel agrupa por semana y por mes sumando días;
+`activeUsers` no se guarda, porque la misma persona dos días seguidos son dos en la
+suma y una en la semana. Lleva el mismo filtro que excluye `/admin`, así que la suma
+de un mes puede dar un poco menos que el total de 28 días de arriba, que no lo filtra.
+
+- **Todo el histórico en cada corrida**, desde `INICIO_DE_LA_SERIE` (2026-09-01)
+  hasta ayer: es a la vez el backfill —la primera corrida trae desde el 2026-09-03— y
+  la corrección de los días que GA4 todavía estaba completando. Son unas cien filas
+  hoy, unas 365 por año; un informe por día no mueve la cuota.
+- **Acumulativa** (`unirSerie`): lo de hoy pisa el mismo día guardado, y lo guardado
+  que hoy no vino se queda. Si GA4 un día deja de devolver fechas viejas, la serie del
+  panel no se acorta.
+- **Documento propio**, `sistema/analitica-serie`, y no un campo de
+  `analitica-sitio`: aquél es una foto que se reescribe entera; ésta crece. Se escribe
+  **después** del resumen, con su propio `try` y en transacción: si falla, el resumen
+  del día ya está y la serie queda como estaba (alerta `analitica-sitio-serie` en el
+  log).
+- El panel la lee y la agrupa en `src/lib/serieDelSitio.ts` (puro, con test): rellena
+  en cero los días que GA4 no devuelve, nunca dibuja antes del primer día medido y
+  marca `parcial` la semana o el mes que el rango corta.
+
 ### 9.4 · Los pasos de consola del dueño
 
 > **Settings de propiedad, vistos el 2026-09-25** (B-773, con capturas del dueño):
@@ -1565,6 +1590,7 @@ semana sin el tag es una semana de historia que no se recupera**.
 | **B-376** | El **aviso de privacidad** y el consentimiento — decisión del dueño entre C1, C2 y C3 | ✅ resuelto — **C3** (D-250), banner construido |
 | **B-377** | El **inventario publicitario**: una salida pública nueva. Anotado, no resuelto | 🔵 futuro |
 | **B-378** | El tablero del catálogo es una foto y no una serie: guardar la foto para ver la tendencia | ✅ hecho (2026-09-28) — se guarda en `/fotosDelCatalogo/{AAAA-MM}`, la saca el panel de un admin. Dibujar la serie es **B-2164** |
+| **B-2236** | Las visitas del sitio en el tiempo: gráfico de líneas por día, semana o mes, con todo el histórico | ✅ hecho (2026-12-03) — `sistema/analitica-serie` y «Las visitas en el tiempo» en la pestaña del sitio; ver §9.3bis |
 | **B-379** | El tablero agrupa en el navegador; con miles de actividades conviene un agregado | 🔵 futuro |
 | **B-480** | **Era bloqueante para B-372:** apagar «Búsquedas en el sitio» y «Clics salientes» (Enhanced Measurement) en la consola de GA4 — ningún código de este repo los tapa (D-253, §7.4) | ✅ **hecho (2026-09-03)**, y con dos apagados más que aparecieron al configurarlo: los `page_view` por historial de navegación —el buscador reescribe la URL en cada filtro— y el borrado de la clave de consulta `q` en «Ocultar datos», que es la red durable |
 | **B-481** | Las tipografías (`fonts.googleapis.com`/`fonts.gstatic.com`) eran una conexión a un tercero en el load, la misma clase que D-254 sacó para GA4 — autoalojarlas la elimina | ✅ **hecho (2026-09-03)** — servidas desde `/fuentes/`, **cero terceros** en el load y un pedido menos, con los números en [§7.4ter](#74ter--las-tipografías-autoalojadas-b-481). D-340 |

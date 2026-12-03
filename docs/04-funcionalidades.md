@@ -1239,6 +1239,20 @@ con matices derivados de slugs parecidos pueden caer a pocos grados uno del otro
 
 #### La pestaña «El sitio público»
 
+**Arriba de todo, «Las visitas en el tiempo»** (B-2236): un gráfico de líneas con
+tres selectores en una fila —qué mirar (visitas, páginas vistas o gente nueva),
+el período (7, 30 o 90 días, 12 meses o todo el histórico) y de a cuánto (por día,
+por semana de lunes a domingo, o por mes)—, el total del período con su promedio por
+día, el número de cada punto al pasar el mouse o con las flechas del teclado, y
+«Ver los números» con la tabla entera. Una semana o un mes que el período corta, o
+que todavía no terminó, va con el punto hueco: suma menos días. «Por mes» no se
+ofrece en 7 días ni en 30, porque sería uno o dos puntos. No hay «personas por
+semana»: sumar las personas de cada día cuenta dos veces a quien vuelve, así que la
+serie guarda solo lo que se puede sumar. Los datos son de `/sistema/analitica-serie`
+(una lectura más, en paralelo con el resumen, al abrir la pestaña); sin serie, el
+gráfico dice que aparece después de la próxima corrida. Es SVG propio, sin librería,
+y la lógica de rango y agrupación vive pura en `src/lib/serieDelSitio.ts`.
+
 Lo que se lee acá lo escribe una Cloud Function una vez por día en
 `/sistema/analitica-sitio` (B-374, B-373); el panel hace **una** lectura, y la hace
 **al abrir la pestaña**, no al montar el tablero: la pestaña por defecto es la del
