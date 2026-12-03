@@ -393,8 +393,9 @@ export const campanaDelGate = () => ({
       hasta: new Date(Date.now() + 7 * 86_400_000),
       peso: 5,
       pausada: false,
-      ancha: { url: 'https://firebasestorage.googleapis.com/v0/b/gate/o/ancha.jpg', storagePath: CENTINELA.bannerStoragePath, ancho: 2400, alto: 600 },
-      compacta: { url: 'https://firebasestorage.googleapis.com/v0/b/gate/o/compacta.jpg', storagePath: CENTINELA.bannerStoragePath, ancho: 1200, alto: 900 },
+      // B-2244 — del bucket del proyecto: `esImagenDelBucket` descarta uno ajeno.
+      ancha: { url: `https://firebasestorage.googleapis.com/v0/b/${BUCKET_POR_DEFECTO}/o/ancha.jpg`, storagePath: CENTINELA.bannerStoragePath, ancho: 2400, alto: 600 },
+      compacta: { url: `https://firebasestorage.googleapis.com/v0/b/${BUCKET_POR_DEFECTO}/o/compacta.jpg`, storagePath: CENTINELA.bannerStoragePath, ancho: 1200, alto: 900 },
       link: 'https://gate.example/destino',
       alt: 'Banner del gate',
       utm: true,
