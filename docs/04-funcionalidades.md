@@ -1730,6 +1730,21 @@ libros».
 - `/emprendimientos.json` es su índice propio, como los otros cuatro; el trigger
   `rebuildPorEmprendimientos` rehace el sitio y escribe la marca de B-905.
 
+### Datos que faltan — la bandeja de huecos (B-2233)
+
+Pantalla del panel («Datos que faltan» desde el listado, solo el admin) que junta
+las fichas **publicadas** a las que les falta el **punto en el mapa** o la
+**foto**, con un botón por hueco y cuántas hay de cada uno. Tocar una fila abre
+su formulario con `volverA` en esta pantalla, así que al guardar se vuelve a la
+lista. Se lee una vez al abrir (no es una suscripción).
+
+Qué cuenta como hueco lo decide `src/lib/datosFaltantes.ts`, con una regla:
+**solo lo que se mostraría si estuviera.** Un lugar sin dirección pública (la
+casa de alguien) y un emprendimiento sin local no piden punto; las actividades
+entran solo por el punto, y solo si son presenciales, tienen un encuentro por
+venir y una sede con dirección. Las suscripciones no entran. Es la base del mapa
+(B-2232).
+
 ### Efemérides — el dato del día (B-959)
 
 «Hoy nació Cortázar»: sin lugar ni horario, y **no va al calendario público**.

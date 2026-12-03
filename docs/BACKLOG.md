@@ -281,17 +281,6 @@ actualizar las dos tablas al hacerlo.
 **Privacidad:** el mapa lee los JSON que ya son públicos, no agrega datos. Pasa
 por el `auditor-privacidad` igual, porque es una salida nueva.
 
-### B-2233 · Una bandeja de datos faltantes en el panel · P2 — pedido del dueño (2026-11-30)
-
-Para que el mapa (B-2232) se llene: una sección del panel que liste **qué ficha
-publicada no tiene qué dato**, empezando por el punto en el mapa (`geo`) de
-librerías, bibliotecas, lugares, emprendimientos y sedes de actividades, y que
-lleve a la ficha para completarlo.
-
-**Por qué vale:** las coordenadas se pegan a mano desde Google Maps (D-46) y
-nadie sabe cuáles faltan. Sin esta lista, el mapa sale vacío y queda vacío.
-Después puede crecer a otros huecos (sin imagen, sin horarios, sin Instagram).
-
 ### B-2203 · El panel relee la colección entera de `/actividades` cada vez que se vuelve al listado · P2 — 🟡 entre vistas resuelto (2026-10-19), falta la vuelta del formulario
 
 `useActividades.ts` hace `getDocs` completo sin caché, y `ListaActividades` /

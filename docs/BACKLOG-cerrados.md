@@ -18733,6 +18733,21 @@ pedía nada.
 tanda en serie. Un 4xx no se reintenta. El reintento deja un `warn` sin `alerta`,
 así que no dispara el mail; si la alerta vuelve, ya no es un timeout suelto.
 
+### B-2233 · Una bandeja de datos faltantes en el panel · P2 — pedido del dueño (2026-11-30) — ✅ hecho (2026-12-03)
+
+Para que el mapa (B-2232) se llene: una sección del panel que liste **qué ficha
+publicada no tiene qué dato**, empezando por el punto en el mapa (`geo`) de
+librerías, bibliotecas, lugares, emprendimientos y sedes de actividades, y que
+lleve a la ficha para completarlo.
+
+**Por qué vale:** las coordenadas se pegan a mano desde Google Maps (D-46) y
+nadie sabe cuáles faltan. Sin esta lista, el mapa sale vacío y queda vacío.
+Después puede crecer a otros huecos (sin imagen, sin horarios, sin Instagram).
+
+**Hecho:** pantalla «Datos que faltan» del panel, con dos huecos —punto en el
+mapa y foto— (`src/lib/datosFaltantes.ts`, `DatosFaltantesPanel.tsx`). Horarios e
+Instagram quedan para cuando se pidan.
+
 ## P3 — cuando sobre tiempo
 
 ### B-1132 · Un `rejects.toThrow()` pelado en un test de reglas sigue sin red, y es más débil que lo que B-1130 sacó — ✅ hecho (2026-09-21) · P3 — del `auditor-trampas` sobre el cierre de B-1130 (2026-09-18)

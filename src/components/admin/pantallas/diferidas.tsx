@@ -13,6 +13,7 @@ import type { SuscripcionesPanel as TipoSuscripciones } from '@/components/admin
 import type { LugaresPanel as TipoLugares } from '@/components/admin/LugaresPanel';
 import type { BibliotecasPanel as TipoBibliotecas } from '@/components/admin/BibliotecasPanel';
 import type { EmprendimientosPanel as TipoEmprendimientos } from '@/components/admin/EmprendimientosPanel';
+import type { DatosFaltantesPanel as TipoDatosFaltantes } from '@/components/admin/DatosFaltantesPanel';
 import type { EfemeridesPanel as TipoEfemerides } from '@/components/admin/EfemeridesPanel';
 
 /*
@@ -174,6 +175,13 @@ export const EfemeridesPanel = diferido<Parameters<typeof TipoEfemerides>[0]>(()
  */
 export const BoletinPanel = diferido<NonNullable<Parameters<typeof TipoBoletin>[0]>>(() =>
   import('@/components/admin/BoletinPanel').then((m) => ({ default: m.BoletinPanel })),
+);
+
+// B-2233 — diferida como las otras: lee seis colecciones de Firestore (B-09, D-51).
+export const DatosFaltantesPanel = diferido<Parameters<typeof TipoDatosFaltantes>[0]>(() =>
+  import('@/components/admin/DatosFaltantesPanel').then((m) => ({
+    default: m.DatosFaltantesPanel,
+  })),
 );
 
 export const PropuestasBadge = diferido<object>(() =>

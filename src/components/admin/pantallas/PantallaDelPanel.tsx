@@ -2,6 +2,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import {
   ActividadFormulario,
   BibliotecasPanel,
+  DatosFaltantesPanel,
   EmprendimientosPanel,
   BoletinPanel,
   CalendarioActividades,
@@ -168,6 +169,32 @@ export function PantallaDelPanel({
         />
       )}
 
+      {/*
+        B-2233 — la bandeja de datos que faltan. Abre el formulario de cada
+        ficha con `volverA` en esta pantalla: al guardar o cancelar se vuelve
+        acá, que es donde está el resto de la lista.
+      */}
+      {vista.tipo === 'faltantes' && (
+        <DatosFaltantesPanel
+          onAbrir={(fila) => {
+            setVolverA('faltantes');
+            setEtiquetasSinRegistrar([]);
+            switch (fila.seccion) {
+              case 'libreria':
+                return setVista({ tipo: 'libreria', ficha: fila.ficha });
+              case 'biblioteca':
+                return setVista({ tipo: 'biblioteca', ficha: fila.ficha });
+              case 'lugar':
+                return setVista({ tipo: 'lugar', ficha: fila.ficha });
+              case 'emprendimiento':
+                return setVista({ tipo: 'emprendimiento', ficha: fila.ficha });
+              case 'actividad':
+                return setVista({ tipo: 'editar', actividad: fila.ficha });
+            }
+          }}
+        />
+      )}
+
       {vista.tipo === 'reportes' && (
         <ReportesPanel usuario={{ uid: usuario.uid, email: usuario.email }} />
       )}
@@ -212,7 +239,7 @@ export function PantallaDelPanel({
             setVolverA('librerias');
             setVista({ tipo: 'libreria', ficha });
           }}
-          onGuardado={() => setVista({ tipo: 'librerias' })}
+          onGuardado={() => setVista(destinoDeVolver())}
           onCancelar={() => salirDe(() => setVista(destinoDeVolver()))}
         />
       )}
@@ -226,7 +253,7 @@ export function PantallaDelPanel({
             setVolverA('lugares');
             setVista({ tipo: 'lugar', ficha });
           }}
-          onGuardado={() => setVista({ tipo: 'lugares' })}
+          onGuardado={() => setVista(destinoDeVolver())}
           onCancelar={() => salirDe(() => setVista(destinoDeVolver()))}
         />
       )}
@@ -240,7 +267,7 @@ export function PantallaDelPanel({
             setVolverA('bibliotecas');
             setVista({ tipo: 'biblioteca', ficha });
           }}
-          onGuardado={() => setVista({ tipo: 'bibliotecas' })}
+          onGuardado={() => setVista(destinoDeVolver())}
           onCancelar={() => salirDe(() => setVista(destinoDeVolver()))}
         />
       )}
@@ -254,7 +281,7 @@ export function PantallaDelPanel({
             setVolverA('emprendimientos');
             setVista({ tipo: 'emprendimiento', ficha });
           }}
-          onGuardado={() => setVista({ tipo: 'emprendimientos' })}
+          onGuardado={() => setVista(destinoDeVolver())}
           onCancelar={() => salirDe(() => setVista(destinoDeVolver()))}
         />
       )}

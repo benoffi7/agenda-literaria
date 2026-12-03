@@ -2,6 +2,9 @@
 
 ## Sin publicar
 
+- **«Datos que faltan» en el panel** (B-2233): las fichas publicadas sin punto en el
+  mapa o sin foto, juntas, con un toque para completar cada una y volver a la lista.
+
 - **La lectura diaria de la analítica aguanta una demora de Google** (B-2235). Si
   un informe de GA4 tarda de más, se reintenta una vez en lugar de dejar la mitad
   de GA4 del panel en «falla» por un día y mandar la alerta por mail.

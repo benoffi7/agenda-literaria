@@ -108,7 +108,10 @@ export type Vista =
    * Firestore**: se arma con el `/events.json` publicado (D-801), así que es la
    * única vista del panel que no depende de la sesión más que para llegar.
    */
-  | { tipo: 'boletin' };
+  | { tipo: 'boletin' }
+  // B-2233 — la bandeja de datos que faltan (el punto en el mapa, la foto). No
+  // lleva estado: la pantalla lee las fichas publicadas sola.
+  | { tipo: 'faltantes' };
 
 /**
  * Las pantallas a las que vuelve un formulario al guardar o cancelar: las que
@@ -127,7 +130,9 @@ export type DestinoDeVolver =
   | 'efemerides'
   // Roadmap 2.8 — después de cancelar un encuentro desde los recordatorios, se
   // vuelve al lunes de difusión: hay más recordatorios para mirar.
-  | 'boletin';
+  | 'boletin'
+  // B-2233 — después de completar una ficha se vuelve a la lista de lo que falta.
+  | 'faltantes';
 
 /**
  * El título del encabezado. `switch` y no un ternario encadenado: con veintidós
@@ -181,6 +186,8 @@ export const tituloDeLaVista = (vista: Vista): string => {
       return vista.ficha ? vista.ficha.nombre : 'Emprendimiento nuevo';
     case 'efemerides':
       return 'Efemérides';
+    case 'faltantes':
+      return 'Datos que faltan';
     case 'efemeride':
       return vista.efemeride ? vista.efemeride.titulo : 'Efeméride nueva';
     default: {

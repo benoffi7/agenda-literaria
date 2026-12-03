@@ -92,6 +92,11 @@ export const PANTALLAS_DEL_PANEL = [
    */
   'efemerides',
   'efemeride',
+  /*
+   * B-2233 — la bandeja de datos que faltan. **Solo del admin**, como la Guía:
+   * lee los cinco directorios, que el publicador no ve.
+   */
+  'faltantes',
 ] as const;
 export type PantallaDelPanel = (typeof PANTALLAS_DEL_PANEL)[number];
 

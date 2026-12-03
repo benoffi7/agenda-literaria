@@ -11,6 +11,7 @@
 
 /** Lo más nuevo arriba, igual que `NOVEDADES`. */
 export const NOVEDADES_IDS: readonly string[] = [
+  'datos-que-faltan',
   'guia-de-emprendimientos',
   'placa-configurable',
   'placa-de-actividad',

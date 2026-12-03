@@ -65,6 +65,18 @@ export interface Novedad {
  */
 export const NOVEDADES: Novedad[] = [
   {
+    id: 'datos-que-faltan',
+    fecha: '2026-12-03',
+    version: '1.11.0',
+    titulo: 'Una lista de lo que les falta a las fichas',
+    detalle:
+      'Las fichas publicadas sin punto en el mapa o sin foto, juntas: librerías, ' +
+      'bibliotecas, lugares, emprendimientos y las sedes de las actividades presenciales ' +
+      'que vienen. Tocás una, la completás y al guardar volvés a la lista. Es lo que va a ' +
+      'llenar el mapa.',
+    donde: 'El botón «Datos que faltan» del listado.',
+  },
+  {
     id: 'guia-de-emprendimientos',
     fecha: '2026-11-30',
     version: '1.11.0',

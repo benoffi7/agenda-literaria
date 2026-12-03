@@ -597,6 +597,16 @@ export function AdminApp() {
             Emprendimientos
           </button>
         )}
+        {/* B-2233 — lo que les falta a las fichas publicadas (el punto, la foto). */}
+        {vista.tipo === 'lista' && puedeVer(rol, 'faltantes') && (
+          <button
+            type="button"
+            onClick={() => setVista({ tipo: 'faltantes' })}
+            className="min-h-touch flex shrink-0 items-center rounded-md px-3 text-xs text-tinta/65 hover:bg-black/5"
+          >
+            Datos que faltan
+          </button>
+        )}
         {/*
           B-959 — las efemérides. Solo desde el listado, como las de la Guía: ahí
           no hay nada que perder, así que no va envuelta en `salirDe` (B-35).
@@ -669,7 +679,9 @@ export function AdminApp() {
                   ? 'emprendimientos'
                 : vista.tipo === 'efemerides' || vista.tipo === 'efemeride'
                   ? 'efemerides'
-                  : vista.tipo === 'taxonomias' || vista.tipo === 'estadisticas'
+                  : vista.tipo === 'taxonomias' ||
+                      vista.tipo === 'estadisticas' ||
+                      vista.tipo === 'faltantes'
                     ? 'lista'
                     : 'formulario'
           }
