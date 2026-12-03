@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 // B-911 — el registro de la clase «flag booleano + dato que el flag esconde».
 import { CAMPOS_CON_PAR_DE, NO_SON_PARES, PARES_FLAG_DATO, camposDelPar } from '@/lib/paresFlagDato';
 import { fuente, versionados } from '../fixtures/clases-de-bug';
+import { sinComentarios } from '../../scripts/sin-comentarios.mjs';
 
 // ─────────────────────────────────────────────────────────────────────
 // clase de B-911 · el par flag + dato
@@ -250,14 +251,26 @@ describe('clase de B-911 · un flag de publicación se lee antes que el dato que
     expect([...new Set(conHistorial)], 'solo `/actividades` tiene `/versiones`').toEqual([
       'actividad',
     ]);
+    /*
+     * Lo que se mira es el **código** del `match`, no un comentario que lo diga
+     * (B-2237: la prosa de las reglas bajó a la doc). El `match` termina en la
+     * primera llave que cierra a su misma sangría.
+     */
     for (const entidad of ['suscripciones', 'lugares']) {
-      const desde = reglas.indexOf(`match /${entidad}/{id}`);
+      const desde = reglas.indexOf(`    match /${entidad}/{id} {`);
       expect(desde, `no se encontró el bloque de /${entidad}`).toBeGreaterThan(0);
+      const hasta = reglas.indexOf('\n    }\n', desde);
+      expect(hasta, `no se encontró el cierre del bloque de /${entidad}`).toBeGreaterThan(desde);
       expect(
-        reglas.slice(desde, desde + 12000),
-        `el bloque de /${entidad} dejó de decir que no tiene /versiones: si ahora las tiene, ` +
-          'el par flag + dato de esa colección necesita su guarda de restauración (B-819)',
-      ).toContain('No hay\n       * subcolección `/versiones` acá');
+        sinComentarios(reglas.slice(desde, hasta)),
+        `el bloque de /${entidad} ahora tiene /versiones: el par flag + dato de esa colección ` +
+          'necesita su guarda de restauración (B-819)',
+      ).not.toMatch(/match \/versiones/);
     }
+    // Control positivo: el detector ve el `/versiones` de `/actividades`.
+    const deActividades = reglas.indexOf('    match /actividades/{id} {');
+    expect(
+      sinComentarios(reglas.slice(deActividades, reglas.indexOf('\n    }\n', deActividades))),
+    ).toMatch(/match \/versiones/);
   });
 });
