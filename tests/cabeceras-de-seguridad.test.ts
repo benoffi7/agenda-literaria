@@ -19,7 +19,7 @@ describe('las cabeceras de seguridad — B-2196', () => {
   it('nadie enmarca el sitio, ni el panel ni los formularios', () => {
     // Mutación probada: borrar la regla pone rojo todo el archivo.
     expect(valor('X-Frame-Options')).toBe('DENY');
-    expect(valor('Content-Security-Policy')).toBe("frame-ancestors 'none'");
+    expect(valor('Content-Security-Policy')).toMatch(/^frame-ancestors 'none';/);
     expect(valor('X-Content-Type-Options')).toBe('nosniff');
     expect(valor('Referrer-Policy')).toBe('strict-origin-when-cross-origin');
   });
@@ -42,14 +42,13 @@ describe('las cabeceras de seguridad — B-2196', () => {
 });
 
 /**
- * **La CSP de contenido, en `Report-Only`** — B-2245.
+ * **La CSP de contenido** — B-2245 en `Report-Only`, B-2247 en `enforce`.
  *
- * No bloquea nada: el navegador anota en la consola lo que una política de verdad
- * habría frenado. Esto ata la política a lo que el sitio carga, para que el día
- * que se pase a `enforce` (acción del dueño, BACKLOG) no rompa nada que ya estaba.
+ * Desde B-2247 bloquea: un host o un script inline que falte acá es algo que deja
+ * de andar en producción. Esto ata la política a lo que el sitio carga.
  */
-describe('la CSP en Report-Only — B-2245', () => {
-  const politica = valor('Content-Security-Policy-Report-Only') ?? '';
+describe('la CSP de contenido — B-2245, B-2247', () => {
+  const politica = valor('Content-Security-Policy') ?? '';
   const directivas = new Map(
     politica
       .split(';')
@@ -70,9 +69,9 @@ describe('la CSP en Report-Only — B-2245', () => {
     expect(fuentes('base-uri')).toEqual(["'self'"]);
   });
 
-  it('frame-ancestors sigue en la CSP que se aplica (en Report-Only no vale)', () => {
-    expect(valor('Content-Security-Policy')).toBe("frame-ancestors 'none'");
-    expect(directivas.has('frame-ancestors')).toBe(false);
+  it('se aplica (no es Report-Only) y conserva frame-ancestors — B-2247', () => {
+    expect(fuentes('frame-ancestors')).toEqual(["'none'"]);
+    expect(valor('Content-Security-Policy-Report-Only')).toBeUndefined();
   });
 
   /*

@@ -14589,6 +14589,10 @@ lo recomendado:
   peor es un mail por hora de ruido; un umbral sostenido escondería el caso real (una
   persona, un aviso). Si aparece ruido, el paso de consola está escrito
   (`docs/08-operacion.md`) y vigilado en B-2248.
+  **También el mismo día, la CSP pasó a `enforce`** (B-2247): el dueño pidió
+  verificar con una recorrida activa de producción en vez de esperar días mirando la
+  consola. La recorrida encontró una sola violación (la prueba de `eval` de Zod 4),
+  se arregló en el código y no con `'unsafe-eval'`.
   **Actualizado el mismo día:** el dueño aprobó el umbral sin esperar al ruido
   (B-2248): 3 o más avisos en 15 minutos, con los comandos de GCP en
   `docs/08-operacion.md` como acción suya.

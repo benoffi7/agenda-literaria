@@ -2051,13 +2051,21 @@ formularios `/guia/*/sumar` o `/admin` para hacer clic por encima.
   rompería el login del panel. Hosting no aplica cabeceras propias a las rutas
   reservadas —medido el 2026-10-19: `/__/auth/iframe` responde con su propio
   `max-age=1800`—, pero la regex lo excluye igual. Es RE2, sin lookahead.
-- **La CSP de contenido va en `Report-Only`** (B-2245, D-1296). Está en la misma
-  regla, como `Content-Security-Policy-Report-Only`: no bloquea nada, y lo que una
-  política de verdad habría frenado aparece en la **consola del navegador**
-  («[Report Only] Refused to …»). Sin `report-uri`: un endpoint propio sería otra
-  entrada anónima que recibe URLs de páginas visitadas, y uno de terceros, un dato
-  de navegación que sale del proyecto. Pasarla a `enforce` es una acción del
-  dueño, después de mirar la consola unos días (BACKLOG, «Vigilado»).
+- **La CSP de contenido se aplica** (B-2245 la puso en `Report-Only`, B-2247 la
+  pasó a `enforce` el 2026-12-03; D-1296). Va en la misma `Content-Security-Policy`
+  que ya traía `frame-ancestors 'none'`. Sin `report-uri`: un endpoint propio sería
+  otra entrada anónima que recibe URLs de páginas visitadas, y uno de terceros, un
+  dato de navegación que sale del proyecto; lo que frena se ve en la consola del
+  navegador («Refused to …»). **Antes de pasarla se recorrió producción con la
+  `Report-Only` puesta** —Chrome headless sobre la home, `/cartelera`, `/guia`, una
+  ficha de cada directorio, las ferias, `/leer-cerca` con tiles y un barrio
+  (Nominatim), `/anunciar`, `/proponer` con App Check, los formularios de `/guia/*/sumar`,
+  `/suscribirse`, una actividad y `/admin` sin sesión—: la única violación fue la
+  prueba de `eval` de Zod 4 en los formularios, que se apagó con `jitless`
+  (`src/lib/zod.ts`). La misma recorrida se repitió con la política aplicada.
+  **Para volver atrás** si algo se rompe: mover el texto después de
+  `frame-ancestors 'none'; ` a una cabecera `Content-Security-Policy-Report-Only`
+  (el gate del artefacto acepta las dos formas).
 
   | Directiva | Qué permite y por qué |
   |---|---|
@@ -2069,12 +2077,14 @@ formularios `/guia/*/sumar` o `/admin` para hacer clic por encima.
   | `frame-src` | el iframe de reCAPTCHA y el de Auth en el `authDomain` (`agenda-literaria.firebaseapp.com`) |
   | `object-src 'none'`, `base-uri 'self'`, `form-action 'self' https://*.list-manage.com` | sin plugins, sin `<base>` ajeno; los formularios van al sitio o al alta de Mailchimp |
 
-  `frame-ancestors 'none'` **sigue en la CSP que se aplica**: en `Report-Only` esa
-  directiva no vale. Dos redes: `tests/cabeceras-de-seguridad.test.ts` (que exista,
+  `frame-ancestors 'none'` sigue primero en la misma cabecera. Dos redes: `tests/cabeceras-de-seguridad.test.ts` (que exista,
   sin `unsafe-eval` ni comodines en `script-src`, con el hash de cada runtime de
   Astro calculado desde `node_modules` —un upgrade que lo cambie pone rojo el test—
-  y con cada tercero que el código usa) y `scripts/verificar-bundle.sh` (cada
-  `<script>` inline del `dist/` tiene su hash en la política).
+  y con cada tercero que el código usa; se saltea con aviso si `node_modules` no es
+  el del lockfile) y `scripts/verificar-bundle.sh` § 6 (cada `<script>` inline del
+  `dist/` recién construido tiene su hash en la política: **es la que impide que un
+  hash faltante frene la hidratación en producción**, y corre en el pre-push y en
+  los dos workflows antes de publicar).
 
 ## Las dependencias: `npm audit` (B-2245)
 

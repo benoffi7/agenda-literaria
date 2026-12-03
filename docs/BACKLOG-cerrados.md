@@ -25567,3 +25567,12 @@ versiona Monitoring), así que lo del repo es escribir los comandos exactos —m
 basada en logs, política de **3 o más en 15 minutos** y el filtro nuevo de la de todas
 las `alerta`— en `docs/08-operacion.md` § «El umbral sostenido de este aviso». Correrlos
 queda en «Pendiente de acción manual del dueño».
+
+### B-2247 · Pasar la CSP de `Report-Only` a `enforce` · P3 — ✅ hecho (2026-12-03)
+
+Aprobado por el dueño sin esperar días: se recorrió producción con Chrome headless con
+la `Report-Only` desplegada (las páginas de `docs/07-seguridad.md` § «Las cabeceras
+de seguridad de Hosting»). La única violación fue la prueba de `eval` de Zod 4 en
+`/proponer` y `/guia/emprendimientos/sumar`, apagada con `jitless` (`src/lib/zod.ts`).
+Con cero violaciones, la política pasó a la `Content-Security-Policy` junto a
+`frame-ancestors 'none'`, y la recorrida se repitió contra producción.

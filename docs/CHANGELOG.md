@@ -2,6 +2,15 @@
 
 ## Sin publicar
 
+- **La política de seguridad de contenido ya bloquea** (B-2247). Después de recorrer
+  el sitio y el panel en producción sin un solo aviso, el navegador ahora frena
+  cualquier script, conexión o marco que no venga de los lugares que el sitio usa de
+  verdad. Para llegar a cero avisos, los formularios públicos dejaron de pedirle al
+  navegador evaluar código (una prueba interna de la librería de validación). Y la
+  alerta de «no pudimos verificar tu navegador» tiene escrito cómo pasar a avisar
+  solo si se repite (3 en 15 minutos), para que el dueño lo active en Google Cloud
+  (B-2248).
+
 - **TypeScript pasa a la versión 6** (B-2208). Es una herramienta de desarrollo y no
   llega al sitio ni al panel. La 7 —el compilador nuevo— queda en espera: todavía no
   la soporta el chequeo de las páginas de Astro. El `tsconfig.json` dejó `baseUrl`,

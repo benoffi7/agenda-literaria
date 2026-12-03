@@ -699,9 +699,10 @@ console.log(
 BARRIDO
 
 # ── 6 · Cada <script> inline del HTML tiene su hash en la CSP — B-2245 ──────
-# La CSP de `firebase.json` va en Report-Only y no lleva 'unsafe-inline': un
-# script inline sin su hash es un reporte en la consola hoy y un script frenado
-# el día que se pase a enforce. Los JSON-LD no se ejecutan y la CSP no los mira.
+# La CSP de `firebase.json` se aplica desde B-2247 y no lleva 'unsafe-inline': un
+# script inline sin su hash es un script que el navegador frena en producción (la
+# hidratación de las islas, por ejemplo). Los JSON-LD no se ejecutan y la CSP no
+# los mira. Este es el chequeo que no se saltea: corre sobre el `dist/` recién hecho.
 DIR_A_BARRER="$DIR" RAIZ_DEL_REPO="$RAIZ" node --input-type=module - <<'CSP' || exit 1
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -709,11 +710,13 @@ import { join } from 'node:path';
 
 const DIR = process.env.DIR_A_BARRER;
 const reglas = JSON.parse(readFileSync(join(process.env.RAIZ_DEL_REPO, 'firebase.json'), 'utf8')).hosting.headers;
+// La que tenga `script-src`: la que se aplica desde B-2247, o la Report-Only si
+// alguna vez se vuelve atrás.
 const politica = reglas
   .flatMap((r) => r.headers)
-  .find((h) => h.key === 'Content-Security-Policy-Report-Only')?.value;
+  .find((h) => /^Content-Security-Policy(-Report-Only)?$/.test(h.key) && h.value.includes('script-src'))?.value;
 if (!politica) {
-  console.log('::error::firebase.json no tiene la Content-Security-Policy-Report-Only (B-2245)');
+  console.log('::error::firebase.json no tiene una Content-Security-Policy con script-src (B-2245, B-2247)');
   process.exit(1);
 }
 const scriptSrc = (

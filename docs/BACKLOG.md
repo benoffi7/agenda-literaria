@@ -46,9 +46,6 @@ Las ya resueltas, con sus tablas
 - **B-2248** — crear la alerta con umbral de «verificación del navegador» (3 o más en
   15 minutos) y sacarla de la alerta general: tres comandos y un cambio de filtro en
   `docs/08-operacion.md` § «El umbral sostenido de este aviso», en ese orden.
-- **B-2247** — mirar unos días la consola del navegador (F12 → Consola) en el sitio y
-  en el panel: si aparece «[Report Only] Refused to …», avisar qué dice. Sin avisos, la
-  CSP se pasa a obligatoria.
 - **B-2230** — ~~sembrar las ocho ferias~~ ✅ sembradas el 2026-12-03 (8 escritas).
   Queda: en Espacios → «Ferias», pegar el punto de cada una desde Google Maps
   (aparecen en «Datos que faltan») y cargar sus puestos.
@@ -291,17 +288,6 @@ bundle no cambia, porque TypeScript no llega al navegador.
 7 en su `peerDependencies` (`npm view @astrojs/check peerDependencies`). Ese día
 también hay que mover los dos tests a la API nueva o dejarlos sobre un `typescript`
 6 aparte.
-
-### B-2247 · Pasar la CSP de `Report-Only` a `enforce` · P3 — vigilado (2026-12-03)
-
-La CSP de B-2245 (D-1296) no bloquea nada todavía. **Condición:** que el dueño mire la
-consola del navegador (F12 → Consola) unos días, en el sitio —una actividad, Leer
-cerca, `/proponer`, un formulario de `/guia/*/sumar`— y en el panel —login, guardar,
-subir una imagen—, y no aparezca ningún «[Report Only] Refused to …». Entonces, en
-`firebase.json`, sumar los valores de `Content-Security-Policy-Report-Only` a la
-`Content-Security-Policy` que ya existe (que hoy solo lleva `frame-ancestors 'none'`) y
-borrar la de `Report-Only`. Si aparece algún aviso, se agrega ese host a la directiva y
-al test antes de pasarla.
 
 ### B-1235 · La imagen de una propuesta no queda en la actividad al promoverla · P2 — vigilado (2026-12-03): se cierra con la próxima conversión de una propuesta con foto
 
