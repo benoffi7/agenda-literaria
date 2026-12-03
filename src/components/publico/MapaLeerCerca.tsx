@@ -9,6 +9,7 @@ import {
   NOMBRE_DEL_TIPO,
   NOMBRE_DEL_TIPO_UNO,
   TIPOS_DE_PUNTO,
+  consultaDeZona,
   filtrarPuntos,
   zonasDelMapa,
   type PuntoDelMapa,
@@ -45,6 +46,31 @@ export const COLOR_DEL_TIPO: Record<TipoDePunto, string> = {
 
 /** Buenos Aires, para cuando no hay ningún punto que encuadrar. */
 const CENTRO = { lat: -34.6083, lng: -58.4371 };
+
+/**
+ * La caja de una zona según OpenStreetMap (Nominatim), o `null`. Una consulta por
+ * zona y por visita, recordada en memoria: la política de uso de Nominatim pide
+ * no repetir. Lo que viaja es el nombre del barrio elegido, nada del visitante
+ * que el pedido de los tiles no mande ya.
+ */
+const cajas = new Map<string, [[number, number], [number, number]] | null>();
+const cajaDeZona = async (consulta: string) => {
+  if (cajas.has(consulta)) return cajas.get(consulta)!;
+  let caja: [[number, number], [number, number]] | null = null;
+  try {
+    const r = await fetch(
+      `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ar&q=${encodeURIComponent(consulta)}`,
+      { headers: { 'Accept-Language': 'es' } },
+    );
+    const [primero] = (await r.json()) as { boundingbox?: string[] }[];
+    const b = primero?.boundingbox?.map(Number);
+    if (b && b.length === 4 && b.every(Number.isFinite)) caja = [[b[0], b[2]], [b[1], b[3]]];
+  } catch {
+    caja = null;
+  }
+  cajas.set(consulta, caja);
+  return caja;
+};
 
 const escapar = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -123,7 +149,8 @@ export function MapaLeerCerca({ puntos }: Props) {
           )
           .addTo(c);
       }
-      if (conPunto.length > 0) {
+      // Con una zona elegida, el encuadre lo decide el efecto de la zona.
+      if (!zona && conPunto.length > 0) {
         m.fitBounds(
           L.latLngBounds(conPunto.map((p) => [p.geo!.lat, p.geo!.lng] as [number, number])),
           { padding: [32, 32], maxZoom: 15 },
@@ -131,6 +158,34 @@ export function MapaLeerCerca({ puntos }: Props) {
       }
     })();
   }, [conPunto, listo]);
+
+  // Elegir un barrio o una ciudad mueve el mapa hasta ahí, tenga o no puntos.
+  useEffect(() => {
+    if (!listo || !zona) return;
+    let vigente = true;
+    void (async () => {
+      const m = mapa.current;
+      const z = zonas.find((x) => x.slug === zona);
+      if (!m || !z) return;
+      const L = (await import('leaflet')).default;
+      const caja = await cajaDeZona(consultaDeZona(z));
+      if (!vigente) return;
+      const propios = conPunto.filter((p) => p.zona === zona);
+      if (caja) {
+        m.flyToBounds(caja, { padding: [16, 16], maxZoom: 15 });
+      } else if (propios.length > 0) {
+        m.flyToBounds(
+          L.latLngBounds(propios.map((p) => [p.geo!.lat, p.geo!.lng] as [number, number])),
+          { padding: [32, 32], maxZoom: 15 },
+        );
+      }
+    })();
+    return () => {
+      vigente = false;
+    };
+    // `conPunto` queda afuera a propósito: cambiar un tipo no tiene que volver a volar.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [zona, listo, zonas]);
 
   const alternar = (t: TipoDePunto) =>
     setTipos((actual) => {
@@ -144,8 +199,8 @@ export function MapaLeerCerca({ puntos }: Props) {
   const grupos = useMemo(() => {
     const porZona = new Map<string, { label: string; puntos: PuntoDelMapa[] }>();
     for (const p of visibles) {
-      const clave = p.zona || '—';
-      const g = porZona.get(clave) ?? { label: p.zonaLabel || 'Sin barrio', puntos: [] };
+      const clave = p.zona;
+      const g = porZona.get(clave) ?? { label: p.zonaLabel, puntos: [] };
       g.puntos.push(p);
       porZona.set(clave, g);
     }
@@ -198,7 +253,7 @@ export function MapaLeerCerca({ puntos }: Props) {
 
       <div
         ref={contenedor}
-        className="h-[60vh] min-h-[320px] w-full border border-borde bg-hondo"
+        className="relative isolate z-0 h-[60vh] min-h-[320px] w-full border border-borde bg-hondo"
         role="region"
         aria-label="Mapa"
       />
@@ -207,11 +262,11 @@ export function MapaLeerCerca({ puntos }: Props) {
           No se pudo cargar el mapa. La lista de abajo tiene todo lo mismo.
         </p>
       )}
-      <p className="body-sm text-super">
-        {visibles.length === 0
-          ? 'No hay nada con estos filtros.'
-          : `${visibles.length} en la lista, ${conPunto.length} con su punto en el mapa. Los que todavía no tienen punto aparecen solo en su barrio.`}
-      </p>
+      {/*
+        Sin el conteo «N en la lista, M con su punto»: el dueño lo sacó
+        (2026-12-03). Queda solo el aviso cuando los filtros no dejan nada.
+      */}
+      {visibles.length === 0 && <p className="body-sm text-super">No hay nada con estos filtros.</p>}
 
       {grupos.map((g) => (
         <section key={g.label} aria-label={g.label}>

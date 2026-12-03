@@ -3,7 +3,7 @@
  * con punto cuando lo hay.
  */
 import { describe, expect, it } from 'vitest';
-import { filtrarPuntos, puntosDelMapa, zonasDelMapa, TIPOS_DE_PUNTO } from '@/lib/mapaPublico';
+import { consultaDeZona, filtrarPuntos, puntosDelMapa, zonasDelMapa, TIPOS_DE_PUNTO } from '@/lib/mapaPublico';
 import type { EntradaDelMapa } from '@/lib/mapaPublico';
 
 const AHORA = Date.parse('2026-12-03T12:00:00Z');
@@ -99,8 +99,26 @@ describe('filtrarPuntos y zonasDelMapa', () => {
 
   it('las zonas salen ordenadas y sin repetir', () => {
     expect(zonasDelMapa(puntos)).toEqual([
-      { slug: 'palermo', label: 'Palermo' },
-      { slug: 'rosario', label: 'Rosario' },
+      { slug: 'palermo', label: 'Palermo', esBarrio: true },
+      { slug: 'rosario', label: 'Rosario', esBarrio: false },
     ]);
+  });
+});
+
+describe('lo que no tiene barrio ni ciudad no entra (pedido del dueño, 2026-12-03)', () => {
+  it('una ficha sin zona queda afuera', () => {
+    const entradaSinZona = {
+      librerias: [{ slug: 'x', nombre: 'X', direccion: 'C', barrio: '', ciudad: '', geo: null }],
+      bibliotecas: [], lugares: [], emprendimientos: [], actividades: [],
+      etiquetas: {}, ahora: Date.parse('2026-12-03T12:00:00Z'),
+    } as never;
+    expect(puntosDelMapa(entradaSinZona)).toEqual([]);
+  });
+});
+
+describe('consultaDeZona — cómo se ubica una zona en el mapa', () => {
+  it('un barrio se busca dentro de CABA, una ciudad en el país', () => {
+    expect(consultaDeZona({ label: 'Palermo', esBarrio: true })).toBe('Palermo, Ciudad Autónoma de Buenos Aires, Argentina');
+    expect(consultaDeZona({ label: 'Rosario', esBarrio: false })).toBe('Rosario, Argentina');
   });
 });

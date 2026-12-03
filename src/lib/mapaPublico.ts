@@ -75,6 +75,8 @@ export interface PuntoDelMapa {
   zona: string;
   /** Cómo se llama esa zona. */
   zonaLabel: string;
+  /** ¿La zona es un barrio de CABA (y no una ciudad)? Lo usa la búsqueda de la zona en el mapa. */
+  zonaEsBarrio: boolean;
   geo: { lat: number; lng: number } | null;
   /** Solo actividades: el fin del último encuentro, ISO. */
   hasta?: string;
@@ -111,9 +113,11 @@ export const puntosDelMapa = ({
   ahora = Date.now(),
 }: EntradaDelMapa): PuntoDelMapa[] => {
   const zonaDe = (barrio: string, ciudad: string) => {
-    if (barrio) return { zona: barrio, zonaLabel: etiquetas.barrio?.[barrio] ?? barrio };
-    if (ciudad) return { zona: ciudad, zonaLabel: etiquetas.ciudad?.[ciudad] ?? ciudad };
-    return { zona: '', zonaLabel: '' };
+    if (barrio)
+      return { zona: barrio, zonaLabel: etiquetas.barrio?.[barrio] ?? barrio, zonaEsBarrio: true };
+    if (ciudad)
+      return { zona: ciudad, zonaLabel: etiquetas.ciudad?.[ciudad] ?? ciudad, zonaEsBarrio: false };
+    return { zona: '', zonaLabel: '', zonaEsBarrio: false };
   };
   const puntos: PuntoDelMapa[] = [];
 
@@ -192,7 +196,11 @@ export const puntosDelMapa = ({
     }
   }
 
-  return puntos.sort(
+  /*
+   * **Sin zona no entra** — pedido del dueño (2026-12-03): la lista se agrupa por
+   * barrio, y un «Sin barrio» al final se leía como un error del sitio.
+   */
+  return puntos.filter((p) => p.zona).sort(
     (x, y) =>
       x.zonaLabel.localeCompare(y.zonaLabel, 'es') ||
       TIPOS_DE_PUNTO.indexOf(x.tipo) - TIPOS_DE_PUNTO.indexOf(y.tipo) ||
@@ -201,13 +209,24 @@ export const puntosDelMapa = ({
 };
 
 /** Las zonas que tienen algún punto, para el desplegable, ordenadas por nombre. */
-export const zonasDelMapa = (puntos: readonly PuntoDelMapa[]): { slug: string; label: string }[] => {
-  const zonas = new Map<string, string>();
-  for (const p of puntos) if (p.zona) zonas.set(p.zona, p.zonaLabel);
+export const zonasDelMapa = (
+  puntos: readonly PuntoDelMapa[],
+): { slug: string; label: string; esBarrio: boolean }[] => {
+  const zonas = new Map<string, { label: string; esBarrio: boolean }>();
+  for (const p of puntos) if (p.zona) zonas.set(p.zona, { label: p.zonaLabel, esBarrio: p.zonaEsBarrio });
   return [...zonas]
-    .map(([slug, label]) => ({ slug, label }))
+    .map(([slug, z]) => ({ slug, ...z }))
     .sort((x, y) => x.label.localeCompare(y.label, 'es'));
 };
+
+/**
+ * Qué se le pregunta a OpenStreetMap para ubicar una zona en el mapa (pedido del
+ * dueño, 2026-12-03: «cuando cambiás el barrio debería moverse hasta ahí»). Los
+ * barrios van con «Ciudad Autónoma de Buenos Aires»: hay un Palermo y un Belgrano
+ * en otras provincias.
+ */
+export const consultaDeZona = (z: { label: string; esBarrio: boolean }): string =>
+  z.esBarrio ? `${z.label}, Ciudad Autónoma de Buenos Aires, Argentina` : `${z.label}, Argentina`;
 
 /** Lo que muestra el mapa con los filtros puestos. Lo usan el navegador y los tests. */
 export const filtrarPuntos = (

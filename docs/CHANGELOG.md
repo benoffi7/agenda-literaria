@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+- **«Leer cerca», ajustes del dueño**: el mapa ya no se monta sobre el encabezado al
+  bajar, elegir un barrio lo lleva hasta ahí aunque no tenga puntos, se sacó el
+  conteo de abajo del mapa y no aparecen fichas sin barrio ni ciudad.
+
 - **El contador de los banners queda conectado** (B-2231, cierre de la tercera
   tajada): las vistas y los clics llegan a los reportes. `/anunciar` ofrece ahora el
   informe, aclarando que los números son mínimos.
