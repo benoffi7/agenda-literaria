@@ -1,0 +1,244 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  claseBotonBloque,
+  claseCampo,
+  claseEnlace,
+  claseEtiquetaDeCampo,
+} from '@/components/sitio/estilos';
+import {
+  NOMBRE_DEL_TIPO,
+  NOMBRE_DEL_TIPO_UNO,
+  TIPOS_DE_PUNTO,
+  filtrarPuntos,
+  zonasDelMapa,
+  type PuntoDelMapa,
+  type TipoDePunto,
+} from '@/lib/mapaPublico';
+
+/**
+ * **«Leer cerca»** — B-2232. El mapa con OpenStreetMap, los filtros por tipo y
+ * por barrio, y debajo la lista de todo lo que hay, agrupada por zona.
+ *
+ * ── Leaflet entra solo en esta página, y solo en el navegador ─────────────
+ * Se importa adentro del efecto (`import('leaflet')`): el build renderiza el
+ * componente en el servidor —la lista sale en el HTML, que es lo que indexa
+ * Google— y Leaflet toca `window` al cargarse. Así la librería del mapa queda
+ * en un chunk que baja solo quien abre esta ruta, como pidió el dueño.
+ *
+ * ── Los marcadores son círculos y no el pin de Leaflet ────────────────────
+ * El pin por defecto es una imagen que Leaflet busca en una ruta que el bundler
+ * no conoce, y sale roto. Un `circleMarker` es vectorial, y el color dice el
+ * tipo sin necesidad de leyenda aparte: la leyenda son los propios filtros.
+ */
+interface Props {
+  puntos: PuntoDelMapa[];
+}
+
+/** El color de cada tipo, en el mapa y en el filtro. */
+export const COLOR_DEL_TIPO: Record<TipoDePunto, string> = {
+  libreria: '#b4472f',
+  biblioteca: '#2f5d8a',
+  emprendimiento: '#8a5a2f',
+  lugar: '#4f7a3a',
+  actividad: '#6b3f8a',
+};
+
+/** Buenos Aires, para cuando no hay ningún punto que encuadrar. */
+const CENTRO = { lat: -34.6083, lng: -58.4371 };
+
+const escapar = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+export function MapaLeerCerca({ puntos }: Props) {
+  const [tipos, setTipos] = useState<Set<TipoDePunto>>(() => new Set(TIPOS_DE_PUNTO));
+  const [zona, setZona] = useState('');
+  // `ahora` se fija al hidratar: en el servidor no hay «ahora» del visitante, y
+  // un vencido entre builds se va recién en el navegador.
+  const [ahora, setAhora] = useState<number | null>(null);
+  useEffect(() => setAhora(Date.now()), []);
+
+  const zonas = useMemo(() => zonasDelMapa(puntos), [puntos]);
+  const visibles = useMemo(
+    () => filtrarPuntos(puntos, { tipos, zona, ahora: ahora ?? 0 }),
+    [puntos, tipos, zona, ahora],
+  );
+  const conPunto = visibles.filter((p) => p.geo);
+
+  const contenedor = useRef<HTMLDivElement>(null);
+  const mapa = useRef<import('leaflet').Map | null>(null);
+  const capa = useRef<import('leaflet').LayerGroup | null>(null);
+  const [falloDelMapa, setFalloDelMapa] = useState(false);
+  // Se prende cuando Leaflet terminó de armar el mapa: es lo que dispara el
+  // primer pintado de los marcadores.
+  const [listo, setListo] = useState(false);
+
+  // Crear el mapa una vez.
+  useEffect(() => {
+    let vivo = true;
+    void (async () => {
+      try {
+        const L = (await import('leaflet')).default;
+        await import('leaflet/dist/leaflet.css');
+        if (!vivo || !contenedor.current || mapa.current) return;
+        const m = L.map(contenedor.current, { scrollWheelZoom: false }).setView(CENTRO, 12);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution:
+            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        }).addTo(m);
+        mapa.current = m;
+        capa.current = L.layerGroup().addTo(m);
+        setListo(true);
+      } catch {
+        if (vivo) setFalloDelMapa(true);
+      }
+    })();
+    return () => {
+      vivo = false;
+      mapa.current?.remove();
+      mapa.current = null;
+    };
+  }, []);
+
+  // Repintar los marcadores con cada filtro.
+  useEffect(() => {
+    void (async () => {
+      const m = mapa.current;
+      const c = capa.current;
+      if (!listo || !m || !c) return;
+      const L = (await import('leaflet')).default;
+      c.clearLayers();
+      for (const p of conPunto) {
+        L.circleMarker([p.geo!.lat, p.geo!.lng], {
+          radius: 8,
+          color: '#ffffff',
+          weight: 2,
+          fillColor: COLOR_DEL_TIPO[p.tipo],
+          fillOpacity: 0.9,
+        })
+          .bindPopup(
+            `<strong>${escapar(p.nombre)}</strong><br>${escapar(NOMBRE_DEL_TIPO_UNO[p.tipo])}` +
+              (p.detalle ? ` · ${escapar(p.detalle)}` : '') +
+              `<br><a href="${escapar(p.href)}">Ver más</a>`,
+          )
+          .addTo(c);
+      }
+      if (conPunto.length > 0) {
+        m.fitBounds(
+          L.latLngBounds(conPunto.map((p) => [p.geo!.lat, p.geo!.lng] as [number, number])),
+          { padding: [32, 32], maxZoom: 15 },
+        );
+      }
+    })();
+  }, [conPunto, listo]);
+
+  const alternar = (t: TipoDePunto) =>
+    setTipos((actual) => {
+      const nuevo = new Set(actual);
+      if (nuevo.has(t)) nuevo.delete(t);
+      else nuevo.add(t);
+      return nuevo;
+    });
+
+  // La lista, agrupada por zona en el orden en que ya vienen los puntos.
+  const grupos = useMemo(() => {
+    const porZona = new Map<string, { label: string; puntos: PuntoDelMapa[] }>();
+    for (const p of visibles) {
+      const clave = p.zona || '—';
+      const g = porZona.get(clave) ?? { label: p.zonaLabel || 'Sin barrio', puntos: [] };
+      g.puntos.push(p);
+      porZona.set(clave, g);
+    }
+    return [...porZona.values()];
+  }, [visibles]);
+
+  return (
+    <div className="mt-8 flex flex-col gap-6">
+      <div className="flex flex-col gap-4">
+        <div>
+          <p className={claseEtiquetaDeCampo}>Qué buscás</p>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Tipos de lugar">
+            {TIPOS_DE_PUNTO.map((t) => (
+              <button
+                key={t}
+                type="button"
+                aria-pressed={tipos.has(t)}
+                onClick={() => alternar(t)}
+                className={`${claseBotonBloque} ${tipos.has(t) ? 'bg-tinta text-papel' : ''}`}
+              >
+                <span
+                  aria-hidden="true"
+                  className="inline-block h-3 w-3 border border-papel"
+                  style={{ backgroundColor: COLOR_DEL_TIPO[t] }}
+                />
+                {NOMBRE_DEL_TIPO[t]}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="max-w-sm">
+          <label className={claseEtiquetaDeCampo} htmlFor="mapa-zona">
+            Barrio o ciudad
+          </label>
+          <select
+            id="mapa-zona"
+            className={claseCampo}
+            value={zona}
+            onChange={(e) => setZona(e.target.value)}
+          >
+            <option value="">Todos</option>
+            {zonas.map((z) => (
+              <option key={z.slug} value={z.slug}>
+                {z.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div
+        ref={contenedor}
+        className="h-[60vh] min-h-[320px] w-full border border-borde bg-hondo"
+        role="region"
+        aria-label="Mapa"
+      />
+      {falloDelMapa && (
+        <p className="body-sm text-super">
+          No se pudo cargar el mapa. La lista de abajo tiene todo lo mismo.
+        </p>
+      )}
+      <p className="body-sm text-super">
+        {visibles.length === 0
+          ? 'No hay nada con estos filtros.'
+          : `${visibles.length} en la lista, ${conPunto.length} con su punto en el mapa. Los que todavía no tienen punto aparecen solo en su barrio.`}
+      </p>
+
+      {grupos.map((g) => (
+        <section key={g.label} aria-label={g.label}>
+          <h2 className="label-caps text-azul">{g.label}</h2>
+          <ul className="mt-2 grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+            {g.puntos.map((p) => (
+              <li key={p.id} className="flex gap-2">
+                <span
+                  aria-hidden="true"
+                  className="mt-1.5 inline-block h-3 w-3 shrink-0"
+                  style={{ backgroundColor: COLOR_DEL_TIPO[p.tipo] }}
+                />
+                <span>
+                  <a className={claseEnlace} href={p.href}>
+                    {p.nombre}
+                  </a>
+                  <span className="body-sm block text-super">
+                    {NOMBRE_DEL_TIPO_UNO[p.tipo]}
+                    {p.detalle ? ` · ${p.detalle}` : ''}
+                    {p.geo ? '' : ' · sin punto en el mapa'}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}

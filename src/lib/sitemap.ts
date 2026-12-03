@@ -69,6 +69,7 @@ import {
   RUTA_APOYAR,
   RUTA_AYUDA,
   RUTA_CARTELERA,
+  RUTA_LEER_CERCA,
   RUTA_CONTACTO,
   RUTA_EFEMERIDES,
   RUTA_GRATIS,
@@ -160,6 +161,8 @@ export interface CanceladaDelSitemap {
 export const RUTAS_FIJAS: readonly string[] = [
   RUTA_AGENDA,
   RUTA_CARTELERA,
+  // B-2232 — el mapa. Es una sección del sitio, como la cartelera.
+  RUTA_LEER_CERCA,
   RUTA_PASADAS,
   /*
    * Los dos hubs temáticos entran acá y no por `hubsOfrecidos` — B-108. Son

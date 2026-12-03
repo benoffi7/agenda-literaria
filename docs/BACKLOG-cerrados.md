@@ -18748,6 +18748,34 @@ Después puede crecer a otros huecos (sin imagen, sin horarios, sin Instagram).
 mapa y foto— (`src/lib/datosFaltantes.ts`, `DatosFaltantesPanel.tsx`). Horarios e
 Instagram quedan para cuando se pidan.
 
+### B-2232 · «Leer cerca»: un mapa con bibliotecas, librerías, emprendimientos y actividades · P2 — pedido del dueño (2026-11-30) — ✅ hecho (2026-12-03)
+
+**Hecho:** `/leer-cerca` (`src/lib/mapaPublico.ts`, `MapaLeerCerca.tsx`), salida 35 de `07-seguridad.md`. El nombre quedó «Leer cerca» mientras el dueño no elija otro.
+
+Una sección nueva con un mapa y filtros por tipo (biblioteca, librería,
+emprendimiento, actividad), por barrio, etc. Nombre de trabajo: **«Leer cerca»**
+(el dueño pidió uno mejor que «Súper mapa lector»; queda abierto).
+
+**Reabre una decisión cerrada, y el dueño la reabre a sabiendas:** el roadmap
+descartó «Mapa con todas las sedes» por la librería pesada, los tiles de terceros
+y una API que puede ser paga (`17-roadmap.md`, `12-sitio-publico.md` §12). Lo que
+cambia el balance es que hoy hay cuatro directorios, no solo actividades. Hay que
+actualizar las dos tablas al hacerlo.
+
+**Lo decidido con el dueño:**
+- **OpenStreetMap, no Google Maps:** gratis sin cuota y sin tarjeta en la cuenta.
+  La librería del mapa va **solo en esa ruta**, como el panel, para que no pese en
+  el resto del sitio.
+- **Por barrio, y con punto exacto cuando lo hay.** El 2026-11-30 tenían `geo`
+  **0 de 7 librerías y 1 de 13 bibliotecas** publicadas; un mapa solo de puntos
+  saldría vacío. Lo que sí tienen todos es barrio o ciudad.
+- **Actividades: solo las presenciales próximas.** Las virtuales no tienen lugar.
+- **Un lugar que es una casa no muestra su punto** (lo decide hoy
+  `lib/lugarPublico.ts`): sale solo en su barrio.
+
+**Privacidad:** el mapa lee los JSON que ya son públicos, no agrega datos. Pasa
+por el `auditor-privacidad` igual, porque es una salida nueva.
+
 ## P3 — cuando sobre tiempo
 
 ### B-1132 · Un `rejects.toThrow()` pelado en un test de reglas sigue sin red, y es más débil que lo que B-1130 sacó — ✅ hecho (2026-09-21) · P3 — del `auditor-trampas` sobre el cierre de B-1130 (2026-09-18)

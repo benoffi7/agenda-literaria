@@ -18,7 +18,7 @@ se usa.
 Escribilas y **confirmalas con el usuario** antes de tocar código. Son las que
 no se pueden deshacer después.
 
-1. **¿Es público?** Resolvé las **treinta y cuatro** salidas, una por una:
+1. **¿Es público?** Resolvé las **treinta y cinco** salidas, una por una:
 
    | # | Salida | Quién la produce |
    |---|---|---|
@@ -56,6 +56,7 @@ no se pueden deshacer después.
    | 32 | la sección `/efemerides` y la página de cada una — ídem: proyecta `/efemerides`, no una actividad | `src/lib/efemeridePublica.ts`, `src/pages/efemerides/index.astro`, `src/pages/efemerides/[slug].astro` |
    | 33 | «Agendar este encuentro» (el `.ics` de cada encuentro y el link a Google Calendar) y «Compartir por WhatsApp» en el detalle — solo título con tema, lugar y el link a la página: un campo nuevo de la actividad **no** llega salvo que cambie `tituloDeEvento` o `construirUbicacion` | `src/lib/agendarEncuentro.ts`, `src/lib/detallePublico.ts`, `src/pages/actividad/[slug]/[encuentro].ics.ts` |
    | 34 | El directorio de emprendimientos `/emprendimientos.json` + `/guia/emprendimientos` (B-2229) — es otra colección: un campo de la actividad **no** llega; un campo de `/emprendimientos` sale solo si se agrega a la whitelist | `src/lib/emprendimientoPublico.ts`, `src/lib/contenidoDelSitio.ts` |
+   | 35 | El mapa «Leer cerca» `/leer-cerca` (B-2232) — lee las proyecciones de los directorios y de la actividad: un campo nuevo **no** llega salvo que `puntosDelMapa` lo lea; la sede y su `geo` de una actividad sí salen acá | `src/lib/mapaPublico.ts` |
 
    "No decidí" no es una opción: el default de agregarlo al `pick` es publicar
    (§5.1). El mapa autoritativo, con el motivo de cada celda, está en

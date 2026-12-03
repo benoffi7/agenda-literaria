@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+- **«Leer cerca», el mapa** (B-2232): `/leer-cerca` muestra librerías, bibliotecas,
+  lugares, emprendimientos con local y las actividades presenciales que vienen, con
+  filtros por tipo y por barrio. Lo que tiene punto va al mapa (OpenStreetMap); todo
+  aparece en la lista de abajo, agrupado por barrio. Entra en la barra del sitio,
+  después de Espacios.
+
 - **En vista PC, todas las pantallas del panel usan el ancho de la pantalla** (pedido del
   dueño): las bandejas de Espacios, Opciones, Bugs y sugerencias, el historial y
   «Datos que faltan», que además reparte su lista en columnas. En vista celular no cambia.

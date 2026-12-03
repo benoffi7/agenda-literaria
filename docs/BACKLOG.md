@@ -255,32 +255,6 @@ una actividad (puede organizarla o alojarla una librería), los formularios
 3. **La imagen sube por el panel** y tiene que pasar por el saneador de imágenes
    (sin EXIF), que es lo que `webp.ts` le exige hoy al archivo commiteado.
 
-### B-2232 · «Leer cerca»: un mapa con bibliotecas, librerías, emprendimientos y actividades · P2 — pedido del dueño (2026-11-30)
-
-Una sección nueva con un mapa y filtros por tipo (biblioteca, librería,
-emprendimiento, actividad), por barrio, etc. Nombre de trabajo: **«Leer cerca»**
-(el dueño pidió uno mejor que «Súper mapa lector»; queda abierto).
-
-**Reabre una decisión cerrada, y el dueño la reabre a sabiendas:** el roadmap
-descartó «Mapa con todas las sedes» por la librería pesada, los tiles de terceros
-y una API que puede ser paga (`17-roadmap.md`, `12-sitio-publico.md` §12). Lo que
-cambia el balance es que hoy hay cuatro directorios, no solo actividades. Hay que
-actualizar las dos tablas al hacerlo.
-
-**Lo decidido con el dueño:**
-- **OpenStreetMap, no Google Maps:** gratis sin cuota y sin tarjeta en la cuenta.
-  La librería del mapa va **solo en esa ruta**, como el panel, para que no pese en
-  el resto del sitio.
-- **Por barrio, y con punto exacto cuando lo hay.** El 2026-11-30 tenían `geo`
-  **0 de 7 librerías y 1 de 13 bibliotecas** publicadas; un mapa solo de puntos
-  saldría vacío. Lo que sí tienen todos es barrio o ciudad.
-- **Actividades: solo las presenciales próximas.** Las virtuales no tienen lugar.
-- **Un lugar que es una casa no muestra su punto** (lo decide hoy
-  `lib/lugarPublico.ts`): sale solo en su barrio.
-
-**Privacidad:** el mapa lee los JSON que ya son públicos, no agrega datos. Pasa
-por el `auditor-privacidad` igual, porque es una salida nueva.
-
 ### B-2203 · El panel relee la colección entera de `/actividades` cada vez que se vuelve al listado · P2 — 🟡 entre vistas resuelto (2026-10-19), falta la vuelta del formulario
 
 `useActividades.ts` hace `getDocs` completo sin caché, y `ListaActividades` /

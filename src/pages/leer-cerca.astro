@@ -1,0 +1,47 @@
+---
+/**
+ * `/leer-cerca` — el mapa de lo que hay para leer cerca: librerías, bibliotecas,
+ * lugares, emprendimientos con local y actividades presenciales que vienen.
+ * B-2232, pedido del dueño del 2026-11-30.
+ *
+ * Los puntos se arman **en el build** con las proyecciones públicas
+ * (`lib/mapaPublico.ts`), y la lista sale en el HTML: Google la indexa aunque el
+ * mapa no cargue. Leaflet y los tiles de OpenStreetMap entran solo en esta ruta,
+ * dentro de la island (`MapaLeerCerca`).
+ *
+ * La canónica, el Open Graph y el chrome los pone `Base.astro`.
+ */
+import Base from '@/layouts/Base.astro';
+import { MapaLeerCerca } from '@/components/publico/MapaLeerCerca';
+import { contenidoDelSitio, etiquetasDelDetalle } from '@/lib/contenidoDelSitio';
+import { puntosDelMapa } from '@/lib/mapaPublico';
+import { NOMBRE } from '@/lib/identidad';
+
+export const prerender = true;
+
+const contenido = await contenidoDelSitio();
+const puntos = puntosDelMapa({
+  librerias: contenido.librerias,
+  bibliotecas: contenido.bibliotecas,
+  lugares: contenido.lugares,
+  emprendimientos: contenido.emprendimientos,
+  actividades: contenido.actividades,
+  etiquetas: await etiquetasDelDetalle(),
+});
+---
+
+<Base
+  seccion="leer-cerca"
+  titulo={`Leer cerca — ${NOMBRE}`}
+  descripcion="El mapa de librerías, bibliotecas, lugares, emprendimientos para lectores y actividades literarias presenciales, por barrio."
+>
+  <main class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+    <h1 class="display-md text-balance text-acento">Leer cerca</h1>
+    <p class="body-lectura mt-6 max-w-[65ch] text-super">
+      Librerías, bibliotecas, lugares para leer, emprendimientos para lectores y las actividades
+      presenciales que vienen, en el mapa y por barrio. Elegí qué querés ver y dónde.
+    </p>
+
+    <MapaLeerCerca client:load puntos={puntos} />
+  </main>
+</Base>

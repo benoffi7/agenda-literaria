@@ -168,7 +168,7 @@ describe('el chrome conserva lo que no se puede sacar — B-229', () => {
     expect(readFileSync(raiz('src/layouts/Base.astro'), 'utf8')).toContain('id="contenido"');
   });
 
-  it('las ocho secciones y `aria-current` siguen ahí', () => {
+  it('las nueve secciones y `aria-current` siguen ahí', () => {
     const src = encabezado();
     /*
      * Los destinos son **constantes** desde B-330 y no literales: `/cartelera`
@@ -206,6 +206,8 @@ describe('el chrome conserva lo que no se puede sacar — B-229', () => {
       'RUTA_AGENDA',
       'RUTA_CARTELERA',
       'RUTA_GUIA',
+      // B-2232 — el mapa, pegado a Espacios: es otra forma de buscar un lugar.
+      'RUTA_LEER_CERCA',
       'RUTA_SUSCRIBIRSE',
       'RUTA_AYUDA',
       'RUTA_CONTACTO',

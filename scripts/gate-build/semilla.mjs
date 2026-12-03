@@ -769,6 +769,17 @@ export const CENTINELA_DE_LUGARES = ['lugarDescripcion', 'lugarDireccion'];
 export const CENTINELA_DE_BIBLIOTECAS = ['bibliotecaDescripcion', 'bibliotecaDireccion'];
 
 /**
+ * **La canasta del mapa «Leer cerca»** — B-2232.
+ *
+ * `/leer-cerca/` lista cada librería, biblioteca y lugar con su **dirección**, que
+ * es lo mismo que su ficha publica. Nada más: ni la descripción (el mapa no la
+ * lleva) ni, sobre todo, `lugarDireccionDeCasa` — la dirección de un lugar que es
+ * una casa sigue prohibida acá como en todo el `dist/`, y es lo que este barrido
+ * comprueba: el mapa no puede ser la puerta trasera de esa dirección.
+ */
+export const CENTINELA_DEL_MAPA = ['libreriaDireccion', 'lugarDireccion', 'bibliotecaDireccion'];
+
+/**
  * **La cuarta canasta** — B-804.
  *
  * Las tres de arriba (`actividad/`, `events.json`, `cartelera/`) alcanzaban

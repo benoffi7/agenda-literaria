@@ -182,7 +182,7 @@ tachado con su motivo («se pasa al jueves 3») en vez de un hueco.
 | Idea | Por qué no | Dónde |
 |---|---|---|
 | Buscador externo (Algolia, Typesense) | Prematuro; la búsqueda en memoria anda hasta miles de actividades | CLAUDE.md §2.5 |
-| Mapa con todas las sedes | Librería pesada, tiles de terceros, API que puede ser paga; el link a Google Maps ya resuelve «cómo llego» | 12-sitio-publico §12 |
+| ~~Mapa con todas las sedes~~ — **reabierto y hecho como «Leer cerca»** (B-2232, 2026-12-03) | Lo reabrió el dueño: con cinco secciones, no solo actividades, el mapa contesta «qué hay cerca». Se resolvieron las tres objeciones: Leaflet solo en `/leer-cerca`, tiles de OpenStreetMap (gratis, sin cuota ni tarjeta) y ninguna API paga | 12-sitio-publico §12 |
 | RSS o calendario por hub | El calendario público ya cubre la suscripción; más formatos, más cosas que se desincronizan | 12-sitio-publico §12 |
 | Imágenes de Open Graph por tipo | Descartado el 2026-09-07 | B-291 |
 | Modo oscuro | Es una decisión de marca, no técnica | 12-sitio-publico §12 |

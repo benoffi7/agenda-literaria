@@ -344,7 +344,7 @@ describe('la cuenta de salidas públicas no puede divergir — B-216', () => {
      * Son las dos primeras salidas que no proyectan ni una actividad ni una
      * ficha de la Guía. Se agregan con colchón, como siempre.
      */
-    31: 'treinta y una', 32: 'treinta y dos', 33: 'treinta y tres', 34: 'treinta y cuatro',
+    31: 'treinta y una', 32: 'treinta y dos', 33: 'treinta y tres', 34: 'treinta y cuatro', 35: 'treinta y cinco',
   };
 
   /**
@@ -359,8 +359,14 @@ describe('la cuenta de salidas públicas no puede divergir — B-216', () => {
    * frontera de palabra, así que la `\\b` de B-772 —«dieciocho» no contiene un
    * «ocho» suelto— sigue en su lugar y acepta las dos formas.
    */
+  /*
+   * El `(?<!y )` es la misma clase de B-772 con la cuenta en 35: «treinta y
+   * cinco salidas» **contiene** «cinco salidas» con frontera de palabra, y el
+   * chequeo acusaba al encabezado correcto. Una palabra que viene después de
+   * «y » es la cola de un compuesto, no un número suelto.
+   */
   const diceNSalidas = (texto: string, palabra: string): boolean =>
-    new RegExp(`\\b${palabra}(?:\\*\\*)? salidas`, 'i').test(texto);
+    new RegExp(`(?<!y )\\b${palabra}(?:\\*\\*)? salidas`, 'i').test(texto);
 
   it('el parseo no se come ninguna fila de la tabla', () => {
     /*

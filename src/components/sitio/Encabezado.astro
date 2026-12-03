@@ -9,6 +9,7 @@ import {
   RUTA_APOYAR,
   RUTA_CONTACTO,
   RUTA_GUIA,
+  RUTA_LEER_CERCA,
   RUTA_SUSCRIBIRSE,
 } from '@/lib/rutasPublicas';
 import { NOMBRE_DE_LA_GUIA } from '@/lib/directorios';
@@ -98,6 +99,8 @@ export type Seccion =
    * una sección del sitio, no una página suelta como `/apoyar` o `/anunciar`.
    */
   | 'guia'
+  /** B-2232 — «Leer cerca», el mapa. Va en la barra pegado a la Guía. */
+  | 'leer-cerca'
   | 'suscribirse'
   | 'ayuda'
   | 'contacto'
@@ -163,6 +166,8 @@ const ENLACES: { seccion: Seccion; href: string; texto: string }[] = [
    * fila tiene un techo.
    */
   { seccion: 'guia', href: RUTA_GUIA, texto: NOMBRE_DE_LA_GUIA },
+  // B-2232 — el mapa, pegado a Espacios: es la otra forma de buscar un lugar.
+  { seccion: 'leer-cerca', href: RUTA_LEER_CERCA, texto: 'Leer cerca' },
   { seccion: 'suscribirse', href: RUTA_SUSCRIBIRSE, texto: 'Suscribirse' },
   { seccion: 'ayuda', href: RUTA_AYUDA, texto: 'Ayuda' },
   { seccion: 'contacto', href: RUTA_CONTACTO, texto: 'Contacto' },
