@@ -11,7 +11,9 @@
   todos los lugares donde sale un banner —la lista sale del catálogo de lugares
   activos—, no solo la portada, los barrios y las ciudades. El `auditor-privacidad`
   se despierta también con el contador de la vidriera, su medición, las páginas y la
-  escritura de emprendimientos, `/leer-cerca` y la limpieza de imágenes (interno).
+  escritura de emprendimientos, `/leer-cerca` y la limpieza de imágenes (interno). D-1293
+  deja escrito que `/leer-cerca` pide los tiles a OpenStreetMap al cargar como
+  excepción aceptada, solo en esa ruta.
 
 - **Los formularios del panel también te llevan al primer error**: los de Espacios,
   efemérides y campañas de publicidad nombran lo que falta y bajan hasta el primer

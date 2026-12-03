@@ -346,6 +346,7 @@ cambio.
 - [D-1281](06-decisiones.md#d-1281--la-prosa-de-las-reglas-vive-en-la-doc-en-firestorerules-una-línea-con-el-porqué) · La prosa de las reglas vive en la doc; en `firestore.rules`, una línea con el porqué
 - [D-1290](06-decisiones.md#d-1290--un-registro-de-directorios-y-una-tabla-de-pantallas-formularios-y-proyecciones-siguen-por-entidad) · Un registro de directorios y una tabla de pantallas; formularios y proyecciones siguen por entidad
 - [D-1291](06-decisiones.md#d-1291--el-menú-del-panel-en-seis-grupos-y-para-revisar-cuenta-en-el-servidor) · El menú del panel en seis grupos, y «Para revisar» cuenta en el servidor
+- [D-1293](06-decisiones.md#d-1293--leer-cerca-le-pide-los-tiles-a-openstreetmap-al-cargar-excepción-aceptada-a-d-254-y-d-340-solo-en-esa-ruta) · `/leer-cerca` le pide los tiles a OpenStreetMap al cargar: excepción aceptada a D-254 y D-340, solo en esa ruta
 
 ## Otras secciones del registro
 

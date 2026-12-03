@@ -14459,3 +14459,34 @@ público no avisaban.
 B-620) y contar «Datos que faltan» en cada apertura del panel (cientos de lecturas por
 sesión para un número que no urge).
 
+## D-1293 · `/leer-cerca` le pide los tiles a OpenStreetMap al cargar: excepción aceptada a D-254 y D-340, solo en esa ruta
+
+**B-2244, 2026-12-03, auditor-privacidad #5.** D-254 sacó el `preconnect` a GA4 y
+D-340 autoalojó las tipografías con el mismo criterio: **ninguna página le avisa a
+un tercero que alguien entró antes de que esa persona haga algo**. El mapa «Leer
+cerca» (B-2232) lo rompe: al cargar, la island pide los tiles a
+`tile.openstreetmap.org`, que ve la IP y la zona del mapa que se mira; y al elegir
+un barrio o una ciudad le pregunta a `nominatim.openstreetmap.org` dónde queda
+(viaja solo el nombre de la zona, una vez por zona y visita).
+
+**Qué se decidió: se acepta, solo en `/leer-cerca`, y no se cambia el
+comportamiento.**
+
+- **No es medición.** D-254 y D-340 cuidan la promesa de D-250 —«hasta que la
+  persona decide, no se mide»— frente a infraestructura que sale **en todas las
+  páginas** desde el layout. Los tiles son el contenido que la persona fue a
+  buscar a esa página: sin ellos no hay mapa. Un tile es una imagen: no trae
+  scripts a la página, y Leaflet viaja en el bundle propio, no desde un CDN.
+- **Una sola ruta, y por su nombre.** Ninguna otra página carga Leaflet; la portada
+  y los hubs enlazan a `/leer-cerca`, no lo embeben. Sumar un mapa a otra página es
+  otra decisión, no esta.
+- **Lo que viaja a Nominatim es el nombre de una zona pública** (un barrio o una
+  ciudad del desplegable), nunca lo que la persona tipea ni su ubicación.
+
+**Qué se descartó:** cargar el mapa recién con un botón («Ver el mapa»). Protege de
+un tercero que no mide, a cambio de un toque más en la única página cuyo contenido
+es el mapa. Si algún día se embebe un mapa en otra página, esa sí se carga con
+botón. Tampoco se autoalojan los tiles: es un servidor de tiles propio para un
+pedido de un solo dueño.
+
+La fila 35 de `docs/07-seguridad.md` apunta acá.
