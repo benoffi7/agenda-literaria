@@ -26,8 +26,8 @@ Punto de entrada para retomar el proyecto, sea humano o agente.
 | 17 | [`17-roadmap.md`](17-roadmap.md) | **El roadmap vivo**, en tres horizontes —Ahora, Próximo (enero a marzo de 2027) y Después con su condición—, con por qué, métrica, esfuerzo y dependencias de cada ítem. El de septiembre (39 propuestas en seis ejes, cuya numeración «roadmap 3.2» citan el código y el CHANGELOG) está archivado tal cual en [`historico/17-roadmap-2026-09.md`](historico/17-roadmap-2026-09.md). Lo que se construya se anota en el BACKLOG; esto no es la lista de trabajo. |
 | — | [`prd/`](prd/README.md) | **Lo que se está construyendo, especificado.** Cuatro PRDs del 2026-09-08 —el formulario público de propuestas (`/proponer`, construido) y **los tres directorios construidos** —librerías, suscripciones literarias y lugares para eventos, cada uno con su listado y su ficha, y **el alta pública abierta en los tres** desde el 2026-09-15 (B-831/B-832/B-915, **D-700**)— más el inventario archivo por archivo. Con la tajada 4 la Guía quedó completa: ninguna fila de `/guia` dice ya «en camino». Se lee antes de empezar a codear, no en vez del BACKLOG. |
 | — | [`CHANGELOG.md`](CHANGELOG.md) | Qué se hizo y cuándo. |
-| — | [`BACKLOG.md`](BACKLOG.md) | **Qué falta**, priorizado, con el motivo de cada cosa. Solo lo pendiente: 61 ítems. |
-| — | [`BACKLOG-cerrados.md`](BACKLOG-cerrados.md) | **El rastro de lo ya cerrado** —372 ítems hechos y descartados, con su prosa entera— que `npm run backlog:archivar` saca del anterior. No se lee de corrido: se busca un `B-` acá cuando el vivo lo cita y no lo tiene. |
+| — | [`BACKLOG.md`](BACKLOG.md) | **Qué falta**, priorizado, con el motivo de cada cosa. Solo lo pendiente: 18 ítems al 2026-12-03 (el tablero, `npm run tablero`, da el número del día). |
+| — | [`BACKLOG-cerrados.md`](BACKLOG-cerrados.md) | **El rastro de lo ya cerrado** —697 ítems hechos y descartados al 2026-12-03, con su prosa entera— que `npm run backlog:archivar` saca del anterior. No se lee de corrido: se busca un `B-` acá cuando el vivo lo cita y no lo tiene. |
 
 ## Estado en una línea
 

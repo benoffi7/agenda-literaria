@@ -35,7 +35,14 @@ proyecto · **P2** mejora real · **P3** cuando sobre tiempo.
 
 ## Decisiones pendientes del usuario
 
-**No hay ninguna decisión del dueño pendiente.** Las ya resueltas, con sus tablas
+- **B-2176 — ¿Querés poder sacar, en una actividad puntual, la cuenta del organizador
+  o del tallerista del texto para redes?** Hoy el pie del posteo suma siempre esas dos
+  cuentas además de «Arrobar al publicar», y la publicadora pidió «algunos etiquetados
+  menos» (2026-09-29). **Recomendación: no tocar nada** hasta que ella lo vuelva a
+  pedir con un caso concreto; se puede borrar la línea del texto antes de pegarlo.
+  Si no hay respuesta al **2027-01-31**, B-2176 se descarta.
+
+Las ya resueltas, con sus tablas
 (DEC-1 a DEC-15, B-28, B-29, B-102, B-124), están en
 [`BACKLOG-cerrados.md`](BACKLOG-cerrados.md) § «Decisiones pendientes del usuario».
 
@@ -60,82 +67,25 @@ proyecto · **P2** mejora real · **P3** cuando sobre tiempo.
   pudo decidir solo: «buscando» en *Club Pino presenta: Al margen de los libros*, y un
   @usuario y un mail juntos en *Buenos Aires desde los ojos de Roberto Arlt*. El resto
   ya se corrigió el 2026-09-29.
-- **B-1235** — convertir en el panel de producción una propuesta con foto y
-  confirmar que la actividad reabre con el flyer. Está en manos de la socia del
-  dueño desde el 2026-09-25.
-- **B-731** — esperar el resultado de la validación de «location» que se pidió en
-  Search Console el 2026-09-25 (llega por mail). Nada que hacer hasta entonces.
+- **B-2246 — mandar el resumen a los cinco organizadores que más publican**
+  (roadmap A1). Correr, con la cuenta del dueño (`gcloud auth application-default
+  login` una vez):
+
+  ```bash
+  npm run organizadores:resumen:prod
+  ```
+
+  Solo lee producción y no manda nada: deja los cinco borradores en
+  `.estado/resumen-para-organizadores.txt`. Revisar cada uno (si dice «OJO: N
+  contactos distintos», bajo ese nombre hay más de un organizador), firmarlo y
+  mandarlo a mano por mail o por mensaje de Instagram. Anotar acá cuántos
+  contestaron y cuántos mandaron una propuesta en los 30 días siguientes.
+- **B-1235** — la próxima vez que se convierta una propuesta con foto, fijarse que
+  la actividad reabra con el flyer. Ya no es una tarea aparte: pasó a «Vigilado».
 
 ## P0 — rompe algo o pierde datos
 
 ## P1 — bloquean el objetivo del proyecto
-
-### B-1235 · La imagen de una propuesta no queda en la actividad al promoverla · P1 — 🟡 arreglado y verificado por partes, falta una conversión real (2026-09-24)
-
-> 🟡 **Causa encontrada y verificada contra el bucket de producción (2026-09-23).** No era la cadena de guardado: era el **CORS**. La respuesta con los bytes (`alt=media`) no manda `Access-Control-Allow-Origin` para ningún origen, así que el `fetch` de `promoverImagenDePropuesta` falla en el navegador («Failed to fetch»); en el emulador anda porque no aplica el CORS del bucket, y en la bandeja la foto «se ve» porque un `<img>` no lo necesita. **Hecho** (`de19dc2`, `d245919`): `cors.json` en la raíz (solo GET/HEAD desde los cuatro orígenes del sitio), y una alerta visible arriba del formulario cuando la foto no entra, con la causa y qué hacer (`avisoDeImagenNoPromovida`, `Conversion.imagenNoPromovida`). **Falta:** B-1235a, y probar una conversión real. Se cierra cuando una propuesta con foto se convierta y la actividad reabra con el flyer.
-
-> 🟡 **Las dos mitades verificadas por separado (2026-09-24), y por qué eso
-> todavía no es el cierre.** B-1235a quedó hecho, así que ahora se puede medir:
->
-> - **El permiso del navegador, contra producción.** `curl -H 'Origin:
->   https://agendaleh.ar'` sobre una imagen del `events.json` responde
->   `access-control-allow-origin: https://agendaleh.ar`; con un origen ajeno **no
->   manda el header**. O sea que el `fetch` que fallaba ahora está autorizado, y
->   el bucket no quedó abierto a cualquiera.
-> - **La cadena, contra los emuladores.** `tests/propuesta-a-actividad.integracion.test.ts`
->   escribe un flyer en `propuestas/` como lo deja la callable, lo promueve con el
->   **SDK de cliente**, guarda la actividad, la **relee** —el gesto con el que
->   apareció el bug— y acepta la propuesta: la galería vuelve con la imagen y su
->   `portada`, el original se borra y la copia queda.
->
-> **Falta la conversión real en el panel de producción**, que es la única que
-> junta las dos mitades: navegador de verdad, bucket de verdad y una propuesta con
-> foto de verdad. Se cierra ahí.
-
-**Por qué la suite podía estar verde con esto roto, que es lo que hay que no
-repetir.** Ningún test ejecutaba `promoverImagenDePropuesta`: el del panel la
-mockea, el del borrado del original va por el Admin SDK, y el resto de la cadena
-es puro. Entre el mock y el Admin SDK quedaba justo la función que fallaba. Y no
-era por falta de ganas: `vitest.config.ts` no definía
-`PUBLIC_FIREBASE_STORAGE_BUCKET`, así que cualquier test que intentara ese camino
-moría con `storage/no-default-bucket` **antes** de tocar el emulador. Esa clave ya
-está, y con ella el archivo de integración nuevo.
-
-**El reporte:** «cuando una propuesta con imagen se promueve a actividad, el
-usuario pulsó usar imagen pero no la tomó». Apretó «Sí, usarla», la imagen se veía
-en el formulario, y al reabrir la actividad **el campo «Flyer e imágenes» está
-vacío**.
-
-**Lo que se descartó en la sesión del 2026-09-23, con la cadena corrida de punta a
-punta y todo en verde.** Queda escrito porque es la mitad del trabajo y sin esto
-la próxima sesión lo repite:
-
-- `PropuestasPanel.convertir` promueve y manda la imagen en `copia.imagenes`, con
-  `portada: true` — ya cubierto por `tests/propuestas-panel.render.test.tsx`;
-- `ActividadFormulario` montado con esa `copia` llega a `guardarActividad` con la
-  imagen puesta (montado de verdad, no leyendo el fuente);
-- `guardarActividad` la pasa a `crearActividad` y el schema no la rechaza;
-- `formADocumento` la escribe, con y sin `ancho`/`alto`;
-- `documentoAForm`/`imagenesDe` la leen de vuelta;
-- ninguna Function escribe `imagenes` de `/actividades`: el trigger de aceptación
-  borra el **original** en `propuestas/` y verifica antes la copia (B-863), y el
-  barrido de huérfanas tiene 72 horas de gracia.
-
-**O sea que falta evidencia de runtime**, que es lo único que la sesión no pudo
-conseguir: si `promoverImagenDePropuesta` falló de verdad —`getDownloadURL`, el
-`fetch` del objeto, el re-saneado del cliente sobre un archivo que el servidor ya
-saneó— la conversión **sigue igual** y el motivo va a un aviso arriba del
-formulario («La imagen que mandaron no se pudo traer (…). La actividad se abre sin
-ella»). Ese aviso es hoy un párrafo entre otros y puede pasar desapercibido, que
-es justo lo que haría que el modo de falla se lea como «no la tomó».
-
-**Próximo paso:** reproducir contra los emuladores con la consola abierta y mirar
-(a) si el aviso aparece y con qué causa, y (b) qué tiene `imagenes` en el
-documento recién creado. Según qué conteste, el arreglo es el fallo de Storage o
-—si el documento sí la tiene— la lectura al reabrir. **Y en cualquiera de los dos
-casos entra además hacer el fallo imposible de ignorar:** hoy, si la promoción no
-sale, lo que queda es una actividad sin flyer y un original huérfano que nadie
-barre (`propuestas/` no lo recorre `limpiarImagenesHuerfanas`).
 
 ## P2 — mejoras reales
 
@@ -149,54 +99,6 @@ CSP en modo report-only (`script-src 'self'` + hashes, `img-src` bucket y OSM,
 (atarlo a un registro de la callable); `npm audit fix` en `functions/`
 (`body-parser`); alertas de «verificación del navegador» falsificables (aceptar o
 pedir umbral sostenido).
-
-### B-2246 · Limpieza del roadmap y del backlog · P2 — revisión de roadmap (2026-12-03)
-
-Reescribir `docs/17-roadmap.md` como documento de tres horizontes (ahora / próximo /
-después) y archivar el de septiembre. Cerrar o decidir lo trabado: B-731 (mail de
-Search Console, más de dos meses), B-2176 (sin pregunta hecha), B-2203 (pasar a
-vigilado), B-1235 (una conversión real o bajarlo a P2). Los vencidos del roadmap: 3.9
-(resumen a organizadores, se cumplieron los tres meses) y 4.5 (correo automático).
-El CHANGELOG no corta versión desde 1.9.0.
-
-> **Cinco pedidos del dueño del 2026-11-30, B-2229 a B-2233.** Los cinco están hechos
-> y viven en `BACKLOG-cerrados.md`; de B-2230 (ferias) queda la siembra en producción,
-> arriba en «Pendiente de acción manual del dueño».
-
-### B-2203 · El panel relee la colección entera de `/actividades` cada vez que se vuelve al listado · P2 — 🟡 entre vistas resuelto (2026-10-19), falta la vuelta del formulario
-
-`useActividades.ts` hace `getDocs` completo sin caché, y `ListaActividades` /
-`CalendarioActividades` se desmontan al cambiar de vista: ~550 lecturas por
-vuelta, más de 11.000 en una sesión de 20 ediciones. El badge de propuestas
-(`bandejaDePropuestas.ts:516`) cuenta leyendo hasta 50 documentos en vivo.
-**Arreglo:** caché de módulo por `rol|uid|ciudad` invalidada por `version` (como
-`useContactoDeOrganizador`) o un `onSnapshot` compartido; `getCountFromServer`
-para el badge.
-
-**Hecho en parte (2026-10-19):** `useActividades` comparte la última lectura entre
-las vistas del panel (lista ↔ calendario y las demás secciones) con la clave
-versión/rol/uid/ciudad y dos minutos de vigencia; los parches en memoria la
-actualizan y el formulario la tira al cerrarse, porque el autoguardado escribe sin
-subir la versión. `tests/lectura-compartida-del-panel.render.test.tsx` (mutación
-probada); el proyecto `render` de vitest la resetea antes de cada caso
-(`tests/fixtures/aislar-render.ts`).
-
-**Falta:** la vuelta del formulario sigue releyendo todo; lo justo sería releer
-solo la actividad tocada (`getDoc`) y parcharla. Al volver se ve un instante la
-lista anterior hasta que llega la nueva, porque el estado inicial de la vista se
-arma antes de la limpieza del formulario. Y el badge de propuestas sigue leyendo
-hasta 50 documentos en vivo (`getCountFromServer`).
-
-**El badge de propuestas queda como está (2026-10-20):** el listener filtra por
-`estado in [nueva, en-revision]`, así que lee solo las pendientes, no 50. Hoy hay 3
-propuestas y ninguna pendiente: lee cero. `getCountFromServer` le sacaría la
-actualización en vivo entre dos admins (por eso es `onSnapshot`) sin ahorrar nada.
-Se revisa solo si alguna vez se juntan decenas sin decidir.
-
-**Bajada de prioridad (2026-10-19):** guardar sube la versión y eso ya obliga a
-releer; ahorrar ahí pide rediseñar cómo el panel decide qué está viejo, sobre la
-pantalla que más se usa, y a los precios de Firestore son centavos por mes. No
-vale el riesgo hasta que el costo o la espera molesten.
 
 ### B-2208 · Dependencias mayores atrasadas · P2 — 🟡 casi todo hecho (2026-10-20), faltan firebase 13 y TypeScript 7
 
@@ -266,79 +168,7 @@ soporte.
 **Falta:** `firebase` 12→13 cuando tenga parches (las 4 altas de `@grpc/grpc-js`
 se van con ella) y TypeScript 7, bloqueado por `@astrojs/check`.
 
-### B-770 a B-773 · La sección comercial `/anunciar` · P2
-
-> ⚠️ **Este bloque estaba dentro de un bloque de código, y con él B-780 a B-786.**
-> Dos ` ``` ` de sobra —restos de un texto pegado desde `.estado/comercial.md` con
-> sus propias marcas— envolvían primero las tres filas de acá y después **siete
-> ítems enteros**, que se renderizaban como código plano: sin tablas, sin negritas
-> y sin links. Arreglado el 2026-09-07, junto con la misma cicatriz en
-> `06-decisiones.md` (D-460 y D-461). Es el patrón de «merge mal resuelto» que ya
-> tenía ítem propio en **B-294** y que ningún chequeo cuenta.
-
-| # | Qué | Estado |
-|---|---|---|
-| **B-770** | **La sección comercial `/anunciar`**: ofrecerle espacio a cafés, librerías y espacios culturales, con el mail como única acción. Sin planes, sin precios y sin un número de audiencia inventado | ✅ hecho (2026-09-04) — D-450, `src/lib/comercialDelSitio.ts` + `src/pages/anunciar.astro`. Entra al sitemap y al pie; **B-377 sigue intacto** |
-| **B-771** | ~~Revisar `/anunciar` cuando haya datos de audiencia.~~ **✅ Hecho el 2026-10-06 (roadmap 3.3)**: «Cuánta gente lo ve» con la audiencia del último mes cerrado, que guarda la analítica diaria en `sistema/audiencia-del-mes` y el build proyecta. El chequeo de `tests/comercial-del-sitio.test.ts` sigue prohibiendo cifras en lo escrito a mano: la única cifra la arma `bloqueDeAudiencia` con el dato | ✅ |
-| **B-772** | **La fila de `/anunciar` en el índice de salidas públicas** | ✅ **hecho (2026-09-07)** — el dueño decidió numerarlas. Son **seis** filas y no cinco (`/suscribirse`, `/ayuda`, `/contacto`, `/404`, `/apoyar` y `/anunciar` → **13 a 18**), en las tres tablas atadas, más el `PALABRAS` del test y la prosa de los tres documentos. Cerró **B-654** de paso. Ver el ítem propio abajo |
-| **B-773** | **Los settings de propiedad de GA4 que nadie verificó** — ver abajo, tiene cuerpo propio desde el 2026-09-07 | ✅ hecho (2026-09-25) — Signals y datos de usuarios apagados; la personalización de anuncios pasó de 307 a 0 regiones |
-
-#### B-773 · Los settings de propiedad de GA4 que nadie verificó · P2 · ✅ hecho (2026-09-25)
-
-**✅ Hecho (2026-09-25)**, con capturas del dueño de Administrar → Recogida de
-datos. **Google Signals** estaba desactivado, y también la recogida de datos
-proporcionados por los usuarios y la de ubicación y dispositivo granulares. Lo que
-estaba prendido era la **personalización de anuncios**, en las 307 regiones: el
-default de fábrica. No tenía efecto porque no hay cuenta de Ads vinculada y
-Signals está apagado, pero bastaba con que alguien la vinculara. El dueño la dejó
-en **0 de 307**. Anotado en `16-analitica-del-sitio.md` §9.4.
-
-**Estaba citado en tres lugares y no tenía cuerpo.** Lo nombran la ficha del
-`auditor-privacidad` (fila 12), `docs/13-agentes.md` y el texto de `/anunciar`, y
-hasta hoy no había ítem que dijera qué es — o sea que las tres citas mandaban a un
-número.
-
-**Qué es.** B-480 cerró en la consola de GA4 las cuatro cosas del «Enhanced
-Measurement» que mandaban eventos por su cuenta —búsquedas en el sitio, clics
-salientes, `page_view` por cambio de historial, y el borrado de la clave `q`—.
-**Lo que no se tocó son los settings de propiedad**, que son otra pantalla y otra
-decisión:
-
-- **personalización de anuncios** (`Google signals` / `Ad personalization`), que
-  habilita audiencias y remarketing;
-- **Google Signals**, que cruza la medición con la sesión de Google de quien mira
-  y agrega datos demográficos.
-
-**Por qué importa, y no es hipotético.** El texto de `/anunciar` afirma que «no hay
-un anuncio, ni una red, ni un píxel», y el docblock de `comercialDelSitio.ts` ya
-dejó escrito que la frase se redactó **evitando decir «no hacemos remarketing»**
-justamente porque eso afirmaría un ajuste de consola que este repo no controla. O
-sea: la página está escrita para no mentir sobre esto, y lo que falta es
-**confirmar el estado real**.
-
-**Y no hay ningún test que lo sostenga, ni puede haberlo**: es configuración de una
-consola, no código. Es la misma clase que B-480 —cerrado y sin red— y por eso la
-ficha del auditor ahora lo dice con esas palabras: si alguien lo reactiva, ningún
-rojo lo dice.
-
-**Qué habría que hacer**, y es de consola, no de repo:
-
-1. En GA4 → Administrar → Configuración de datos → **Recopilación de datos**:
-   confirmar que **Google Signals** está desactivado.
-2. En Administrar → **Configuración de la propiedad**: confirmar que la
-   personalización de anuncios no está habilitada para la propiedad.
-3. Escribir el estado encontrado en `docs/16-analitica-del-sitio.md` §9.4, al lado
-   de los otros pasos de consola, **con la fecha** — que es lo único que puede
-   hacer de red acá: dejar por escrito qué se vio y cuándo.
-
-Si alguno de los dos está activado, es una decisión: apagarlo (y entonces el texto
-de `/anunciar` puede afirmar más) o dejarlo (y entonces hay que revisar que ninguna
-página afirme lo contrario — el barrido de `tests/promesas-sobre-datos.test.ts`
-mira las promesas sobre medición, no sobre publicidad).
-
----
-
-### B-370 a B-379, B-480 y B-481 · La analítica del sitio público · P2
+### B-370 a B-379, B-480 y B-481 · La analítica del sitio público · P2 — todo hecho salvo B-379, futuro con condición (roadmap D5, 2026-12-03)
 
 **Los diez ítems que salieron de la arquitectura de la analítica
 ([`16-analitica-del-sitio.md`](16-analitica-del-sitio.md), D-201), más dos que
@@ -481,18 +311,9 @@ veces. Se corrige en el panel con «Quitar el barrio», que aparece en «Dónde�
 B-2173 (antes el formulario no mostraba el barrio fuera de CABA y no había qué tocar). Se
 cierra cuando el aviso deje de marcarla.
 
-### B-2164 · Dibujar la serie de fotos del tablero · P3 — vigilado hasta que haya tres fotos
-
-Desde el 2026-09-28 el panel guarda una foto por mes del catálogo (B-378). Con
-una sola foto no hay tendencia que mostrar; con tres (**enero de 2027**, si el
-panel se abre en octubre, noviembre y diciembre) vale dibujar «publicadas por
-mes» y «% gratis por mes» en la pestaña «El catálogo». Al dibujarla, decir el día
-de `tomadaEn` si alguna foto se sacó tarde en el mes, y tener en cuenta
-`version` si cambió la forma.
-
 ## P3 — cuando sobre tiempo
 
-### B-2176 · «Algunos etiquetados menos»: averiguar qué pidió la publicadora · P3
+### B-2176 · «Algunos etiquetados menos»: averiguar qué pidió la publicadora · P3 — pregunta escrita en «Decisiones pendientes» (2026-12-03); se descarta el 2027-01-31 sin respuesta
 
 En el mismo mensaje que pidió B-2175 (2026-09-29) agregó «y algunos etiquetados
 menos», sin más. Revisado: **nada del panel exige etiquetar ni arrobar a nadie**
@@ -504,91 +325,129 @@ sacarlas del posteo sin borrar el campo. Si el pedido es ése —no arrobar a un
 cuenta que no contesta—, es decisión de producto. Se cierra preguntándole qué
 quiso decir.
 
-### B-731 · Confirmar en la consola que los avisos bajaron, después del próximo rastreo · P3
-
-**Lo único que queda del lado del dueño, y es mirar, no arreglar.** Después del
-próximo deploy y del rastreo siguiente:
-
-1. **Inspección de URL** sobre una página de **ciclo** —cualquiera de las 17 con
-   más de un encuentro; `feria-del-libro-malvinas-argentinas` es la más grande,
-   con 11— y confirmar que en la pestaña de datos estructurados cada `subEvent`
-   ahora trae `description`, `location` y `organizer`.
-2. En el informe «Eventos», que `description` y `organizer` **desaparezcan** de
-   la tabla de avisos, y que `offers` baje a las actividades ya pasadas.
-3. Los conteos de `performer`, `image`, `price`, `priceCurrency`, `validFrom` y
-   `organizer.url` **van a subir**, y está bien: el informe cubría 18 de 68
-   páginas y va a cubrir las 68. No es una regresión, es el rastreo llegando.
-
-**«Falta el campo "location"» (B-734, 2026-10-13):** después del deploy, abrir ese
-aviso en el informe «Eventos» y apretar **«Validar corrección»**. Los dos items eran
-los encuentros de `club-de-lectura-alma-lectora-mdp-octubre`, que ahora llevan cada
-uno su sede.
-
-**Cargar el `sitemap.xml` en Search Console si todavía no está** (lo pide B-373):
-es lo que hace que las 50 páginas que Google no había visto entren rápido.
-
-#### La lectura del 2026-09-25 (informe actualizado al 23/9) — el arreglo está en vivo, falta que Google relea
-
-**Válidas 209, no válidas 31**, y las 31 son las mismas que ya se esperaba: `location`,
-`description` y `organizer` valen **31 las tres**, o sea el markup anterior a B-730
-en páginas que Google todavía no volvió a leer. La **prueba en tiempo real** de
-`/actividad/feria-del-libro-malvinas-argentinas/` da **11 eventos válidos**, que
-son los 11 `subEvent` de la feria: el punto 1 de arriba está cumplido. Esa URL no
-estaba indexada («Google no reconoce esta URL», «No se ha detectado ningún sitemap
-de referencia»). El sitemap **sí** estaba enviado, desde el 2026-09-03, pero como
-`http://agendaleh.ar/sitemap.xml`: estado Correcto, última lectura el 24/9, 457
-páginas descubiertas. Ese día el dueño pidió la indexación, pidió la validación de
-`location` y envió también la versión `https://`, que es la canónica.
-Los avisos de `organizer.url` (182), `performer` (157), `price`/`priceCurrency`
-(87), `image` (76) y `offers` (56) son datos no cargados (B-813), no código. Se
-cierra cuando la validación de `location` termine en «Superada». **Validación
-iniciada el 2026-09-25**, con las 31 pendientes. Se comprobó en el sitio publicado
-que los dos ejemplos que da Google (`taller-sillas-tres-sillas`, rastreada el 7/9,
-y `libros-encontrados`, el 4/9) ya traen `location` en todos sus `subEvent`.
-
-#### La lectura del 2026-09-08 (informe actualizado al 6/9) — el rastreo todavía no llegó
-
-El dueño pasó la pantalla del informe «Eventos». Así está:
-
-| | Elementos |
-|---|---|
-| **No válidas** — `Falta el campo "location"` (crítico) | **44** |
-| **Válidas** | **24** |
-
-Y los nueve avisos: `performer` 65, `image` 49, `offers` 44, `description` 44,
-`organizer` 44, `validFrom` (en `offers`) 24, `url` (en `organizer`) 24,
-`priceCurrency` 20, `price` 20.
-
-**El punto 2 de arriba todavía no se puede dar por cumplido, y los números dicen
-por qué:** `location`, `description`, `organizer` y `offers` valen **44 los
-cuatro**. Ese 44 es exactamente el conjunto que B-730 arregló —los `subEvent` que
-eran cáscaras de `name` + fechas, sin ninguno de los cuatro campos— así que lo
-que se está mirando es el markup **anterior** al arreglo. B-730 se implementó el
-2026-09-04 y el informe está actualizado al 6/9 con el rastreo a mitad de camino
-(las barras arrancan el 31/8), o sea que Google todavía no volvió a leer esas
-páginas. Las 44 no válidas son el pasado del sitio, no su estado.
-
-**Lo que hay que hacer con esto: nada todavía, y no pedir la validación aún.**
-Pedirla antes de que el rastreo termine la hace fallar y el informe queda con la
-marca de «validación fallida» encima. El orden es: esperar el rastreo → confirmar
-por Inspección de URL que una página de ciclo ya trae los cuatro campos en cada
-`subEvent` → recién ahí pedir la validación de `location`.
-
-**De los nueve avisos, ocho no son código.** Se separan en tres grupos y solo uno
-tiene arreglo en el repo:
-
-- **Es el markup viejo** (van a caer con el rastreo): `description`, `organizer`,
-  `offers`, los tres en 44.
-- **Falta el dato, no el campo** — el código ya los emite cuando están cargados,
-  y no están: `performer` 65 (actividades sin tallerista), `image` 49 (sin
-  imagen), `url` en `organizer` 24 (organizador sin web), `price` y
-  `priceCurrency` 20 (arancelado sin `arancel.monto`, que es el campo que B-114
-  acaba de agregar). Inventarlos sería afirmar algo falso, que es la regla del
-  §7; lo que sí se puede hacer es que el panel avise **antes de publicar** qué se
-  va a perder — **B-813**.
-- **No se emite nunca**: `validFrom` en `offers`, 24 — **B-812**.
-
 ## Vigilado — sin trabajo hasta que se cumpla su condición
+
+### B-1235 · La imagen de una propuesta no queda en la actividad al promoverla · P2 — vigilado (2026-12-03): se cierra con la próxima conversión de una propuesta con foto
+
+> **Bajado de P1 a P2 vigilado (2026-12-03, B-2246).** Arreglado y verificado por
+> las dos mitades desde el 2026-09-24, y en más de dos meses no hubo una conversión
+> de propuesta con foto en producción. No hay trabajo que hacer: **la condición es
+> la próxima conversión de una propuesta con foto**. Si la actividad reabre con el
+> flyer, se cierra; si no, vuelve a P1 con la consola abierta.
+
+> 🟡 **Causa encontrada y verificada contra el bucket de producción (2026-09-23).** No era la cadena de guardado: era el **CORS**. La respuesta con los bytes (`alt=media`) no manda `Access-Control-Allow-Origin` para ningún origen, así que el `fetch` de `promoverImagenDePropuesta` falla en el navegador («Failed to fetch»); en el emulador anda porque no aplica el CORS del bucket, y en la bandeja la foto «se ve» porque un `<img>` no lo necesita. **Hecho** (`de19dc2`, `d245919`): `cors.json` en la raíz (solo GET/HEAD desde los cuatro orígenes del sitio), y una alerta visible arriba del formulario cuando la foto no entra, con la causa y qué hacer (`avisoDeImagenNoPromovida`, `Conversion.imagenNoPromovida`). **Falta:** B-1235a, y probar una conversión real. Se cierra cuando una propuesta con foto se convierta y la actividad reabra con el flyer.
+
+> 🟡 **Las dos mitades verificadas por separado (2026-09-24), y por qué eso
+> todavía no es el cierre.** B-1235a quedó hecho, así que ahora se puede medir:
+>
+> - **El permiso del navegador, contra producción.** `curl -H 'Origin:
+>   https://agendaleh.ar'` sobre una imagen del `events.json` responde
+>   `access-control-allow-origin: https://agendaleh.ar`; con un origen ajeno **no
+>   manda el header**. O sea que el `fetch` que fallaba ahora está autorizado, y
+>   el bucket no quedó abierto a cualquiera.
+> - **La cadena, contra los emuladores.** `tests/propuesta-a-actividad.integracion.test.ts`
+>   escribe un flyer en `propuestas/` como lo deja la callable, lo promueve con el
+>   **SDK de cliente**, guarda la actividad, la **relee** —el gesto con el que
+>   apareció el bug— y acepta la propuesta: la galería vuelve con la imagen y su
+>   `portada`, el original se borra y la copia queda.
+>
+> **Falta la conversión real en el panel de producción**, que es la única que
+> junta las dos mitades: navegador de verdad, bucket de verdad y una propuesta con
+> foto de verdad. Se cierra ahí.
+
+**Por qué la suite podía estar verde con esto roto, que es lo que hay que no
+repetir.** Ningún test ejecutaba `promoverImagenDePropuesta`: el del panel la
+mockea, el del borrado del original va por el Admin SDK, y el resto de la cadena
+es puro. Entre el mock y el Admin SDK quedaba justo la función que fallaba. Y no
+era por falta de ganas: `vitest.config.ts` no definía
+`PUBLIC_FIREBASE_STORAGE_BUCKET`, así que cualquier test que intentara ese camino
+moría con `storage/no-default-bucket` **antes** de tocar el emulador. Esa clave ya
+está, y con ella el archivo de integración nuevo.
+
+**El reporte:** «cuando una propuesta con imagen se promueve a actividad, el
+usuario pulsó usar imagen pero no la tomó». Apretó «Sí, usarla», la imagen se veía
+en el formulario, y al reabrir la actividad **el campo «Flyer e imágenes» está
+vacío**.
+
+**Lo que se descartó en la sesión del 2026-09-23, con la cadena corrida de punta a
+punta y todo en verde.** Queda escrito porque es la mitad del trabajo y sin esto
+la próxima sesión lo repite:
+
+- `PropuestasPanel.convertir` promueve y manda la imagen en `copia.imagenes`, con
+  `portada: true` — ya cubierto por `tests/propuestas-panel.render.test.tsx`;
+- `ActividadFormulario` montado con esa `copia` llega a `guardarActividad` con la
+  imagen puesta (montado de verdad, no leyendo el fuente);
+- `guardarActividad` la pasa a `crearActividad` y el schema no la rechaza;
+- `formADocumento` la escribe, con y sin `ancho`/`alto`;
+- `documentoAForm`/`imagenesDe` la leen de vuelta;
+- ninguna Function escribe `imagenes` de `/actividades`: el trigger de aceptación
+  borra el **original** en `propuestas/` y verifica antes la copia (B-863), y el
+  barrido de huérfanas tiene 72 horas de gracia.
+
+**O sea que falta evidencia de runtime**, que es lo único que la sesión no pudo
+conseguir: si `promoverImagenDePropuesta` falló de verdad —`getDownloadURL`, el
+`fetch` del objeto, el re-saneado del cliente sobre un archivo que el servidor ya
+saneó— la conversión **sigue igual** y el motivo va a un aviso arriba del
+formulario («La imagen que mandaron no se pudo traer (…). La actividad se abre sin
+ella»). Ese aviso es hoy un párrafo entre otros y puede pasar desapercibido, que
+es justo lo que haría que el modo de falla se lea como «no la tomó».
+
+**Próximo paso:** reproducir contra los emuladores con la consola abierta y mirar
+(a) si el aviso aparece y con qué causa, y (b) qué tiene `imagenes` en el
+documento recién creado. Según qué conteste, el arreglo es el fallo de Storage o
+—si el documento sí la tiene— la lectura al reabrir. **Y en cualquiera de los dos
+casos entra además hacer el fallo imposible de ignorar:** hoy, si la promoción no
+sale, lo que queda es una actividad sin flyer y un original huérfano que nadie
+barre (`propuestas/` no lo recorre `limpiarImagenesHuerfanas`).
+
+### B-2203 · El panel relee la colección entera de `/actividades` cada vez que se vuelve al listado · P3 — vigilado (2026-12-03); entre vistas resuelto (2026-10-19)
+
+`useActividades.ts` hace `getDocs` completo sin caché, y `ListaActividades` /
+`CalendarioActividades` se desmontan al cambiar de vista: ~550 lecturas por
+vuelta, más de 11.000 en una sesión de 20 ediciones. El badge de propuestas
+(`bandejaDePropuestas.ts:516`) cuenta leyendo hasta 50 documentos en vivo.
+**Arreglo:** caché de módulo por `rol|uid|ciudad` invalidada por `version` (como
+`useContactoDeOrganizador`) o un `onSnapshot` compartido; `getCountFromServer`
+para el badge.
+
+**Hecho en parte (2026-10-19):** `useActividades` comparte la última lectura entre
+las vistas del panel (lista ↔ calendario y las demás secciones) con la clave
+versión/rol/uid/ciudad y dos minutos de vigencia; los parches en memoria la
+actualizan y el formulario la tira al cerrarse, porque el autoguardado escribe sin
+subir la versión. `tests/lectura-compartida-del-panel.render.test.tsx` (mutación
+probada); el proyecto `render` de vitest la resetea antes de cada caso
+(`tests/fixtures/aislar-render.ts`).
+
+**Falta:** la vuelta del formulario sigue releyendo todo; lo justo sería releer
+solo la actividad tocada (`getDoc`) y parcharla. Al volver se ve un instante la
+lista anterior hasta que llega la nueva, porque el estado inicial de la vista se
+arma antes de la limpieza del formulario. Y el badge de propuestas sigue leyendo
+hasta 50 documentos en vivo (`getCountFromServer`).
+
+**El badge de propuestas queda como está (2026-10-20):** el listener filtra por
+`estado in [nueva, en-revision]`, así que lee solo las pendientes, no 50. Hoy hay 3
+propuestas y ninguna pendiente: lee cero. `getCountFromServer` le sacaría la
+actualización en vivo entre dos admins (por eso es `onSnapshot`) sin ahorrar nada.
+Se revisa solo si alguna vez se juntan decenas sin decidir.
+
+**Bajada de prioridad (2026-10-19):** guardar sube la versión y eso ya obliga a
+releer; ahorrar ahí pide rediseñar cómo el panel decide qué está viejo, sobre la
+pantalla que más se usa, y a los precios de Firestore son centavos por mes. No
+vale el riesgo hasta que el costo o la espera molesten.
+
+**A «Vigilado» el 2026-12-03 (B-2246):** lo que falta es la vuelta del formulario,
+y la bajada de prioridad ya dice por qué no vale el riesgo. **Se retoma cuando** la
+espera al volver del formulario moleste en el uso o las lecturas de Firestore
+aparezcan en la factura.
+
+### B-2164 · Dibujar la serie de fotos del tablero · P3 — vigilado hasta que haya tres fotos
+
+Desde el 2026-09-28 el panel guarda una foto por mes del catálogo (B-378). Con
+una sola foto no hay tendencia que mostrar; con tres (**enero de 2027**, si el
+panel se abre en octubre, noviembre y diciembre) vale dibujar «publicadas por
+mes» y «% gratis por mes» en la pestaña «El catálogo». Al dibujarla, decir el día
+de `tomadaEn` si alguna foto se sacó tarde en el mes, y tener en cuenta
+`version` si cambió la forma.
 
 ### B-2223 · El deploy de Hosting se cae si npm corta la descarga de `firebase-tools` · P3 — vigilado (2026-10-20)
 

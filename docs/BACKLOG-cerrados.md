@@ -19136,6 +19136,97 @@ solo por color), banners sin aviso de pestaña nueva, panel sin `<nav>`/`<main>`
 foco perdido al cambiar de vista, `document.title` fijo, grilla de ocupación sin
 `th`, saltos de encabezado en Reportes, botones de «Vista previa» de 16 px.
 
+### B-2246 · Limpieza del roadmap y del backlog · P2 — revisión de roadmap (2026-12-03) — ✅ hecho (2026-12-03)
+
+> **Hecho (2026-12-03).** Roadmap vivo en tres horizontes (`17-roadmap.md`) y el de
+> septiembre en `historico/`. 3.9 → script `organizadores:resumen:prod` (el dueño
+> manda los mails; ver «Pendiente de acción manual»). 4.5 → revisado: sigue a mano,
+> «Después» D1 con su condición. B-731 descartado, B-1235 a P2 vigilado, B-2203 y
+> B-2164 a «Vigilado», B-2176 con la pregunta escrita. CHANGELOG cortado en 1.11.0.
+
+Reescribir `docs/17-roadmap.md` como documento de tres horizontes (ahora / próximo /
+después) y archivar el de septiembre. Cerrar o decidir lo trabado: B-731 (mail de
+Search Console, más de dos meses), B-2176 (sin pregunta hecha), B-2203 (pasar a
+vigilado), B-1235 (una conversión real o bajarlo a P2). Los vencidos del roadmap: 3.9
+(resumen a organizadores, se cumplieron los tres meses) y 4.5 (correo automático).
+El CHANGELOG no corta versión desde 1.9.0.
+
+> **Cinco pedidos del dueño del 2026-11-30, B-2229 a B-2233.** Los cinco están hechos
+> y viven en `BACKLOG-cerrados.md`; de B-2230 (ferias) queda la siembra en producción,
+> arriba en «Pendiente de acción manual del dueño».
+
+### B-770 a B-773 · La sección comercial `/anunciar` · P2 — ✅ hecho (2026-12-03: los cuatro estaban cerrados; el bloque se archiva, B-2246)
+
+> ⚠️ **Este bloque estaba dentro de un bloque de código, y con él B-780 a B-786.**
+> Dos ` ``` ` de sobra —restos de un texto pegado desde `.estado/comercial.md` con
+> sus propias marcas— envolvían primero las tres filas de acá y después **siete
+> ítems enteros**, que se renderizaban como código plano: sin tablas, sin negritas
+> y sin links. Arreglado el 2026-09-07, junto con la misma cicatriz en
+> `06-decisiones.md` (D-460 y D-461). Es el patrón de «merge mal resuelto» que ya
+> tenía ítem propio en **B-294** y que ningún chequeo cuenta.
+
+| # | Qué | Estado |
+|---|---|---|
+| **B-770** | **La sección comercial `/anunciar`**: ofrecerle espacio a cafés, librerías y espacios culturales, con el mail como única acción. Sin planes, sin precios y sin un número de audiencia inventado | ✅ hecho (2026-09-04) — D-450, `src/lib/comercialDelSitio.ts` + `src/pages/anunciar.astro`. Entra al sitemap y al pie; **B-377 sigue intacto** |
+| **B-771** | ~~Revisar `/anunciar` cuando haya datos de audiencia.~~ **✅ Hecho el 2026-10-06 (roadmap 3.3)**: «Cuánta gente lo ve» con la audiencia del último mes cerrado, que guarda la analítica diaria en `sistema/audiencia-del-mes` y el build proyecta. El chequeo de `tests/comercial-del-sitio.test.ts` sigue prohibiendo cifras en lo escrito a mano: la única cifra la arma `bloqueDeAudiencia` con el dato | ✅ |
+| **B-772** | **La fila de `/anunciar` en el índice de salidas públicas** | ✅ **hecho (2026-09-07)** — el dueño decidió numerarlas. Son **seis** filas y no cinco (`/suscribirse`, `/ayuda`, `/contacto`, `/404`, `/apoyar` y `/anunciar` → **13 a 18**), en las tres tablas atadas, más el `PALABRAS` del test y la prosa de los tres documentos. Cerró **B-654** de paso. Ver el ítem propio abajo |
+| **B-773** | **Los settings de propiedad de GA4 que nadie verificó** — ver abajo, tiene cuerpo propio desde el 2026-09-07 | ✅ hecho (2026-09-25) — Signals y datos de usuarios apagados; la personalización de anuncios pasó de 307 a 0 regiones |
+
+#### B-773 · Los settings de propiedad de GA4 que nadie verificó · P2 · ✅ hecho (2026-09-25)
+
+**✅ Hecho (2026-09-25)**, con capturas del dueño de Administrar → Recogida de
+datos. **Google Signals** estaba desactivado, y también la recogida de datos
+proporcionados por los usuarios y la de ubicación y dispositivo granulares. Lo que
+estaba prendido era la **personalización de anuncios**, en las 307 regiones: el
+default de fábrica. No tenía efecto porque no hay cuenta de Ads vinculada y
+Signals está apagado, pero bastaba con que alguien la vinculara. El dueño la dejó
+en **0 de 307**. Anotado en `16-analitica-del-sitio.md` §9.4.
+
+**Estaba citado en tres lugares y no tenía cuerpo.** Lo nombran la ficha del
+`auditor-privacidad` (fila 12), `docs/13-agentes.md` y el texto de `/anunciar`, y
+hasta hoy no había ítem que dijera qué es — o sea que las tres citas mandaban a un
+número.
+
+**Qué es.** B-480 cerró en la consola de GA4 las cuatro cosas del «Enhanced
+Measurement» que mandaban eventos por su cuenta —búsquedas en el sitio, clics
+salientes, `page_view` por cambio de historial, y el borrado de la clave `q`—.
+**Lo que no se tocó son los settings de propiedad**, que son otra pantalla y otra
+decisión:
+
+- **personalización de anuncios** (`Google signals` / `Ad personalization`), que
+  habilita audiencias y remarketing;
+- **Google Signals**, que cruza la medición con la sesión de Google de quien mira
+  y agrega datos demográficos.
+
+**Por qué importa, y no es hipotético.** El texto de `/anunciar` afirma que «no hay
+un anuncio, ni una red, ni un píxel», y el docblock de `comercialDelSitio.ts` ya
+dejó escrito que la frase se redactó **evitando decir «no hacemos remarketing»**
+justamente porque eso afirmaría un ajuste de consola que este repo no controla. O
+sea: la página está escrita para no mentir sobre esto, y lo que falta es
+**confirmar el estado real**.
+
+**Y no hay ningún test que lo sostenga, ni puede haberlo**: es configuración de una
+consola, no código. Es la misma clase que B-480 —cerrado y sin red— y por eso la
+ficha del auditor ahora lo dice con esas palabras: si alguien lo reactiva, ningún
+rojo lo dice.
+
+**Qué habría que hacer**, y es de consola, no de repo:
+
+1. En GA4 → Administrar → Configuración de datos → **Recopilación de datos**:
+   confirmar que **Google Signals** está desactivado.
+2. En Administrar → **Configuración de la propiedad**: confirmar que la
+   personalización de anuncios no está habilitada para la propiedad.
+3. Escribir el estado encontrado en `docs/16-analitica-del-sitio.md` §9.4, al lado
+   de los otros pasos de consola, **con la fecha** — que es lo único que puede
+   hacer de red acá: dejar por escrito qué se vio y cuándo.
+
+Si alguno de los dos está activado, es una decisión: apagarlo (y entonces el texto
+de `/anunciar` puede afirmar más) o dejarlo (y entonces hay que revisar que ninguna
+página afirme lo contrario — el barrido de `tests/promesas-sobre-datos.test.ts`
+mira las promesas sobre medición, no sobre publicidad).
+
+---
+
 ## P3 — cuando sobre tiempo
 
 ### B-1132 · Un `rejects.toThrow()` pelado en un test de reglas sigue sin red, y es más débil que lo que B-1130 sacó — ✅ hecho (2026-09-21) · P3 — del `auditor-trampas` sobre el cierre de B-1130 (2026-09-18)
@@ -23733,6 +23824,97 @@ suite pasa en Buenos Aires, Tokio, Madrid y UTC; la red de Tokio ya estaba en
 con `getHours()`, y CI corre en UTC. Corregido en `36c574a`, y desde entonces el
 hook corre la suite con emuladores en `TZ=UTC`, como CI: el barrido de Tokio no
 la cubría porque excluye la integración.
+
+### B-731 · Confirmar en la consola que los avisos bajaron, después del próximo rastreo · P3 — ❌ descartado (2026-12-03)
+
+> **Descartado como seguimiento (2026-12-03, B-2246).** El arreglo está en vivo desde
+> septiembre y la prueba en tiempo real de Google da los `subEvent` válidos; lo único
+> que quedaba era esperar un mail de Search Console que en más de dos meses no llegó.
+> Esperar no es trabajo. Si Search Console avisa de nuevo sobre «Eventos», entra como
+> ítem nuevo.
+
+
+**Lo único que queda del lado del dueño, y es mirar, no arreglar.** Después del
+próximo deploy y del rastreo siguiente:
+
+1. **Inspección de URL** sobre una página de **ciclo** —cualquiera de las 17 con
+   más de un encuentro; `feria-del-libro-malvinas-argentinas` es la más grande,
+   con 11— y confirmar que en la pestaña de datos estructurados cada `subEvent`
+   ahora trae `description`, `location` y `organizer`.
+2. En el informe «Eventos», que `description` y `organizer` **desaparezcan** de
+   la tabla de avisos, y que `offers` baje a las actividades ya pasadas.
+3. Los conteos de `performer`, `image`, `price`, `priceCurrency`, `validFrom` y
+   `organizer.url` **van a subir**, y está bien: el informe cubría 18 de 68
+   páginas y va a cubrir las 68. No es una regresión, es el rastreo llegando.
+
+**«Falta el campo "location"» (B-734, 2026-10-13):** después del deploy, abrir ese
+aviso en el informe «Eventos» y apretar **«Validar corrección»**. Los dos items eran
+los encuentros de `club-de-lectura-alma-lectora-mdp-octubre`, que ahora llevan cada
+uno su sede.
+
+**Cargar el `sitemap.xml` en Search Console si todavía no está** (lo pide B-373):
+es lo que hace que las 50 páginas que Google no había visto entren rápido.
+
+#### La lectura del 2026-09-25 (informe actualizado al 23/9) — el arreglo está en vivo, falta que Google relea
+
+**Válidas 209, no válidas 31**, y las 31 son las mismas que ya se esperaba: `location`,
+`description` y `organizer` valen **31 las tres**, o sea el markup anterior a B-730
+en páginas que Google todavía no volvió a leer. La **prueba en tiempo real** de
+`/actividad/feria-del-libro-malvinas-argentinas/` da **11 eventos válidos**, que
+son los 11 `subEvent` de la feria: el punto 1 de arriba está cumplido. Esa URL no
+estaba indexada («Google no reconoce esta URL», «No se ha detectado ningún sitemap
+de referencia»). El sitemap **sí** estaba enviado, desde el 2026-09-03, pero como
+`http://agendaleh.ar/sitemap.xml`: estado Correcto, última lectura el 24/9, 457
+páginas descubiertas. Ese día el dueño pidió la indexación, pidió la validación de
+`location` y envió también la versión `https://`, que es la canónica.
+Los avisos de `organizer.url` (182), `performer` (157), `price`/`priceCurrency`
+(87), `image` (76) y `offers` (56) son datos no cargados (B-813), no código. Se
+cierra cuando la validación de `location` termine en «Superada». **Validación
+iniciada el 2026-09-25**, con las 31 pendientes. Se comprobó en el sitio publicado
+que los dos ejemplos que da Google (`taller-sillas-tres-sillas`, rastreada el 7/9,
+y `libros-encontrados`, el 4/9) ya traen `location` en todos sus `subEvent`.
+
+#### La lectura del 2026-09-08 (informe actualizado al 6/9) — el rastreo todavía no llegó
+
+El dueño pasó la pantalla del informe «Eventos». Así está:
+
+| | Elementos |
+|---|---|
+| **No válidas** — `Falta el campo "location"` (crítico) | **44** |
+| **Válidas** | **24** |
+
+Y los nueve avisos: `performer` 65, `image` 49, `offers` 44, `description` 44,
+`organizer` 44, `validFrom` (en `offers`) 24, `url` (en `organizer`) 24,
+`priceCurrency` 20, `price` 20.
+
+**El punto 2 de arriba todavía no se puede dar por cumplido, y los números dicen
+por qué:** `location`, `description`, `organizer` y `offers` valen **44 los
+cuatro**. Ese 44 es exactamente el conjunto que B-730 arregló —los `subEvent` que
+eran cáscaras de `name` + fechas, sin ninguno de los cuatro campos— así que lo
+que se está mirando es el markup **anterior** al arreglo. B-730 se implementó el
+2026-09-04 y el informe está actualizado al 6/9 con el rastreo a mitad de camino
+(las barras arrancan el 31/8), o sea que Google todavía no volvió a leer esas
+páginas. Las 44 no válidas son el pasado del sitio, no su estado.
+
+**Lo que hay que hacer con esto: nada todavía, y no pedir la validación aún.**
+Pedirla antes de que el rastreo termine la hace fallar y el informe queda con la
+marca de «validación fallida» encima. El orden es: esperar el rastreo → confirmar
+por Inspección de URL que una página de ciclo ya trae los cuatro campos en cada
+`subEvent` → recién ahí pedir la validación de `location`.
+
+**De los nueve avisos, ocho no son código.** Se separan en tres grupos y solo uno
+tiene arreglo en el repo:
+
+- **Es el markup viejo** (van a caer con el rastreo): `description`, `organizer`,
+  `offers`, los tres en 44.
+- **Falta el dato, no el campo** — el código ya los emite cuando están cargados,
+  y no están: `performer` 65 (actividades sin tallerista), `image` 49 (sin
+  imagen), `url` en `organizer` 24 (organizador sin web), `price` y
+  `priceCurrency` 20 (arancelado sin `arancel.monto`, que es el campo que B-114
+  acaba de agregar). Inventarlos sería afirmar algo falso, que es la regla del
+  §7; lo que sí se puede hacer es que el panel avise **antes de publicar** qué se
+  va a perder — **B-813**.
+- **No se emite nunca**: `validFrom` en `offers`, 24 — **B-812**.
 
 ## Pendiente de acción manual del dueño
 
