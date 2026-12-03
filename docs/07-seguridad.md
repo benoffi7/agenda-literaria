@@ -3202,3 +3202,283 @@ que tipearon visitantes, el flag de rebuild es infraestructura, y la
 audiencia y la serie de visitas (B-2236) son números del sitio entero.
 Nada de eso es «lo que él creó». El `write: if false` ya alcanza a los
 dos roles porque no mira quién escribe.
+
+### `/propuestas/{id}`
+
+#### PROPUESTAS DE ORGANIZADORES — B-830
+
+*Antes de* `function fechasValidas(fechas) {`
+
+**PROPUESTAS DE ORGANIZADORES — B-830**
+
+`docs/prd/01-propuestas-de-organizadores.md`. Es la colección que va a
+aceptar **la primera escritura anónima del proyecto**, y por eso este
+bloque es el más delicado del archivo.
+
+**Hoy el `create` sigue cerrado a admin, a propósito.** Ver el comentario
+del `allow create` más abajo: falta que App Check esté **exigiendo**
+(B-836a, pasos del dueño), y sin eso abrir la puerta es publicar un
+endpoint de escritura a Firestore sin nada que frene a un script.
+`tests/escritura-anonima.integracion.test.ts` es el testigo: mientras esté
+verde, nadie escribe sin el claim.
+
+La forma se valida acá y no solo en el schema de zod, por lo mismo que
+`reporteValido()` y con más razón: del otro lado hay un anónimo, así que
+**el schema se saltea con un `curl` y esto no**. Los números son los mismos
+de `src/types/propuesta.ts` y los ata `tests/propuestas.test.ts`, que lee
+este archivo.
+
+Lo que las reglas **no pueden** hacer, y hay que saberlo: no iteran una
+lista, así que de `incluye` se puede acotar la cantidad y **no** el largo
+de cada elemento. El tope de tamaño del documento (1 MB) es el techo real,
+y la defensa de fondo es que **nada de una propuesta llega a una salida
+pública sin que un admin la convierta en actividad**.
+
+#### `hasOnly` sobre las claves de cada fila no se puede sin iterar, así que lo que se acota…
+
+*Antes de* `return fechas is list && fechas.size() >= 1 && fechas.size() <= 12;`
+
+`hasOnly` sobre las claves de cada fila no se puede sin iterar, así que
+lo que se acota es la cantidad y el tipo. La forma de cada fila la
+valida el schema, y el daño posible queda en «el admin ve una fila
+rara» — nada se publica sin que la convierta.
+
+#### `hasOnly` + `hasAll`, y acá el `hasAll` sí hace falta — lo encontró el…
+
+*Antes de* `return lugar == null || (`
+
+**`hasOnly` + `hasAll`, y acá el `hasAll` sí hace falta** — lo encontró el
+`auditor-privacidad`. Con `.get(k, '')` y solo `hasOnly`, `lugar: {}` y
+`lugar: { barrio: 'x' }` **entraban**: el `.get()` devuelve `''` y los tres
+asertos de tamaño pasan. Es el espejo exacto de `imagenValida()`, donde el
+mismo `.get()` está para que el mapa vacío se **rechace**: la diferencia es
+la cota mínima, que acá no puede estar porque el schema pide **uno** de los
+dos primeros y no los tres.
+
+#### Una URL de afuera o un objeto de nuestro bucket, nunca las dos (DEC-11)
+
+*Antes de* `return imagen == null || (`
+
+Una URL de afuera **o** un objeto de nuestro bucket, nunca las dos
+(DEC-11). Dos mitades, y cada una tapa una forma distinta:
+
+ - **`hasOnly`** rechaza el mapa con las **dos** claves: ninguno de los
+   dos `hasOnly` acepta la clave del otro. Verificado por mutación —
+   sacarlo deja pasar `{url, storagePath}`.
+ - **`.get(clave, '')` + `size() >= 1`** rechaza el mapa **vacío** y la
+   cadena vacía. Va con `.get()` y no con acceso directo por el mismo
+   motivo que `esAdmin()`, dicho al principio de este archivo: leer una
+   clave ausente de un map es un *evaluation error*, no `false`. El
+   error deniega igual, así que la regla «funcionaría» — pero por el
+   camino equivocado, con un mensaje que no dice nada y sin una cláusula
+   que se pueda mutar para comprobarla.
+
+**Acá hubo dos cláusulas que no hacían nada**, y las encontró la
+verificación por mutación, no la lectura: primero un `size() == 1` con un
+comentario que decía que era lo que hacía excluyente al par (falso: eso lo
+hace `hasOnly`), y después un `hasAll` puesto para tapar el mapa vacío
+(falso también: lo tapaba el error de evaluación). Sacar cualquiera de las
+dos dejaba los casos en verde. Una cláusula que no puede fallar en una
+regla de seguridad es peor que ninguna: se lee como load-bearing, y el que
+venga la va a cuidar en vez de mirar la que sí frena.
+
+#### Acotado al prefijo propio, y esto no es higiene
+
+*Antes de* `&& imagen.get('storagePath', '').matches('^propuestas/[A-Za-z0-9_-]+[.](jpg|jpeg`
+
+**Acotado al prefijo propio, y esto no es higiene: evita borrar el
+afiche de otra actividad.** Lo encontró el `auditor-privacidad`.
+
+Sin esta cláusula, con la puerta abierta un anónimo puede mandar
+`storagePath: 'imagenes/img_<uuid>.jpg'` de una actividad **real y
+publicada** — y el path no hay que adivinarlo: `storage.rules` deja
+escrito que viaja adentro de la URL de descarga, y `rutaDeMiniatura`
+lo deriva al revés desde la miniatura. Con el flujo previsto de
+DEC-11 (rechazar → borrar la imagen), rechazar esa propuesta borra
+el flyer de otra actividad, en vivo, y el sitio queda con la imagen
+rota.
+
+Mismo idiom que el `archivo.matches(...)` de `storage.rules`. Y es un
+escalar, no un elemento de lista, así que **acá sí se puede** — a
+diferencia de las fechas (B-842).
+
+#### Por qué todo lo anidado se lee con `.get()`
+
+*Antes de* `return d.keys().hasOnly(campos) && d.keys().hasAll(campos)`
+
+**Por qué todo lo anidado se lee con `.get()`**
+
+Es el idiom que este archivo prescribe en `esAdmin()`: leer una clave
+ausente de un map es un *evaluation error*, no `false`. El error deniega
+igual, así que la regla «funciona» — y por el camino equivocado. Acá eso
+importa más que en ninguna otra colección: del otro lado va a haber un
+navegador **anónimo**, y el caso más frecuente (un campo opcional que el
+cliente omite en vez de mandar `null`) fallaría con una traza de
+evaluación en vez de un permission-denied limpio. `reporteValido()` ya lo
+había resuelto así para `contexto.pantalla`; este bloque no lo seguía.
+
+**Y hay un efecto que es el que de verdad decide.** Con acceso directo,
+la obligatoriedad de cada clave anidada la sostenía el error de
+evaluación, o sea **nada declarado**: los `hasAll` que se agregaron para
+declararla no se podían mutar —sacarlos dejaba la suite en verde— y eran
+la clase de cláusula muerta que este mismo archivo persigue dos funciones
+más arriba. Con `.get()`, cada `hasAll` es lo único que exige su clave, y
+se puede verificar por mutación.
+
+`contacto` **no** lleva `hasAll` y no es un olvido: sus dos claves son
+obligatorias y las exigen sus propias cotas (`via in [...]` falla con
+`''`, y `valor.size() >= 3` también), así que un `hasAll` ahí no podría
+fallar. Los otros cuatro mapas **sí** lo llevan, porque tienen al menos
+un campo opcional cuyo chequeo es `== null` y pasa con la clave ausente.
+
+#### Y `revision` entera en null
+
+*Antes de* `&& d.revision.keys().hasOnly(['porUid', 'en', 'actividadId', 'motivo'])`
+
+Y `revision` entera en null: nadie nace revisado.
+
+**El `.get(clave, 'x')` es lo que rechaza la clave ausente**, y por eso
+acá no va `hasAll`: el default es un centinela que **no es `null`**, así
+que una clave que falta no puede pasar el `== null`. Ausente y `null`
+dejan de ser lo mismo sin necesidad de una cláusula aparte — que además
+no se podría mutar, y sería la clase de cláusula muerta que este archivo
+persigue dos funciones más arriba.
+
+En `revisionValida()` sí va `hasAll`, y ahí sí frena: los dos campos
+opcionales del update se chequean con `== null` **contra un default
+`null`**, porque ahí `null` es un valor legítimo que un admin manda.
+
+#### `!esAdmin()` y no `request.auth == null` — lo corrigió el `auditor-privacidad`, y las dos…
+
+*Antes de* `&& ((d.origen == 'formulario-publico' && !esAdmin())`
+
+**`!esAdmin()` y no `request.auth == null`** — lo corrigió el
+`auditor-privacidad`, y las dos cosas que arregla son de las que no se
+ven venir:
+
+ - crear una cuenta está al alcance de cualquiera con la API key
+   pública, así que con `== null` alguien **logueado sin el claim** no
+   podría proponer, y el rechazo no diría por qué;
+ - y el dueño, que **es** admin y va a tener sesión persistida en el
+   mismo origen, no podría usar su propio formulario público. Que hoy
+   funcionaría depende de que `/proponer` no inicialice Auth
+   (`getAuth()` es lazy en `firebase-client.ts`) — un acoplamiento que
+   nadie escribió y que se rompe el día que esa página llame a `auth()`.
+
+La propiedad que se quiere es la misma —una propuesta anónima no puede
+decir que la cargó el panel, ni al revés— apoyada en la autoridad real
+en vez de en un proxy.
+
+**Se revisó con el rol nuevo y se deja como está** (B-888). La
+tentación era cambiarlo por `!esDelPanel()`, ya que un publicador
+también es el panel. No: hoy el `allow create` de abajo exige `esAdmin()`
+—así que un publicador no puede crear **ninguna** propuesta, de ningún
+origen— y esa cláusula sería **letra muerta**, exactamente lo que este
+archivo persigue dos funciones más arriba. Y el día que B-836 abra el
+`create` anónimo, `!esDelPanel()` reintroduciría el bug que el
+`auditor-privacidad` arregló acá, con otra cuenta: un publicador con
+sesión no podría usar el formulario público, que es algo que va a hacer
+como cualquier persona. Lo que la cláusula tiene que impedir —que una
+propuesta de afuera se presente como cargada por el panel— lo sigue
+impidiendo la rama de al lado, que exige `esAdmin()` para `origen:
+'panel'`.
+
+#### El único cambio que un admin puede hacerle a una propuesta
+
+*Antes de* `function revisionValida() {`
+
+El único cambio que un admin puede hacerle a una propuesta: **moverla de
+estado y dejar constancia de quién la revisó**.
+
+Mismo patrón que `reintentoValido()`/`resueltoValido()`: `affectedKeys`
+acotado. Y la razón de fondo es la misma que hace que la bandeja valga:
+un admin **no puede editar el contenido** de una propuesta. Si hay que
+corregir el título, se corrige en la actividad que sale de ella — así la
+propuesta queda como prueba de qué se pidió (§4.3 del PRD).
+
+`porUid == request.auth.uid` para que un admin no pueda firmar la revisión
+a nombre del otro, igual que `reportadoPor.uid` en `/reportes`.
+
+#### `fotoDescartada` está en `hasOnly` y NO en `hasAll` — B-926, y es el mismo trato que…
+
+*Antes de* `&& d.revision.keys().hasOnly(['porUid', 'en', 'actividadId', 'motivo', 'fotoDesc`
+
+**`fotoDescartada` está en `hasOnly` y NO en `hasAll`** — B-926, y es
+el mismo trato que `publicadaAlgunaVez` en los directorios. Es un flag
+opcional que solo viaja cuando se convierte una propuesta con foto, y
+exigirlo en el `hasAll` haría que toda revisión anterior —y todo
+rechazo, que no tiene foto que descartar— rebotara.
+
+Se acota el **tipo** y nada más: quién puede prenderlo ya lo decide
+`allow update: if esAdmin()`, y **qué significa** lo decide el trigger,
+que es el único que borra. La regla no puede verificar que la foto
+exista ni que la persona la haya mirado; lo que sí puede es que no
+entre un string donde va un booleano, porque
+`decidirBorradoDeImagen` lo lee con `=== true` y un valor raro no tiene
+que poder autorizar un borrado irreversible.
+
+#### La bandeja la miran los admin, como `/reportes`
+
+*Antes de* `allow read: if esAdmin();`
+
+La bandeja la miran los admin, como `/reportes`. Y **solo** ellos: el
+documento lleva el contacto de quien propuso, que es el primer dato
+personal de un tercero que el proyecto guarda (§7 del PRD).
+
+**Ese "solo ellos" ahora también excluye al publicador** (B-888), y acá es
+donde más importa: es el único dato personal **de un tercero** que el
+proyecto guarda, y una propuesta no es de nadie del panel —no hay un
+`createdBy` propio que la vuelva «lo suyo»—. Revisar propuestas es
+decidir qué entra al catálogo, que es justamente la autoridad que este rol
+no tiene: sus propias actividades salen sin revisión, las de terceros no.
+Las tres cláusulas de esta colección se quedan en `esAdmin()`.
+
+#### ✅ LA PRIMERA ESCRITURA ANÓNIMA DEL PROYECTO, Y ESTÁ ABIERTA desde el 2026-09-11 (B-896…
+
+*Antes de* `allow create: if propuestaValida();`
+
+✅ **LA PRIMERA ESCRITURA ANÓNIMA DEL PROYECTO, Y ESTÁ ABIERTA** desde el
+2026-09-11 (B-896, paso 2).
+
+**Qué la sostiene, que son las cinco capas de B-836 y ninguna sobra**
+
+  1. **App Check exigiendo en Firestore** — `ENFORCED` desde el
+     2026-09-10 (B-836a paso 6). Es la capa que acota el **volumen**, que
+     es lo único que `propuestaValida()` no puede: la regla mira la forma
+     de una escritura, no cuántas llegan, y cada una es una escritura
+     facturada en un proyecto Blaze.
+  2. **`propuestaValida()`** — conjunto exacto de campos y topes de largo.
+  3. **Los topes de tamaño y forma** de cada campo, acá mismo.
+  4. **El honeypot y el tiempo mínimo de tipeo**, en `FormularioPublico`.
+  5. **El barrido programado** de `functions/retencion.js`, que además es
+     lo que honra DEC-13: la propuesta rechazada y la que nadie tocó se
+     borran a los 30 días, documento **e** imagen.
+
+**Y la foto NO entra por acá**
+
+El flyer va por `subirFlyerDePropuesta`, una callable con
+`enforceAppCheck: true` que sanea del lado del servidor y escribe con el
+Admin SDK (**B-896**). `storage.rules` para `propuestas/` quedó en
+`create: if false` **para todo cliente** — o sea que esta puerta se abrió
+y la de Storage se cerró más de lo que estaba. Era lo que trababa el
+anuncio de `/proponer`: exigir App Check en Storage es **por servicio y no
+por path**, y se llevaba puestas todas las lecturas públicas de imágenes
+del sitio (B-872).
+
+**El testigo, y cuál NO es**
+
+El que se pone rojo si esta línea se toca es
+`tests/propuestas.integracion.test.ts` — el control positivo «un anónimo
+crea una propuesta bien formada» más los negativos que siguen valiendo
+(documento mal formado, `revision` puesta a mano, `origen: 'panel'`).
+
+**`escritura-anonima.integracion.test.ts` NO es el testigo de esta
+puerta**, aunque lo parezca: prueba con un documento sonda
+(`{ hola: 'mundo' }`) que `propuestaValida()` rechaza con la puerta
+abierta o cerrada. Es testigo de la **lista**, no de la puerta — por eso
+`'propuestas'` se agrega a mano a `COLECCIONES_ABIERTAS`, para que abrir
+una puerta sea un diff visible y no un efecto colateral.
+
+Un admin sigue pudiendo crear una propuesta a mano (`origen: 'panel'`),
+que es un camino del PRD y no un andamio: sirve para cargar lo que llega
+por DM.

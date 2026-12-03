@@ -41,6 +41,19 @@ import { denegada } from './fixtures/rechazos-del-emulador';
 const vivo = (await emuladorVivo()) && (await emuladorAuthVivo());
 const REGLAS = fileURLToPath(new URL('../firestore.rules', import.meta.url));
 
+/**
+ * La sección de `/propuestas` en «Las reglas, comentadas» de `docs/07-seguridad.md`:
+ * desde B-2237 la prosa de las reglas vive ahí, y lo que se exige que **diga**
+ * se exige a la doc; lo que se exige que **haga**, a las reglas.
+ */
+const prosaDeLasReglas = (col: string): string => {
+  const doc = readFileSync(fileURLToPath(new URL('../docs/07-seguridad.md', import.meta.url)), 'utf8');
+  const desde = doc.indexOf(`### \`/${col}/{id}\``, doc.indexOf('## Las reglas, comentadas'));
+  if (desde < 0) throw new Error(`no está la sección de /${col} en «Las reglas, comentadas»`);
+  const hasta = doc.indexOf('\n### ', desde + 1);
+  return doc.slice(desde, hasta < 0 ? undefined : hasta);
+};
+
 const UID = uidDe('uid_propuestas_admin');
 const UID_OTRO = uidDe('uid_propuestas_admin_2');
 const UID_PELADO = uidDe('uid_propuestas_sin_claim');
@@ -864,16 +877,17 @@ describe.skipIf(!vivo)('propuestas contra el emulador — B-830', () => {
     it('la regla nombra el testigo correcto y las cinco capas que la sostienen', () => {
       const reglas = readFileSync(REGLAS, 'utf8');
       expect(reglas).toContain('allow create: if propuestaValida();');
+      const prosa = prosaDeLasReglas('propuestas');
       expect(
-        reglas,
+        prosa,
         'la regla ya no dice qué sostiene la puerta abierta',
       ).toContain('App Check');
-      expect(reglas).toContain('COLECCIONES_ABIERTAS');
-      expect(reglas, 'la regla no nombra el test que se pone rojo').toContain(
+      expect(prosa).toContain('COLECCIONES_ABIERTAS');
+      expect(prosa, 'la regla no nombra el test que se pone rojo').toContain(
         'tests/propuestas.integracion.test.ts',
       );
       expect(
-        reglas,
+        prosa,
         'la regla volvió a decir que `escritura-anonima` es el testigo de esta puerta',
       ).toContain('NO es el testigo de esta');
     });
