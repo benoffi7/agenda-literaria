@@ -41,13 +41,9 @@ proyecto · **P2** mejora real · **P3** cuando sobre tiempo.
 
 ## Pendiente de acción manual del dueño
 
-- **B-2230** — sembrar las ocho ferias de libros del GCBA en producción. Desde la
-  raíz del repo, con las credenciales de producción: primero
-  `npm run ferias:sembrar:prod` (solo informa qué va a escribir) y, si está bien,
-  `npm run ferias:sembrar:prod -- --aplicar`. Quedan **publicadas**, sin coordenadas
-  ni puestos: después, en Espacios → «Ferias», pegar el punto de cada una desde Google
-  Maps (aparecen en «Datos que faltan») y cargar sus puestos. Es idempotente: correrlo
-  dos veces no duplica nada.
+- **B-2230** — ~~sembrar las ocho ferias~~ ✅ sembradas el 2026-12-03 (8 escritas).
+  Queda: en Espacios → «Ferias», pegar el punto de cada una desde Google Maps
+  (aparecen en «Datos que faltan») y cargar sus puestos.
 - **B-2221** — corregir en el panel la fecha de fin del encuentro del 25/09 de
   **Tertulias Fanzineras**: dice el año **4050**. En el calendario público es un
   evento de dos mil años. Desde B-2221 el formulario no deja guardarla así, así que
