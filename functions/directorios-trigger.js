@@ -318,3 +318,39 @@ export const rebuildPorEmprendimientos = onDocumentWritten(
     }
   },
 );
+
+/**
+ * B-2230 — las ferias de libros, el sexto directorio. La misma marca y la misma
+ * guarda; el motivo del rebuild lleva solo el id (un puesto trae el nombre de
+ * quien lo atiende y, a veces, un WhatsApp que no se publica).
+ */
+export const rebuildPorFerias = onDocumentWritten(
+  {
+    ...OPCIONES_BASE,
+    document: 'ferias/{id}',
+  },
+  async (event) => {
+    const antes = event.data?.before?.data() ?? null;
+    const despues = event.data?.after?.data() ?? null;
+    const { id } = event.params;
+
+    if (faltaMarcarPublicada(despues, antes)) {
+      try {
+        await marcarPublicada(getFirestore(), id, 'ferias');
+        logger.info('ficha marcada como publicada alguna vez', { id, coleccion: 'ferias' });
+      } catch (e) {
+        logger.warn('no se pudo marcar la ficha como publicada', {
+          id,
+          coleccion: 'ferias',
+          error: e?.message,
+        });
+      }
+    }
+
+    if (cambioAmeritaRebuild(antes, despues, 'ferias')) {
+      await marcarRebuild(getFirestore(), `feria ${id}`);
+    } else {
+      logger.debug('cambio de feria sin efecto en el sitio: no se rebuildea', { id });
+    }
+  },
+);

@@ -24,7 +24,7 @@ import { latido } from './latidos-firestore.js';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { CUENTA_DE_SERVICIO, REGION } from './despliegue.js';
-import { COLECCIONES_DE_DIRECTORIO } from './directorios.js';
+import { COLECCIONES_CON_RETENCION } from './directorios.js';
 /*
  * Directo de cada módulo y no de la fachada `retencion.js` (M-13 del PRD 6): el
  * detector de `tests/clases-de-bug.test.ts` sigue los `import { … } from` para
@@ -454,7 +454,8 @@ export const borrarPropuestasVencidas = onSchedule(
  * **B-904 / B-912 / B-917 — el barrido de las tres guías.**
  *
  * Una sola Function para las tres colecciones, que es lo que B-904 pedía, y la
- * lista sale de `COLECCIONES_DE_DIRECTORIO`: la cuarta guía entra sola. La
+ * lista sale de `COLECCIONES_CON_RETENCION` (`COLECCIONES_DE_DIRECTORIO` menos
+ * las que carga solo el equipo, B-2230): una guía nueva entra sola. La
  * decisión de qué caducó es pura y vive en `retencion.js`, incluido el porqué
  * este barrido **no toca Storage** —las fotos de una ficha viven en `imagenes/`
  * y las levanta `limpiarImagenesHuerfanas` desde B-922—.
@@ -514,7 +515,9 @@ export const borrarFichasVencidas = onSchedule(
     // arriba: la lectura corta consultando la misma decisión que después borra.
     const ahora = Date.now();
 
-    for (const coleccion of COLECCIONES_DE_DIRECTORIO) {
+    // B-2230 — sin las que carga solo el equipo (ferias): no hay dato de un
+    // tercero que vencer, y una sin publicar es un borrador.
+    for (const coleccion of COLECCIONES_CON_RETENCION) {
       try {
         const fichas = await fichasVencibles(db, coleccion, { ahora });
         const { aBorrar, motivos } = decidirRetencionDeFichas({ fichas, ahora });

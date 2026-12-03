@@ -217,6 +217,26 @@ export const CAMPOS_PUBLICOS_POR_DIRECTORIO = {
     'web',
     'mail',
   ],
+  /*
+   * B-2230 — las ferias. `puestos` entero: agregar, sacar o corregir un puesto
+   * (o marcar la casilla de su WhatsApp) cambia la ficha publicada. `horario` es
+   * el mapa de las dos temporadas y se compara completo.
+   */
+  ferias: [
+    'estado',
+    'slug',
+    'nombre',
+    'descripcion',
+    'direccion',
+    'provincia',
+    'barrio',
+    'ciudad',
+    'geo',
+    'dias',
+    'horario',
+    'puestos',
+    'imagenes',
+  ],
 };
 
 /**
@@ -229,6 +249,19 @@ export const CAMPOS_PUBLICOS_POR_DIRECTORIO = {
  * `export` del trigger en `index.js`, y eso lo ata un test.
  */
 export const COLECCIONES_DE_DIRECTORIO = Object.keys(CAMPOS_PUBLICOS_POR_DIRECTORIO);
+
+/**
+ * **Las colecciones que no reciben fichas de afuera** — B-2230. Las ferias las
+ * carga solo el equipo: no hay contacto de un tercero que vencer, y una feria
+ * guardada sin publicar es un borrador del equipo, no una ficha que nadie miró.
+ * Por eso la retención (`borrarFichasVencidas`) no las recorre.
+ */
+export const COLECCIONES_SOLO_DEL_PANEL = ['ferias'];
+
+/** Las que recorre la retención: todas menos las que carga solo el equipo. */
+export const COLECCIONES_CON_RETENCION = COLECCIONES_DE_DIRECTORIO.filter(
+  (c) => !COLECCIONES_SOLO_DEL_PANEL.includes(c),
+);
 
 /**
  * ¿Este cambio cambia lo que el sitio muestra?

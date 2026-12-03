@@ -43,6 +43,9 @@ export const COLECCIONES_DE_FICHAS = [
   { coleccion: 'lugares', nombre: 'lugar', plural: 'lugares' },
   { coleccion: 'bibliotecas', nombre: 'biblioteca', plural: 'bibliotecas' },
   { coleccion: 'emprendimientos', nombre: 'emprendimiento', plural: 'emprendimientos' },
+  // B-2230 — las ferias no llegan de afuera: lo pendiente es lo que el equipo
+  // guardó sin publicar. Se cuenta igual, para que no quede olvidado.
+  { coleccion: 'ferias', nombre: 'feria', plural: 'ferias' },
 ];
 
 /** Las propuestas que esperan una decisión. */

@@ -125,6 +125,8 @@ describe('el descubrimiento de triggers sigue viendo lo que hay', () => {
       'rebuildPorEfemerides',
       // B-2229 — el quinto directorio, con el mismo trigger que los otros cuatro.
       'rebuildPorEmprendimientos',
+      // B-2230 — el sexto, las ferias de libros, con el mismo trigger.
+      'rebuildPorFerias',
       /*
        * B-901 — el rebuild cuando cambia una ficha de directorio (`/librerias`).
        * Es la trampa 8 con otra cara: sin él se publica una librería desde el

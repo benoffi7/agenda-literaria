@@ -35,6 +35,7 @@ import { slugify } from '@/lib/slugify';
 import {
   RUTA_BIBLIOTECAS,
   RUTA_EMPRENDIMIENTOS,
+  RUTA_FERIAS,
   RUTA_LIBRERIAS,
   RUTA_LUGARES,
   RUTA_SUMAR_BIBLIOTECA,
@@ -330,8 +331,12 @@ interface DefinicionDeDirectorio {
    * tajada que publique la sección iba a acordarse del listado —se ve— y podía
    * olvidarse del formulario, que no se ve desde ninguna pantalla y es
    * justamente la página que el § 8 del PRD 1 dice que se busca en Google.
+   *
+   * **`null` es «no tiene formulario público»** (B-2230): las ferias las carga
+   * el equipo desde el panel. Sin formulario no hay nada que ofrecer en el
+   * sitemap ni en el cierre de `/guia`.
    */
-  rutaSumar: string;
+  rutaSumar: string | null;
   /**
    * ¿La sección ya existe?
    *
@@ -498,6 +503,23 @@ export const DIRECTORIOS = [
      */
     disponible: true,
   }),
+  fila({
+    id: 'ferias',
+    ficha: 'feria',
+    tituloCorto: 'Ferias',
+    fichaNueva: 'Feria nueva',
+    titulo: 'Ferias de libros',
+    singular: 'feria',
+    que: 'Los paseos de libros de plazas y parques: qué días abren y qué puestos tienen.',
+    ruta: RUTA_FERIAS,
+    /*
+     * **La sexta, y la primera sin formulario público** — B-2230. Las ferias y
+     * sus puestos los carga el equipo desde el panel (decidido con el dueño el
+     * 2026-11-30): no hay `/guia/ferias/sumar` ni `create` anónimo en la regla.
+     */
+    rutaSumar: null,
+    disponible: true,
+  }),
 ] as const;
 
 /** Una fila del registro, con sus literales. */
@@ -555,7 +577,14 @@ export interface GrupoDeEspacios {
  * uno solo: un directorio nuevo que no se agrupe quedaría fuera de la página.
  */
 export const GRUPOS_DE_ESPACIOS: readonly GrupoDeEspacios[] = [
-  { titulo: 'Espacios para comprar libros', directorios: ['librerias', 'suscripciones'] },
+  /*
+   * B-2230 — las ferias van con las librerías: un puesto de feria es una
+   * librería al aire libre, y el título del dueño las nombra igual.
+   */
+  {
+    titulo: 'Espacios para comprar libros',
+    directorios: ['librerias', 'ferias', 'suscripciones'],
+  },
   {
     titulo: 'Espacios para leer, consultar o retirar libros',
     directorios: ['bibliotecas'],
@@ -575,6 +604,16 @@ export const directorioPorId = (id: string): Directorio | undefined =>
 /** Los que ya existen, que son los que `/guia` linkea y el sitemap ofrece. */
 export const directoriosDisponibles = (): Directorio[] =>
   DIRECTORIOS.filter((d) => d.disponible);
+
+/**
+ * Los disponibles **con formulario público**, con su `rutaSumar` ya sin `null`.
+ * Lo recorren el sitemap y el cierre de `/guia`: las ferias (B-2230) no tienen
+ * formulario y no se ofrecen.
+ */
+export const formulariosDeLaGuia = (): (Directorio & { rutaSumar: string })[] =>
+  directoriosDisponibles().filter(
+    (d): d is Directorio & { rutaSumar: string } => d.rutaSumar !== null,
+  );
 
 /**
  * «librerías, suscripciones literarias, lugares para hacer eventos y bibliotecas»

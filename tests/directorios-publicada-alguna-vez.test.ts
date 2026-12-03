@@ -36,6 +36,7 @@ import { suscripcionCentinela } from './fixtures/centinelas-suscripcion';
 import { lugarCentinela } from './fixtures/centinelas-lugar';
 import { bibliotecaCentinela } from './fixtures/centinelas-biblioteca';
 import { emprendimientoCentinela } from './fixtures/centinelas-emprendimiento';
+import { feriaCentinela } from './fixtures/centinelas-feria';
 
 type Doc = Record<string, unknown>;
 
@@ -64,6 +65,8 @@ const DIRECTORIOS: { coleccion: string; tipo: string; documento: () => Doc }[] =
     tipo: 'src/types/emprendimiento.ts',
     documento: () => sinMarca(emprendimientoCentinela()),
   },
+  // B-2230 — las ferias de libros.
+  { coleccion: 'ferias', tipo: 'src/types/feria.ts', documento: () => sinMarca(feriaCentinela()) },
 ];
 
 /** Un `db` falso que registra los `update` y nada más. */

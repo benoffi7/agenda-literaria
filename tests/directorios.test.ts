@@ -319,7 +319,7 @@ describe('la Guía y sus tres filas — B-835', () => {
    * y es justamente la página que el § 8 del PRD 1 dice que se busca en Google.
    */
   const tieneFormulario = (d: Directorio): boolean =>
-    archivosPosibles(d.rutaSumar).some((f) => existsSync(raiz(f)));
+    d.rutaSumar === null || archivosPosibles(d.rutaSumar).some((f) => existsSync(raiz(f)));
 
   /*
    * ── Los dos chequeos, extraídos, y por qué ──────────────────────────────
@@ -350,7 +350,9 @@ describe('la Guía y sus tres filas — B-835', () => {
     ds.filter((d) => d.disponible && !tieneFormulario(d)).map((d) => d.id);
 
   const formulariosFueraDelSitemap = (ds: readonly Directorio[]): string[] =>
-    ds.filter((d) => d.disponible && !RUTAS_FIJAS.includes(d.rutaSumar)).map((d) => d.id);
+    ds
+      .filter((d) => d.disponible && d.rutaSumar !== null && !RUTAS_FIJAS.includes(d.rutaSumar))
+      .map((d) => d.id);
 
   const conPaginaSinMarcar = (ds: readonly Directorio[]): string[] =>
     ds.filter((d) => !d.disponible && tienePagina(d)).map((d) => d.id);
@@ -371,7 +373,7 @@ describe('la Guía y sus tres filas — B-835', () => {
     ...over,
   }) as Directorio;
 
-  it('son los cinco, en el orden en que se construyen', () => {
+  it('son los seis, en el orden en que se construyen', () => {
     // Control positivo: con un arreglo vacío, los cruces de abajo pasarían sin
     // haber mirado una sola fila.
     //
@@ -387,6 +389,8 @@ describe('la Guía y sus tres filas — B-835', () => {
       'bibliotecas',
       // B-2229 — el quinto: el pedido del dueño del 2026-11-30.
       'emprendimientos',
+      // B-2230 — el sexto, y el primero sin formulario público.
+      'ferias',
     ]);
     expect(directorioPorId('librerias')?.titulo).toBe('Librerías');
     expect(directorioPorId('no-existe')).toBeUndefined();
@@ -524,7 +528,8 @@ describe('el cierre de `/guia` manda a los formularios de cada sección — B-16
   it('recorre las secciones disponibles con su `rutaSumar`, y no manda solo a escribir', async () => {
     const { readFileSync } = await import('node:fs');
     const pagina = readFileSync('src/pages/guia/index.astro', 'utf8');
-    expect(pagina).toContain('directoriosDisponibles().map(');
+    // B-2230 — solo las que tienen formulario: ferias lo carga el equipo.
+    expect(pagina).toContain('formulariosDeLaGuia().map(');
     expect(pagina).toContain('d.rutaSumar');
     expect(pagina).not.toContain('Escribinos</a> y lo cargamos');
   });

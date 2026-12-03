@@ -267,6 +267,7 @@ export const PREFIJO_SUSCRIPCIONES = `${PREFIJO_GUIA}/suscripciones`;
 export const PREFIJO_LUGARES = `${PREFIJO_GUIA}/lugares`;
 export const PREFIJO_BIBLIOTECAS = `${PREFIJO_GUIA}/bibliotecas`;
 export const PREFIJO_EMPRENDIMIENTOS = `${PREFIJO_GUIA}/emprendimientos`;
+export const PREFIJO_FERIAS = `${PREFIJO_GUIA}/ferias`;
 
 /** `/guia/librerias/` — el directorio de librerías (B-831). */
 export const RUTA_LIBRERIAS = rutaCanonica(PREFIJO_LIBRERIAS);
@@ -285,6 +286,11 @@ export const RUTA_LUGARES = rutaCanonica(PREFIJO_LUGARES);
 export const RUTA_BIBLIOTECAS = rutaCanonica(PREFIJO_BIBLIOTECAS);
 /** `/guia/emprendimientos/` — el directorio de emprendimientos (**B-2229**), el quinto. */
 export const RUTA_EMPRENDIMIENTOS = rutaCanonica(PREFIJO_EMPRENDIMIENTOS);
+/**
+ * `/guia/ferias/` — las ferias de libros (**B-2230**), el sexto. **Sin
+ * `/sumar`**: las carga el equipo desde el panel.
+ */
+export const RUTA_FERIAS = rutaCanonica(PREFIJO_FERIAS);
 
 /**
  * **Los tres formularios públicos de la Guía** — `/guia/<x>/sumar`.
@@ -364,6 +370,7 @@ export const rutaDeBiblioteca = (slug: string): string =>
   rutaCanonica(`${PREFIJO_BIBLIOTECAS}/${slug}`);
 export const rutaDeEmprendimiento = (slug: string): string =>
   rutaCanonica(`${PREFIJO_EMPRENDIMIENTOS}/${slug}`);
+export const rutaDeFeria = (slug: string): string => rutaCanonica(`${PREFIJO_FERIAS}/${slug}`);
 
 /**
  * `/apoyar/` — la página de aportes, B-780.

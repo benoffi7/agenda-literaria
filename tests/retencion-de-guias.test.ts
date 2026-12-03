@@ -34,7 +34,11 @@ import {
   decidirRetencionDeFichas,
   fichasVencibles,
 } from '../functions/retencion.js';
-import { COLECCIONES_DE_DIRECTORIO } from '../functions/directorios.js';
+import {
+  COLECCIONES_CON_RETENCION,
+  COLECCIONES_DE_DIRECTORIO,
+  COLECCIONES_SOLO_DEL_PANEL,
+} from '../functions/directorios.js';
 import { ESTADOS_DIRECTORIO } from '@/lib/directorios';
 // El doble de `Timestamp` del repo, uno y solo uno (B-211).
 import { tsDe } from './fixtures/tiempo';
@@ -293,14 +297,21 @@ describe('fichasVencibles — qué se lee, y qué NO entra a memoria', () => {
 });
 
 describe('el barrido corre sobre las tres guías y se deriva de una sola lista', () => {
-  it('el trigger recorre COLECCIONES_DE_DIRECTORIO y no una lista propia', () => {
+  it('el trigger recorre la lista derivada de COLECCIONES_DE_DIRECTORIO y no una propia', () => {
     // La cuarta guía tiene que entrar sola. Una lista escrita al lado es la que
     // queda vieja — es lo que B-922 acaba de cobrar en `limpieza-imagenes.js`.
+    // B-2230: la lista es `COLECCIONES_CON_RETENCION`, que es la del registro
+    // menos las que carga solo el equipo (ferias: sin dato de un tercero).
     const src = fuente('functions/retencion-trigger.js');
-    expect(src).toContain('for (const coleccion of COLECCIONES_DE_DIRECTORIO)');
+    expect(src).toContain('for (const coleccion of COLECCIONES_CON_RETENCION)');
     for (const c of COLECCIONES_DE_DIRECTORIO) {
       expect(src).not.toContain(`'${c}'`);
     }
+    expect([...COLECCIONES_CON_RETENCION]).toEqual(
+      COLECCIONES_DE_DIRECTORIO.filter((c) => !COLECCIONES_SOLO_DEL_PANEL.includes(c)),
+    );
+    expect(COLECCIONES_CON_RETENCION).not.toContain('ferias');
+    expect(COLECCIONES_CON_RETENCION).toContain('librerias');
   });
 
   it('está exportada desde `index.js`: una Function que no se exporta no se despliega', () => {
@@ -316,7 +327,7 @@ describe('el barrido corre sobre las tres guías y se deriva de una sola lista',
     // personal que se queda de más. El `try` tiene que abarcar la colección
     // entera —la query incluida—, no solo el borrado de cada ficha.
     const src = fuente('functions/retencion-trigger.js');
-    const cuerpo = src.slice(src.indexOf('for (const coleccion of COLECCIONES_DE_DIRECTORIO)'));
+    const cuerpo = src.slice(src.indexOf('for (const coleccion of COLECCIONES_CON_RETENCION)'));
     expect(cuerpo).toContain('falló la retención de una colección de la guía');
     // El `try` abre antes de la lectura, que es lo que lo hace cierto.
     expect(cuerpo.indexOf('try {')).toBeLessThan(cuerpo.indexOf('fichasVencibles('));

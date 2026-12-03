@@ -335,12 +335,16 @@ describe('clase de B-88 · el consumidor acepta todo lo que el productor produce
   it('cada lista con ids de cliente tiene su prefijo validado en el schema', () => {
     // B-906: el schema de la imagen vive en su propio módulo, que `schema.ts`
     // importa; los dos fuentes juntos son «el schema» de la actividad.
-    const schema = fuente('src/lib/schema.ts') + fuente('src/lib/imagen-schema.ts');
+    // B-2230: y el de una feria, que valida los ids de sus puestos.
+    const schema =
+      fuente('src/lib/schema.ts') + fuente('src/lib/imagen-schema.ts') + fuente('src/lib/feria-schema.ts');
     const productores: [string, string][] = [
       ['ses_', 'src/lib/sesiones.ts'],
       ['img_', 'src/lib/imagenes.ts'],
       ['mod_', 'src/lib/modalidades.ts'],
       ['mat_', 'src/lib/material.ts'],
+      // B-2230 — los puestos de una feria.
+      ['pst_', 'src/lib/puestos.ts'],
     ];
     for (const [prefijo, archivo] of productores) {
       expect(fuente(archivo), `${archivo} ya no produce ids \`${prefijo}\``).toContain(

@@ -1367,6 +1367,99 @@ service cloud.firestore {
     }
 
     /*
+     * ══ FERIAS — B-2230 ══
+     * B-2230, B-842 · el porqué: docs/07-seguridad.md, «Las reglas, comentadas»
+     */
+    function slugDeFeriaCongelado(previo) {
+      return previo.get('publicadaAlgunaVez', false) == true
+        || previo.get('estado', '') == 'publicado';
+    }
+
+    function horarioDeFeriaValido(h) {
+      return h is map
+        && h.keys().hasOnly(['otonoInvierno', 'primaveraVerano'])
+        && h.keys().hasAll(['otonoInvierno', 'primaveraVerano'])
+        && (h.otonoInvierno == null
+             || (h.otonoInvierno is string && h.otonoInvierno.size() <= 120))
+        && (h.primaveraVerano == null
+             || (h.primaveraVerano is string && h.primaveraVerano.size() <= 120));
+    }
+
+    // Los puestos: la regla acota cuántos, no cada uno (B-842); cada elemento
+    // lo valida el schema y lo filtra la proyección.
+    function formaDeFeria() {
+      let d = request.resource.data;
+      let obligatorios = ['nombre', 'slug', 'descripcion', 'imagenes', 'direccion',
+                          'provincia', 'barrio', 'ciudad', 'geo', 'dias', 'horario',
+                          'puestos', 'estado', 'origen', 'searchText', 'creadoEn',
+                          'revision'];
+      return d.keys().hasOnly(obligatorios.concat(['publicadaAlgunaVez']))
+        && d.keys().hasAll(obligatorios)
+        && d.nombre is string && d.nombre.size() >= 2 && d.nombre.size() <= 80
+        && d.slug is string && d.slug.size() <= 120
+        && d.slug.matches('^[a-z0-9]+(-[a-z0-9]+)*$')
+        && (d.get('descripcion', null) == null
+             || (d.descripcion is string && d.descripcion.size() <= 1000))
+        && d.imagenes is list && d.imagenes.size() <= 4
+        && d.direccion is string
+        && d.direccion.size() >= 4 && d.direccion.size() <= 160
+        && d.barrio is string && d.barrio.size() <= 80
+        && (d.barrio == '' || d.barrio.matches('^[a-z0-9]+(-[a-z0-9]+)*$'))
+        && d.ciudad is string && d.ciudad.size() <= 80
+        && (d.ciudad == '' || d.ciudad.matches('^[a-z0-9]+(-[a-z0-9]+)*$'))
+        && d.provincia is string && d.provincia.size() <= 80
+        && d.provincia.matches('^[a-z0-9]+(-[a-z0-9]+)*$')
+        && esProvinciaValida(d.provincia)
+        && geoDeEmprendimientoValida(d.geo)
+        && (d.get('dias', null) == null || (d.dias is string && d.dias.size() <= 120))
+        && horarioDeFeriaValido(d.horario)
+        && d.puestos is list && d.puestos.size() <= 100
+        && d.origen == 'panel'
+        && d.estado in ['pendiente', 'publicado', 'rechazado']
+        && d.searchText is string && d.searchText.size() <= 4000
+        && d.revision.keys().hasOnly(['porUid', 'en', 'motivo'])
+        && d.revision.keys().hasAll(['porUid', 'en', 'motivo'])
+        && (d.revision.get('motivo', null) == null
+             || (d.revision.get('motivo', '') is string
+                  && d.revision.get('motivo', '').size() <= 500));
+    }
+
+    // Solo un admin la crea: no hay formulario público ni bandeja de propuestas.
+    function feriaValida() {
+      let d = request.resource.data;
+      return esAdmin()
+        && formaDeFeria()
+        && d.estado in ['pendiente', 'publicado']
+        && d.revision.get('porUid', 'x') == null
+        && d.revision.get('en', 'x') == null
+        && d.revision.get('motivo', 'x') == null
+        && d.get('publicadaAlgunaVez', false) == false
+        && d.creadoEn == request.time;
+    }
+
+    function feriaActualizable() {
+      let d = request.resource.data;
+      let previo = resource.data;
+      return formaDeFeria()
+        && d.creadoEn == previo.creadoEn
+        && d.get('publicadaAlgunaVez', false) == previo.get('publicadaAlgunaVez', false)
+        && (!slugDeFeriaCongelado(previo) || d.slug == previo.slug)
+        && (previo.get('estado', '') != 'rechazado' || d.estado != 'publicado')
+        && (!d.diff(previo).affectedKeys().hasAny(['revision'])
+             || (d.revision.get('porUid', '') == request.auth.uid
+                  && d.revision.get('en', null) == request.time));
+    }
+
+    match /ferias/{id} {
+      // Solo el admin lee y escribe: lo público sale por el build (§2.4, D-128).
+      allow get: if esAdmin();
+      allow list: if esAdmin();
+      allow create: if feriaValida();
+      allow update: if esAdmin() && feriaActualizable();
+      allow delete: if esAdmin();
+    }
+
+    /*
      * ══ EFEMÉRIDES — B-959 ══
      * B-959, D-1170 · el porqué: docs/07-seguridad.md, «Las reglas, comentadas»
      */
@@ -1479,7 +1572,8 @@ service cloud.firestore {
             || (d.fichaGuia is map
                 && d.fichaGuia.keys().hasOnly(['coleccion', 'id'])
                 && d.fichaGuia.coleccion in ['librerias', 'bibliotecas', 'lugares',
-                                              'emprendimientos', 'suscripciones']
+                                              'emprendimientos', 'suscripciones',
+                                              'ferias']
                 && d.fichaGuia.id is string && d.fichaGuia.id.size() <= 120))
         && d.updatedBy == request.auth.uid
         && d.updatedAt == request.time;
