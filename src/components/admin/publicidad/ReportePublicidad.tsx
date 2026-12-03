@@ -121,7 +121,7 @@ export function ReportePublicidad({
       {reporte && anunciante && (
         <div data-reporte-imprimible className="flex flex-col gap-3 bg-white">
           <div>
-            <h3 className="font-serif text-lg font-semibold">{anunciante.nombre}</h3>
+            <h2 className="font-serif text-lg font-semibold">{anunciante.nombre}</h2>
             <p className="text-sm text-tinta/70">
               Del {desde.split('-').reverse().join('/')} al {hasta.split('-').reverse().join('/')}
             </p>

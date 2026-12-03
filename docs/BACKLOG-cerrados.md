@@ -19018,6 +19018,7 @@ con `SLOTS_ACTIVOS`; el `auditor-privacidad` suma sus disparadores (`emprendimie
 ya lo cubría `[directorio].json.ts`); D-1293 acepta los tiles de OpenStreetMap solo
 en `/leer-cerca`; y «Volver» desde «Datos que faltan» o «Propuestas» vuelve a «Para
 revisar» si se vino de ahí (`pantallaDeVolver`).
+
 ### B-2230 · Ferias de libros (paseos permanentes) con sus puestos: un sexto directorio de la Guía · P2 — pedido del dueño (2026-11-30) — ✅ hecho (2026-12-03)
 
 **Hecho (2026-12-03).** `/ferias` con su regla (solo admin), los puestos embebidos
@@ -19098,6 +19099,42 @@ temporadas (decidido arriba). La misma página lista, en
 Rosario y Doblas, una feria de filatelia y otra de antigüedades: **no son de
 libros y quedan afuera**. Las coordenadas de las ocho se pegan desde Google Maps
 (D-46) al cargarlas.
+
+### B-2242 · Accesibilidad: doce hallazgos WCAG 2.2 AA · P2 — revisión de accesibilidad (2026-12-03) — ✅ hecho (2026-12-03)
+
+> **Hecho en parte con B-2243** (2026-12-03): el panel tiene `<nav aria-label="Secciones
+> del panel">` y `<main>`, el foco va al `h1` al cambiar de vista, `document.title` por
+> vista, las pestañas de Espacios con el patrón completo, los formularios públicos
+> llevan el foco al primer error, el foco no se pierde al subir el logo y el mapa
+> anuncia el resultado al filtrar.
+>
+> **El resto, 2026-12-03:** el gráfico de visitas es un `group` con
+> `aria-roledescription="gráfico"` y anuncia el punto en un `aria-live` de afuera; los
+> tres `ring-acento/40` van plenos y `tests/anillos-de-foco.test.ts` barre todo `src/`
+> (más los colores de `COLOR_DEL_TIPO` contra el papel, 3:1); Publicidad usa
+> `Pestanias.tsx`, el patrón APG que ahora comparte con Espacios; `Campo.tsx` ata ayuda
+> y error con `aria-describedby` + `aria-invalid` y deja el `role="alert"` por campo
+> (se anuncia un solo resumen, `primerError.ts`); las subidas no deshabilitan el campo
+> enfocado ni desmontan el del logo, y anuncian «Subiendo…»/«Subiste…»; el mapa
+> respeta `prefers-reduced-motion`, describe la región, nombra el lugar en «Ver más» y
+> pone en español los controles de Leaflet; los banners son `complementary` «Espacio
+> publicitario» con aviso de pestaña nueva en `sr-only` (sin rótulo visible, B-2231);
+> la grilla de ocupación tiene `caption` y `th scope="row"`, el reporte un `h2`, la
+> vista previa botones de 44px en un `role="group"`, y «Datos que faltan» anuncia la
+> cantidad al cambiar de filtro. El tipo del mapa no va solo por color: el filtro, la
+> lista y el globo lo dicen con texto.
+
+Serios: el gráfico de visitas no anuncia nada con teclado (el `role="status"` está
+adentro de un `role="img"`); anillos de foco `ring-acento/40` a 1,97:1
+(`VisitasEnElTiempo`, `EstadisticasPanel`, `Reparto`) y un test de foco que solo mira
+`claseInput`; las pestañas de Publicidad tienen `role="tab"` sin el patrón;
+`Campo.tsx` no asocia ayuda ni error (`aria-describedby`/`aria-invalid`) y los
+formularios públicos no llevan el foco al primer error; el foco se pierde al subir el
+logo; el mapa no anuncia el resultado al filtrar. Menores: mapa (reduced-motion,
+nombre de la región, «Ver más» sin contexto, controles de Leaflet en inglés, tipo
+solo por color), banners sin aviso de pestaña nueva, panel sin `<nav>`/`<main>`,
+foco perdido al cambiar de vista, `document.title` fijo, grilla de ocupación sin
+`th`, saltos de encabezado en Reportes, botones de «Vista previa» de 16 px.
 
 ## P3 — cuando sobre tiempo
 

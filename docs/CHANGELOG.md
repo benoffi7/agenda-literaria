@@ -15,7 +15,11 @@
   previa» de un banner tienen el tamaño táctil y forman un grupo con nombre. El mapa de
   Leer cerca respeta «reducir movimiento» (salta al barrio en vez de volar), dice que
   sus puntos están también en la lista, sus botones de zoom y de cerrar dicen «Acercar»,
-  «Alejar» y «Cerrar», y cada «Ver más» del globo nombra el lugar para el lector.
+  «Alejar» y «Cerrar», y cada «Ver más» del globo nombra el lugar para el lector. Los
+  banners avisan al lector que abren otra pestaña y se anuncian como «Espacio
+  publicitario» (sin rótulo visible). En el panel: la grilla de ocupación de publicidad
+  se lee con su semana y su lugar, el reporte ya no salta de título, y «Datos que
+  faltan» dice cuántas fichas quedan al cambiar de filtro.
 
 - **Espacios suma su sexta sección: las ferias de libros, con sus puestos** (B-2230).
   Los paseos de libros de plazas y parques —Plaza Italia (la Plazoleta Santa Fe),

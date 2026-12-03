@@ -92,6 +92,13 @@ export function DatosFaltantesPanel({ onAbrir }: Props) {
         ))}
       </div>
 
+      {/* B-2242 — cambiar de filtro se anuncia: la lista cambia lejos del botón. */}
+      <p className="sr-only" aria-live="polite">
+        {leidas
+          ? `${NOMBRE_DEL_HUECO[hueco]}: ${visibles.length} ${visibles.length === 1 ? 'ficha' : 'fichas'}.`
+          : ''}
+      </p>
+
       {fallo && (
         <p className="text-sm text-red-800" role="alert">
           {fallo}

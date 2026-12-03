@@ -143,28 +143,6 @@ barre (`propuestas/` no lo recorre `limpiarImagenesHuerfanas`).
 
 ## P2 — mejoras reales
 
-### B-2242 · Accesibilidad: doce hallazgos WCAG 2.2 AA · P2 — revisión de accesibilidad (2026-12-03)
-
-> 🟡 **Hecho en parte con B-2243** (2026-12-03): el panel tiene `<nav aria-label="Secciones
-> del panel">` y `<main>`, el foco va al `h1` al cambiar de vista, `document.title` por
-> vista, las pestañas de Espacios con el patrón completo, los formularios públicos
-> llevan el foco al primer error, el foco no se pierde al subir el logo y el mapa
-> anuncia el resultado al filtrar. **Falta** lo demás (gráfico de visitas, anillos de
-> foco, pestañas de Publicidad, `Campo.tsx` con `aria-describedby`/`aria-invalid`,
-> menores del mapa, banners, grilla de ocupación, Reportes, «Vista previa»).
-
-Serios: el gráfico de visitas no anuncia nada con teclado (el `role="status"` está
-adentro de un `role="img"`); anillos de foco `ring-acento/40` a 1,97:1
-(`VisitasEnElTiempo`, `EstadisticasPanel`, `Reparto`) y un test de foco que solo mira
-`claseInput`; las pestañas de Publicidad tienen `role="tab"` sin el patrón;
-`Campo.tsx` no asocia ayuda ni error (`aria-describedby`/`aria-invalid`) y los
-formularios públicos no llevan el foco al primer error; el foco se pierde al subir el
-logo; el mapa no anuncia el resultado al filtrar. Menores: mapa (reduced-motion,
-nombre de la región, «Ver más» sin contexto, controles de Leaflet en inglés, tipo
-solo por color), banners sin aviso de pestaña nueva, panel sin `<nav>`/`<main>`,
-foco perdido al cambiar de vista, `document.title` fijo, grilla de ocupación sin
-`th`, saltos de encabezado en Reportes, botones de «Vista previa» de 16 px.
-
 ### B-2245 · Endurecimiento: CSP, CSV, logo atado a su subida y dependencias · P3 — pen-test (2026-12-03)
 
 > 🟡 El CSV ya cita `\r` (2026-12-03, junto con B-2239). Falta lo demás.

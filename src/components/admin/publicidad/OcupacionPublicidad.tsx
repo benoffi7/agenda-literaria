@@ -35,12 +35,19 @@ export function OcupacionPublicidad({ campanas }: { campanas: CampanaConId[] }) 
         paréntesis: está prometido y todavía no sale.
       </p>
       <div className="overflow-x-auto">
+        {/* B-2242 — con `caption` y encabezados de fila: un lector de pantalla
+            dice «semana del 01/12 al 07/12, Portada: libre · 0» en cada celda. */}
         <table className="w-full text-left text-xs">
+          <caption className="sr-only">
+            Ocupación de cada lugar de publicidad, por semana
+          </caption>
           <thead>
             <tr className="text-tinta/70">
-              <th className="py-1 pr-2 font-medium">Semana</th>
+              <th scope="col" className="py-1 pr-2 font-medium">
+                Semana
+              </th>
               {SLOTS_ACTIVOS.map((s) => (
-                <th key={s.id} className="py-1 pr-2 font-medium">
+                <th key={s.id} scope="col" className="py-1 pr-2 font-medium">
                   {s.nombre}
                 </th>
               ))}
@@ -49,9 +56,9 @@ export function OcupacionPublicidad({ campanas }: { campanas: CampanaConId[] }) 
           <tbody>
             {semanas.map((sem) => (
               <tr key={sem.desde} className="border-t border-borde">
-                <td className="py-1 pr-2 whitespace-nowrap">
+                <th scope="row" className="py-1 pr-2 whitespace-nowrap font-normal">
                   {corto(sem.desde)} al {corto(sem.hasta)}
-                </td>
+                </th>
                 {SLOTS_ACTIVOS.map((s) => {
                   const c = sem.celdas[s.id];
                   return (

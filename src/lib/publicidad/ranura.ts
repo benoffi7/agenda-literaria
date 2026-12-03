@@ -86,6 +86,26 @@ const recorteDe = (el: HTMLElement): RecorteDePagina => {
   return (eje === 'barrio' || eje === 'ciudad') && slug ? { eje, slug } : null;
 };
 
+/**
+ * El marco de un espacio publicitario, con nombre para el lector de pantalla —
+ * B-2242. Un `complementary` con `aria-label` y **sin rótulo visible**: el dueño
+ * decidió que el banner no diga «Publicidad» en pantalla (B-2231), y el lector
+ * igual tiene que poder saber qué es esa región y saltarla.
+ */
+const marcoConNombre = (hijo: Node): HTMLElement =>
+  elemento(
+    'div',
+    { class: claseMarcoDeBanner, role: 'complementary', 'aria-label': 'Espacio publicitario' },
+    [hijo],
+  );
+
+/** B-2242 — el enlace abre otra pestaña, y eso se avisa (WCAG 3.2.5). */
+const avisoDePestaniaNueva = (): HTMLElement => {
+  const aviso = elemento('span', { class: 'sr-only' });
+  aviso.textContent = ' (se abre en una pestaña nueva)';
+  return aviso;
+};
+
 /** El banner, armado nodo por nodo. */
 export const nodoDeBanner = (b: BannerPublico, slot: IdDeSlot): HTMLElement => {
   const img = elemento('img', {
@@ -115,9 +135,9 @@ export const nodoDeBanner = (b: BannerPublico, slot: IdDeSlot): HTMLElement => {
       class: `block ${foco}`,
       'data-banner': b.id,
     },
-    [picture],
+    [picture, avisoDePestaniaNueva()],
   );
-  return elemento('div', { class: claseMarcoDeBanner }, [a]);
+  return marcoConNombre(a);
 };
 
 /** La pieza propia: el lugar vacío de la home invita a ocuparlo. */
@@ -136,7 +156,7 @@ export const nodoPropio = (): HTMLElement => {
     },
     [titulo, texto],
   );
-  return elemento('div', { class: claseMarcoDeBanner }, [a]);
+  return marcoConNombre(a);
 };
 
 /** El lugar reservado, antes de saber qué va. */

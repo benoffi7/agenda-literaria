@@ -1851,7 +1851,7 @@ próxima, tengan dirección o no—.
 
 ### Publicidad — anunciantes, campañas y banners (B-2231, D-1279)
 
-Pantalla del panel («Publicidad» desde el listado, **solo el admin**) con dos
+Pantalla del panel («Publicidad» desde el listado, **solo el admin**) con cuatro
 pestañas:
 
 - **Campañas**: cada una con su anunciante, modalidad (venta, canje, cortesía),
@@ -1889,6 +1889,14 @@ mismo marco que el sitio.
 
 Los lugares con recorte (barrio, ciudad) se acotan eligiendo de la lista de barrios o
 ciudades de las opciones (B-2243), no tipeando slugs: lo guardado sigue siendo el slug.
+
+Accesibilidad (B-2242): en el sitio, cada banner (y el espacio propio que invita a
+ocuparlo) es una región `complementary` llamada «Espacio publicitario» —**sin rótulo
+visible**, como decidió el dueño en B-2231— y su enlace dice en `sr-only` que se abre
+en una pestaña nueva (`lib/publicidad/ranura.ts`). En el panel, las cuatro pestañas
+tienen el patrón completo (`Pestanias.tsx`), la grilla de Ocupación tiene `caption` y
+la semana como encabezado de fila, el nombre del anunciante del reporte es un `h2`, y
+los botones de la vista previa tienen 44px y forman un grupo con nombre.
 ### Leer cerca — el mapa del sitio público (B-2232)
 
 `/leer-cerca` (pestaña «Leer cerca» del encabezado, en el sitemap) muestra
