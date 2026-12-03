@@ -2823,3 +2823,382 @@ lista, y con una condición sobre `resource.data` esa query necesitaría
 `where('documento.createdBy','==',uid)` y su índice, o un `get()` al
 documento padre desde la regla (que se factura como lectura en cada
 evaluación). Nada de eso hace falta hoy.
+
+### `/slugs/{slug}`
+
+#### EL ÍNDICE DE SLUGS — B-888, tajada 2
+
+*Antes de* `function reservaValida(slug) {`
+
+**EL ÍNDICE DE SLUGS — B-888, tajada 2**
+
+**Qué problema resuelve.** `slugDisponible()` barría toda la colección sin
+`where`, y con la regla de `/actividades` de arriba esa query se le rechaza
+**entera** a un publicador (trampa 7). Y no tiene arreglo dentro de la
+regla: el slug único es un invariante de **todo** el catálogo, y una regla
+es todo-o-nada por documento — no puede contestar «¿existe otra actividad
+con este slug?» mirando solo lo propio.
+
+**Por qué esta colección y no una Function (D-660)**
+
+La alternativa escrita en B-888 era un `onCall` que hiciera la query con el
+Admin SDK. Se descartó por tres cosas, y la tercera es la que decide:
+
+ 1. **Ninguna acción del panel bloquea hoy sobre una Function.** Las cinco
+    que existen son asíncronas y best-effort (el historial, el sync, la
+    optimización, el rebuild, los issues): si una se cae, el panel sigue
+    guardando. Meter una en el camino sincrónico del guardado —la acción
+    más usada— sería el primer lugar donde un cold start deja a alguien sin
+    poder guardar.
+ 2. **El CI no la podría probar.** `push-main.yml` levanta
+    `--only auth,firestore,storage`, así que un `onCall` en el camino de
+    guardado de **todos** los roles sería el único paso del guardado que
+    nada ejercita. Esto, en cambio, es Firestore: lo prueban los emuladores
+    que ya corren, con `cargarReglas()` y con mutaciones.
+ 3. **Y la dirección en la que falla.** Un `onCall` es check-then-write,
+    igual que el barrido de hoy: dos guardados simultáneos con el mismo
+    slug pasan los dos. Acá la unicidad la decide el **servidor**: un
+    `create` sobre un documento que existe es un `update`, y `update` está
+    en `false`. O sea que esto no reemplaza el chequeo: lo convierte en un
+    invariante. Es lo único de toda la tajada que deja el catálogo mejor
+    que antes de que existiera el rol.
+
+**Lo que hay que saber para no romperlo**
+
+**El índice es una segunda derivación del slug, y esa clase de cosa se
+desincroniza** (B-88). Lo que la sostiene es que se escribe en los mismos
+cuatro lugares que escriben el slug —crear, editar cuando cambió, borrar y
+restaurar del historial—, centralizados en `src/lib/slugs.ts`, y que
+**todas sus formas de fallar fallan cerradas**: una reserva que queda
+huérfana hace que un nombre no se pueda usar (visible, y lo libera
+`scripts/sembrar-slugs.mjs --reparar`), nunca que dos actividades compartan
+una URL — que es el daño de la trampa 10.
+
+**Y la siembra es obligatoria**: las actividades que ya existen no tienen
+reserva, así que sin correr el script sus slugs se leerían como libres. Por
+eso el script deja `/slugs/_indice`, y el panel **se niega a guardar** si
+ese documento no está, en vez de creer que todo está libre. El `_` lo hace
+inalcanzable como slug: `slugify` solo produce `[a-z0-9-]`, que es lo mismo
+que exige el `matches` del `create` de abajo.
+
+`list` en `false` y no en `esDelPanel()`: enumerar el índice es enumerar
+las direcciones web de **todos** los borradores, que es justo lo que
+`/actividades` le cierra a un publicador. Se llega por id o no se llega.
+
+**Los dos límites que esto ACEPTA, dichos al derecho**
+
+Los marcó el `auditor-privacidad`, y van escritos porque el resto de este
+bloque argumenta largo lo que cierra y no decía nada de lo que deja pasar.
+
+ 1. **Un `get` entrega la reserva entera, `porUid` incluido.** Una regla es
+    todo-o-nada por documento y no proyecta (es D-128 otra vez), así que un
+    publicador que pregunte por un slug —y los publicados están en la URL
+    del sitio— se entera de **qué uid** lo reservó, incluido el de un admin.
+    No hay arreglo estrecho: condicionar el `get` por `porUid` rompería la
+    unicidad, porque el publicador **tiene que** poder saber que un nombre
+    ajeno está tomado. Lo que se entrega es un uid pelado, que él no puede
+    resolver a un mail (el directorio le está cerrado). Se acepta, y tiene
+    su caso positivo en `tests/rol-publicador.integracion.test.ts` para que
+    el día que alguien intente cerrarlo se vea qué se rompe.
+ 2. **Un publicador puede reservar un nombre sin cargar la actividad.**
+    `reservaValida()` no verifica que `actividadId` exista: hacerlo pediría
+    un `get()` a `/actividades` desde la regla, facturado en cada
+    evaluación. O sea que puede tomar `taller-de-poesia-2027` y nadie más lo
+    puede usar. Falla **cerrada** —un nombre que nadie puede usar, nunca dos
+    actividades con la misma URL— y lo barre
+    `scripts/sembrar-slugs.mjs --reparar`, que saca toda reserva sin
+    actividad viva. Es el mismo tipo de límite aceptado que `storage.rules`
+    declara para su prefijo plano.
+
+**Tres cláusulas y ninguna de adorno, igual que `usuarioValido()`.** El
+primer borrador tenía cinco, y **dos no podían fallar**. La primera la marcó
+el `auditor-privacidad`; la segunda la delató la mutación al ir a probarlas:
+
+ - **`hasAll` de las tres claves** (copiado de `propuestaValida()`): si falta
+   `actividadId`, el `.get()` da `''` y lo agarra el `size() > 0`; si falta
+   `porUid`, `'' == request.auth.uid` es false (con `esDelPanel()` el uid
+   nunca es vacío); si falta `creadoEn`, `null == request.time` es false.
+ - **`actividadId is string`**: un valor de otro tipo no tiene `.size()`, así
+   que lo rechaza igual el `size() > 0` de abajo —por un *evaluation error*,
+   que deniega—. Es **exactamente** el mismo caso que el `is string` que se
+   borró de `usuarioValido()` tres funciones más arriba, y por el mismo
+   motivo.
+
+Una cláusula que no puede fallar en una regla de seguridad es peor que
+ninguna: se lee como load-bearing y el que venga la va a cuidar en vez de
+mirar la que sí frena. Las tres que quedan se pueden mutar, y cada una tiene
+su caso en `tests/rol-publicador.integracion.test.ts`.
+
+#### `update` en `false`, y es la cláusula entera de la unicidad
+
+*Antes de* `allow update: if false;`
+
+**`update` en `false`, y es la cláusula entera de la unicidad.** No es
+simetría ni prolijidad: es lo que hace que un `setDoc` sobre un slug ya
+reservado sea un `update` y lo rechace el servidor. Aflojarlo a
+`esDelPanel()` deja que el segundo guardado pise la reserva del primero y
+la colección pasa a ser un registro de intenciones en vez de un índice.
+
+#### Liberar el nombre
+
+*Antes de* `allow delete: if esAdmin()`
+
+Liberar el nombre: al borrar la actividad, y al cambiarle el slug antes
+de publicarla (trampa 10 — después de publicar no se cambia).
+
+El publicador libera **las suyas**, por `porUid`, que es el mismo dato que
+el `create` obliga a que sea el propio. No se mira el dueño de la
+actividad —eso pediría un `get()` a `/actividades` desde la regla, que se
+factura como lectura en cada evaluación, y es lo mismo que el bloque de
+`versiones` ya descartó—. La consecuencia está dicha en `slugs.ts`: si un
+admin le renombró el slug a la actividad de un publicador, la reserva
+queda a nombre del admin y el publicador no la puede liberar al borrar.
+Falla cerrada (un nombre que no se puede reusar) y la barre el script.
+
+### `/opciones/{campo}`
+
+#### Roadmap 1.5 (B-2172) — `organizador` es la única taxonomía que no se lee sin sesión
+
+*Antes de* `allow read: if campo != 'organizador' || esDelPanel();`
+
+Roadmap 1.5 (B-2172) — **`organizador` es la única taxonomía que no se
+lee sin sesión.** Las demás son vocabulario del sitio y sus chips salen
+al público (§4.4); ésta no: un organizador suele ser **una persona**, y
+la lista junta los de todas las actividades, borradores incluidos. El
+índice ya la deja afuera (`TAXONOMIAS_FUERA_DEL_INDICE`) y el build la
+lee con el Admin SDK, así que la única lectura de cliente que queda es
+la del panel (`useOpciones`). Con `if true`, la lista entera salía por un
+`getDoc` anónimo con la API key pública, sin pasar por ningún build.
+
+#### §4.3 — `aprobada` decide si una opción creada con "Otro" entra al desplegable de las…
+
+*Antes de* `allow write: if esAdmin();`
+
+§4.3 — `aprobada` decide si una opción creada con "Otro" entra al
+desplegable de las demás cuentas. Aprobar es, a nivel de reglas, una
+escritura más de este documento: la autoridad para aprobar es el claim
+`admin`, el mismo que ya habilita crear la opción y editar cualquier
+actividad.
+
+No se intenta una regla más fina (ej.: "solo el dueño puede aprobar")
+porque las reglas no pueden inspeccionar qué elemento del array cambió:
+`valores` llega como un array de maps y no hay forma de compararlo
+elemento por elemento contra el anterior. Una regla que no puede
+verificar lo que promete es peor que no tenerla. Si en algún momento
+hace falta separar "quien carga" de "quien valida", el camino es un
+claim aparte (`curador`) y mover la aprobación a un solo campo o a un
+documento propio, que sí es verificable.
+
+**El publicador no escribe acá, y es por el párrafo de arriba** (B-888).
+`/opciones/{campo}` es un documento **compartido por todo el sitio**: los
+chips de filtro salen de él (§4.4) y renombrar una etiqueta cambia lo que
+ve el público. Y como las reglas no pueden inspeccionar qué elemento del
+array `valores` cambió, darle `write` no sería «puede agregar una opción
+con Otro»: sería **puede reescribir la taxonomía entera** —borrar valores,
+dar vuelta `fijo`, aprobar lo que quiera— sin una sola cláusula que lo
+verifique. Una regla que no puede verificar lo que promete es peor que no
+tenerla, que es lo que ya decía este bloque.
+
+Tenía una consecuencia concreta para la tajada 2: `upsertOpcion()` y
+`registrarUsos()` corren al guardar una actividad (D-02), así que **con
+este rol esas dos escrituras se rechazan** — y el `catch` de
+`registrarUsos` es mudo a propósito, o sea que fallarían en silencio en
+cada guardado.
+
+Se resolvió en la tajada 2 no ofreciéndole «Otro…» y salteando las dos
+escrituras en el guardado.
+
+**Desde B-893 (D-810) el publicador sí crea etiquetas, y esta regla no
+cambió: no pasa por acá.** Pasa por la callable `crearOpcionDelPanel`
+(`functions/alta-de-opcion-trigger.js`), que corre con el Admin SDK —o
+sea, sin evaluar estas reglas— y por eso **puede** hacer lo que este
+bloque dice que una regla no puede: leer el array anterior y verificar
+(`cambioInesperado`, en `functions/alta-de-opcion.js`) que lo único que
+cambió es **un** elemento agregado con `aprobada: false`, `usos: 1` y la
+huella de quien llama — o el `usos + 1` de uno que ya existía. Es el
+camino que este comentario anticipaba desde la tajada 1.
+
+Así que el `allow write` sigue en `esAdmin()` **a propósito**: abrirlo
+ahora para el publicador sería volver a darle «reescribir la taxonomía
+entera» por una puerta que no verifica nada, al lado de una que sí.
+`tests/rol-publicador.integracion.test.ts` sigue exigiendo el rechazo.
+
+Lo que queda afuera: los `usos` de las opciones que el publicador
+**elige** del desplegable siguen sin contar (`registrarUsos` se saltea
+para su rol). El camino es el mismo —la callable, con otra verificación:
+que lo único que cambió son contadores—, y no se hizo en B-893.
+
+### `/reportes/{id}`
+
+#### B-363 — `contexto.pantalla` es el único subcampo de `contexto` que la Function pasa por…
+
+*Antes de* `&& d.contexto.get('pantalla', 'listado')`
+
+B-363 — `contexto.pantalla` es el único subcampo de `contexto` que la
+Function pasa por `desSlug()` ANTES del saneador (`functions/reportes.js`).
+`desSlug` reemplaza `-` por espacios, y eso le desafina los patrones al
+saneador: `https://mi-org.zoom.us/…` → `Https://mi org.zoom.us/…` ya no
+matchea `LINK_REUNION` (que no cruza un espacio), y se publicaría
+legible. `severidad` no corre este riesgo porque ya está acotado arriba
+por `in [...]`; `pantalla` no lo estaba. Acotarlo acá es más simple que
+reordenar el armado del issue (`redactar` corre sobre el cuerpo entero,
+no por campo — D-197), y cierra la única vía por la que ese campo podía
+traer algo que no sea uno de los cinco valores fijos de `PANTALLAS`
+(`src/types/reporte.ts`). `.get()` con default porque `contexto` no
+fuerza `pantalla` con `hasAll`, así que puede venir ausente.
+
+#### B-31 — el único cambio que el panel puede hacerle a un reporte ya creado
+
+*Antes de* `function reintentoValido() {`
+
+B-31 — el único cambio que el panel puede hacerle a un reporte ya creado:
+volver a intentar la publicación de uno que quedó en `error`.
+
+El ciclo de vida sigue siendo de la Function; esto no lo abre, agrega
+**una** transición y la deja verificable en la regla misma. Cinco
+condiciones, y cada una tapa una forma de hacer daño:
+
+ - `estado == 'error'` de partida: no se puede "reintentar" algo que está
+   en vuelo (`enviando`) ni ya publicado, que es como se crearían dos
+   issues del mismo reporte.
+ - `github == null` de partida: defensa en profundidad de lo mismo. Si el
+   documento ya tiene número de issue, no hay nada que reintentar.
+ - solo cambian cuatro campos: el texto del reporte —lo que va al repo
+   PÚBLICO— no se puede editar por este camino. Reintentar publica lo
+   mismo que se guardó, no otra cosa.
+ - `intentos == 0`: es lo que hace que el reintento sirva. `decidirAccion`
+   de `functions/reportes.js` ignora un reporte con los intentos
+   agotados, así que mover solo el estado dejaría el botón sin efecto en
+   el caso más común (falló tres veces por un token vencido).
+ - `error == null`: se limpia el mensaje del fallo anterior, que si no
+   queda contradiciendo al estado nuevo en la pantalla.
+
+Borrar sigue prohibido: un reporte es el pedido de una persona, y el
+panel no tiene por qué poder hacerlo desaparecer.
+
+#### Todo con `.get(clave, default)` y no con acceso directo, por el mismo motivo que…
+
+*Antes de* `return previo.get('estado', '') == 'error'`
+
+Todo con `.get(clave, default)` y no con acceso directo, por el mismo
+motivo que `esAdmin()`: leer una clave ausente de un map es un
+evaluation error, no `false`. `actualizadoEn` es el caso real —es
+opcional en el documento— y `github` lo sería en un documento anterior
+al campo.
+
+Igual que en `/actividades`, el emulador sigue reportando "evaluation
+error" en algunos rechazos: evalúa ramas que la conjunción no necesita.
+Es cosmético —deniegan igual, y los siete tests de B-31 lo fijan— y no
+se arregla escribiéndolo de otra forma: se probó con `.get()` y con
+`keys().hasAll()`, y el log dice lo mismo.
+
+#### B-580 — el segundo (y único otro) cambio que el panel puede hacerle a un reporte ya creado
+
+*Antes de* `function resueltoValido() {`
+
+B-580 — el segundo (y único otro) cambio que el panel puede hacerle a un
+reporte ya creado: marcarlo resuelto, o reabrirlo.
+
+El dueño pidió que la pantalla de reportes deje de mostrar todo lo que
+se cargó alguna vez y refleje solo los abiertos. La alternativa —que un
+issue cerrado en GitHub marque el reporte solo— es la sync
+GitHub→Firestore que el dueño **descartó** en esta misma tanda (B-30,
+"dejamos como está") y que además el §2.1 del `CLAUDE.md` ya prohíbe
+para Calendar por el mismo motivo (D-310): Firestore es la única fuente
+de verdad, y quien cierra el reporte es un admin desde el panel.
+
+Mismo criterio que `reintentoValido`, con `resuelto` en vez del ciclo
+de vida de envío:
+
+ - solo pueden cambiar `resuelto` y `actualizadoEn`: el texto, el
+   estado de envío y el resto del documento no se tocan por acá.
+ - `resuelto` tiene que estar de verdad en el diff (`hasAny`), y no
+   solo `actualizadoEn` — una escritura que no cambia nada de lo que
+   esta regla habilita no tiene motivo para pasar por ella.
+ - `resuelto` tiene que ser un booleano: cualquier otro tipo (string,
+   número) rompería el filtro `!r.resuelto` del panel de formas raras.
+ - sin condición sobre el `resuelto` PREVIO, a propósito: al revés que
+   el reintento (que es una transición de un solo sentido,
+   `error`→`pendiente`), acá las dos direcciones son válidas — marcar
+   resuelto y reabrir son la misma operación de escritura, y el botón
+   del panel manda el valor que corresponda.
+
+#### Reportes del panel (bugs y sugerencias)
+
+*Antes de* `match /reportes/{id} {`
+
+Reportes del panel (bugs y sugerencias). Los crea un admin desde
+/admin y la Function `reporteAIssue` los publica como issue de GitHub.
+
+Las reglas son la autorización real: por eso la Function es un trigger
+de Firestore y no un `onCall` que tenga que revalidar el claim a mano.
+
+Se valida la forma del documento, no solo quién escribe: el reporte
+termina en un repo PÚBLICO, y el estado inicial es lo que decide si la
+Function lo toma. Sin esto, un admin distraído (o un script con su
+token) podría crear un reporte que nace "creado", o con los intentos
+gastados, y nunca se publicaría.
+
+#### Los admins leen todos los reportes
+
+*Antes de* `allow read: if esAdmin();`
+
+Los admins leen todos los reportes: es una bandeja compartida.
+
+**Cerrada al publicador, las tres** (B-888), y no por simetría sino por lo
+que hay adentro. Un reporte lleva `reportadoPor.email` —el mail de otra
+cuenta del panel— y texto libre que alguien tipeó mientras le fallaba algo;
+la bandeja es compartida entre los que la comparten. Y el `read` es
+todo-o-nada por documento: no hay forma de entregar «solo los suyos» sin
+una condición sobre `resource.data` que además arrastraría el `where` de la
+trampa 7 a la pantalla de reportes.
+
+Que un publicador pueda reportar un bug es razonable y se decide con el
+dueño, no acá: sería un `create` propio, con `reportadoPor.uid ==
+request.auth.uid` —que la regla ya exige— y **sin** abrir el `read`.
+
+#### El ciclo de vida (estado, intentos, github) lo mueve la Function con el Admin SDK, que no…
+
+*Antes de* `allow update: if esAdmin() && (reintentoValido() || resueltoValido());`
+
+El ciclo de vida (estado, intentos, github) lo mueve la Function con el
+Admin SDK, que no pasa por estas reglas. Las únicas dos excepciones son
+el reintento de B-31 y marcar/reabrir resuelto de B-580, cada una
+acotada arriba a los campos que le corresponden.
+
+### `/sistema/{doc}`
+
+#### Lo que el backend calcula y el panel mira
+
+*Antes de* `match /sistema/{doc} {`
+
+Lo que el backend calcula y el panel mira. Cuatro documentos hoy:
+
+ - `rebuild` — el flag de rebuild pendiente del §8;
+ - `audiencia-del-mes` — el mes y dos agregados de GA4 (B-771); lo lee el
+   build con el Admin SDK para `/anunciar`, así que no necesita lectura acá;
+ - `analitica-serie` — las visitas por día de GA4, agregados sin persona
+   (B-2236); lo lee el gráfico del panel;
+ - `analitica-sitio` — el resumen diario de GA4 y Search Console
+   (B-374/B-373), y **éste lleva contenido**: los rankings de páginas del
+   sitio y las consultas con las que Google nos muestra, o sea texto que
+   una persona tipeó. Por eso la lectura es de admin y no de cualquiera.
+
+`write: if false` para todos, incluido el admin: todos los escribe el
+Admin SDK desde una Cloud Function, que no pasa por reglas. Así nadie
+puede pisarle al tablero un número inventado.
+
+`tests/sistema.integracion.test.ts` lo fija contra el emulador — era la
+única colección con contenido sin test de reglas, y aflojar esto a
+`if true` no rompía nada.
+
+#### Sin cambios con el rol nuevo (B-888)
+
+*Antes de* `allow read: if esAdmin();`
+
+Sin cambios con el rol nuevo (B-888): `analitica-sitio` trae los rankings
+de páginas y **las consultas con las que Google nos muestra**, o sea texto
+que tipearon visitantes, el flag de rebuild es infraestructura, y la
+audiencia y la serie de visitas (B-2236) son números del sitio entero.
+Nada de eso es «lo que él creó». El `write: if false` ya alcanza a los
+dos roles porque no mira quién escribe.
