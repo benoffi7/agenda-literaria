@@ -22,7 +22,7 @@
  * repreguntarle. Es una regla y no un tipo aparte a propósito: dos formularios
  * son dos derivaciones de la misma forma, y se separan sin que nada falle.
  */
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 import { searchTextDeBiblioteca } from '@/lib/bibliotecaPublica';
 import type { DatoConFecha } from '@/lib/datoConFecha';
 import { ESTADO_INICIAL, type EstadoDirectorio, slugDeFicha } from '@/lib/directorios';

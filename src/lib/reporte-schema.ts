@@ -4,7 +4,7 @@
  *
  * Se valida en el submit con zod, como el formulario de actividades (D-01).
  */
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 import { PANTALLAS, SEVERIDADES, TIPOS_REPORTE, TOPE_TITULO_REPORTE } from '@/types/reporte';
 import type { ContextoReporte, Reporte, ReporteForm } from '@/types/reporte';
 

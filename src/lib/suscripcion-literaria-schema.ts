@@ -23,7 +23,7 @@
  * repreguntarle (§ 5 del PRD, `prd/README.md` § 7). Es una regla y no un tipo
  * aparte a propósito.
  */
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 import type { DatoConFecha } from '@/lib/datoConFecha';
 import { ESTADO_INICIAL, type EstadoDirectorio, slugDeFicha } from '@/lib/directorios';
 import { handleInstagram, urlSegura } from '@/lib/enlaceSeguro';

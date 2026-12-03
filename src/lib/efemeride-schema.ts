@@ -9,7 +9,7 @@
  * formulario llama a `efemerideFormSchema.safeParse` al guardar y pinta los
  * errores por ruta.
  */
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 import { urlSegura } from '@/lib/enlaceSeguro';
 import { normalize } from '@/lib/normalize';
 import { slugify } from '@/lib/slugify';

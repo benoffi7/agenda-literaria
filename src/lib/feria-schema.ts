@@ -12,7 +12,7 @@
  * hace del lado de la escritura: la regla no itera listas (B-842) y solo acota
  * cuántos hay. Del lado de la lectura los vuelve a filtrar la proyección.
  */
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 import { ESTADO_INICIAL, type EstadoDirectorio, slugDeFicha } from '@/lib/directorios';
 import { handleInstagram } from '@/lib/enlaceSeguro';
 import { esProvincia, geografiaNormalizada } from '@/lib/geografia.mjs';

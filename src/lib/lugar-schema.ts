@@ -28,7 +28,7 @@
  * puede saltear, y la proyección, que no publica la dirección si el flag está
  * apagado pase lo que pase en el documento.
  */
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 import { esProvincia, geografiaNormalizada } from '@/lib/geografia.mjs';
 import type { DatoConFecha } from '@/lib/datoConFecha';
 import { ESTADO_INICIAL, type EstadoDirectorio, slugDeFicha } from '@/lib/directorios';

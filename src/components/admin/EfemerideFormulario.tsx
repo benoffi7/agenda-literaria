@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { irAlPrimerError, textoDeFaltantes } from '@/components/publico/primerError';
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 import {
   Campo,
   claseBotonPrimario,

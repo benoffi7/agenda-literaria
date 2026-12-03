@@ -185,7 +185,7 @@ describe('clase de B-88 · el consumidor acepta todo lo que el productor produce
 
     const modulo = sinComentarios(fuente('src/lib/imagen-schema.ts'));
     const imports = [...modulo.matchAll(/from\s+'([^']+)'/g)].map((m) => m[1]);
-    expect(imports, 'imagen-schema.ts lo importa el bundle público: solo zod').toEqual(['zod']);
+    expect(imports, 'imagen-schema.ts lo importa el bundle público: solo zod (por `@/lib/zod`, B-2247)').toEqual(['@/lib/zod']);
 
     // Control positivo: las cinco entidades con galería lo usan de verdad.
     for (const archivo of [

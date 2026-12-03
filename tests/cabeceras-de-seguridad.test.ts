@@ -75,7 +75,30 @@ describe('la CSP en Report-Only — B-2245', () => {
     expect(directivas.has('frame-ancestors')).toBe(false);
   });
 
-  it('lleva el hash de cada script de hidratación que Astro inlinea', async () => {
+  /*
+   * Los hashes salen de `node_modules`, no de `dist/`. Un checkout con
+   * `node_modules` de otro lockfile (sin `npm ci` después de un upgrade) daría un
+   * rojo falso: se saltea con aviso. La red que no se saltea es la del artefacto,
+   * `scripts/verificar-bundle.sh` § 6, que corre después del build.
+   */
+  const astroInstalado = (() => {
+    try {
+      return JSON.parse(readFileSync('node_modules/astro/package.json', 'utf8')).version as string;
+    } catch {
+      return null;
+    }
+  })();
+  const astroDelLock = JSON.parse(readFileSync('package-lock.json', 'utf8')).packages['node_modules/astro']
+    ?.version as string;
+  const nodeModulesAlDia = astroInstalado === astroDelLock;
+  if (!nodeModulesAlDia) {
+    console.warn(
+      `⚠ cabeceras-de-seguridad: node_modules tiene astro ${astroInstalado} y el lockfile ${astroDelLock}; ` +
+        'se saltea el chequeo de hashes (corré `npm ci`). El gate del artefacto lo vuelve a mirar.',
+    );
+  }
+
+  it.skipIf(!nodeModulesAlDia)('lleva el hash de cada script de hidratación que Astro inlinea', async () => {
     /*
      * Astro inlinea siempre el runtime de `<astro-island>` y el de cada
      * directiva `client:*` que se usa. Son texto fijo de `node_modules/astro`,
@@ -135,5 +158,27 @@ describe('la CSP en Report-Only — B-2245', () => {
     // El login del panel: el iframe del authDomain.
     const authDomain = /PUBLIC_FIREBASE_AUTH_DOMAIN=(\S+)/.exec(codigo('.env.production'))![1];
     expect(fuentes('frame-src')).toContain(`https://${authDomain}`);
+  });
+
+  it('zod se importa de `@/lib/zod`, que apaga su prueba de `eval` — B-2247', () => {
+    /*
+     * Sin `jitless`, Zod 4 hace `Function('')` al validar el primer objeto: con
+     * la CSP sin `'unsafe-eval'` es una violación por formulario (medida en
+     * `/proponer` y `/guia/emprendimientos/sumar` el 2026-12-03).
+     */
+    expect(readFileSync('src/lib/zod.ts', 'utf8')).toMatch(/z\.config\(\{ jitless: true \}\)/);
+    const directos: string[] = [];
+    const bajo = (dir: string) => {
+      for (const e of readdirSync(dir, { withFileTypes: true })) {
+        const r = join(dir, e.name);
+        if (e.isDirectory()) bajo(r);
+        else if (/\.(astro|tsx?|mjs|js)$/.test(e.name) && r !== join('src', 'lib', 'zod.ts')) {
+          const texto = readFileSync(r, 'utf8');
+          if (/import\s+(?!type\b)[^;]*from\s+['"]zod(\/[^'"]*)?['"]/.test(texto)) directos.push(r);
+        }
+      }
+    };
+    bajo('src');
+    expect(directos).toEqual([]);
   });
 });

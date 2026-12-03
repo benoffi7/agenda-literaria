@@ -24,7 +24,7 @@
  * formularios son dos derivaciones de la misma forma, y se separan sin que nada
  * falle.
  */
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 import { ESTADO_INICIAL, type EstadoDirectorio, slugDeFicha } from '@/lib/directorios';
 import { handleInstagram, urlSegura } from '@/lib/enlaceSeguro';
 import { esProvincia, geografiaNormalizada } from '@/lib/geografia.mjs';

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 
 /**
  * El schema de una fila de la galería, **uno solo para todo el proyecto** —

@@ -16,7 +16,7 @@
  * Es la lección de DEC-7b, dicha por el `prd/README.md` § 2: «lo que no alcanza
  * es validar solo en el cliente».
  */
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 import { handleInstagram } from '@/lib/enlaceSeguro';
 import {
   ARANCELES_PROPUESTA,
