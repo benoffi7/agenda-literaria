@@ -15,6 +15,13 @@
     ],
     "rewrites": [
       {
+        "source": "/senal",
+        "function": {
+          "functionId": "contarVidriera",
+          "region": "southamerica-east1"
+        }
+      },
+      {
         "source": "/admin/**",
         "destination": "/admin/index.html"
       }

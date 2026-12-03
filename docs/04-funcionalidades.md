@@ -2865,7 +2865,8 @@ una red de anuncios ni un píxel de seguimiento.
 **Desde B-2231 (D-1279) la página dice qué se ofrece** (`QUE_SE_OFRECE` en
 `comercialDelSitio.ts`): un banner propio —imagen y link, dos formatos—, dónde
 sale (la portada y las páginas de barrio y ciudad; nunca en la ficha de otra
-librería ni en una actividad), con fechas, por venta o canje. Antes decía que no
+librería ni en una actividad), con fechas, por venta o canje, y con un informe de
+vistas y clics que son mínimos (el contador propio, sin cookies). Antes decía que no
 había un solo anuncio; con el primer banner posible esa frase dejó de ser cierta y
 se sacó en el mismo cambio.
 

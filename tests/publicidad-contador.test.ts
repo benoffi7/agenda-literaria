@@ -87,8 +87,10 @@ describe('las dos copias coinciden con el sitio', () => {
     );
   });
 
-  it('la Function está exportada', () => {
-    expect(RUTA_DE_LA_SENAL).toBe('/senal');
+  it('la ruta del navegador es la del rewrite de Hosting a la Function', () => {
+    const firebase = JSON.parse(readFileSync(raiz('firebase.json'), 'utf8'));
+    const rewrite = firebase.hosting.rewrites.find((r: { source: string }) => r.source === RUTA_DE_LA_SENAL);
+    expect(rewrite?.function).toEqual({ functionId: 'contarVidriera', region: 'southamerica-east1' });
     const index = readFileSync(raiz('functions/index.js'), 'utf8');
     expect(index).toContain("export { contarVidriera } from './contador-de-vidriera-trigger.js';");
   });

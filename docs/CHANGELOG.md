@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+- **El contador de los banners queda conectado** (B-2231, cierre de la tercera
+  tajada): las vistas y los clics llegan a los reportes. `/anunciar` ofrece ahora el
+  informe, aclarando que los números son mínimos.
+
 - **La ocupación de cada lugar y el aviso de vencimiento** (B-2231, quinta tajada).
   Publicidad → Ocupación muestra, semana por semana, si cada lugar está libre,
   parcial o lleno, con lo reservado aparte. El botón «Publicidad» lleva un número con

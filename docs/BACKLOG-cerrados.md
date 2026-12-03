@@ -18793,6 +18793,99 @@ actualizar las dos tablas al hacerlo.
 **Privacidad:** el mapa lee los JSON que ya son públicos, no agrega datos. Pasa
 por el `auditor-privacidad` igual, porque es una salida nueva.
 
+### B-2231 · Una sección de publicidad en el panel: banners con vigencia y lugar · P2 — ✅ hecho (2026-12-03, D-1279)
+
+«¿Podemos decirle a las librerías que si nos dan un código de descuento las ponemos
+en un banner?» Sí. **El descuento lo maneja el equipo por afuera**; el banner es
+solo **una imagen con un link**.
+
+**Lo decidido con el dueño:**
+- **Se cargan desde el panel, no commiteando archivos** como el de Biblioguía
+  (B-961/B-962): una sección «Publicidad» con las dos piezas (2400×600 y
+  1200×900, las de `MEDIDA_ANCHA`/`MEDIDA_COMPACTA`), el link, el texto
+  alternativo, **en qué lugares sale** y **desde/hasta cuándo**.
+- **Sin rótulo visible «Publicidad»** (decisión del dueño).
+- **Nunca en un lugar donde compita con quien está publicitado:** la publicidad de
+  una librería no puede salir en la ficha de otra.
+
+**Lugares sugeridos** (neutrales, a confirmar):
+
+| Lugar | Por qué |
+|---|---|
+| Home, intercalado en el listado (después de la 6.ª tarjeta) | El de más alcance |
+| Hubs: `/barrio/*`, `/ciudad/*`, `/tipo/*`, `/gratis`, `/online`, `/agenda/*` | Permiten segmentar: una librería de Palermo en `/barrio/palermo` |
+| `/efemerides` y su detalle | Tráfico propio, sin terceros en la página |
+| El mapa (B-2232) | Neutral por construcción |
+| La portada de `/guia` | Solo el índice, no los directorios |
+
+**Afuera:** las fichas y el listado de librerías y emprendimientos, el detalle de
+una actividad (puede organizarla o alojarla una librería), los formularios
+(`/sumar`, `/proponer`), `/apoyar` y el panel.
+
+**Tres cosas técnicas que van con el pedido:**
+1. **El link lleva `rel="sponsored"`.** No se ve, pero Google pide marcar los links
+   pagos o canjeados; sin eso, el sitio arriesga quedar como esquema de enlaces.
+   No contradice el «sin rótulo» del dueño. El banner de ciudad de Biblioguía
+   sigue sin él, porque no es un espacio canjeado (`bannerDeCiudad.ts`).
+2. **El sitio es estático:** la vigencia la tiene que decidir el navegador o el
+   build. Un banner vencido no puede quedar impreso hasta el próximo rebuild; o
+   el rebuild diario lo saca, o la isla lo oculta por fecha.
+3. **La imagen sube por el panel** y tiene que pasar por el saneador de imágenes
+   (sin EXIF), que es lo que `webp.ts` le exige hoy al archivo commiteado.
+
+**Ampliado por el dueño (2026-12-03):** «vender u ofrecer por canje esos espacios.
+En el admin necesitamos administrar todo eso y dejar el sitio público con los slots
+disponibles. Tiene que ser escalable. Cada slot puede tener N banners, fecha de
+caducidad, contar impresiones, clicks, generar reportes para cada anunciante.» Lo
+que se decidió con eso está en **D-1279**; el resumen:
+
+- **Banner = imagen + link**, dos piezas por creatividad (las `MEDIDA_*`), alt
+  obligatorio, sin rótulo, `rel="sponsored noopener"`, un marco que no imita una
+  tarjeta, sin animación ni carrusel, alto reservado y `loading="lazy"`.
+- **El catálogo de lugares («slots») vive en código** (`lib/publicidad/slots.ts`)
+  con un test que prohíbe slots en la Guía, `/actividad/*`, los formularios,
+  `/apoyar` y el panel. MVP: `home-listado` (después de la 6.ª fila; con menos no
+  aparece; vacío muestra «¿Tu espacio acá?» → `/anunciar`) y los hubs de
+  `/barrio/*` y `/ciudad/*` (segmento opcional; vacío, colapsa). Declarados para
+  después: tipo, gratis, online, `/efemerides`, portada de `/guia` y `/leer-cerca`
+  (este último solo para anunciantes sin ficha en la Guía).
+- **Modelo solo admin:** `/anunciantes`, `/campanas` con las creatividades
+  embebidas (`ban_<uuid>` del cliente, trampa 2; desde/hasta como `Timestamp` de
+  día argentino, trampa 1), modalidad `venta | canje | cortesia`, valor,
+  estados `propuesta → reservada → activa → pausada → terminada | cancelada`.
+  Métricas en `/publicidadMetricas/{AAAA-MM-DD}_{bannerId}`, escritas solo por la
+  Function.
+- **Al sitio:** `/vidriera.json` (nombre neutro por los bloqueadores) por
+  whitelist, con lo vigente y lo programado a 30 días; un script vanilla decide en
+  el navegador por fecha, slot y segmento, y rota por peso sin repetir. El
+  vencimiento no depende de un rebuild.
+- **Medición propia**, sin cookies ni IP ni user-agent guardados: impresión
+  visible (50 % durante 1 s), clic con `sendBeacon`, una Function HTTP detrás de
+  un rewrite. Los números se presentan como **mínimos estimados**.
+
+**Las tajadas**, cada una publicable sola:
+
+1. Catálogo + modelo + reglas + ABM en el panel (anunciantes, campañas con sus
+   creatividades, estado calculado, pausar en un clic).
+2. `/vidriera.json`, el script de rotación, los slots de la home y los hubs, y
+   `/anunciar` reescrita.
+3. El contador (Function + beacons).
+4. El reporte por anunciante (rango, impresiones, clics, CTR, CSV, imprimible).
+5. La grilla de ocupación por semana y el aviso de vencimiento a 7 días.
+
+**Avance:** tajada 1 publicada (`77d087a6`, 2026-12-03). Tajada 2 publicada el
+mismo día, con lo que pidió el `auditor-privacidad` sobre la salida 36: el `slug`
+de la campaña es neutro (`camp-<azar>`) y no sale del nombre, las piezas solo
+pueden venir del bucket (una imagen de otro host haría de píxel), y el gate tiene
+un control positivo de que `/vidriera.json` trae el banner sembrado (`b61da98d`).
+Tajada 3 en dos pasos: primero la Function `contarVidriera` y los beacons; el
+rewrite `/senal` de Hosting va en un segundo push, cuando la Function ya está
+desplegada (un rewrite a una Function que no existe hace fallar el deploy).
+Primer paso publicado en `608b925b`. Tajadas 4 (el reporte) y 5 (la grilla de
+ocupación y el badge de vencimiento) publicadas después. **✅ Hecho:** con el
+rewrite `/senal` (el segundo paso de la tajada 3) el contador queda conectado y
+`/anunciar` ofrece el informe. Las cinco tajadas, publicadas el 2026-12-03.
+
 ## P3 — cuando sobre tiempo
 
 ### B-1132 · Un `rejects.toThrow()` pelado en un test de reglas sigue sin red, y es más débil que lo que B-1130 sacó — ✅ hecho (2026-09-21) · P3 — del `auditor-trampas` sobre el cierre de B-1130 (2026-09-18)

@@ -762,7 +762,11 @@ describe('la página de error no manda la dirección que se pidió — B-1793', 
     const firebase = JSON.parse(
       readFileSync(fileURLToPath(new URL('../firebase.json', import.meta.url)), 'utf8'),
     ) as { hosting: { rewrites?: { destination?: string }[] } };
-    const destinos = (firebase.hosting.rewrites ?? []).map((r) => r.destination);
+    // B-2231 — una rewrite a una Function (`/senal`, el contador de banners) no
+    // sirve ninguna página: no tiene `destination` y no entra a esta cuenta.
+    const destinos = (firebase.hosting.rewrites ?? [])
+      .map((r) => r.destination)
+      .filter((d) => d !== undefined);
     expect(destinos).toEqual(['/admin/index.html']);
   });
 });

@@ -7,8 +7,9 @@
  * dice cuál es**: un banner propio —imagen y link— en lugares fijos del sitio
  * (`QUE_SE_OFRECE`), con fechas. Lo que la página afirma de él es lo que hace el
  * código: sin red de anuncios ni píxeles de terceros (las piezas solo pueden
- * venir del bucket del proyecto). El informe de vistas y toques llega con el
- * contador (tajada 3 de B-2231), y recién ahí se puede ofrecer.
+ * venir del bucket del proyecto). Y con un informe de vistas y toques, que cuenta
+ * el contador propio (`functions/contador-de-vidriera.js`): sin cookies, sin
+ * guardar nada de quien mira, y con números **mínimos**.
  *
  * No hay formulario —el sitio es estático y no hay nada que reciba uno—, no hay alta de cuenta y **no hay planes ni precios**: eso
  * último es una instrucción del dueño y no un olvido. Una tabla de «Básico / Pro
@@ -123,10 +124,10 @@ export const ENTRADA_COMERCIAL =
  *    de dónde **no** sale —las fichas de Espacios y el detalle de una
  *    actividad—, porque es lo primero que pregunta una librería: si va a quedar
  *    pegada a la de enfrente;
- *  - **el informe todavía no se ofrece**: llega con el contador (tajada 3), y
- *    cuando llegue va a decir números **mínimos**, porque lo que frena un
- *    bloqueador queda afuera. Prometer «exactos» sería afirmar algo que la
- *    medición no puede sostener;
+ *  - **el informe** sale del contador propio, que anota la vista y el toque y
+ *    nada de quien mira (ni cookie, ni IP, ni navegador), y dice números
+ *    **mínimos**, porque lo que frena un bloqueador queda afuera. Prometer
+ *    «exactos» sería afirmar algo que la medición no puede sostener;
  *  - **sin red de anuncios ni píxeles**: es lo que el código hace (no hay un
  *    script de terceros para esto), así que se puede afirmar.
  */
@@ -154,6 +155,14 @@ export const QUE_SE_OFRECE: BloqueComercial[] = [
     texto:
       'Arranca y termina el día que acordemos, y se puede pausar. Puede ser una venta o un canje: ' +
       'un descuento para quienes leen la agenda, un espacio para una presentación.',
+  },
+  {
+    id: 'informe',
+    titulo: 'Con un informe',
+    texto:
+      'Te mandamos cuántas veces se vio y cuántas se tocó, día por día. Lo cuenta un contador ' +
+      'nuestro, que de quien mira anota eso y nada más: ni una red de anuncios ni un píxel de ' +
+      'terceros. Son números mínimos, porque lo que frena un bloqueador queda afuera.',
   },
 ];
 
