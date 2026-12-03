@@ -18987,6 +18987,38 @@ y la ayuda tiene jerga («rebuild», «slug»). Propuesta de menú en seis grupo
 revisar · Agenda · Espacios (una pantalla con pestañas) · Difusión (correo y
 publicidad) · Estadísticas · Cuenta.
 
+### B-2244 · Huecos chicos de publicidad, mapa y panel · P2 — auditorías del 2026-12-03 — ✅ hecho (2026-12-03)
+
+> 🟡 **El hash del panel, hecho con B-2243** (2026-12-03): cancelar el aviso de salida
+> devuelve la barra a la sección donde se está, y un link a una pantalla que el rol no
+> ve borra el hash. Falta lo demás.
+
+- **Vidriera a 30 días** (auditor-trampas #1): un banner programado a más de 30 días
+  no entra al JSON hasta que otro cambio dispare un build. Subir `DIAS_PROGRAMADOS`
+  al máximo que deja el panel, o avisarlo en el formulario.
+- **Mapa sin zona** (auditor-trampas #2): una ficha con `geo` y sin barrio ni ciudad
+  desaparece del mapa y «Datos que faltan» no la muestra. Sumar el hueco `zona`.
+- **Hash del panel** (auditor-trampas #5): cancelar el aviso de salida deja la barra
+  con otra sección; un link a una pantalla que el rol no ve deja el hash puesto.
+- **`esImagenDelBucket`** (auditor-privacidad #4): acepta cualquier bucket de Google;
+  exigir el del proyecto.
+- **`/anunciar` desactualizado** (auditor-privacidad #6): nombra solo home, barrios y
+  ciudades; derivar la lista de los lugares activos.
+- **Disparadores del auditor-privacidad** (#3): faltan el contador, `medicion.ts`, las
+  páginas de emprendimientos, `leer-cerca.astro`, `emprendimientos.ts`,
+  `emprendimiento-schema.ts` y `limpieza-imagenes.js`.
+- **`/leer-cerca` pide tiles a un tercero al cargar** (auditor-privacidad #5): escribir
+  la D que acepta la excepción, o cargar el mapa con un botón.
+
+**Hecho (2026-12-03):** la vidriera se rehace desde la frescura cuando un banner
+entra a los 30 días o vence, sin un job de Scheduler nuevo (D-1292); «Datos que
+faltan» suma el hueco «Barrio o ciudad», atado por test a lo que `puntosDelMapa`
+saca; `esImagenDelBucket` exige el nombre del bucket; `/anunciar` arma «Dónde sale»
+con `SLOTS_ACTIVOS`; el `auditor-privacidad` suma sus disparadores (`emprendimientos.json`
+ya lo cubría `[directorio].json.ts`); D-1293 acepta los tiles de OpenStreetMap solo
+en `/leer-cerca`; y «Volver» desde «Datos que faltan» o «Propuestas» vuelve a «Para
+revisar» si se vino de ahí (`pantallaDeVolver`).
+
 ## P3 — cuando sobre tiempo
 
 ### B-1132 · Un `rejects.toThrow()` pelado en un test de reglas sigue sin red, y es más débil que lo que B-1130 sacó — ✅ hecho (2026-09-21) · P3 — del `auditor-trampas` sobre el cierre de B-1130 (2026-09-18)

@@ -65,6 +65,17 @@ export interface Novedad {
  */
 export const NOVEDADES: Novedad[] = [
   {
+    id: 'datos-que-faltan-zona',
+    fecha: '2026-12-03',
+    version: '1.11.0',
+    titulo: '«Datos que faltan» también pide el barrio o la ciudad',
+    detalle:
+      'Una ficha sin barrio ni ciudad no aparece en el mapa «Leer cerca», aunque tenga el ' +
+      'punto: ahora la lista la muestra en «Barrio o ciudad». Y «Volver» desde esa pantalla ' +
+      'te lleva a «Para revisar» si llegaste desde ahí.',
+    donde: 'Para revisar → Datos que faltan.',
+  },
+  {
     id: 'menu-del-panel',
     fecha: '2026-12-03',
     version: '1.11.0',
