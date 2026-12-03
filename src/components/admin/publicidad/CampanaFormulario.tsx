@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { irAlPrimerError, textoDeFaltantes } from '@/components/publico/primerError';
 import {
   Campo,
   claseBotonPrimario,
@@ -153,6 +154,9 @@ export function CampanaFormulario({ uid, inicial, anunciantes, onListo }: Props)
     setIntento(true);
     if (!sinErrores(errores)) {
       setFallo('Hay campos para corregir: están marcados abajo.');
+      // Como los formularios públicos (B-2243): nombrar lo que falta y llevar al
+      // primero. Después del render, que es cuando los campos ya están marcados.
+      setTimeout(() => setFallo(textoDeFaltantes(irAlPrimerError(document.body))), 0);
       return;
     }
     setGuardando(true);

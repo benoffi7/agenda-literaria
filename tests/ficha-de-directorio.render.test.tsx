@@ -229,8 +229,10 @@ describe.each(CASOS)('el formulario de $nombre', (caso) => {
     h.valido = false;
     montar();
     fireEvent.click(screen.getByRole('button', { name: 'Guardar sin publicar' }));
-    expect(await textosDeAlerta()).toContain(
-      'Faltan datos o hay algo mal cargado. Mirá los campos marcados.',
+    // Desde el 2026-12-03 el aviso nombra lo que falta y lleva al primero, como
+    // los formularios públicos (B-2243).
+    await waitFor(async () =>
+      expect((await textosDeAlerta()).join(' ')).toMatch(/Falta completar o corregir: .*Nombre/),
     );
     expect(screen.getByText('Falta el nombre.')).toBeTruthy();
     expect(h.crear).not.toHaveBeenCalled();

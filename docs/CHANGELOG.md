@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+- **Los formularios del panel también te llevan al primer error**: los de Espacios,
+  efemérides y campañas de publicidad nombran lo que falta y bajan hasta el primer
+  campo marcado, como ya hacían el de actividades y los formularios públicos.
+
 - **Publicidad: los barrios y las ciudades de una campaña se eligen de la lista**
   (B-2243) en vez de tipearlos separados por coma: los elegidos se ven con su nombre y
   se sacan con «×».

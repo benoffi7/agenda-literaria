@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
+import { irAlPrimerError, textoDeFaltantes } from '@/components/publico/primerError';
 import type { z } from 'zod';
 import { claseBotonPrimario, claseBotonSecundario } from '@/components/campos/Campo';
 import { useFormularioSucio } from '@/components/admin/useFormularioSucio';
@@ -87,6 +88,9 @@ export function useFichaDeDirectorio<F extends object, I extends FichaConEstado>
     if (!parsed.success) {
       setErrores(erroresDe(parsed.error.issues));
       setFallo('Faltan datos o hay algo mal cargado. Mirá los campos marcados.');
+      // Como los formularios públicos (B-2243): nombrar lo que falta y llevar al
+      // primero. Después del render, que es cuando los campos ya están marcados.
+      setTimeout(() => setFallo(textoDeFaltantes(irAlPrimerError(document.body))), 0);
       return;
     }
     setErrores({});

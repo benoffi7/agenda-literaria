@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { irAlPrimerError, textoDeFaltantes } from '@/components/publico/primerError';
 import { z } from 'zod';
 import {
   Campo,
@@ -81,6 +82,9 @@ export function EfemerideFormulario({ uid, inicial, onGuardado, onCancelar }: Pr
     if (!parsed.success) {
       setErrores(erroresDe(parsed.error.issues));
       setFallo('Faltan datos o hay algo mal cargado. Mirá los campos marcados.');
+      // Como los formularios públicos (B-2243): nombrar lo que falta y llevar al
+      // primero. Después del render, que es cuando los campos ya están marcados.
+      setTimeout(() => setFallo(textoDeFaltantes(irAlPrimerError(document.body))), 0);
       return;
     }
     setErrores({});
