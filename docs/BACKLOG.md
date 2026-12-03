@@ -215,7 +215,7 @@ Rosario y Doblas, una feria de filatelia y otra de antigüedades: **no son de
 libros y quedan afuera**. Las coordenadas de las ocho se pegan desde Google Maps
 (D-46) al cargarlas.
 
-### B-2231 · Una sección de publicidad en el panel: banners con vigencia y lugar · P2 — pedido del dueño (2026-11-30)
+### B-2231 · Una sección de publicidad en el panel: banners con vigencia y lugar · P2 — 🟡 en curso por tajadas (2026-12-03, D-1279)
 
 «¿Podemos decirle a las librerías que si nos dan un código de descuento las ponemos
 en un banner?» Sí. **El descuento lo maneja el equipo por afuera**; el banner es
@@ -254,6 +254,46 @@ una actividad (puede organizarla o alojarla una librería), los formularios
    el rebuild diario lo saca, o la isla lo oculta por fecha.
 3. **La imagen sube por el panel** y tiene que pasar por el saneador de imágenes
    (sin EXIF), que es lo que `webp.ts` le exige hoy al archivo commiteado.
+
+**Ampliado por el dueño (2026-12-03):** «vender u ofrecer por canje esos espacios.
+En el admin necesitamos administrar todo eso y dejar el sitio público con los slots
+disponibles. Tiene que ser escalable. Cada slot puede tener N banners, fecha de
+caducidad, contar impresiones, clicks, generar reportes para cada anunciante.» Lo
+que se decidió con eso está en **D-1279**; el resumen:
+
+- **Banner = imagen + link**, dos piezas por creatividad (las `MEDIDA_*`), alt
+  obligatorio, sin rótulo, `rel="sponsored noopener"`, un marco que no imita una
+  tarjeta, sin animación ni carrusel, alto reservado y `loading="lazy"`.
+- **El catálogo de lugares («slots») vive en código** (`lib/publicidad/slots.ts`)
+  con un test que prohíbe slots en la Guía, `/actividad/*`, los formularios,
+  `/apoyar` y el panel. MVP: `home-listado` (después de la 6.ª fila; con menos no
+  aparece; vacío muestra «¿Tu espacio acá?» → `/anunciar`) y los hubs de
+  `/barrio/*` y `/ciudad/*` (segmento opcional; vacío, colapsa). Declarados para
+  después: tipo, gratis, online, `/efemerides`, portada de `/guia` y `/leer-cerca`
+  (este último solo para anunciantes sin ficha en la Guía).
+- **Modelo solo admin:** `/anunciantes`, `/campanas` con las creatividades
+  embebidas (`ban_<uuid>` del cliente, trampa 2; desde/hasta como `Timestamp` de
+  día argentino, trampa 1), modalidad `venta | canje | cortesia`, valor,
+  estados `propuesta → reservada → activa → pausada → terminada | cancelada`.
+  Métricas en `/publicidadMetricas/{AAAA-MM-DD}_{bannerId}`, escritas solo por la
+  Function.
+- **Al sitio:** `/vidriera.json` (nombre neutro por los bloqueadores) por
+  whitelist, con lo vigente y lo programado a 30 días; un script vanilla decide en
+  el navegador por fecha, slot y segmento, y rota por peso sin repetir. El
+  vencimiento no depende de un rebuild.
+- **Medición propia**, sin cookies ni IP ni user-agent guardados: impresión
+  visible (50 % durante 1 s), clic con `sendBeacon`, una Function HTTP detrás de
+  un rewrite. Los números se presentan como **mínimos estimados**.
+
+**Las tajadas**, cada una publicable sola:
+
+1. Catálogo + modelo + reglas + ABM en el panel (anunciantes, campañas con sus
+   creatividades, estado calculado, pausar en un clic).
+2. `/vidriera.json`, el script de rotación, los slots de la home y los hubs, y
+   `/anunciar` reescrita.
+3. El contador (Function + beacons).
+4. El reporte por anunciante (rango, impresiones, clics, CTR, CSV, imprimible).
+5. La grilla de ocupación por semana y el aviso de vencimiento a 7 días.
 
 ### B-2203 · El panel relee la colección entera de `/actividades` cada vez que se vuelve al listado · P2 — 🟡 entre vistas resuelto (2026-10-19), falta la vuelta del formulario
 

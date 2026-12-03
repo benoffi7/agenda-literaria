@@ -3517,6 +3517,105 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    /*
+     * ══ LA PUBLICIDAD DEL SITIO — B-2231, D-1279 ════════════════════════
+     *
+     * Tres colecciones, **las tres solo del admin, para todo**. El sitio no lee
+     * de acá: lee el `/vidriera.json` que proyecta el build con el Admin SDK
+     * (§2.4), así que no hay lectura pública que abrir — una regla abriría el
+     * documento **entero**, con el anunciante, lo que paga y su contacto (la
+     * lección de D-128). **El `publicador`: nada**: lo comercial del sitio es una
+     * decisión del dueño, y el contacto de un anunciante es el dato de un
+     * tercero.
+     *
+     * La forma se verifica entera en la raíz del documento; las creatividades
+     * son una lista de maps y las reglas no pueden recorrerla, así que de ellas
+     * se pide la forma de lista y el tope (el mismo que `TOPES.creatividades`
+     * de `lib/publicidad/modelo.ts`). Lo que hay adentro de cada una lo valida
+     * el panel, y lo que sale al público lo vuelve a filtrar la proyección.
+     */
+    function formaDeAnunciante() {
+      let d = request.resource.data;
+      let campos = ['nombre', 'rubro', 'contacto', 'notas', 'fichaGuia',
+                    'createdAt', 'updatedAt', 'createdBy', 'updatedBy'];
+      return d.keys().hasOnly(campos) && d.keys().hasAll(campos)
+        && d.nombre is string && d.nombre.size() >= 2 && d.nombre.size() <= 120
+        && d.rubro is string && d.rubro.size() <= 80
+        && d.contacto is string && d.contacto.size() <= 300
+        && d.notas is string && d.notas.size() <= 2000
+        && (d.fichaGuia == null
+            || (d.fichaGuia is map
+                && d.fichaGuia.keys().hasOnly(['coleccion', 'id'])
+                && d.fichaGuia.coleccion in ['librerias', 'bibliotecas', 'lugares',
+                                              'emprendimientos', 'suscripciones']
+                && d.fichaGuia.id is string && d.fichaGuia.id.size() <= 120))
+        && d.updatedBy == request.auth.uid
+        && d.updatedAt == request.time;
+    }
+
+    function formaDeCampana() {
+      let d = request.resource.data;
+      let campos = ['nombre', 'slug', 'anuncianteId', 'modalidad', 'valor', 'estado',
+                    'notas', 'creatividades', 'createdAt', 'updatedAt', 'createdBy',
+                    'updatedBy'];
+      return d.keys().hasOnly(campos) && d.keys().hasAll(campos)
+        && d.nombre is string && d.nombre.size() >= 2 && d.nombre.size() <= 120
+        && d.slug is string && d.slug.matches('^[a-z0-9]+(-[a-z0-9]+)*$')
+        && d.slug.size() <= 60
+        && d.anuncianteId is string && d.anuncianteId.size() > 0
+        && d.modalidad in ['venta', 'canje', 'cortesia']
+        && d.valor is map
+        && d.valor.keys().hasOnly(['montoArs', 'referenciaArs', 'contraprestacion', 'cumplida'])
+        && (d.valor.montoArs == null || d.valor.montoArs is number)
+        && (d.valor.referenciaArs == null || d.valor.referenciaArs is number)
+        && d.valor.contraprestacion is string && d.valor.contraprestacion.size() <= 500
+        && d.valor.cumplida is bool
+        && d.estado in ['propuesta', 'reservada', 'activa', 'pausada', 'terminada', 'cancelada']
+        && d.notas is string && d.notas.size() <= 2000
+        && d.creatividades is list && d.creatividades.size() <= 24
+        && d.updatedBy == request.auth.uid
+        && d.updatedAt == request.time;
+    }
+
+    match /anunciantes/{id} {
+      allow get, list: if esAdmin();
+      allow create: if esAdmin() && formaDeAnunciante()
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow update: if esAdmin() && formaDeAnunciante()
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if esAdmin();
+    }
+
+    match /campanas/{id} {
+      allow get, list: if esAdmin();
+      allow create: if esAdmin() && formaDeCampana()
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      /*
+       * El `slug` es el `utm_campaign` de cada link ya publicado: cambiarlo
+       * partiría en dos las visitas de la campaña en la analítica del
+       * anunciante. Se acuña al crear y no se toca.
+       */
+      allow update: if esAdmin() && formaDeCampana()
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.slug == resource.data.slug;
+      allow delete: if esAdmin();
+    }
+
+    match /publicidadMetricas/{id} {
+      /*
+       * Los contadores los escribe **solo** la Function del contador, con el
+       * Admin SDK (que no pasa por estas reglas). Ni el admin los toca desde el
+       * panel: un número que se puede corregir a mano deja de servir como
+       * reporte para un tercero.
+       */
+      allow read: if esAdmin();
+      allow write: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

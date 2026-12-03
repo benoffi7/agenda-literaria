@@ -13,6 +13,7 @@ import {
   ListaActividades,
   LugaresPanel,
   PropuestasPanel,
+  PublicidadPanel,
   ReportesPanel,
   SuscripcionesPanel,
   TaxonomiasPanel,
@@ -194,6 +195,9 @@ export function PantallaDelPanel({
           }}
         />
       )}
+
+      {/* B-2231 — la publicidad: sus pestañas y formularios van adentro. */}
+      {vista.tipo === 'publicidad' && <PublicidadPanel usuario={{ uid: usuario.uid }} />}
 
       {vista.tipo === 'reportes' && (
         <ReportesPanel usuario={{ uid: usuario.uid, email: usuario.email }} />

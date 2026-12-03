@@ -425,3 +425,13 @@ export const CLASES_DE_GALERIA: Record<2 | 3, string> = {
   2: 'grid grid-cols-2 items-start gap-4',
   3: 'grid grid-cols-2 items-start gap-4 sm:grid-cols-3',
 };
+
+/**
+ * **El marco de un banner** — B-2231, D-1279. Una superficie hundida, sin borde
+ * y con aire alrededor de la imagen: **no imita una tarjeta** ni una fila del
+ * listado, que son las dos cosas con las que se podría confundir. No lleva rótulo
+ * «Publicidad» (decisión del dueño); lo que lo distingue es la forma, y el
+ * `rel="sponsored"` se lo dice a Google. Lo usan la vidriera del sitio y la
+ * vista previa del panel, así que la previa es lo que se ve.
+ */
+export const claseMarcoDeBanner = 'block bg-hondo p-2 sm:p-3';

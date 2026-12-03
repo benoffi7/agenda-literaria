@@ -15,6 +15,7 @@ import type { BibliotecasPanel as TipoBibliotecas } from '@/components/admin/Bib
 import type { EmprendimientosPanel as TipoEmprendimientos } from '@/components/admin/EmprendimientosPanel';
 import type { DatosFaltantesPanel as TipoDatosFaltantes } from '@/components/admin/DatosFaltantesPanel';
 import type { EfemeridesPanel as TipoEfemerides } from '@/components/admin/EfemeridesPanel';
+import type { PublicidadPanel as TipoPublicidad } from '@/components/admin/PublicidadPanel';
 
 /*
  * M-17 — las puertas diferidas del panel, en un módulo propio. Vivían arriba de
@@ -182,6 +183,11 @@ export const DatosFaltantesPanel = diferido<Parameters<typeof TipoDatosFaltantes
   import('@/components/admin/DatosFaltantesPanel').then((m) => ({
     default: m.DatosFaltantesPanel,
   })),
+);
+
+// B-2231 — diferida como las otras: lee Firestore y carga la subida de imágenes.
+export const PublicidadPanel = diferido<Parameters<typeof TipoPublicidad>[0]>(() =>
+  import('@/components/admin/PublicidadPanel').then((m) => ({ default: m.PublicidadPanel })),
 );
 
 export const PropuestasBadge = diferido<object>(() =>

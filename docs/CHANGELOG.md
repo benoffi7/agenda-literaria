@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+- **«Publicidad» en el panel** (B-2231, primera tajada). Anunciantes y campañas
+  —venta, canje o cortesía— con sus banners: dónde sale cada uno, desde y hasta qué
+  día, cuánto pesa en la rotación, las dos piezas (computadora y teléfono) con vista
+  previa, y el estado de cada banner en la lista, con pausar y reanudar en un clic.
+  Todavía no sale nada en el sitio: eso es la próxima tajada.
+
 - **El panel dibuja las visitas al sitio en el tiempo** (B-2236, pedido del dueño). En
   Estadísticas → «El sitio público», arriba de todo, un gráfico de líneas con las
   visitas, las páginas vistas o la gente nueva, por día, por semana o por mes, de los

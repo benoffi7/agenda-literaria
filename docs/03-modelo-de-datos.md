@@ -1589,6 +1589,48 @@ recupera, y el panel lo pregunta antes.
 
 ---
 
+## La publicidad: `/anunciantes`, `/campanas` y `/publicidadMetricas` (B-2231, D-1279)
+
+**Las tres, solo del admin** (reglas `esAdmin()`; el publicador no ve ni la
+pantalla). Los tipos están en `src/types/publicidad.ts`; lo que se decide sin red,
+en `src/lib/publicidad/modelo.ts`; los lugares del sitio, en
+`src/lib/publicidad/slots.ts` (catálogo en código, no en Firestore).
+
+`/anunciantes/{id}`:
+
+| Campo | Qué es |
+|---|---|
+| `nombre`, `rubro` | quién compra o canjea |
+| `contacto`, `notas` | **internos**: nunca salen |
+| `fichaGuia` | `{ coleccion, id }` de su ficha en Espacios, o `null`. Con ficha no se le ofrece `/leer-cerca` |
+
+`/campanas/{id}`:
+
+| Campo | Qué es |
+|---|---|
+| `nombre` | para reconocerla en el panel |
+| `slug` | el `utm_campaign`. Se acuña al crear y **la regla lo congela** |
+| `anuncianteId` | el id en `/anunciantes` |
+| `modalidad` | `venta`, `canje` o `cortesia` |
+| `valor` | `{ montoArs, referenciaArs, contraprestacion, cumplida }`: lo que se cobra, lo que vale el canje, qué se recibe y si ya se cumplió |
+| `estado` | `propuesta → reservada → activa → pausada → terminada \| cancelada`. **Solo `activa` sale al aire** |
+| `creatividades` | los banners, **embebidos** (hasta 24) |
+
+Cada creatividad: `id` (`ban_<uuid>` del cliente, trampa 2), `slots` (ids del
+catálogo), `segmento` (`{ barrio: [], ciudad: [] }` en slugs; vacío es «en
+todos»), `desde`/`hasta` (`Timestamp` del principio y el final del día argentino,
+trampa 1), `peso` (1 a 10), `pausada`, `ancha` y `compacta` (`{ url, storagePath,
+ancho, alto }`, subidas por `subir-imagen.ts`), `link` (`https:`), `alt`
+(obligatorio) y `utm` (si se le suma la UTM del sitio al link).
+
+**El estado que muestra el panel se calcula, no se guarda** (`estadoDeBanner`):
+programado, en el aire, vence pronto (≤ 7 días), vencido, pausado o «campaña sin
+activar».
+
+`/publicidadMetricas/{AAAA-MM-DD}_{bannerId}`: `{ dia, bannerId, campanaId,
+impresiones: { slot: n }, clicks: { slot: n } }`. **La escribe solo la Function
+del contador**, con `FieldValue.increment`; la regla no deja ni al admin.
+
 ## Los campos de Instagram, campo por campo (B-1191)
 
 El mismo dato —una cuenta de Instagram— se carga en una docena de lugares del

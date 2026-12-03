@@ -607,6 +607,16 @@ export function AdminApp() {
             Datos que faltan
           </button>
         )}
+        {/* B-2231 — la publicidad del sitio. Mismo trato que las de arriba. */}
+        {vista.tipo === 'lista' && puedeVer(rol, 'publicidad') && (
+          <button
+            type="button"
+            onClick={() => setVista({ tipo: 'publicidad' })}
+            className="min-h-touch flex shrink-0 items-center rounded-md px-3 text-xs text-tinta/65 hover:bg-black/5"
+          >
+            Publicidad
+          </button>
+        )}
         {/*
           B-959 — las efemérides. Solo desde el listado, como las de la Guía: ahí
           no hay nada que perder, así que no va envuelta en `salirDe` (B-35).
@@ -681,7 +691,8 @@ export function AdminApp() {
                   ? 'efemerides'
                   : vista.tipo === 'taxonomias' ||
                       vista.tipo === 'estadisticas' ||
-                      vista.tipo === 'faltantes'
+                      vista.tipo === 'faltantes' ||
+                      vista.tipo === 'publicidad'
                     ? 'lista'
                     : 'formulario'
           }

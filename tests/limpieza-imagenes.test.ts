@@ -327,6 +327,30 @@ describe('referenciasEnUso — qué storagePath están en uso hoy', () => {
  * siguiente a las 72 horas la borraba dejando la ficha publicada con la imagen
  * rota. Sin error y sin nada en rojo.
  */
+describe('B-2231 · referenciasEnUso también cuenta las piezas de los banners', () => {
+  it('lee /campanas proyectada a creatividades, y las dos piezas quedan en uso', async () => {
+    // Mutación: sacar la lectura de `campanas` del `Promise.all`. El banner
+    // queda huérfano y este caso se pone rojo.
+    const { db, llamadas } = dbFalso([], [], {
+      campanas: [
+        {
+          creatividades: [
+            {
+              ancha: { storagePath: 'imagenes/img_ancha.jpg' },
+              compacta: { storagePath: 'imagenes/img_compacta.jpg' },
+            },
+            { ancha: null, compacta: null },
+          ],
+        },
+      ],
+    });
+    const referenciados = await referenciasEnUso(db as never);
+    expect(llamadas.campos.campanas).toBe('creatividades');
+    expect(referenciados.has('imagenes/img_ancha.jpg')).toBe(true);
+    expect(referenciados.has('imagenes/img_compacta.jpg')).toBe(true);
+  });
+});
+
 describe('B-922 · referenciasEnUso también cuenta las fichas de la Guía', () => {
   it('lee las tres colecciones de directorio, proyectadas a solo imagenes', async () => {
     // Mutación: borrar el `...COLECCIONES_DE_DIRECTORIO.map(...)` del

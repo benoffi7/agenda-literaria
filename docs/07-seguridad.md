@@ -1386,6 +1386,18 @@ match /fotosDelCatalogo/{mes} {  // B-378 — la foto mensual del tablero
   allow create: if esAdmin() && fotoValida();   // mes AAAA-MM == id, 4 claves, tomadaEn == request.time
   allow update, delete: if false;               // una serie corregible para atrás no es una serie
 }
+match /anunciantes/{id} {        // B-2231 — el contacto de un anunciante es de un tercero
+  allow get, list, delete: if esAdmin();
+  allow create, update: if esAdmin() && formaDeAnunciante() && firmaPropia();
+}
+match /campanas/{id} {           // B-2231 — lo que paga cada uno; el sitio lee /vidriera.json
+  allow get, list, delete: if esAdmin();
+  allow create, update: if esAdmin() && formaDeCampana() && firmaPropia();   // + el slug congelado
+}
+match /publicidadMetricas/{id} { // B-2231 — los contadores de la Function
+  allow read:  if esAdmin();
+  allow write: if false;         // ni el admin: un reporte corregible a mano no sirve
+}
 ```
 
 *(Los nombres `esSuya()`, `naceSuya()`, `dueñoIntacto()`, `firmaPropia()` y

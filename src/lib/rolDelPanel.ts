@@ -97,6 +97,12 @@ export const PANTALLAS_DEL_PANEL = [
    * lee los cinco directorios, que el publicador no ve.
    */
   'faltantes',
+  /*
+   * B-2231 — la publicidad. **Solo del admin**, como en las reglas: lo comercial
+   * del sitio es del dueño, y el contacto de un anunciante es el dato de un
+   * tercero (D-1279).
+   */
+  'publicidad',
 ] as const;
 export type PantallaDelPanel = (typeof PANTALLAS_DEL_PANEL)[number];
 

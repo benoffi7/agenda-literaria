@@ -249,9 +249,17 @@ const sumarStoragePaths = (destino, imagenes) => {
 export const referenciasEnUso = async (db) => {
   const referenciados = new Set();
 
-  const [vivas, versiones, ...directorios] = await Promise.all([
+  const [vivas, versiones, campanas, ...directorios] = await Promise.all([
     db.collection('actividades').select('imagenes').get(),
     db.collectionGroup(SUBCOLECCION_VERSIONES).select(CAMPO_IMAGENES_DE_VERSION).get(),
+    /*
+     * B-2231 — las dos piezas de cada banner suben al mismo prefijo
+     * (`imagenes/img_<uuid>`) por la misma vía que las fotos, así que sin esta
+     * lectura **todo banner sería huérfano** a las 72 horas y el sitio lo
+     * mostraría roto: es la clase de B-922 con una colección más. Proyectada a
+     * `creatividades`: ni el valor ni el anunciante entran a la memoria.
+     */
+    db.collection('campanas').select('creatividades').get(),
     ...COLECCIONES_DE_DIRECTORIO.map((c) => db.collection(c).select('imagenes').get()),
   ]);
 
@@ -263,6 +271,11 @@ export const referenciasEnUso = async (db) => {
   }
   for (const snap of directorios) {
     for (const doc of snap.docs) sumarStoragePaths(referenciados, doc.data().imagenes);
+  }
+  for (const doc of campanas.docs) {
+    for (const banner of doc.data().creatividades ?? []) {
+      sumarStoragePaths(referenciados, [banner?.ancha, banner?.compacta]);
+    }
   }
 
   return referenciados;

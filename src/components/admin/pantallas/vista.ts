@@ -111,7 +111,13 @@ export type Vista =
   | { tipo: 'boletin' }
   // B-2233 — la bandeja de datos que faltan (el punto en el mapa, la foto). No
   // lleva estado: la pantalla lee las fichas publicadas sola.
-  | { tipo: 'faltantes' };
+  | { tipo: 'faltantes' }
+  /*
+   * B-2231 — la publicidad: anunciantes, campañas y sus banners. **Una sola
+   * vista** con las pestañas y los formularios adentro: se entra solo desde el
+   * listado y se sale por «Volver» o «Cancelar» (D-1279).
+   */
+  | { tipo: 'publicidad' };
 
 /**
  * Las pantallas a las que vuelve un formulario al guardar o cancelar: las que
@@ -188,6 +194,8 @@ export const tituloDeLaVista = (vista: Vista): string => {
       return 'Efemérides';
     case 'faltantes':
       return 'Datos que faltan';
+    case 'publicidad':
+      return 'Publicidad';
     case 'efemeride':
       return vista.efemeride ? vista.efemeride.titulo : 'Efeméride nueva';
     default: {

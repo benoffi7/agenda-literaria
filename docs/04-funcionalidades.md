@@ -1759,6 +1759,29 @@ entran solo por el punto, y solo si son presenciales, tienen un encuentro por
 venir y una sede con dirección. Las suscripciones no entran. Es la base del mapa
 (B-2232).
 
+### Publicidad — anunciantes, campañas y banners (B-2231, D-1279)
+
+Pantalla del panel («Publicidad» desde el listado, **solo el admin**) con dos
+pestañas:
+
+- **Campañas**: cada una con su anunciante, modalidad (venta, canje, cortesía),
+  estado y sus banners. Cada banner muestra dónde sale, sus fechas, su peso y su
+  **estado calculado** —programado, en el aire, vence pronto (≤ 7 días), vencido,
+  pausado o «campaña sin activar»—, con **Pausar/Reanudar en un clic**; la campaña
+  entera también se pausa en un clic.
+- **Anunciantes**: nombre, rubro, contacto interno, notas y, si tiene, su ficha en
+  Espacios (con ficha no se le ofrece el mapa de `/leer-cerca`).
+
+El formulario de una campaña lleva el valor (monto, o valor de referencia y qué se
+recibe en un canje, y si ya se cumplió) y el **editor de banners**: filas que se
+agregan, duplican y quitan, cada una con sus lugares (los del catálogo
+`lib/publicidad/slots.ts` que están activos), el recorte por barrio o ciudad, las
+fechas (día argentino entero), el peso de 1 a 10, el link (`https:`), el texto
+alternativo obligatorio, la UTM del sitio y las dos piezas. Las piezas suben por
+`subir-imagen.ts` (sin EXIF) y se rechazan si no tienen la forma de 2400×600 o
+1200×900; la **vista previa** muestra cada una en computadora y teléfono con el
+mismo marco que el sitio.
+
 ### Efemérides — el dato del día (B-959)
 
 «Hoy nació Cortázar»: sin lugar ni horario, y **no va al calendario público**.

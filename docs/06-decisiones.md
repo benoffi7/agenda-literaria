@@ -14285,3 +14285,53 @@ colores del sitio, y «se baja y se sube a mano»—. Lo compartido está en
 - **Todo texto libre que se dibuja pasa por `sinLinksDeReunion`**: la placa es la
   primera salida para redes que dibuja las opciones para sumarse, y se arma del
   formulario en curso, donde la regla del schema todavía no corrió.
+
+## D-1279 · La publicidad del sitio: slots en código, campañas en Firestore, la vigencia la decide el navegador
+
+**B-2231, 2026-12-03, pedido del dueño.** «Vender u ofrecer por canje esos
+espacios. En el admin necesitamos administrar todo eso y dejar el sitio público con
+los slots disponibles. Tiene que ser escalable. Cada slot puede tener N banners,
+fecha de caducidad, contar impresiones, clicks, generar reportes para cada
+anunciante.»
+
+**Qué se decidió:**
+
+- **Banner = imagen + link**, en dos piezas (`MEDIDA_ANCHA` 2400×600 y
+  `MEDIDA_COMPACTA` 1200×900, de `lib/bannerDeCiudad.ts`) con alt obligatorio. Sin
+  rótulo «Publicidad» (el dueño), pero con `rel="sponsored noopener"`, porque Google
+  pide marcar lo pago o canjeado y no se ve. Un marco que **no imita una tarjeta**
+  (`claseMarcoDeBanner`), sin animación ni carrusel, alto reservado y `lazy`.
+- **El catálogo de lugares vive en código** (`lib/publicidad/slots.ts`) y no en
+  Firestore: un lugar nuevo es un cambio de marcado, y en código un test puede
+  prohibir los lugares donde competiría con lo publicitado —la Guía, el detalle
+  de una actividad, los formularios, `/apoyar`, el panel—. MVP: la home (después
+  de la 6.ª fila; vacío, una pieza propia «¿Tu espacio acá?») y los hubs de barrio
+  y ciudad (con recorte opcional; vacíos, colapsan). Los demás quedan declarados
+  con `activo: false`. `/leer-cerca` no se le ofrece a un anunciante con ficha en
+  Espacios.
+- **El modelo es solo del admin**: `/anunciantes`, `/campanas` con las
+  creatividades embebidas (como las sesiones en una actividad, §2.2) y
+  `/publicidadMetricas`, que escribe solo la Function. El publicador no ve la
+  pantalla ni lee nada. Las creatividades llevan `ban_<uuid>` del cliente
+  (trampa 2: es la clave de sus métricas) y `desde`/`hasta` como `Timestamp` del
+  principio y el final del **día argentino** (trampa 1). El estado que muestra el
+  panel (programado, en el aire, vence pronto, vencido, pausado) **se calcula**, no
+  se guarda: guardado mentiría desde la medianoche del vencimiento.
+- **El `slug` de la campaña se acuña al crearla y la regla lo congela**: es el
+  `utm_campaign` de los links ya publicados.
+- **Las piezas suben por `subir-imagen.ts`** (saca el EXIF) al prefijo de siempre,
+  así que el barrido de huérfanas cuenta `/campanas` como referencia: sin eso, todo
+  banner se borraba a las 72 horas (la clase de B-922).
+- **Al sitio sale una proyección por whitelist** con nombre neutro (`/vidriera.json`,
+  para que un bloqueador no la tire por el nombre), con lo vigente y lo programado
+  a 30 días. **La vigencia la decide el navegador**, no el build: un banner vencido
+  desaparece a la medianoche sin esperar un rebuild.
+- **La medición es propia, sin cookies ni IP ni user-agent**: impresión visible
+  (50 % durante 1 s, una por banner y página), clic con `sendBeacon`, una Function
+  HTTP detrás de un rewrite de Hosting. Los números se le presentan al anunciante
+  como **mínimos estimados**.
+
+**Qué se descartó:** una red de anuncios (terceros y píxeles en un sitio que dice
+no tenerlos), slots administrables desde el panel (un lugar sin ranura en el
+marcado es cobrar por nada), y que el build decida la vigencia (dejaría un banner
+vencido en el aire hasta el próximo rebuild).

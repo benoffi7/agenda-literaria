@@ -54,6 +54,7 @@ const CASOS: [Vista, string][] = [
   [{ tipo: 'efemeride' }, 'Efeméride nueva'],
   [{ tipo: 'efemeride', efemeride: { titulo: 'Borges' } as never }, 'Borges'],
   [{ tipo: 'faltantes' }, 'Datos que faltan'],
+  [{ tipo: 'publicidad' }, 'Publicidad'],
 ];
 
 describe('tituloDeLaVista — el mismo texto que el ternario de antes (M-17)', () => {

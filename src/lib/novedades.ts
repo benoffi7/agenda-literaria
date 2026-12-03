@@ -65,6 +65,17 @@ export interface Novedad {
  */
 export const NOVEDADES: Novedad[] = [
   {
+    id: 'publicidad',
+    fecha: '2026-12-03',
+    version: '1.11.0',
+    titulo: 'Una sección para la publicidad del sitio',
+    detalle:
+      'Cargás anunciantes y campañas —venta, canje o cortesía— con sus banners: dónde sale ' +
+      'cada uno, desde y hasta qué día y las dos imágenes, con vista previa. La lista te dice ' +
+      'cuáles están en el aire y cuáles vencen pronto, y se pausan en un clic.',
+    donde: 'El botón «Publicidad» del listado (solo administración).',
+  },
+  {
     id: 'visitas-en-el-tiempo',
     fecha: '2026-12-03',
     version: '1.11.0',
