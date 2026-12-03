@@ -16,9 +16,9 @@ import {
 /**
  * **«Datos que faltan»** — B-2233, pedido del dueño del 2026-11-30.
  *
- * Lista las fichas **publicadas** a las que les falta el punto en el mapa o la
- * foto, y lleva al formulario de cada una para completarlo. La decisión de qué
- * cuenta como hueco es de `lib/datosFaltantes.ts`; acá se lee y se pinta.
+ * Lista las fichas **publicadas** a las que les falta el punto en el mapa, el
+ * barrio o la ciudad (B-2244) o la foto, y lleva al formulario de cada una
+ * para completarlo. La decisión de qué cuenta como hueco es de `lib/datosFaltantes.ts`; acá se lee y se pinta.
  *
  * ── Una lectura al abrir, no una suscripción ──────────────────────────────
  * Es una lista de trabajo que se recorre de a una: al volver de completar una
@@ -71,6 +71,8 @@ export function DatosFaltantesPanel({ onAbrir }: Props) {
         volvés acá.
         {hueco === 'geo' &&
           ' El punto se copia de Google Maps (clic derecho sobre el lugar → las coordenadas). Las actividades cuentan solo si son presenciales y tienen encuentros por venir.'}
+        {hueco === 'zona' &&
+          ' Sin barrio (en CABA) o ciudad, la ficha no aparece en el mapa «Leer cerca»: la lista se agrupa por zona. Las actividades cuentan solo si son presenciales y tienen encuentros por venir.'}
       </p>
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="Qué dato falta">

@@ -4,7 +4,8 @@
  * no se pide.
  */
 import { describe, expect, it } from 'vitest';
-import { cuentaPorHueco, datosFaltantes, sedesSinPunto } from '@/lib/datosFaltantes';
+import { cuentaPorHueco, datosFaltantes, HUECOS, NOMBRE_DEL_HUECO, sedesSinPunto, sedesSinZona } from '@/lib/datosFaltantes';
+import { puntosDelMapa } from '@/lib/mapaPublico';
 import type { Leidas } from '@/lib/datosFaltantes';
 
 const AHORA = Date.parse('2026-12-03T12:00:00Z');
@@ -30,7 +31,7 @@ const actividad = (over: Record<string, unknown>) =>
     estado: 'publicado',
     sesiones: [{ id: 's', inicio: ts('2026-12-10T20:00:00Z'), fin: ts('2026-12-10T22:00:00Z'), cancelada: false }],
     modalidades: [
-      { id: 'm', modalidad: 'presencial', sede: { nombre: 'La Sede', direccion: 'Calle 2', geo: null } },
+      { id: 'm', modalidad: 'presencial', sede: { nombre: 'La Sede', direccion: 'Calle 2', barrio: 'palermo', ciudad: '', geo: null } },
     ],
     ...over,
   }) as never;
@@ -85,7 +86,7 @@ describe('datosFaltantes — B-2233', () => {
       sesiones: [{ id: 's', inicio: ts('2026-12-10T20:00:00Z'), fin: ts('2026-12-10T22:00:00Z'), cancelada: true }],
     });
     const conPunto = actividad({
-      modalidades: [{ id: 'm', modalidad: 'presencial', sede: { nombre: 'S', direccion: 'C', geo: GEO } }],
+      modalidades: [{ id: 'm', modalidad: 'presencial', sede: { nombre: 'S', direccion: 'C', barrio: 'palermo', geo: GEO } }],
     });
     for (const a of [pasada, virtual, cancelada, conPunto]) {
       expect(sedesSinPunto(a, AHORA)).toEqual([]);
@@ -102,6 +103,61 @@ describe('datosFaltantes — B-2233', () => {
       AHORA,
     );
     expect(filas.map((f) => f.nombre)).toEqual(['Alfa', 'Zeta', 'Taller']);
-    expect(cuentaPorHueco(filas)).toEqual({ geo: 2, foto: 2 });
+    expect(cuentaPorHueco(filas)).toEqual({ geo: 2, zona: 0, foto: 2 });
+  });
+
+  describe('la zona (barrio o ciudad) — B-2244', () => {
+    it('es un hueco con nombre propio en la pantalla', () => {
+      expect(HUECOS).toContain('zona');
+      expect(NOMBRE_DEL_HUECO.zona).toBe('Barrio o ciudad');
+    });
+
+    it('una librería con punto y sin barrio ni ciudad aparece, y con ciudad sola no', () => {
+      const sinZona = ficha({ geo: GEO, imagenes: FOTO, barrio: '', ciudad: '' });
+      expect(datosFaltantes({ ...vacias(), librerias: [sinZona] }, AHORA)[0]?.faltan).toEqual(['zona']);
+      const conCiudad = ficha({ geo: GEO, imagenes: FOTO, barrio: '', ciudad: 'la-plata' });
+      expect(datosFaltantes({ ...vacias(), librerias: [conCiudad] }, AHORA)).toEqual([]);
+    });
+
+    it('la casa de alguien la pide igual (el mapa la lista por zona); un emprendimiento sin local no', () => {
+      const casa = ficha({ direccionPublica: false, imagenes: FOTO, barrio: '', ciudad: '' });
+      expect(datosFaltantes({ ...vacias(), lugares: [casa] }, AHORA)[0]?.faltan).toEqual(['zona']);
+      const online = ficha({ direccion: null, imagenes: FOTO, barrio: '', ciudad: '' });
+      expect(datosFaltantes({ ...vacias(), emprendimientos: [online] }, AHORA)).toEqual([]);
+    });
+
+    it('una actividad próxima nombra la sede sin zona, aunque no tenga dirección', () => {
+      const a = actividad({
+        modalidades: [
+          { id: 'm', modalidad: 'presencial', sede: { nombre: 'Sin barrio', direccion: '', barrio: '', ciudad: '', geo: null } },
+        ],
+      });
+      expect(sedesSinZona(a, AHORA)).toEqual(['Sin barrio']);
+      expect(datosFaltantes({ ...vacias(), actividades: [a] }, AHORA)[0]).toMatchObject({
+        detalle: 'Sin barrio',
+        faltan: ['zona'],
+      });
+    });
+
+    /*
+     * El hueco existe por lo que hace el mapa, así que se ata al mapa: la ficha
+     * que `puntosDelMapa` saca por no tener zona es la que esta bandeja pide.
+     * Si un día el mapa deja de filtrar por zona, este caso avisa que el hueco
+     * sobra.
+     */
+    it('lo que el mapa saca por falta de zona es lo que la bandeja pide', () => {
+      const libreria = { slug: 'l', nombre: 'L', direccion: 'Calle 1', barrio: '', ciudad: '', geo: GEO };
+      const puntos = puntosDelMapa({
+        librerias: [libreria],
+        bibliotecas: [],
+        lugares: [],
+        emprendimientos: [],
+        actividades: [],
+        etiquetas: {},
+      } as never);
+      expect(puntos).toEqual([]);
+      const filas = datosFaltantes({ ...vacias(), librerias: [ficha({ ...libreria, imagenes: FOTO })] }, AHORA);
+      expect(filas[0]?.faltan).toEqual(['zona']);
+    });
   });
 });

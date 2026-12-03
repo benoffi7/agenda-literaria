@@ -4,7 +4,9 @@
 
 - **Huecos chicos de publicidad, mapa y panel** (B-2244): la pieza de un banner
   tiene que venir del bucket del proyecto, no de cualquier bucket de Google
-  (`esImagenDelBucket` mira el nombre del bucket además del host).
+  (`esImagenDelBucket` mira el nombre del bucket además del host). «Datos que faltan» suma
+  el hueco **Barrio o ciudad**: una ficha sin zona desaparecía del mapa «Leer cerca»
+  sin que el panel lo dijera.
 
 - **Los formularios del panel también te llevan al primer error**: los de Espacios,
   efemérides y campañas de publicidad nombran lo que falta y bajan hasta el primer
