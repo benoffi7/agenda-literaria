@@ -292,6 +292,37 @@ node scripts/resumen-de-la-bandeja.mjs --seco
 Para mandarlo ya sin esperar a las 9: *Actions → Resumen diario de la bandeja →
 Run workflow*.
 
+### El resumen para organizadores (roadmap 3.9, B-2246)
+
+Arma **borradores de mail en texto plano** para los cinco organizadores con más
+actividades publicadas en los últimos tres meses, para que el dueño los revise y
+los mande él. **Solo lee, no manda nada.**
+
+```bash
+gcloud auth application-default login                 # una vez, con la cuenta del dueño
+npm run organizadores:resumen:prod                    # producción, solo lectura
+npm run organizadores:resumen:prod -- --tope=8        # los ocho primeros
+npm run organizadores:resumen                         # contra el emulador
+```
+
+Sin `FIRESTORE_EMULATOR_HOST` y sin `--produccion` aborta. Deja todo en
+`.estado/resumen-para-organizadores.txt` (git lo ignora: lleva nombres); la consola
+dice solo cuántos.
+
+- **Qué cuenta**: de cada organizador (el slug de `/organiza/{slug}`), sus
+  publicadas con al menos un encuentro no cancelado en la ventana, esos encuentros,
+  y cuántas tiene por venir.
+- **Vistas**: la analítica guarda solo las **diez páginas más vistas de los últimos
+  28 días** (`sistema/analitica-sitio`, `ga4.paginas`). El borrador nombra vistas
+  únicamente de una actividad que esté ahí, con su número y sus fechas; de las demás
+  no dice nada. No hay vistas por actividad para los tres meses
+  ([`16-analitica-del-sitio.md`](16-analitica-del-sitio.md)).
+- **Antes de mandar**: si el encabezado dice «OJO: N contactos distintos», bajo ese
+  nombre hay más de un organizador (homónimos). Y una casa con dos nombres sale
+  partida hasta que se junte (B-2178).
+- Cada borrador invita a cargar lo próximo directo por `/proponer` y termina en
+  `[tu firma]`.
+
 ### Revisar los links rotos (roadmap 5.5)
 
 ```bash

@@ -45,7 +45,9 @@
     "efemerides:importar": "FIRESTORE_EMULATOR_HOST=${FIRESTORE_EMULATOR_HOST:-127.0.0.1:8080} node scripts/importar-efemerides.mjs",
     "efemerides:importar:prod": "node scripts/importar-efemerides.mjs --produccion",
     "ferias:sembrar": "FIRESTORE_EMULATOR_HOST=${FIRESTORE_EMULATOR_HOST:-127.0.0.1:8080} node scripts/sembrar-ferias.mjs",
-    "ferias:sembrar:prod": "node scripts/sembrar-ferias.mjs --produccion"
+    "ferias:sembrar:prod": "node scripts/sembrar-ferias.mjs --produccion",
+    "organizadores:resumen": "FIRESTORE_EMULATOR_HOST=${FIRESTORE_EMULATOR_HOST:-127.0.0.1:8080} node scripts/resumen-para-organizadores.mjs",
+    "organizadores:resumen:prod": "node scripts/resumen-para-organizadores.mjs --produccion"
   },
   "dependencies": {
     "@astrojs/react": "~7.0.1",

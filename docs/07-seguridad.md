@@ -2289,6 +2289,29 @@ la tabla. Tres cosas que sí quedan decididas por escrito:
   nuevos y cuántos esperan. Es un agregado sin texto y se acepta; el texto del mail
   no se imprime nunca.
 
+## El resumen para organizadores (roadmap 3.9, B-2246)
+
+Borradores de mail para los cinco organizadores que más publicaron en los últimos
+tres meses (`scripts/resumen-para-organizadores.mjs`, `08-operacion.md`). **No es
+una salida automática**: el script no manda nada, el dueño lee cada borrador y lo
+manda a mano. Pero el destinatario es **un tercero**, así que queda escrito:
+
+- **Qué sale en el mail**: el nombre del organizador, los títulos y links públicos
+  de sus publicadas, cantidades de actividades y encuentros, el link a su
+  `/organiza/{slug}` solo si su opción está aprobada y sin `sinPagina`, y vistas
+  **solo** de una actividad que esté en el top 10 de páginas de los últimos 28 días
+  (`ga4.paginas`, agregados de GA4, con la ventana dicha). Se llaman «vistas» y no
+  «visitas»: son `screenPageViews`, no sesiones.
+- **Qué no se lee**: la consulta pide exactamente `estado`, `titulo`, `slug`,
+  `organizador` y `sesiones` con `select`, y `tests/resumen-para-organizadores.test.ts`
+  fija esa lista y barre centinelas de `difusion`, links de reunión, direcciones,
+  destino de inscripción, uids y campos de sesión.
+- **Dónde queda**: `.estado/resumen-para-organizadores.txt`, texto plano local que
+  git ignora. El encabezado de cada borrador trae el Instagram y la web de la ficha
+  (ya públicos) y avisa si bajo un mismo nombre hay contactos distintos: dos
+  homónimos comparten slug, y mandarle a uno lo del otro sería dar dato ajeno.
+- **La consola** imprime solo cifras y la ruta del archivo.
+
 ## El respaldo de la base (roadmap 5.1)
 
 Desde el 2026-09-28 Firestore guarda **un respaldo por día de la base entera, y
