@@ -33,7 +33,11 @@ import { COLECCIONES_CON_RETENCION } from './directorios.js';
 import { MAX_PROPUESTAS_POR_CORRIDA, decidirRetencion } from './retencion-propuestas.js';
 import { borrarPropuesta, propuestasVencibles } from './retencion-propuestas-firestore.js';
 import { MAX_FLYERES_POR_CORRIDA } from './retencion-flyers.js';
-import { borrarFlyer, relevarFlyeresSinPlazo } from './retencion-flyers-firestore.js';
+import {
+  borrarFlyer,
+  borrarSubidasVencidas,
+  relevarFlyeresSinPlazo,
+} from './retencion-flyers-firestore.js';
 import { MAX_FICHAS_POR_CORRIDA, decidirRetencionDeFichas } from './retencion-fichas.js';
 import { borrarFicha, fichasVencibles } from './retencion-fichas-firestore.js';
 import { MAX_ORIGINALES_POR_CORRIDA, borrarOriginalesConCopia } from './propuestas.js';
@@ -228,6 +232,14 @@ const barrerFlyeresDePropuestas = async (db, bucket) => {
     }
   } catch (e) {
     logger.error('falló el barrido de flyers de propuestas', { alerta: 'barrido-fallo', error: e?.message });
+  }
+  // B-2245: el registro de subidas que ata el logo de un emprendimiento a la
+  // callable. Aparte, para que un fallo de uno no se lleve al otro.
+  try {
+    const subidas = await borrarSubidasVencidas(db);
+    if (subidas > 0) logger.info('registro de subidas: entradas vencidas borradas', { subidas });
+  } catch (e) {
+    logger.error('falló la limpieza del registro de subidas', { alerta: 'barrido-fallo', error: e?.message });
   }
 };
 

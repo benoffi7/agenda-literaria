@@ -10,8 +10,10 @@ import {
   objetoDePropuesta,
 } from './retencion-propuestas.js';
 import {
+  MARGEN_DEL_FLYER_EN_VUELO_MS,
   decidirFlyeresSinPlazo,
 } from './retencion-flyers.js';
+import { COLECCION_DE_SUBIDAS } from './flyer-de-propuesta.js';
 
 /**
  * Los objetos que hoy existen bajo `propuestas/`.
@@ -235,4 +237,33 @@ export const borrarFlyer = async (db, bucket, { objeto, propuesta, visto }) => {
 
   await bucket.file(objeto).delete({ ignoreNotFound: true });
   return 'borrado';
+};
+
+/** Cuántas entradas del registro de subidas se borran por corrida, como mucho. */
+export const MAX_SUBIDAS_POR_CORRIDA = 400;
+
+/**
+ * **Borra las entradas vencidas del registro de subidas** — B-2245.
+ *
+ * La entrada solo sirve para que la regla de `emprendimientos` acepte el
+ * `logoPropuesto` **al crear** la ficha; después no la mira nadie. Vive lo mismo
+ * que un flyer en vuelo (`MARGEN_DEL_FLYER_EN_VUELO_MS`, 72 horas): pasado eso,
+ * el objeto que nadie nombra ya lo borra el barrido de arriba, así que una
+ * entrada más vieja no habilitaría nada útil. Lee solo los ids (`select()`).
+ *
+ * @returns {Promise<number>} cuántas borró.
+ */
+export const borrarSubidasVencidas = async (db, { ahora = Date.now() } = {}) => {
+  const corte = new Date(ahora - MARGEN_DEL_FLYER_EN_VUELO_MS);
+  const snap = await db
+    .collection(COLECCION_DE_SUBIDAS)
+    .where('creadoEn', '<', corte)
+    .select()
+    .limit(MAX_SUBIDAS_POR_CORRIDA)
+    .get();
+  if (snap.empty) return 0;
+  const lote = db.batch();
+  for (const d of snap.docs) lote.delete(d.ref);
+  await lote.commit();
+  return snap.size;
 };

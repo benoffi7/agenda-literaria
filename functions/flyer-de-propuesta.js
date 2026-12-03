@@ -353,6 +353,22 @@ export const nuevoIdDeFlyer = () => `prop_${crypto.randomUUID()}`;
 export const rutaDeFlyer = (id, formato) => `${PREFIJO_PROPUESTAS}${id}.${EXTENSION[formato]}`;
 
 /**
+ * **El registro de cada subida** — B-2245. La callable anota acá cada objeto que
+ * escribe, y `firestore.rules` exige que exista la entrada para aceptar un
+ * `logoPropuesto` al crear un emprendimiento: sin esto, el formulario público
+ * podía nombrar **cualquier** objeto de `propuestas/` que cumpliera el patrón (el
+ * flyer de otra persona, por ejemplo). Solo la escribe el servidor y ningún
+ * cliente la lee; la limpia el barrido de flyers (`retencion-flyers-firestore.js`).
+ *
+ * El id es el nombre del objeto sin el prefijo, porque un id de documento no
+ * puede tener `/`. La regla lo deriva igual: `storagePath.split('/')[1]`.
+ */
+export const COLECCION_DE_SUBIDAS = 'subidasDePropuesta';
+
+/** `propuestas/prop_x.jpg` → `prop_x.jpg`. */
+export const idDeSubida = (ruta) => ruta.slice(PREFIJO_PROPUESTAS.length);
+
+/**
  * Los `customMetadata` del objeto que escribe la callable.
  *
  * Dos cosas, y las dos importan:

@@ -38,8 +38,11 @@
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { logger } from 'firebase-functions/v2';
 import { getStorage } from 'firebase-admin/storage';
+import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { CUENTA_DE_SERVICIO, REGION } from './despliegue.js';
 import {
+  COLECCION_DE_SUBIDAS,
+  idDeSubida,
   metadatosDelFlyer,
   nuevoIdDeFlyer,
   rutaDeFlyer,
@@ -122,6 +125,20 @@ export const subirFlyerDePropuesta = onCall(
           metadata: metadatosDelFlyer({ token }),
         },
       });
+
+    /*
+     * B-2245: el registro que ata el `logoPropuesto` de un emprendimiento a una
+     * subida de verdad (la regla exige que exista). Un fallo no corta `/proponer`,
+     * que no lo necesita: se avisa y se devuelve el path igual.
+     */
+    try {
+      await getFirestore()
+        .collection(COLECCION_DE_SUBIDAS)
+        .doc(idDeSubida(ruta))
+        .set({ storagePath: ruta, creadoEn: FieldValue.serverTimestamp() });
+    } catch (e) {
+      logger.error('no se pudo registrar la subida del flyer', { ruta, error: String(e) });
+    }
 
     logger.info('flyer de propuesta recibido', {
       ruta,
