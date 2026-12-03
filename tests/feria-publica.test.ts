@@ -105,6 +105,25 @@ describe('lo privado de una feria no sale a ninguna salida — B-2230', () => {
   });
 });
 
+describe('el índice y la meta description — auditor-privacidad sobre B-2230', () => {
+  it('el índice /ferias.json no lleva quién atiende ni el WhatsApp de un puesto (D-129, D-1295)', () => {
+    const { indice } = salidas();
+    expect(indice).toContain(PUBLICOS_DE_FERIA['puesto.nombre']);
+    expect(indice).not.toContain(PUBLICOS_DE_FERIA['puesto.atiende']);
+    expect(indice).not.toContain(PUBLICOS_DE_FERIA.whatsappPublico);
+    expect(indice).not.toContain(PUBLICOS_DE_FERIA['puesto.horario']);
+  });
+
+  it('la meta description sin descripción no lleva ningún centinela privado ni quién atiende', () => {
+    const doc = { ...feriaCentinela(), descripcion: null };
+    const texto = descripcionDeFeria(fichaDeFeria(feriaPublica(doc)));
+    expect(texto).toContain(PUBLICOS_DE_FERIA.direccion);
+    for (const valor of [...Object.values(PRIVADOS_DE_FERIA), PUBLICOS_DE_FERIA['puesto.atiende'], PUBLICOS_DE_FERIA.whatsappPublico]) {
+      expect(texto).not.toContain(valor);
+    }
+  });
+});
+
 describe('los puestos se filtran uno por uno — las reglas no iteran listas (B-842)', () => {
   it('descarta el puesto sin id `pst_`, sin nombre o que no es un objeto', () => {
     expect(

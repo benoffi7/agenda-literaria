@@ -228,6 +228,11 @@ describe('el schema y el armado del documento', () => {
     const p = { ...puestoVacio(), nombre: 'X' };
     expect(duplicarPuesto(p).id).not.toBe(p.id);
   });
+
+  it('duplicar un puesto no copia la casilla del WhatsApp ni los datos de la persona (B-819, D-1295)', () => {
+    const p = { ...puestoVacio(), nombre: 'X', atiende: 'Marta', whatsapp: '5491122223333', whatsappPublico: true };
+    expect(duplicarPuesto(p)).toMatchObject({ nombre: 'X', atiende: '', whatsapp: '', whatsappPublico: false });
+  });
 });
 
 describe('la lectura del build y el rebuild leen lo mismo que la proyección', () => {

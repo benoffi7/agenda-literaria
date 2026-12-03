@@ -21,6 +21,7 @@ import {
   CENTINELA_DEL_DETALLE,
   CENTINELA_DE_BIBLIOTECAS,
   CENTINELA_DE_FERIAS,
+  CENTINELA_DEL_INDICE_DE_FERIAS,
   CENTINELA_DEL_MAPA,
   CENTINELA_DE_LA_CARTELERA,
   CENTINELA_DE_LUGARES,
@@ -85,6 +86,7 @@ describe('la semilla del gate es datos puros', () => {
       CENTINELA_DE_LUGARES,
       CENTINELA_DE_BIBLIOTECAS,
       CENTINELA_DE_FERIAS,
+      CENTINELA_DEL_INDICE_DE_FERIAS,
       CENTINELA_DEL_MAPA,
       CENTINELA_DEL_ICS,
     };
@@ -175,7 +177,7 @@ describe('el barrido del paso 9, sin build', () => {
     expect(canastaDe('events.json')).toBe(CENTINELA_DEL_INDICE);
     expect(canastaDe('guia/lugares/index.html')).toBe(CENTINELA_DE_LUGARES);
     expect(canastaDe('bibliotecas.json')).toBe(CENTINELA_DE_BIBLIOTECAS);
-    expect(canastaDe('ferias.json')).toBe(CENTINELA_DE_FERIAS);
+    expect(canastaDe('ferias.json')).toBe(CENTINELA_DEL_INDICE_DE_FERIAS);
     expect(canastaDe('guia/ferias/x/index.html')).toBe(CENTINELA_DE_FERIAS);
     expect(canastaDe('leer-cerca/index.html')).toBe(CENTINELA_DEL_MAPA);
     // La dirección de una casa no entra ni en el mapa (B-2232).

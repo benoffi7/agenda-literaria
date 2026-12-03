@@ -27,6 +27,7 @@ import {
   CENTINELA_DE_LUGARES,
   CENTINELA_DE_BIBLIOTECAS,
   CENTINELA_DE_FERIAS,
+  CENTINELA_DEL_INDICE_DE_FERIAS,
   CENTINELA_DEL_MAPA,
   MONTO_EN_EL_ARTEFACTO,
   PAGINAS_CON_TARJETA,
@@ -60,6 +61,7 @@ export const canastaDe = (relativa) => {
   if (deLaGuia('suscripciones')) return CENTINELA_DE_SUSCRIPCIONES;
   if (deLaGuia('lugares')) return CENTINELA_DE_LUGARES;
   if (deLaGuia('bibliotecas')) return CENTINELA_DE_BIBLIOTECAS;
+  if (relativa === 'ferias.json') return CENTINELA_DEL_INDICE_DE_FERIAS;
   if (deLaGuia('ferias')) return CENTINELA_DE_FERIAS;
   // B-2232 — el mapa lista las direcciones que las fichas ya publican.
   if (relativa.startsWith('leer-cerca/')) return CENTINELA_DEL_MAPA;

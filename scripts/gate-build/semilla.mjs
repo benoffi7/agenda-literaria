@@ -852,6 +852,13 @@ export const CENTINELA_DE_BIBLIOTECAS = ['bibliotecaDescripcion', 'bibliotecaDir
  * que cargó el equipo sobre el de otra persona— queda prohibido en todo el
  * `dist/`, igual que el motivo y la feria sin publicar.
  */
+/**
+ * Y la de `/ferias.json`, más chica: el índice lleva el nombre de cada puesto
+ * pero **no** quién lo atiende ni su WhatsApp, que quedan para la ficha HTML
+ * (D-129: servidos en lote serían baratos de cosechar).
+ */
+export const CENTINELA_DEL_INDICE_DE_FERIAS = ['feriaDireccion', 'feriaPuesto'];
+
 export const CENTINELA_DE_FERIAS = [
   'feriaDireccion',
   'feriaPuesto',

@@ -298,9 +298,27 @@ export const construirIndiceDeFerias = ({
     generadoEn,
     version,
     filtros,
-    ferias: [...ferias].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
+    ferias: [...ferias]
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
+      .map((f) => ({ ...f, puestos: f.puestos.map(puestoDelIndice) })),
   };
 };
+
+/**
+ * **El puesto, recortado para el índice** — D-129 corrido a esta salida. El
+ * listado usa de cada puesto solo su existencia (la cantidad) y su nombre (en el
+ * `searchText`); quién atiende y el WhatsApp quedan para la ficha HTML, de a
+ * una feria. Servidos en lote, en un solo JSON, serían baratos de cosechar.
+ */
+export const puestoDelIndice = (p: PuestoPublico): PuestoPublico => ({
+  id: p.id,
+  nombre: p.nombre,
+  instagram: null,
+  horario: '',
+  atiende: '',
+  whatsapp: null,
+  ficha: p.ficha,
+});
 
 // ─────────────────────────────────────────────────────────────────
 // El view-model de la página (D-140)

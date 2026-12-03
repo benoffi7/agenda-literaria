@@ -30,9 +30,18 @@ export const puestoVacio = (): PuestoForm => ({
 
 /**
  * Duplica un puesto **con id nuevo**: copiar el id sería tener dos filas con el
- * mismo, que es la trampa 2 por la puerta de al lado.
+ * mismo, que es la trampa 2 por la puerta de al lado. **Y sin los datos de la
+ * persona**: copiar la casilla del WhatsApp copiaría también su permiso de
+ * publicarse (la clase de B-819), y el número nuevo saldría sin que nadie lo
+ * decida. Quién atiende y el número se cargan de nuevo.
  */
-export const duplicarPuesto = (p: PuestoForm): PuestoForm => ({ ...p, id: nuevoPuestoId() });
+export const duplicarPuesto = (p: PuestoForm): PuestoForm => ({
+  ...p,
+  id: nuevoPuestoId(),
+  atiende: '',
+  whatsapp: '',
+  whatsappPublico: false,
+});
 
 /**
  * El patrón del id: el mismo lo valida el schema al guardar y lo filtra la
