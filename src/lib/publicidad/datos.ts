@@ -21,6 +21,7 @@ import {
   serverTimestamp,
   setDoc,
   updateDoc,
+  where,
 } from 'firebase/firestore';
 import { db } from '@/lib/firestore-client';
 import { formAAnunciante, formACampana, slugDeCampana } from '@/lib/publicidad/modelo';
@@ -33,6 +34,7 @@ import type {
   CampanaForm,
   ColeccionDeFicha,
   EstadoDeCampana,
+  MetricaDeBanner,
 } from '@/types/publicidad';
 
 export const COL_ANUNCIANTES = 'anunciantes';
@@ -138,4 +140,32 @@ export const listarFichas = async (
   return snap.docs
     .map((d) => ({ id: d.id, nombre: String(d.data().nombre ?? d.id) }))
     .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+};
+
+/**
+ * Las métricas de unas campañas en un rango de días (`AAAA-MM-DD`, inclusive),
+ * para el reporte. `in` admite hasta 30 valores, así que se parte en tandas.
+ * Usa el índice `campanaId` + `dia` de `firestore.indexes.json`. Una lectura por
+ * pedido, no una suscripción: el reporte se arma cuando se lo pide.
+ */
+export const leerMetricas = async (
+  campanaIds: readonly string[],
+  desde: string,
+  hasta: string,
+): Promise<MetricaDeBanner[]> => {
+  const tandas: string[][] = [];
+  for (let i = 0; i < campanaIds.length; i += 30) tandas.push(campanaIds.slice(i, i + 30));
+  const snaps = await Promise.all(
+    tandas.map((ids) =>
+      getDocs(
+        query(
+          collection(db(), 'publicidadMetricas'),
+          where('campanaId', 'in', ids),
+          where('dia', '>=', desde),
+          where('dia', '<=', hasta),
+        ),
+      ),
+    ),
+  );
+  return snaps.flatMap((s) => s.docs.map((d) => d.data() as MetricaDeBanner));
 };

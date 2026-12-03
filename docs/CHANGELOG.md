@@ -2,6 +2,11 @@
 
 ## Sin publicar
 
+- **El reporte de cada anunciante** (B-2231, cuarta tajada). En Publicidad →
+  Reportes: elegís el anunciante y las fechas y ves cuántas veces se vio y se tocó
+  cada banner, en total y por lugar, con el porcentaje de clics. Se baja como CSV o
+  se imprime (o se guarda como PDF) para mandárselo.
+
 - **El sitio cuenta cuántas veces se ve y se toca cada banner** (B-2231, tercera
   tajada). Una vista cuenta cuando la mitad del banner estuvo a la vista un segundo,
   una vez por página; los clics, uno por página. Sin cookies y sin guardar nada de

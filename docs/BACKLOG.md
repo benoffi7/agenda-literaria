@@ -303,6 +303,7 @@ un control positivo de que `/vidriera.json` trae el banner sembrado (`b61da98d`)
 Tajada 3 en dos pasos: primero la Function `contarVidriera` y los beacons; el
 rewrite `/senal` de Hosting va en un segundo push, cuando la Function ya está
 desplegada (un rewrite a una Function que no existe hace fallar el deploy).
+Primer paso publicado en `608b925b`. Tajada 4 (el reporte) publicada después.
 
 ### B-2203 · El panel relee la colección entera de `/actividades` cada vez que se vuelve al listado · P2 — 🟡 entre vistas resuelto (2026-10-19), falta la vuelta del formulario
 

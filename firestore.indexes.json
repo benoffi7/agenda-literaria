@@ -24,6 +24,14 @@
         { "fieldPath": "estado", "order": "ASCENDING" },
         { "fieldPath": "updatedAt", "order": "DESCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "publicidadMetricas",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "campanaId", "order": "ASCENDING" },
+        { "fieldPath": "dia", "order": "ASCENDING" }
+      ]
     }
   ],
   "fieldOverrides": []

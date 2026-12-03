@@ -1771,6 +1771,13 @@ pestañas:
   entera también se pausa en un clic.
 - **Anunciantes**: nombre, rubro, contacto interno, notas y, si tiene, su ficha en
   Espacios (con ficha no se le ofrece el mapa de `/leer-cerca`).
+- **Reportes** (tajada 4): se elige el anunciante y el rango (por defecto los
+  últimos 30 días) y se leen sus `/publicidadMetricas` (índice `campanaId` +
+  `dia`). Muestra vistas, clics y CTR en total y por campaña, banner y lugar, con
+  la aclaración de que son **mínimos estimados** (`lib/publicidad/reporte.ts`).
+  **Bajar CSV** (con `;`, BOM y sin fórmulas: una celda que empieza con `=` sale
+  escapada) e **Imprimir o guardar como PDF**: la hoja de impresión esconde todo
+  el panel menos el reporte.
 
 El formulario de una campaña lleva el valor (monto, o valor de referencia y qué se
 recibe en un canje, y si ya se cumplió) y el **editor de banners**: filas que se

@@ -10,6 +10,7 @@ import {
   TEXTO_ESTADO_CAMPANA,
   TEXTO_MODALIDAD,
 } from '@/components/admin/publicidad/CampanaFormulario';
+import { ReportePublicidad } from '@/components/admin/publicidad/ReportePublicidad';
 import { textoDeFallo } from '@/lib/fallosDelPanel';
 import {
   TEXTO_ESTADO_DE_BANNER,
@@ -57,7 +58,7 @@ interface Props {
   usuario: { uid: string };
 }
 
-type Pestania = 'campanas' | 'anunciantes';
+type Pestania = 'campanas' | 'anunciantes' | 'reportes';
 
 type Editando =
   | { tipo: 'campana'; campana?: CampanaConId }
@@ -153,6 +154,7 @@ export function PublicidadPanel({ usuario }: Props) {
           [
             ['campanas', 'Campañas'],
             ['anunciantes', 'Anunciantes'],
+            ['reportes', 'Reportes'],
           ] as const
         ).map(([id, texto]) => (
           <button
@@ -308,6 +310,10 @@ export function PublicidadPanel({ usuario }: Props) {
             ))}
           </ul>
         </section>
+      )}
+
+      {pestania === 'reportes' && (
+        <ReportePublicidad anunciantes={ordenados} campanas={campanas} />
       )}
 
       {pestania === 'anunciantes' && (

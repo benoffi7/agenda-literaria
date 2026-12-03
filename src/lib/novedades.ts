@@ -65,6 +65,17 @@ export interface Novedad {
  */
 export const NOVEDADES: Novedad[] = [
   {
+    id: 'reporte-de-publicidad',
+    fecha: '2026-12-03',
+    version: '1.11.0',
+    titulo: 'El reporte para cada anunciante',
+    detalle:
+      'Elegís el anunciante y las fechas y ves cuántas veces se vio y se tocó cada banner, ' +
+      'en total y por lugar. Se baja en CSV o se imprime para mandárselo. Son números mínimos: ' +
+      'lo que frena un bloqueador no se cuenta.',
+    donde: 'Publicidad → Reportes (solo administración).',
+  },
+  {
     id: 'banners-en-el-sitio',
     fecha: '2026-12-03',
     version: '1.11.0',
