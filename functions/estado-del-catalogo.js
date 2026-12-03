@@ -77,7 +77,11 @@ export const debeRecalcular = (guardado, ahora) => {
   if (calculadoEn == null || guardado?.version !== VERSION_DEL_TABLERO) return true;
   const marcadoEn = aMs(guardado?.marcadoEn);
   const calculadoSobre = aMs(guardado?.calculadoSobre);
-  if (marcadoEn != null && (calculadoSobre == null || marcadoEn > calculadoSobre)) return true;
+  // Si la última vez no entraba (`tablero: null`), una edición no lo va a achicar:
+  // recalcular por cada marca sería leer la colección entera cada media hora para
+  // volver a no guardar nada. Solo el cambio de día.
+  const marcaNueva = marcadoEn != null && (calculadoSobre == null || marcadoEn > calculadoSobre);
+  if (marcaNueva && guardado?.tablero !== null) return true;
   if (ahora - calculadoEn >= HORAS_MAXIMAS * MS_POR_HORA) return true;
   return diaEnZona(ahora) !== diaEnZona(calculadoEn);
 };

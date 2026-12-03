@@ -19,7 +19,7 @@ import { readFileSync } from 'node:fs';
 import { Timestamp } from 'firebase-admin/firestore';
 import { describe, expect, it, vi } from 'vitest';
 import { empaquetarTablero, SALIDA } from '../scripts/generar-tablero.mjs';
-import { tableroDelCatalogo } from '@/lib/tableroDelCatalogo';
+import { tableroDelCatalogo, VERSION_DEL_TABLERO } from '@/lib/tableroDelCatalogo';
 import {
   BYTES_MAXIMOS,
   DOC_ESTADO_DEL_CATALOGO,
@@ -128,6 +128,74 @@ describe('B-379 — una sola implementación del cálculo', () => {
   });
 });
 
+describe('B-379 — la forma del documento está atada a su versión', () => {
+  /*
+   * Un panel solo usa un documento de su `VERSION_DEL_TABLERO`. Si la forma
+   * cambia y la versión no sube, un panel nuevo dibujaría un documento viejo
+   * (hasta 24 horas) con campos que faltan. Este snapshot obliga a decidir: al
+   * cambiar la forma, se sube la versión y se actualiza la lista acá.
+   */
+  const claves = (x: unknown, prefijo = ''): string[] =>
+    x && typeof x === 'object' && !Array.isArray(x)
+      ? Object.entries(x).flatMap(([k, v]) => [`${prefijo}${k}`, ...claves(v, `${prefijo}${k}.`)])
+      : [];
+
+  it('versión 1', () => {
+    expect(VERSION_DEL_TABLERO).toBe(1);
+    const forma = claves(comoGuardado(tableroDelCatalogo(catalogo(ts), AHORA))).filter(
+      (k) => !k.startsWith('ritmo.porFranja.'),
+    );
+    expect(forma.sort()).toMatchInlineSnapshot(`
+      [
+        "estado",
+        "estado.avisos",
+        "estado.ciclos",
+        "estado.encuentros",
+        "estado.encuentros.enLosProximosDias",
+        "estado.encuentros.porVenir",
+        "estado.encuentros.total",
+        "estado.porArancel",
+        "estado.porBarrio",
+        "estado.porEstado",
+        "estado.porModalidad",
+        "estado.porTipo",
+        "estado.publicadas",
+        "estado.publicadas.completas",
+        "estado.publicadas.conCupo",
+        "estado.publicadas.conDescripcionSuficiente",
+        "estado.publicadas.conEtiquetas",
+        "estado.publicadas.conFlyer",
+        "estado.publicadas.conFuturo",
+        "estado.publicadas.conInscripcion",
+        "estado.publicadas.enGoogle",
+        "estado.publicadas.enGoogle.admitenMonto",
+        "estado.publicadas.enGoogle.conMonto",
+        "estado.publicadas.enGoogle.conQuienLaDa",
+        "estado.publicadas.enGoogle.conWebDelOrganizador",
+        "estado.publicadas.historicas",
+        "estado.publicadas.total",
+        "estado.sueltas",
+        "estado.total",
+        "ritmo",
+        "ritmo.mapa",
+        "ritmo.mapa.diasVacios",
+        "ritmo.mapa.maximo",
+        "ritmo.mapa.semanas",
+        "ritmo.mapa.total",
+        "ritmo.porDia",
+        "ritmo.porFranja",
+        "ritmo.porVenir",
+        "ritmo.semanasVacias",
+        "sedes",
+        "sedes.conSede",
+        "sedes.enSedeRepetida",
+        "sedes.repetidas",
+        "titulos",
+      ]
+    `);
+  });
+});
+
 describe('B-379 — la guarda anti-loop (trampa 3)', () => {
   it('el write-back de calendarEventId no pide recálculo', () => {
     const [antes] = catalogo(ts) as unknown as Record<string, any>[];
@@ -174,6 +242,11 @@ describe('B-379 — cuándo se recalcula', () => {
   });
   it('con una marca posterior a la del cálculo: sí', () => {
     expect(debeRecalcular({ ...base, marcadoEn: t('2026-12-03T14:30:00Z') }, ahora)).toBe(true);
+  });
+  it('si la última vez no entraba, una marca no alcanza: solo el cambio de día', () => {
+    const grande = { ...base, tablero: null, marcadoEn: t('2026-12-03T14:30:00Z') };
+    expect(debeRecalcular(grande, ahora)).toBe(false);
+    expect(debeRecalcular(grande, new Date('2026-12-04T04:00:00Z').getTime())).toBe(true);
   });
   it('cambió el día en Buenos Aires (no en UTC): sí', () => {
     // 02:00Z del 4 es 23:00 del 3 en Buenos Aires: mismo día, no recalcula.

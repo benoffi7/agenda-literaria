@@ -14657,6 +14657,13 @@ miles de lecturas y una pantalla lenta. Tomado lo recomendado:
   panel, que ya tiene la colección en memoria por su cuenta; moverla no ahorra
   nada.
 
+**Dos ajustes del `auditor-trampas` antes del push:** si la última vez el tablero
+no entraba (`tablero: null`), una marca no fuerza recálculo —una edición no lo
+achica, y se leería la colección entera cada media hora para no guardar nada—:
+solo el cambio de día. Y la forma del tablero quedó atada a
+`VERSION_DEL_TABLERO` por un test (la lista de claves en
+`tests/tablero-del-catalogo.test.ts`): cambiar la forma obliga a subir la versión.
+
 **Costo, dicho:** abrir Estadísticas pasa de N lecturas a **una**. Del lado del
 servidor, cada recálculo cuesta N: uno por día sin ediciones, y uno por cada media
 hora con ediciones. Con 550 actividades son entre ~550 y unas pocas miles de
