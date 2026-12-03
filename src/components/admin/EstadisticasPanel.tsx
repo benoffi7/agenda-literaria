@@ -4,13 +4,12 @@ import { textoDeFallo } from '@/lib/fallosDelPanel';
 // M-17 — cada pestaña en su archivo; este se queda con la carga y las pestañas.
 import { PanelCatalogo } from '@/components/admin/estadisticas/PanelCatalogo';
 import { PanelSitioPublico } from '@/components/admin/estadisticas/PanelSitioPublico';
-import { encuentrosDe } from '@/lib/calendarioPanel';
-import { ritmoDelCatalogo } from '@/lib/ritmoDelCatalogo';
 import { useLabelsTaxonomia, useOpciones } from '@/components/admin/useOpciones';
-import { listarActividades } from '@/lib/actividades';
+import { leerActividad, listarActividades } from '@/lib/actividades';
 import { medirFuncion } from '@/lib/analytics';
-import { estadoDelCatalogo } from '@/lib/estadoDelCatalogo';
-import { resumenDeSedes } from '@/lib/sedesRepetidas';
+import { tableroDelCatalogo, type TableroDelCatalogo } from '@/lib/tableroDelCatalogo';
+import { leerTableroDelServidor } from '@/lib/tableroDelServidor';
+import { haceCuanto, leerTableroGuardado } from '@/lib/tableroGuardado';
 /*
  * D-150 — los matices elegidos a mano salen de la **misma** función que los
  * saca del `events.json` para el sitio público, no de un `filter` copiado acá:
@@ -89,8 +88,21 @@ const PESTANIAS: { id: Pestania; etiqueta: string }[] = [
 // El panel entero — pestañas + estado de carga
 // ─────────────────────────────────────────────────────────────────
 
+/**
+ * B-379 — de dónde salió lo que se ve. `servidor`: el documento que calcula la
+ * Function (una lectura). `navegador`: la colección entera, agrupada acá, que es
+ * lo que se hacía siempre y lo que queda de respaldo.
+ */
+type Origen =
+  | { tipo: 'servidor'; calculadoEn: Date; pendiente: boolean }
+  | { tipo: 'navegador'; calculadoEn: Date };
+
 export function EstadisticasPanel({ onEditar }: Props) {
+  /** Solo en modo `navegador`: en modo `servidor` no se leyó la colección. */
   const [actividades, setActividades] = useState<ActividadConId[]>([]);
+  const [tablero, setTablero] = useState<TableroDelCatalogo | null>(null);
+  const [origen, setOrigen] = useState<Origen | null>(null);
+  const [recalculando, setRecalculando] = useState(false);
   const [cargando, setCargando] = useState(true);
   const [fallo, setFallo] = useState<string | null>(null);
   /*
@@ -135,24 +147,75 @@ export function EstadisticasPanel({ onEditar }: Props) {
    */
   const ahora = useRef(new Date()).current;
 
+  /**
+   * El cálculo en el navegador: la colección entera y `tableroDelCatalogo`, la
+   * misma función que corre la Function (D-1297). Es el respaldo si no hay
+   * documento, y lo que hace «Recalcular ahora».
+   */
+  const calcularAca = (cuando: Date) =>
+    listarActividades('admin', '').then((lista) => {
+      setActividades(lista);
+      setTablero(tableroDelCatalogo(lista, cuando));
+      setOrigen({ tipo: 'navegador', calculadoEn: cuando });
+      return lista.length;
+    });
+
+  const recalcularAhora = () => {
+    setRecalculando(true);
+    calcularAca(new Date())
+      .catch((e: unknown) =>
+        setFallo(textoDeFallo(e, { respaldo: 'No se pudieron leer las actividades.' })),
+      )
+      .finally(() => setRecalculando(false));
+  };
+
+  /** Un aviso abre su actividad. En modo `servidor` se lee esa sola, al tocarla. */
+  const abrir = (id: string) => {
+    const enMemoria = actividades.find((a) => a.id === id);
+    if (enMemoria) return onEditar(enMemoria);
+    leerActividad(id)
+      .then((a) => {
+        if (a) onEditar(a);
+        else setFallo('Esa actividad ya no existe. Recargá Estadísticas para actualizar la lista.');
+      })
+      .catch((e: unknown) =>
+        setFallo(textoDeFallo(e, { respaldo: 'No se pudo abrir la actividad.' })),
+      );
+  };
+
   useEffect(() => {
     let vivo = true;
+    // B-379 — primero el documento que calcula la Function: una lectura en vez de
+    // la colección entera. Si no sirve (no existe, es viejo, es de otra versión),
+    // lo de siempre.
+    //
     // B-888 — `'admin'` explícito por lo mismo que en `ReporteFormulario`: el
     // tablero es de admin por construcción (lee además `/sistema`, que el
     // publicador no puede leer) y necesita el catálogo entero para que los
     // números signifiquen algo. `uid` no lo usa la query del admin, y esta
     // pantalla no lo recibe: pasarlo sería cablear un dato que nadie lee.
-    listarActividades('admin', '')
-      .then((lista) => {
-        if (!vivo) return;
-        setActividades(lista);
+    leerTableroDelServidor()
+      .then((datos) => {
+        if (!vivo) return null;
+        const guardado = leerTableroGuardado(datos, ahora);
+        if (!guardado) return calcularAca(ahora);
+        setTablero(guardado.tablero);
+        setOrigen({
+          tipo: 'servidor',
+          calculadoEn: guardado.calculadoEn,
+          pendiente: guardado.pendiente,
+        });
+        return guardado.tablero.estado.total;
+      })
+      .then((total) => {
+        if (!vivo || total === null) return;
         setCargando(false);
         /**
          * La única cosa que esta pantalla mide, y es sobre el panel y no sobre el
          * sitio: **¿alguien abre el tablero?** Es lo que decide si vale construir
          * la mitad que lee GA4 (B-374). Un entero y nada más.
          */
-        medirFuncion('estadisticas-abrir', undefined, lista.length);
+        medirFuncion('estadisticas-abrir', undefined, total);
       })
       .catch((e: unknown) => {
         if (!vivo) return;
@@ -186,30 +249,11 @@ export function EstadisticasPanel({ onEditar }: Props) {
     };
   }, [pestania, resumenDelSitio]);
 
-  const estado = useMemo(() => estadoDelCatalogo(actividades, ahora), [actividades, ahora]);
-  // B-2207 — B-100: ¿se repiten las sedes? Puro sobre lo que ya está en memoria.
-  const sedes = useMemo(() => resumenDeSedes(actividades), [actividades]);
   // `slug → título`, para que «El sitio público» diga el nombre de cada actividad
-  // y no su ruta. Sale de la misma lista: cero lecturas de más.
+  // y no su ruta. Viene en el tablero (B-379): cero lecturas de más.
   const titulos = useMemo(
-    () => new Map(actividades.filter((a) => a.slug).map((a) => [a.slug, a.titulo])),
-    [actividades],
-  );
-
-  /*
-   * B-1081 — sobre `encuentrosDe`, el mismo aplanado que alimenta la grilla del
-   * mes: un segundo aplanado acá podría pintar en el mapa un encuentro que el
-   * calendario no muestra. Es cálculo en memoria sobre la misma lectura; no
-   * cuesta un solo documento de Firestore más.
-   */
-  const ritmo = useMemo(
-    () => ritmoDelCatalogo(encuentrosDe(actividades), ahora),
-    [actividades, ahora],
-  );
-
-  const porId = useMemo(
-    () => new Map(actividades.map((a) => [a.id, a])),
-    [actividades],
+    () => new Map((tablero?.titulos ?? []).map((t) => [t.slug, t.titulo])),
+    [tablero],
   );
 
   const deTaxonomia = (campo: CampoTaxonomia) => (valor: string) =>
@@ -231,10 +275,10 @@ export function EstadisticasPanel({ onEditar }: Props) {
 
   if (cargando) return <p className="text-sm text-tinta/65">Cargando…</p>;
 
-  if (fallo) {
+  if (fallo || !tablero || !origen) {
     return (
       <p className="rounded-md border border-acento/30 bg-acento/5 px-3 py-2 text-sm text-acento">
-        {fallo}
+        {fallo ?? 'No se pudo calcular el estado del catálogo.'}
       </p>
     );
   }
@@ -297,15 +341,37 @@ export function EstadisticasPanel({ onEditar }: Props) {
 
       <div role="tabpanel" id={idPanel(pestania)} aria-labelledby={idTab(pestania)} tabIndex={0}>
         {pestania === 'catalogo' ? (
-          <PanelCatalogo
-            estado={estado}
-            sedes={sedes}
-            ritmo={ritmo}
-            porId={porId}
-            onEditar={onEditar}
-            deTaxonomia={deTaxonomia}
-            tonosDeTipo={tonos}
-          />
+          <>
+            {/* B-379 — de cuándo es lo que se ve, y la salida si hace falta ya. */}
+            <p className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs text-tinta/65">
+              <span>
+                {origen.tipo === 'servidor'
+                  ? `Calculado ${haceCuanto(origen.calculadoEn, ahora)}.`
+                  : 'Calculado ahora, en este navegador.'}
+                {origen.tipo === 'servidor' &&
+                  origen.pendiente &&
+                  ' Hubo cambios después: se actualiza solo en la próxima media hora.'}
+              </span>
+              {origen.tipo === 'servidor' && (
+                <button
+                  type="button"
+                  className="underline hover:text-tinta disabled:opacity-50"
+                  onClick={recalcularAhora}
+                  disabled={recalculando}
+                >
+                  {recalculando ? 'Recalculando…' : 'Recalcular ahora'}
+                </button>
+              )}
+            </p>
+            <PanelCatalogo
+              estado={tablero.estado}
+              sedes={tablero.sedes}
+              ritmo={tablero.ritmo}
+              abrir={abrir}
+              deTaxonomia={deTaxonomia}
+              tonosDeTipo={tonos}
+            />
+          </>
         ) : resumenDelSitio ? (
           <PanelSitioPublico resumen={resumenDelSitio} serie={serieDelSitio} titulos={titulos} />
         ) : (

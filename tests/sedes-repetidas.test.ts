@@ -109,6 +109,8 @@ describe('el tablero muestra el número (B-100)', () => {
   // M-17 — el tablero son tres archivos: la carga y cada pestaña en el suyo.
   const TABLERO = [
     'src/components/admin/EstadisticasPanel.tsx',
+    // B-379 — el cálculo del tablero se juntó en un módulo que corren el panel y la Function.
+    'src/lib/tableroDelCatalogo.ts',
     'src/components/admin/estadisticas/PanelCatalogo.tsx',
     'src/components/admin/estadisticas/PanelSitioPublico.tsx',
   ]

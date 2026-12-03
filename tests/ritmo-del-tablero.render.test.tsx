@@ -23,6 +23,10 @@ import { readFileSync } from 'node:fs';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+// B-379 — sin documento del servidor: el panel calcula en el navegador, como antes.
+vi.mock('@/lib/tableroDelServidor', () => ({
+  leerTableroDelServidor: vi.fn(async () => null),
+}));
 vi.mock('@/lib/actividades', () => ({
   listarActividades: vi.fn(async () => []),
 }));

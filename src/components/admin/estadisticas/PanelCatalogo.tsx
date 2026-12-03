@@ -7,7 +7,7 @@ import type { ResumenDeSedes } from '@/lib/sedesRepetidas';
 import { DIAS_PROXIMOS, porcentaje, type EstadoDelCatalogo } from '@/lib/estadoDelCatalogo';
 import { porcentajeLegible } from '@/lib/tortaDelPanel';
 import { ETIQUETA_ESTADO, ETIQUETA_MODALIDAD, legible } from '@/lib/filtrosActividades';
-import type { ActividadConId, CampoTaxonomia, Estado, Modalidad } from '@/types/actividad';
+import type { CampoTaxonomia, Estado, Modalidad } from '@/types/actividad';
 
 /*
  * M-17 — la pestaña «El catálogo» del tablero, en su archivo. Salió entera de
@@ -82,8 +82,7 @@ export function PanelCatalogo({
   estado,
   sedes,
   ritmo,
-  porId,
-  onEditar,
+  abrir,
   deTaxonomia,
   tonosDeTipo,
 }: {
@@ -92,8 +91,11 @@ export function PanelCatalogo({
   sedes: ResumenDeSedes;
   /** B-1081 — cuándo pasan las cosas: el mapa de ocho semanas, el día y la franja. */
   ritmo: RitmoDelCatalogo;
-  porId: Map<string, ActividadConId>;
-  onEditar: (a: ActividadConId) => void;
+  /**
+   * Abre la actividad de un aviso por su id. B-379: el tablero puede venir del
+   * servidor sin la colección en memoria, así que quien lo pinta pide por id.
+   */
+  abrir: (id: string) => void;
   deTaxonomia: (campo: CampoTaxonomia) => (valor: string) => string;
   /** D-150 — los matices elegidos a mano para los tipos, si hay alguno. */
   tonosDeTipo: Record<string, number>;
@@ -158,24 +160,17 @@ export function PanelCatalogo({
                 </div>
                 <p className="mt-0.5 text-xs text-tinta/65">{aviso.porque}</p>
                 <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
-                  {aviso.actividades.map((a) => {
-                    const completa = porId.get(a.id);
-                    return (
-                      <li key={a.id} className="min-w-0">
-                        {completa ? (
-                          <button
-                            type="button"
-                            className={claseEnlaceCelda}
-                            onClick={() => onEditar(completa)}
-                          >
-                            {a.titulo}
-                          </button>
-                        ) : (
-                          <span className="text-xs text-tinta/65">{a.titulo}</span>
-                        )}
-                      </li>
-                    );
-                  })}
+                  {aviso.actividades.map((a) => (
+                    <li key={a.id} className="min-w-0">
+                      <button
+                        type="button"
+                        className={claseEnlaceCelda}
+                        onClick={() => abrir(a.id)}
+                      >
+                        {a.titulo}
+                      </button>
+                    </li>
+                  ))}
                 </ul>
               </li>
             ))}

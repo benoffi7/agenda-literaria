@@ -20,6 +20,10 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+// B-379 — sin documento del servidor: el panel calcula en el navegador, como antes.
+vi.mock('@/lib/tableroDelServidor', () => ({
+  leerTableroDelServidor: vi.fn(async () => null),
+}));
 vi.mock('@/lib/actividades', () => ({
   listarActividades: vi.fn(async () => []),
 }));

@@ -65,6 +65,16 @@ export interface Novedad {
  */
 export const NOVEDADES: Novedad[] = [
   {
+    id: 'tablero-calculado-en-el-servidor',
+    fecha: '2026-12-03',
+    titulo: 'Estadísticas abre al toque',
+    detalle:
+      'El estado del catálogo ya no se calcula leyendo todas las actividades cada vez: lo ' +
+      'prepara el servidor cada media hora si hubo cambios. Arriba dice hace cuánto se ' +
+      'calculó, y «Recalcular ahora» lo actualiza al instante si lo necesitás.',
+    donde: 'Estadísticas → El catálogo.',
+  },
+  {
     id: 'no-arrobar-en-redes',
     fecha: '2026-12-03',
     titulo: 'Podés sacar del texto para redes la cuenta del organizador o del tallerista',
