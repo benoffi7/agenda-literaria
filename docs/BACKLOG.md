@@ -67,16 +67,6 @@ proyecto · **P2** mejora real · **P3** cuando sobre tiempo.
 
 ## P1 — bloquean el objetivo del proyecto
 
-### B-2237 · `firestore.rules` pesa 207 KB y el límite de Firestore es 256 KB · P1 — revisión de arquitectura (2026-12-03)
-
-Creció de 146 KB a 207 KB entre septiembre y hoy; **cada directorio de Espacios suma
-25–30 KB**, casi todo comentario (2.516 de 3.623 líneas; sin comentarios serían
-49 KB). Con ferias (B-2230) y dos ítems más **se pasa el límite y el deploy de
-reglas falla**. Arreglo: un test de presupuesto que falle arriba de ~220 KB y bajar
-la prosa larga de las reglas a `docs/07-seguridad.md`, dejando una línea con el
-porqué y la referencia D/B. Antes hay que ajustar los ~49 tests que leen el texto
-de las reglas. **Bloquea B-2230.**
-
 ### B-1235 · La imagen de una propuesta no queda en la actividad al promoverla · P1 — 🟡 arreglado y verificado por partes, falta una conversión real (2026-09-24)
 
 > 🟡 **Causa encontrada y verificada contra el bucket de producción (2026-09-23).** No era la cadena de guardado: era el **CORS**. La respuesta con los bytes (`alt=media`) no manda `Access-Control-Allow-Origin` para ningún origen, así que el `fetch` de `promoverImagenDePropuesta` falla en el navegador («Failed to fetch»); en el emulador anda porque no aplica el CORS del bucket, y en la bandeja la foto «se ve» porque un `<img>` no lo necesita. **Hecho** (`de19dc2`, `d245919`): `cors.json` en la raíz (solo GET/HEAD desde los cuatro orígenes del sitio), y una alerta visible arriba del formulario cuando la foto no entra, con la causa y qué hacer (`avisoDeImagenNoPromovida`, `Conversion.imagenNoPromovida`). **Falta:** B-1235a, y probar una conversión real. Se cierra cuando una propuesta con foto se convierta y la actividad reabra con el flyer.

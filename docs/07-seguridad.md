@@ -1376,6 +1376,10 @@ por evento lo que llega y confirmar que no hay un parámetro de más. Está en
 
 ### Reglas de Firestore
 
+> **El porqué de cada regla está en [Las reglas, comentadas](#las-reglas-comentadas-b-2237)**,
+> al final de este documento (B-2237, D-1281). `firestore.rules` lleva una o dos
+> líneas por bloque con el título y las D/B; la prosa larga vive allá.
+
 ```js
 function esPublicador() {                                       // B-888
   return request.auth != null && request.auth.token.get('publicador', false) == true;

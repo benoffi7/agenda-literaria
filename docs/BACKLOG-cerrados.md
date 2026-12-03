@@ -15820,6 +15820,18 @@ aviso («No se instala Google Analytics hasta que elijas. Los banners cuentan
 vistas y clics, sin cookies ni datos tuyos») y dejar escrito en una D que el
 contador queda exento; con test que ate la frase al código de `medicion.ts`.
 
+### B-2237 · `firestore.rules` pesa 207 KB y el límite de Firestore es 256 KB · P1 — revisión de arquitectura (2026-12-03) — ✅ hecho (2026-12-03)
+
+> ✅ 82 KB, sin cambio de comportamiento (el código sin comentarios es idéntico; integración contra el emulador en verde). La prosa está en `docs/07-seguridad.md` → «Las reglas, comentadas» (D-1281), y `tests/reglas-presupuesto.test.ts` falla arriba de 200 KB o con un comentario de más de seis líneas.
+
+Creció de 146 KB a 207 KB entre septiembre y hoy; **cada directorio de Espacios suma
+25–30 KB**, casi todo comentario (2.516 de 3.623 líneas; sin comentarios serían
+49 KB). Con ferias (B-2230) y dos ítems más **se pasa el límite y el deploy de
+reglas falla**. Arreglo: un test de presupuesto que falle arriba de ~220 KB y bajar
+la prosa larga de las reglas a `docs/07-seguridad.md`, dejando una línea con el
+porqué y la referencia D/B. Antes hay que ajustar los ~49 tests que leen el texto
+de las reglas. **Bloquea B-2230.**
+
 ## P2 — mejoras reales
 
 ### B-1113 · La red de D-88 no ve las dos copias que existen hoy, y su firma no puede verlas — ✅ hecho (2026-09-21) · P2 — del `auditor-trampas` (2026-09-17)

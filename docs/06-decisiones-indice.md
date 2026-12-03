@@ -343,6 +343,7 @@ cambio.
 - [D-1278](06-decisiones.md#d-1278--una-placa-por-actividad-y-por-efeméride-además-de-la-imagen-de-la-semana) · Una placa por actividad y por efeméride, además de la imagen de la semana
 - [D-1279](06-decisiones.md#d-1279--la-publicidad-del-sitio-slots-en-código-campañas-en-firestore-la-vigencia-la-decide-el-navegador) · La publicidad del sitio: slots en código, campañas en Firestore, la vigencia la decide el navegador
 - [D-1280](06-decisiones.md#d-1280--el-contador-de-los-banners-no-pasa-por-el-consentimiento-y-el-aviso-lo-dice) · El contador de los banners no pasa por el consentimiento, y el aviso lo dice
+- [D-1281](06-decisiones.md#d-1281--la-prosa-de-las-reglas-vive-en-la-doc-en-firestorerules-una-línea-con-el-porqué) · La prosa de las reglas vive en la doc; en `firestore.rules`, una línea con el porqué
 
 ## Otras secciones del registro
 

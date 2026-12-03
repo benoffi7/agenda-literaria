@@ -14372,3 +14372,31 @@ el consentimiento, el caso se apaga solo.
 número que se le vende al anunciante sin proteger nada que hoy quede expuesto), y
 sacar la frase del aviso sin reemplazarla (el aviso es el único lugar donde quien
 rechaza se entera de qué sigue contando).
+
+## D-1281 · La prosa de las reglas vive en la doc; en `firestore.rules`, una línea con el porqué
+
+**B-2237, 2026-12-03, revisión de arquitectura.** `firestore.rules` pesaba 207 KB y
+Firestore rechaza un archivo de reglas de más de 256 KB **recién en el deploy**: los
+tests contra el emulador pasan igual. Eran 2.516 líneas de comentario sobre 3.623, y
+cada directorio de Espacios sumaba 25–30 KB; con ferias (B-2230) el deploy de reglas
+iba a fallar.
+
+**Qué se decidió:** todo comentario de más de tres líneas bajó, textual, a
+`docs/07-seguridad.md` → «Las reglas, comentadas», por bloque de colección y con la
+línea de la regla ante la que estaba. En las reglas queda su título y las D/B que
+cita, y los banners de sección (`/* ══ … ══ */`) siguen siendo bloques porque los
+tests recortan cada colección desde ahí. El archivo quedó en 82 KB **sin cambiar una
+regla**: el código sin comentarios es idéntico, y la suite de integración contra el
+emulador (702 casos) pasó igual.
+
+**La red:** `tests/reglas-presupuesto.test.ts` mide el archivo real —falla arriba de
+200 KB— y prohíbe un comentario de más de seis líneas, que avisa mucho antes que el
+presupuesto. Los tests que exigían que un comentario de la regla dijera algo (el
+testigo de una puerta anónima, que no hay `/versiones`) pasaron a exigírselo a la
+sección de la doc, o a mirar el código.
+
+**Qué se descartó:** partir las reglas en varios archivos (Firestore no tiene
+`import`: haría falta un paso de build que las concatene, y el archivo que se
+despliega dejaría de ser el que se lee) y borrar la prosa (es el registro de por qué
+cada cláusula existe, y varias tienen su mutación probada escrita ahí).
+

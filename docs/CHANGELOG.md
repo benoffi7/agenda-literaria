@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+- **`firestore.rules` bajó de 207 KB a 82 KB** (B-2237, D-1281) sin cambiar una regla: la
+  prosa larga de los comentarios pasó a `docs/07-seguridad.md` → «Las reglas,
+  comentadas», bloque por bloque. Firestore rechaza más de 256 KB en el deploy, y con
+  el próximo directorio no entraba. Un test nuevo falla si el archivo pasa los 200 KB
+  o si vuelve un comentario largo.
+
 - **El contador de los banners, endurecido** (B-2239) antes del primer reporte pago:
   un tope por IP en memoria (la IP no se escribe en ningún lado) para que un script no
   infle ni tape a los demás; el reporte nunca muestra más clics que vistas y avisa los
