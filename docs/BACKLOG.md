@@ -138,6 +138,14 @@ barre (`propuestas/` no lo recorre `limpiarImagenesHuerfanas`).
 
 ### B-2242 · Accesibilidad: doce hallazgos WCAG 2.2 AA · P2 — revisión de accesibilidad (2026-12-03)
 
+> 🟡 **Hecho en parte con B-2243** (2026-12-03): el panel tiene `<nav aria-label="Secciones
+> del panel">` y `<main>`, el foco va al `h1` al cambiar de vista, `document.title` por
+> vista, las pestañas de Espacios con el patrón completo, los formularios públicos
+> llevan el foco al primer error, el foco no se pierde al subir el logo y el mapa
+> anuncia el resultado al filtrar. **Falta** lo demás (gráfico de visitas, anillos de
+> foco, pestañas de Publicidad, `Campo.tsx` con `aria-describedby`/`aria-invalid`,
+> menores del mapa, banners, grilla de ocupación, Reportes, «Vista previa»).
+
 Serios: el gráfico de visitas no anuncia nada con teclado (el `role="status"` está
 adentro de un `role="img"`); anillos de foco `ring-acento/40` a 1,97:1
 (`VisitasEnElTiempo`, `EstadisticasPanel`, `Reparto`) y un test de foco que solo mira
@@ -150,22 +158,11 @@ solo por color), banners sin aviso de pestaña nueva, panel sin `<nav>`/`<main>`
 foco perdido al cambiar de vista, `document.title` fijo, grilla de ocupación sin
 `th`, saltos de encabezado en Reportes, botones de «Vista previa» de 16 px.
 
-### B-2243 · UX del panel: menú en todas las pantallas, bandeja «Para revisar» y aviso de guardado · P2 — revisión de UX (2026-12-03)
-
-Los 10 problemas, del más importante: (1) el menú solo existe en el listado — ~15
-botones grises sin orden; (2) las fichas de Espacios que llegan del público no
-avisan (sin contador); (3) guardar no confirma nada ni dice que el sitio tarda
-minutos; (4) los formularios públicos dicen «están marcadas abajo» con el mensaje
-abajo de todo; (5) «Sumá tu emprendimiento» tiene textos copiados de librerías y
-muestra el error técnico crudo del logo; (6) el recuadro «¿Tu espacio acá?» ocupa
-~280 px en el celular; (7) el mapa casi vacío ocupa 60 % de la pantalla y cada fila
-dice «sin punto en el mapa»; (8) en el celular «Leer cerca» quedó en «Más»;
-(9) la segmentación de campañas se tipea en slugs; (10) el panel no dice «Espacios»
-y la ayuda tiene jerga («rebuild», «slug»). Propuesta de menú en seis grupos: Para
-revisar · Agenda · Espacios (una pantalla con pestañas) · Difusión (correo y
-publicidad) · Estadísticas · Cuenta.
-
 ### B-2244 · Huecos chicos de publicidad, mapa y panel · P2 — auditorías del 2026-12-03
+
+> 🟡 **El hash del panel, hecho con B-2243** (2026-12-03): cancelar el aviso de salida
+> devuelve la barra a la sección donde se está, y un link a una pantalla que el rol no
+> ve borra el hash. Falta lo demás.
 
 - **Vidriera a 30 días** (auditor-trampas #1): un banner programado a más de 30 días
   no entra al JSON hasta que otro cambio dispare un build. Subir `DIAS_PROGRAMADOS`

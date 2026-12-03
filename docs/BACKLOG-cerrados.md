@@ -18963,6 +18963,30 @@ botones repetidos y las ramas de `PantallaDelPanel`; (3) lector, endpoint JSON y
 buscador genéricos de directorio (no formularios ni fichas). Con eso ferias baja a
 ~25 archivos. Junto con B-2237, antes de B-2230.
 
+### B-2243 · UX del panel: menú en todas las pantallas, bandeja «Para revisar» y aviso de guardado · P2 — revisión de UX (2026-12-03) — ✅ hecho (2026-12-03)
+
+> ✅ **Hecho** (D-1291): menú en seis grupos en todas las pantallas (`MenuDelPanel`,
+> del registro de vistas), Espacios con pestañas, «+ Nueva actividad» y Ayuda a mano;
+> «Para revisar» con un solo número (fichas contadas con `getCountFromServer`); aviso
+> de guardado con «Ver en el sitio»; formularios públicos que nombran lo que falta y
+> llevan al primer error; textos propios y miniatura en «Sumá tu emprendimiento»; la
+> pieza propia baja en el celular; mapa más bajo con pocos puntos, aviso de barrio sin
+> puntos y marca discreta; «Leer cerca» a la vista en el celular; segmentación de
+> campañas por lista; sin «rebuild» ni «slug» en la ayuda; «Correo semanal».
+
+Los 10 problemas, del más importante: (1) el menú solo existe en el listado — ~15
+botones grises sin orden; (2) las fichas de Espacios que llegan del público no
+avisan (sin contador); (3) guardar no confirma nada ni dice que el sitio tarda
+minutos; (4) los formularios públicos dicen «están marcadas abajo» con el mensaje
+abajo de todo; (5) «Sumá tu emprendimiento» tiene textos copiados de librerías y
+muestra el error técnico crudo del logo; (6) el recuadro «¿Tu espacio acá?» ocupa
+~280 px en el celular; (7) el mapa casi vacío ocupa 60 % de la pantalla y cada fila
+dice «sin punto en el mapa»; (8) en el celular «Leer cerca» quedó en «Más»;
+(9) la segmentación de campañas se tipea en slugs; (10) el panel no dice «Espacios»
+y la ayuda tiene jerga («rebuild», «slug»). Propuesta de menú en seis grupos: Para
+revisar · Agenda · Espacios (una pantalla con pestañas) · Difusión (correo y
+publicidad) · Estadísticas · Cuenta.
+
 ## P3 — cuando sobre tiempo
 
 ### B-1132 · Un `rejects.toThrow()` pelado en un test de reglas sigue sin red, y es más débil que lo que B-1130 sacó — ✅ hecho (2026-09-21) · P3 — del `auditor-trampas` sobre el cierre de B-1130 (2026-09-18)

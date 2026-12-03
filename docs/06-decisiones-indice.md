@@ -345,6 +345,7 @@ cambio.
 - [D-1280](06-decisiones.md#d-1280--el-contador-de-los-banners-no-pasa-por-el-consentimiento-y-el-aviso-lo-dice) · El contador de los banners no pasa por el consentimiento, y el aviso lo dice
 - [D-1281](06-decisiones.md#d-1281--la-prosa-de-las-reglas-vive-en-la-doc-en-firestorerules-una-línea-con-el-porqué) · La prosa de las reglas vive en la doc; en `firestore.rules`, una línea con el porqué
 - [D-1290](06-decisiones.md#d-1290--un-registro-de-directorios-y-una-tabla-de-pantallas-formularios-y-proyecciones-siguen-por-entidad) · Un registro de directorios y una tabla de pantallas; formularios y proyecciones siguen por entidad
+- [D-1291](06-decisiones.md#d-1291--el-menú-del-panel-en-seis-grupos-y-para-revisar-cuenta-en-el-servidor) · El menú del panel en seis grupos, y «Para revisar» cuenta en el servidor
 
 ## Otras secciones del registro
 

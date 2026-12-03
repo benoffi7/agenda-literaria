@@ -14429,3 +14429,33 @@ whitelist, y un genérico invierte el default (§ 1.2 del inventario). Tampoco e
 trigger de rebuild de `functions/`: son cinco bloques cortos y su nombre es el de
 la Function desplegada.
 
+## D-1291 · El menú del panel en seis grupos, y «Para revisar» cuenta en el servidor
+
+**B-2243, 2026-12-03, revisión de UX; el dueño aprobó la propuesta.** El menú vivía
+solo en el listado (~15 botones sin orden) y las fichas de Espacios que llegaban del
+público no avisaban.
+
+**Qué se decidió:**
+
+- **Un menú en todas las pantallas**, en seis grupos que salen de `GRUPOS_DEL_MENU`
+  (`lib/registroDeVistas.ts`): Para revisar · Agenda · Espacios · Difusión ·
+  Estadísticas · Cuenta. Un grupo de una sola pantalla va directo; los otros abren una
+  lista. Se filtra por `puedeVer` y **toda** navegación pasa por `salirDe` (B-35).
+- **Espacios es una pantalla con pestañas, pero cada pestaña sigue siendo su vista**
+  (`librerias`, `lugares`…): así los links por hash y el aviso de salida del
+  formulario de una ficha no cambian.
+- **«Ayuda» queda a la vista al lado de «+ Nueva actividad», no adentro de Cuenta**:
+  es la única entrada a la ayuda (D-61) y su capa vive dentro del botón; adentro de
+  una lista que se cierra al tocar afuera, se desmontaría con la capa abierta.
+- **«Para revisar» suma propuestas, fichas pendientes de cada directorio, opciones
+  nuevas y banners que vencen.** Las fichas se cuentan con `getCountFromServer` (una
+  consulta por directorio, al abrir el panel y al cambiar de pantalla), no bajando las
+  colecciones. **«Datos que faltan» no entra al número**: saber qué le falta a una
+  ficha publicada obliga a leerlas todas; se cuenta al abrir esa pantalla.
+- **El aviso de guardado** dura ocho segundos, dice que el sitio tarda unos minutos
+  (§8) y ofrece «Ver en el sitio» cuando la actividad quedó publicada.
+
+**Qué se descartó:** un menú lateral (le cobra el ancho al formulario de 30+ campos,
+B-620) y contar «Datos que faltan» en cada apertura del panel (cientos de lecturas por
+sesión para un número que no urge).
+
