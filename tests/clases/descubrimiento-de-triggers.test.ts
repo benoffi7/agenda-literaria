@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { TRIGGERS } from '../fixtures/clases-de-bug';
 
 describe('el descubrimiento de triggers sigue viendo lo que hay', () => {
-  it('encuentra los diecinueve triggers del proyecto', () => {
+  it('encuentra los veinte triggers del proyecto', () => {
     // Si esto se rompe, todos los chequeos de abajo dejaron de mirar algo y
     // pasarían en verde sin verificar nada.
     expect(TRIGGERS.map((t) => t.nombre).sort()).toEqual([
@@ -171,6 +171,8 @@ describe('el descubrimiento de triggers sigue viendo lo que hay', () => {
        */
       'rebuildPorLugares',
       'rebuildPorOpciones',
+      // B-2231 — el de las campañas de publicidad, con la forma del de las efemérides.
+      'rebuildPorPublicidad',
       /*
        * B-832 — el rebuild de las suscripciones literarias, el hermano del de
        * librerías. **Entró solo** y pasa los dos chequeos por el mismo camino:

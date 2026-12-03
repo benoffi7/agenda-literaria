@@ -38,6 +38,7 @@
  * pide un solo byte de imagen. Es la mejora de rendimiento más grande del
  * rediseño y salió de una decisión de diseño, no de una optimización.
  */
+import { Fragment, type ReactNode } from 'react';
 import { FilaDeActividad } from '@/components/publico/FilaDeActividad';
 import { MarcadorDeMes } from '@/components/publico/MarcadorDeMes';
 import type { EntradaDeIndice } from '@/lib/eventsJson';
@@ -60,6 +61,13 @@ interface Props {
   /** Roadmap 1.6 — ver `FilaDeActividad.enVivo`. Solo lo pasa una island. */
   enVivo?: boolean;
   mes?: string;
+  /**
+   * B-2231 — algo que va **entre** las filas, después de la fila número
+   * `despuesDe` contando de arriba (crucen o no un marcador de mes): el banner de
+   * la home. Tiene que ser un `<li>`. Con menos filas que `despuesDe` no sale. Solo
+   * lo pasa la isla.
+   */
+  intercalado?: { despuesDe: number; nodo: ReactNode };
 }
 
 /**
@@ -82,24 +90,43 @@ export function ListaDeActividades({
   agrupar = true,
   mes,
   enVivo = false,
+  intercalado,
 }: Props) {
+  /*
+   * La fila después de la cual va lo intercalado se cuenta sobre la lista
+   * entera, así que el contador cruza los grupos de mes: el índice de cada fila
+   * es su posición en `entradas`, que es el orden en que se dibujan.
+   */
+  const posicion = new Map(entradas.map((e, i) => [e.id, i + 1]));
+  const conIntercalado = (e: EntradaDeIndice, fila: ReactNode) =>
+    intercalado && posicion.get(e.id) === intercalado.despuesDe ? (
+      <Fragment key={e.id}>
+        {fila}
+        {intercalado.nodo}
+      </Fragment>
+    ) : (
+      fila
+    );
   /*
    * Las filas se arman en un solo lugar y las tres formas lo reusan: escrito tres
    * veces, el día que la fila gane una prop hay dos que se olvidan — y las tres
    * se ven bien por separado, que es la firma de esta clase de bug.
    */
   const filas = (deLaLista: readonly EntradaDeIndice[]) =>
-    deLaLista.map((e) => (
-      <FilaDeActividad
-        key={e.id}
-        entrada={e}
-        ahora={ahora}
-        etiquetas={etiquetas}
-        tonos={tonos}
-        mes={mes}
-        enVivo={enVivo}
-      />
-    ));
+    deLaLista.map((e) =>
+      conIntercalado(
+        e,
+        <FilaDeActividad
+          key={e.id}
+          entrada={e}
+          ahora={ahora}
+          etiquetas={etiquetas}
+          tonos={tonos}
+          mes={mes}
+          enVivo={enVivo}
+        />,
+      ),
+    );
 
   // Una página de mes: un solo grupo, con el marcador de **ese** mes y no del que
   // salga de la próxima sesión de cada entrada.

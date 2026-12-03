@@ -58,6 +58,9 @@ export { rebuildPorEmprendimientos } from './directorios-trigger.js';
 // B-959 — el de las efemérides. Es el único trigger de esa colección: no hay
 // sync a Calendar para ellas, porque no son actividades (D-1170).
 export { rebuildPorEfemerides } from './efemerides-trigger.js';
+// B-2231 — el de las campañas de publicidad: un banner nuevo o pausado cambia
+// `/vidriera.json`. El vencimiento no: lo decide el navegador (D-1279).
+export { rebuildPorPublicidad } from './publicidad-trigger.js';
 export { dispararRebuild } from './rebuild-trigger.js';
 export { guardarVersion, guardarVersionAlBorrar } from './historial-trigger.js';
 export { limpiarVersionesHuerfanas } from './versiones-limpieza-trigger.js';

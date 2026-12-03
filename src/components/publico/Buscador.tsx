@@ -73,6 +73,8 @@ import { BannerDeCiudad } from '@/components/publico/BannerDeCiudad';
 import { EjeDeFiltro } from '@/components/publico/EjeDeFiltro';
 import { GuardarBusqueda } from '@/components/publico/GuardarBusqueda';
 import { ListaDeActividades } from '@/components/publico/ListaDeActividades';
+import { RanuraDeVidriera } from '@/components/publico/RanuraDeVidriera';
+import { FILA_DEL_BANNER_EN_LA_HOME } from '@/lib/publicidad/slots';
 import { PanelesDeAhora } from '@/components/publico/PanelesDeAhora';
 import { panelesDeAhora } from '@/lib/ahoraPublico';
 import {
@@ -952,6 +954,19 @@ export function Buscador({ version, idListadoEstatico, idPanelesEstaticos }: Pro
                 tonos={tonos}
                 agrupar={orden === 'proxima'}
                 enVivo
+                /*
+                  B-2231 — el banner de la home, después de la sexta fila del
+                  resultado. Con menos de seis no sale: al final de una lista corta
+                  se leería como una actividad más.
+                */
+                intercalado={
+                  visibles.length >= FILA_DEL_BANNER_EN_LA_HOME
+                    ? {
+                        despuesDe: FILA_DEL_BANNER_EN_LA_HOME,
+                        nodo: <RanuraDeVidriera key="vidriera" slot="home-listado" />,
+                      }
+                    : undefined
+                }
               />
             ) : (
               /*

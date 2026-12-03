@@ -37,8 +37,7 @@ export const nuevaCreatividadId = (): string => {
   return `ban_${uuid}`;
 };
 
-/** El formato que el test y la Function aceptan como id de banner. */
-export const PATRON_ID_DE_BANNER = /^ban_[A-Za-z0-9-]{8,64}$/;
+export { PATRON_ID_DE_BANNER } from '@/lib/publicidad/rotacion';
 
 export const aDate = (x: Instante | null | undefined): Date | null => {
   if (!x) return null;
@@ -426,8 +425,20 @@ export const formACampana = (
   creatividades: f.creatividades.map(formACreatividad),
 });
 
-/** El slug de `utm_campaign`, acuñado al crear. */
-export const slugDeCampana = (nombre: string): string => slugify(nombre).slice(0, 60) || 'campana';
+/**
+ * El slug de `utm_campaign`, acuñado al crear: **neutro**, `camp-<8 al azar>`, y
+ * **no** derivado del nombre. El nombre es interno («Café X, canje 50 %
+ * diciembre») y el slug sale en cada link del banner; derivarlo lo publicaba
+ * slugificado (lo encontró el `auditor-privacidad`). El panel lo muestra, para
+ * que el anunciante sepa qué buscar en su analítica.
+ */
+export const slugDeCampana = (): string => {
+  const azar =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID().replace(/-/g, '')
+      : `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
+  return `camp-${azar.slice(0, 8).toLowerCase()}`;
+};
 
 /** Una pieza que vino de la subida, recortada a lo que guarda la creatividad. */
 export const piezaDeSubida = (imagen: {

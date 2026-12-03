@@ -295,6 +295,12 @@ que se decidió con eso está en **D-1279**; el resumen:
 4. El reporte por anunciante (rango, impresiones, clics, CTR, CSV, imprimible).
 5. La grilla de ocupación por semana y el aviso de vencimiento a 7 días.
 
+**Avance:** tajada 1 publicada (`77d087a6`, 2026-12-03). Tajada 2 publicada el
+mismo día, con lo que pidió el `auditor-privacidad` sobre la salida 36: el `slug`
+de la campaña es neutro (`camp-<azar>`) y no sale del nombre, las piezas solo
+pueden venir del bucket (una imagen de otro host haría de píxel), y el gate tiene
+un control positivo de que `/vidriera.json` trae el banner sembrado.
+
 ### B-2203 · El panel relee la colección entera de `/actividades` cada vez que se vuelve al listado · P2 — 🟡 entre vistas resuelto (2026-10-19), falta la vuelta del formulario
 
 `useActividades.ts` hace `getDocs` completo sin caché, y `ListaActividades` /

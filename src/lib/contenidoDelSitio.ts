@@ -104,6 +104,10 @@ import { ESTADO_PUBLICO_EFEMERIDE, type Efemeride } from '@/types/efemeride';
 import type { SuscripcionLiteraria } from '@/types/suscripcion-literaria';
 import type { Lugar } from '@/types/lugar';
 import { INFO_VERSION } from '@/lib/version';
+import { CAMPOS_DE_LA_VIDRIERA, construirVidriera, type Vidriera } from '@/lib/publicidad/vidrieraPublica';
+import type { RecorteDePagina } from '@/lib/publicidad/rotacion';
+import type { IdDeSlot } from '@/lib/publicidad/slots';
+import type { Campana } from '@/types/publicidad';
 // B-1850 — el reloj del build se parsea con el mismo conversor que el sello de la
 // home (B-602): un `generadoEn` ilegible no puede volverse un `Invalid Date`.
 import { instanteDeIso } from '@/lib/sesiones';
@@ -912,6 +916,50 @@ export const audienciaDelSitio = (): Promise<AudienciaDelMes | null> =>
         .get()
         .then((s) => audienciaProyectada(s.data()))
     : Promise.resolve(null));
+
+/**
+ * **`/vidriera.json`: los banners que pueden salir** — B-2231, D-1279.
+ *
+ * Una lectura aparte del contenido, como la audiencia: no la necesita ninguna
+ * otra página y así `ContenidoDelSitio` no cambia de forma. Pide **solo las
+ * activas** y **solo tres campos** (`CAMPOS_DE_LA_VIDRIERA`, el `.select()` de
+ * D-159): ni el anunciante, ni el valor, ni los uids entran a la memoria del
+ * runner. La proyección (`construirVidriera`) es la whitelist; el reloj es el del
+ * build, el mismo de todo el sitio.
+ *
+ * Sin credenciales, vacía: el sitio sale sin banners y la home con la pieza
+ * propia, que es lo que tiene que pasar si no hay campañas.
+ */
+let cacheVidriera: Promise<Vidriera> | null = null;
+
+export const vidrieraDelSitio = (): Promise<Vidriera> =>
+  (cacheVidriera ??= (async () => {
+    const ahora = relojDelBuild(undefined, INFO_VERSION.generadoEn);
+    if (!hayCredenciales()) return construirVidriera([], ahora);
+    const snap = await adminDb()
+      .collection('campanas')
+      .where('estado', '==', 'activa')
+      .select(...CAMPOS_DE_LA_VIDRIERA)
+      .get();
+    return construirVidriera(
+      snap.docs.map((d) => d.data() as Pick<Campana, 'slug' | 'estado' | 'creatividades'>),
+      ahora,
+    );
+  })());
+
+/**
+ * ¿Una ranura de hub tiene con qué llenarse? Si no hay ningún banner —vigente o
+ * programado— para ese lugar y ese recorte, la página **no reserva el lugar**: el
+ * hub vacío colapsa en el HTML y no en el navegador, sin salto.
+ */
+export const hayVidrieraPara = async (slot: IdDeSlot, recorte: RecorteDePagina): Promise<boolean> =>
+  (await vidrieraDelSitio()).banners.some(
+    (b) =>
+      b.slots.includes(slot) &&
+      (!recorte ||
+        b.segmento[recorte.eje].length === 0 ||
+        b.segmento[recorte.eje].includes(recorte.slug)),
+  );
 
 /** El contenido del sitio, leído una sola vez por build. */
 export const contenidoDelSitio = (): Promise<ContenidoDelSitio> => {

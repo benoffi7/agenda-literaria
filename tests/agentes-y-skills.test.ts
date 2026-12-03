@@ -344,7 +344,7 @@ describe('la cuenta de salidas públicas no puede divergir — B-216', () => {
      * Son las dos primeras salidas que no proyectan ni una actividad ni una
      * ficha de la Guía. Se agregan con colchón, como siempre.
      */
-    31: 'treinta y una', 32: 'treinta y dos', 33: 'treinta y tres', 34: 'treinta y cuatro', 35: 'treinta y cinco',
+    31: 'treinta y una', 32: 'treinta y dos', 33: 'treinta y tres', 34: 'treinta y cuatro', 35: 'treinta y cinco', 36: 'treinta y seis',
   };
 
   /**

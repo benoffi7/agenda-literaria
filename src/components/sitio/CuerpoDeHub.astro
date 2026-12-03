@@ -46,6 +46,10 @@
  */
 import { ListaDeActividades } from '@/components/publico/ListaDeActividades';
 import ExploraPor from '@/components/sitio/ExploraPor.astro';
+import Vidriera from '@/components/sitio/Vidriera.astro';
+import { hayVidrieraPara } from '@/lib/contenidoDelSitio';
+import type { RecorteDePagina } from '@/lib/publicidad/rotacion';
+import type { IdDeSlot } from '@/lib/publicidad/slots';
 import { claseBloque, claseEnlace, claseRotulo } from '@/components/sitio/estilos';
 import type { VistaDeHub } from '@/lib/contenidoDelSitio';
 import { coleccionSchema } from '@/lib/hubsPublicos';
@@ -70,6 +74,20 @@ const ahora = new Date(vista.generadoEn);
  * solo dato. `null` en un hub vacío — ya lleva `noindex`, ver más abajo.
  */
 const schema = coleccionSchema(hub.titulo, hub.ruta, hub.entradas);
+
+/*
+ * B-2231 — el banner de los hubs de barrio y de ciudad, recortado por el slug de
+ * la página. Los demás hubs todavía no tienen lugar (`activo: false` en el
+ * catálogo). **Sin banner posible no sale nada**, ni el script: la regla de
+ * «cero JavaScript» de arriba se rompe solo cuando hay algo que mostrar.
+ */
+const ranura: { slot: IdDeSlot; recorte: RecorteDePagina } | null =
+  hub.clase === 'barrio'
+    ? { slot: 'hub-barrio', recorte: { eje: 'barrio', slug: hub.slug } }
+    : hub.clase === 'ciudad'
+      ? { slot: 'hub-ciudad', recorte: { eje: 'ciudad', slug: hub.slug } }
+      : null;
+const conVidriera = ranura ? await hayVidrieraPara(ranura.slot, ranura.recorte) : false;
 ---
 
 <main class="mx-auto max-w-[90rem] px-4 py-8 sm:px-10 sm:py-12">
@@ -139,6 +157,8 @@ const schema = coleccionSchema(hub.titulo, hub.ruta, hub.entradas);
       )
     }
   </div>
+
+  {ranura && conVidriera && <Vidriera slot={ranura.slot} recorte={ranura.recorte} />}
 
   {/*
     La tira va **siempre**, con lista o sin ella: es el linkeo interno que hace

@@ -3,8 +3,14 @@
  *
  * ── Qué se ofrece, y qué NO se ofrece ─────────────────────────────────────
  * Se ofrece **espacio en el sitio** a cafés, librerías y espacios culturales, y
- * la acción es **un mail**. No hay formulario —el sitio es estático y no hay nada
- * que reciba uno—, no hay alta de cuenta y **no hay planes ni precios**: eso
+ * la acción es **un mail**. **Desde B-2231 (D-1279) ese espacio existe y se
+ * dice cuál es**: un banner propio —imagen y link— en lugares fijos del sitio
+ * (`QUE_SE_OFRECE`), con fechas. Lo que la página afirma de él es lo que hace el
+ * código: sin red de anuncios ni píxeles de terceros (las piezas solo pueden
+ * venir del bucket del proyecto). El informe de vistas y toques llega con el
+ * contador (tajada 3 de B-2231), y recién ahí se puede ofrecer.
+ *
+ * No hay formulario —el sitio es estático y no hay nada que reciba uno—, no hay alta de cuenta y **no hay planes ni precios**: eso
  * último es una instrucción del dueño y no un olvido. Una tabla de «Básico / Pro
  * / Premium» en una página pública le saca la negociación de las manos a quien
  * tiene que negociar, y encima habría que inventar los tres nombres y los tres
@@ -108,6 +114,50 @@ export const ENTRADA_COMERCIAL =
 // ───────────────────────────────────────────────────────────────────────────
 
 /**
+ * **Qué se ofrece** — B-2231, D-1279. Lo que existe desde que la publicidad tiene
+ * lugar en el sitio, dicho como lo hace el código y sin un solo número que el
+ * código no tenga:
+ *
+ *  - **los lugares** son los del catálogo (`lib/publicidad/slots.ts`) que están
+ *    activos: la home y las páginas de cada barrio y ciudad. Se nombra la regla
+ *    de dónde **no** sale —las fichas de Espacios y el detalle de una
+ *    actividad—, porque es lo primero que pregunta una librería: si va a quedar
+ *    pegada a la de enfrente;
+ *  - **el informe todavía no se ofrece**: llega con el contador (tajada 3), y
+ *    cuando llegue va a decir números **mínimos**, porque lo que frena un
+ *    bloqueador queda afuera. Prometer «exactos» sería afirmar algo que la
+ *    medición no puede sostener;
+ *  - **sin red de anuncios ni píxeles**: es lo que el código hace (no hay un
+ *    script de terceros para esto), así que se puede afirmar.
+ */
+export const QUE_SE_OFRECE: BloqueComercial[] = [
+  {
+    id: 'banner',
+    titulo: 'Un banner propio, con tu link',
+    texto:
+      'Una imagen con un link a tu sitio o a tu perfil, en dos formatos: uno apaisado para la ' +
+      'computadora y otro para el teléfono. Sin animaciones ni ventanas que se abren solas: se ' +
+      've como una pieza más de la página. El link puede llevar una marca para que veas en tu propia ' +
+      'analítica las visitas que te llegaron desde acá, si querés.',
+  },
+  {
+    id: 'lugares',
+    titulo: 'Dónde sale',
+    texto:
+      'En el listado de la portada, y en las páginas de cada barrio y de cada ciudad, que es ' +
+      'donde se puede elegir llegarle solo a la gente de tu zona. Nunca en la ficha de otra ' +
+      'librería ni en la página de una actividad.',
+  },
+  {
+    id: 'fechas',
+    titulo: 'Con fechas',
+    texto:
+      'Arranca y termina el día que acordemos, y se puede pausar. Puede ser una venta o un canje: ' +
+      'un descuento para quienes leen la agenda, un espacio para una presentación.',
+  },
+];
+
+/**
  * Los cuatro argumentos, y **los cuatro son verificables hoy**: cualquiera puede
  * abrir el sitio, mirar el `sitemap.xml` o ver una página de actividad y
  * comprobarlos. Ninguno afirma un tamaño de audiencia, porque todavía no hay con
@@ -128,10 +178,14 @@ export const ENTRADA_COMERCIAL =
  * **2 · «no hace remarketing» afirmaba un ajuste de consola que este repo no
  * controla.** B-480 apagó cuatro cosas de Enhanced Measurement, pero la
  * personalización de anuncios y Google Signals son settings de propiedad que
- * nadie verificó (queda anotado como B-773). Así que la frase dice lo que sí
- * garantiza el código y lo que sí depende de nosotros: **no hay un anuncio, ni
- * una red, ni un píxel**, no armamos perfiles ni vendemos datos, y la medición
- * es una sola y con consentimiento.
+ * nadie verificó (queda anotado como B-773). Así que la frase decía lo que sí
+ * garantiza el código y lo que sí depende de nosotros: no había un anuncio, ni
+ * una red, ni un píxel, no armamos perfiles ni vendemos datos, y la medición
+ * era una sola y con consentimiento.
+ *
+ * **Desde B-2231 hay anuncios, propios** —el banner de `QUE_SE_OFRECE`—, con las
+ * piezas servidas desde el bucket del proyecto. Lo que sigue siendo cierto, y es lo que se afirma: **ni
+ * una red de anuncios ni un píxel de terceros**.
  *
  * El criterio es el mismo de los números: la versión honesta vende un poco menos
  * y no se puede desmentir.

@@ -132,6 +132,15 @@
         ]
       },
       {
+        "source": "/vidriera.json",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
         "source": "/emprendimientos.json",
         "headers": [
           {

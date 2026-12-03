@@ -65,6 +65,17 @@ export interface Novedad {
  */
 export const NOVEDADES: Novedad[] = [
   {
+    id: 'banners-en-el-sitio',
+    fecha: '2026-12-03',
+    version: '1.11.0',
+    titulo: 'Los banners ya salen en el sitio',
+    detalle:
+      'Lo que cargás en Publicidad aparece en el listado de la home y en las páginas de cada ' +
+      'barrio y ciudad. Un banner vence solo a la medianoche de su último día; pausarlo o ' +
+      'editarlo se ve en el sitio a los pocos minutos.',
+    donde: 'Publicidad → Campañas (solo administración).',
+  },
+  {
     id: 'publicidad',
     fecha: '2026-12-03',
     version: '1.11.0',

@@ -2,6 +2,13 @@
 
 ## Sin publicar
 
+- **Los banners salen en el sitio** (B-2231, segunda tajada). Lo que se carga en
+  «Publicidad» aparece en el listado de la home (después de la sexta actividad) y en
+  las páginas de cada barrio y ciudad, con el recorte que se elija. Vence solo a la
+  medianoche del último día, sin esperar nada; pausar se ve al rato. Si no hay
+  ningún banner, la home invita a ocupar el lugar («¿Tu espacio acá?») y los barrios
+  y ciudades no muestran nada. `/anunciar` cuenta ahora qué se ofrece.
+
 - **«Publicidad» en el panel** (B-2231, primera tajada). Anunciantes y campañas
   —venta, canje o cortesía— con sus banners: dónde sale cada uno, desde y hasta qué
   día, cuánto pesa en la rotación, las dos piezas (computadora y teléfono) con vista

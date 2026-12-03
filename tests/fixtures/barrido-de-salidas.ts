@@ -116,6 +116,14 @@ export const RUTA_DEL_CENTINELA_DEL_GATE: Record<string, RutaCentinela | null> =
   comisionId: 'comisiones.id',
   incluyeSlug: 'incluye',
   mailDePanel: null,
+  // B-2231 — lo comercial de una campaña: no es un campo de la actividad, así que
+  // no tiene ruta en este barrido. Su red es `tests/publicidad-vidriera.test.ts`
+  // y el paso 9 del gate, que exige que no aparezca en ningún archivo.
+  campanaNombre: null,
+  campanaNotas: null,
+  campanaContraprestacion: null,
+  campanaAnunciante: null,
+  bannerStoragePath: null,
 };
 
 

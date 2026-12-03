@@ -12,6 +12,7 @@ import {
   DESPUES_DEL_MAIL,
   ENTRADA_COMERCIAL,
   POR_QUE_ACA,
+  QUE_SE_OFRECE,
   QUE_CONTARNOS,
   TITULO_COMERCIAL,
 } from '@/lib/comercialDelSitio';
@@ -67,6 +68,8 @@ const TEXTOS = (): string[] => [
   ENTRADA_COMERCIAL,
   ANTES_DE_ESCRIBIRNOS.texto,
   ...POR_QUE_ACA.flatMap((b) => [b.titulo, b.texto]),
+  // B-2231 — lo que se ofrece desde que el banner existe, con la misma red.
+  ...QUE_SE_OFRECE.flatMap((b) => [b.titulo, b.texto]),
   ...QUE_CONTARNOS,
   ACCION_COMERCIAL.etiqueta,
   ACCION_COMERCIAL.asunto,

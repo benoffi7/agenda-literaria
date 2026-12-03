@@ -127,7 +127,11 @@ export function CampanaFormulario({ uid, inicial, anunciantes, onListo }: Props)
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Campo label="Nombre" htmlFor="cam-nombre" requerido error={ver(errores.campos.nombre)}
-          ayuda="Para reconocerla en el panel. No se ve en el sitio.">
+          ayuda={
+            inicial
+              ? `Para reconocerla en el panel; no se ve en el sitio. En los links va como «${inicial.slug}».`
+              : 'Para reconocerla en el panel; no se ve en el sitio. Los links llevan un código propio.'
+          }>
           <input id="cam-nombre" className={claseInput} value={f.nombre}
             onChange={(e) => set('nombre', e.target.value)} />
         </Campo>
@@ -335,7 +339,8 @@ function EditorDeBanner({ banner: c, anunciante, errores, onCambio, onDuplicar, 
             </Campo>
           )}
           <div className="grid grid-cols-2 gap-3">
-            <Campo label="Desde" htmlFor={`${c.id}-desde`} requerido error={errores.desde}>
+            <Campo label="Desde" htmlFor={`${c.id}-desde`} requerido error={errores.desde}
+              ayuda="Hasta 30 días antes ya viaja en el archivo público del sitio, aunque no se vea.">
               <input id={`${c.id}-desde`} type="date" className={claseInput} value={c.desde}
                 onChange={(e) => onCambio({ desde: e.target.value })} />
             </Campo>

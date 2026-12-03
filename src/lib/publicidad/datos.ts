@@ -86,7 +86,7 @@ export const crearCampana = async (f: CampanaForm, uid: string): Promise<string>
   const ref = doc(collection(db(), COL_CAMPANAS));
   await setDoc(ref, {
     ...formACampana(f),
-    slug: slugDeCampana(f.nombre),
+    slug: slugDeCampana(),
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
     createdBy: uid,

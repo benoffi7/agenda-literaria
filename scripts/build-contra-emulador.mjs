@@ -287,7 +287,8 @@ const limpiar = async () => {
   // siembra, por lo mismo que las otras tres.
   // B-959 — `efemerides` entra a la limpieza en el **mismo** cambio que la
   // siembra (paso 8n), por lo mismo que los cuatro directorios.
-  const [actividades, usuarios, librerias, suscripciones, lugares, bibliotecas, efemerides] =
+  // B-2231 — `campanas`, en el mismo cambio que la siembra.
+  const [actividades, usuarios, librerias, suscripciones, lugares, bibliotecas, efemerides, campanas] =
     await Promise.all([
       borrar('actividades'),
       borrar('usuarios'),
@@ -296,6 +297,7 @@ const limpiar = async () => {
       borrar('lugares'),
       borrar('bibliotecas'),
       borrar('efemerides'),
+      borrar('campanas'),
     ]);
   /*
    * B-1790 — la miniatura del gate, **solo la de este checkout** (la huella va
@@ -322,6 +324,7 @@ const limpiar = async () => {
     lugares +
     bibliotecas +
     efemerides +
+    campanas +
     ciudadDelGate +
     miniatura
   );

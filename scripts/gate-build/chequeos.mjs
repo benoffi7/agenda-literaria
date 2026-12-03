@@ -30,6 +30,7 @@ import * as motivo from './chequeos/10-motivo-de-cancelacion.mjs';
 import * as barrido from './chequeos/11-barrido.mjs';
 import * as seo from './chequeos/12-seo.mjs';
 import * as agendar from './chequeos/13-agendar.mjs';
+import * as vidriera from './chequeos/14-vidriera.mjs';
 
 /** En el orden en que corrían adentro del `try`. */
 export const CHEQUEOS = [
@@ -46,6 +47,7 @@ export const CHEQUEOS = [
   barrido,
   seo,
   agendar,
+  vidriera,
 ];
 
 /**

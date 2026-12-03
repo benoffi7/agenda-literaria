@@ -85,7 +85,7 @@ const formDeCampana = (): CampanaForm => {
 
 const campana = (uid = UID) => ({
   ...formACampana(formDeCampana()),
-  slug: slugDeCampana('Navidad 2026'),
+  slug: slugDeCampana(),
   createdAt: serverTimestamp(),
   updatedAt: serverTimestamp(),
   createdBy: uid,

@@ -1,0 +1,37 @@
+---
+/**
+ * **La ranura de un banner en una página sin islas** — B-2231, D-1279.
+ *
+ * La usan los hubs de barrio y ciudad (`CuerpoDeHub`), que **solo la montan si
+ * el build sabe que hay con qué llenarla** (`hayVidrieraPara`): un banner vigente
+ * o programado para este lugar y este recorte. Si no hay ninguno no sale nada —ni
+ * el lugar reservado, ni el script—, así que el hub vacío colapsa en el HTML y no
+ * salta en el navegador. Si hay, el lugar sale reservado con la forma de las piezas (CLS
+ * cero) y el script vanilla (`lib/publicidad/ranura.ts`) elige cuál se ve, con el
+ * reloj de quien mira: si los que había vencieron, la ranura se esconde.
+ *
+ * Es el único JavaScript de un hub, y es chico a propósito: sin React.
+ */
+import { claseMarcoDeBanner } from '@/components/sitio/estilos';
+import { CLASE_RESERVA } from '@/lib/publicidad/ranura';
+import type { RecorteDePagina } from '@/lib/publicidad/rotacion';
+import type { IdDeSlot } from '@/lib/publicidad/slots';
+
+interface Props {
+  slot: IdDeSlot;
+  recorte: RecorteDePagina;
+}
+
+const { slot, recorte } = Astro.props;
+---
+
+<div class="mt-10 sm:mt-12" data-vidriera={slot} data-eje={recorte?.eje} data-segmento={recorte?.slug}>
+  <div class={claseMarcoDeBanner} aria-hidden="true">
+    <div class={CLASE_RESERVA}></div>
+  </div>
+</div>
+
+<script>
+  import { montarVidrieras } from '@/lib/publicidad/ranura';
+  montarVidrieras();
+</script>

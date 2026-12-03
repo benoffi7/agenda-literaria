@@ -2807,6 +2807,31 @@ el markup: salen todas de `src/lib/enlaces.ts` (B-228). El motivo está en D-133
 `src/components/sitio/SuscribirseResumen.astro` —el bloque corto, el botón de
 Google más un enlace a esta página— **está cableado en la home desde B-231**
 (2026-09-01), abajo del listado. Ver la sección de la home y **D-134**.
+### Los banners del sitio (B-2231, D-1279)
+
+Las campañas que se cargan en el panel salen en el sitio por **`/vidriera.json`**
+(nombre neutro, para que un bloqueador no lo tire por el nombre): lo arma el build
+con los banners de las campañas **activas**, sin pausar, que no vencieron y que
+empiezan dentro de los próximos 30 días (`lib/publicidad/vidrieraPublica.ts`, una
+whitelist). **Qué banner se ve lo decide el navegador** con el reloj de quien mira
+(`lib/publicidad/rotacion.ts`): por fecha —el día argentino entero, así que un
+banner vence a la medianoche aunque no haya rebuild—, por lugar, por el recorte de
+barrio o ciudad, y por peso, sin repetir en la página. Lo pinta un script vanilla
+chico (`lib/publicidad/ranura.ts`): `<picture>` con las dos piezas, `lazy`, el link
+con `rel="sponsored noopener"` y la UTM del sitio, en un marco hundido que no imita
+una tarjeta. Sin rótulo «Publicidad» (decisión del dueño).
+
+| Lugar | Dónde | Vacío |
+|---|---|---|
+| `home-listado` | el listado de la home, después de la 6.ª fila (con menos no sale) | la pieza propia «¿Tu espacio acá?» → `/anunciar` |
+| `hub-barrio` / `hub-ciudad` | `/barrio/*` y `/ciudad/*`, después del listado, con recorte opcional | nada: si el build no tiene ningún banner para ese lugar y recorte no sale ni el lugar ni el script; si los que había vencieron, el script esconde la ranura |
+
+El alto se reserva con la forma de las piezas (4:3 en el teléfono, 4:1 arriba de
+`CORTE_DE_BANNER`), así que el listado no salta cuando llega el banner. Crear,
+editar o pausar una campaña activa marca el rebuild (`rebuildPorPublicidad`); el
+vencimiento no lo necesita. Los demás lugares del catálogo están declarados y
+apagados hasta que su página tenga la ranura.
+
 ### `/anunciar` — la sección comercial (B-770, D-450)
 
 La página que le ofrece **espacio en el sitio** a cafés, librerías y espacios
@@ -2820,9 +2845,15 @@ negociar, y habría que inventar los tres nombres y los tres números.
 Cuatro argumentos de «por qué acá», y los cuatro se verifican abriendo el sitio:
 el público de esta agenda y el de un café literario **son el mismo**, se llega
 buscando —una página propia por actividad, en el sitemap y con los datos escritos
-para que Google los entienda—, está cargado a mano y solo de Argentina, y **hoy
-no hay un solo anuncio en ninguna página**, ni una red de anuncios ni un píxel de
-seguimiento.
+para que Google los entienda—, está cargado a mano y solo de Argentina, y no hay
+una red de anuncios ni un píxel de seguimiento.
+
+**Desde B-2231 (D-1279) la página dice qué se ofrece** (`QUE_SE_OFRECE` en
+`comercialDelSitio.ts`): un banner propio —imagen y link, dos formatos—, dónde
+sale (la portada y las páginas de barrio y ciudad; nunca en la ficha de otra
+librería ni en una actividad), con fechas, por venta o canje. Antes decía que no
+había un solo anuncio; con el primer banner posible esa frase dejó de ser cierta y
+se sacó en el mismo cambio.
 
 Esa última frase decía «ni un script de un tercero» y **el `auditor-privacidad`
 la frenó**: es falsa —las tipografías salen de `fonts.googleapis.com` (B-481) y

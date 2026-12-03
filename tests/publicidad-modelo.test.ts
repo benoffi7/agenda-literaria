@@ -1,6 +1,9 @@
 /**
  * **El catálogo de lugares y las reglas de una campaña** — B-2231, D-1279.
  */
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   IDS_DE_SLOT,
@@ -24,6 +27,7 @@ import {
   motivoDeProporcion,
   nuevaCreatividadId,
   sinErrores,
+  slugDeCampana,
   slotsOfrecibles,
 } from '@/lib/publicidad/modelo';
 import { MEDIDA_ANCHA, MEDIDA_COMPACTA } from '@/lib/bannerDeCiudad';
@@ -70,6 +74,53 @@ describe('el catálogo de lugares', () => {
     expect(leerCerca.soloSinFichaEnLaGuia).toBe(true);
     const conFicha = slotsOfrecibles({ fichaGuia: { coleccion: 'librerias', id: 'x' } });
     expect(conFicha.some((s) => s.id === 'leer-cerca')).toBe(false);
+  });
+});
+
+describe('dónde se monta una ranura', () => {
+  const raiz = fileURLToPath(new URL('../src/', import.meta.url));
+  const archivos = (dir: string): string[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+      e.isDirectory() ? archivos(join(dir, e.name)) : [join(dir, e.name)],
+    );
+  const QUE_MONTA = /data-vidriera|<Vidriera[\s/]|<RanuraDeVidriera[\s/]|montarVidrieras\(|montarRanura\(/;
+  /*
+   * Los únicos archivos que pueden poner un banner en una página. Uno nuevo en
+   * la lista es un lugar nuevo: tiene que entrar al catálogo, y el catálogo no
+   * deja rutas prohibidas. **Ninguno es de la Guía, del detalle, de un formulario
+   * ni del panel**, y eso es lo que este caso fija sobre el fuente.
+   */
+  const PERMITIDOS = [
+    'components/publico/Buscador.tsx',
+    'components/publico/RanuraDeVidriera.tsx',
+    'components/sitio/CuerpoDeHub.astro',
+    'components/sitio/Vidriera.astro',
+    'lib/publicidad/ranura.ts',
+  ];
+
+  it('solo la home y los hubs montan una ranura', () => {
+    const montan = archivos(raiz)
+      .filter((f) => /\.(tsx?|astro)$/.test(f))
+      .filter((f) => QUE_MONTA.test(readFileSync(f, 'utf8')))
+      .map((f) => f.slice(raiz.length).replaceAll('\\', '/'))
+      .sort();
+    expect(montan).toEqual([...PERMITIDOS].sort());
+  });
+
+  it('el hub monta la ranura solo para barrio y ciudad', () => {
+    const cuerpo = readFileSync(join(raiz, 'components/sitio/CuerpoDeHub.astro'), 'utf8');
+    expect(cuerpo).toContain("hub.clase === 'barrio'");
+    expect(cuerpo).toContain("hub.clase === 'ciudad'");
+    expect(cuerpo).toMatch(/:\s*null;/);
+  });
+});
+
+describe('el slug de la campaña', () => {
+  it('es neutro: no sale del nombre, que es interno', () => {
+    const a = slugDeCampana();
+    expect(a).toMatch(/^camp-[a-z0-9]{8}$/);
+    expect(slugDeCampana()).not.toBe(a);
+    expect(slugDeCampana.length).toBe(0);
   });
 });
 

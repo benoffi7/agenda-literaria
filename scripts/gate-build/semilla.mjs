@@ -356,7 +356,55 @@ export const CENTINELA = {
    * particular acá.
    */
   mailDePanel: 'gate.usuarios.email@ejemplo.test',
+  /*
+   * ── B-2231 · la publicidad ──────────────────────────────────────────────
+   *
+   * Lo comercial de una campaña y la ruta del bucket de sus piezas. El build lee
+   * `/campanas` con `.select('slug','estado','creatividades')` y proyecta por
+   * whitelist a `/vidriera.json`: ninguno de estos cinco puede aparecer en ningún
+   * archivo del `dist/`, y el banner de la campaña sembrada **sí** sale, así que
+   * el barrido mira un `vidriera.json` con contenido y no uno vacío.
+   */
+  campanaNombre: 'gate.campana.nombre',
+  campanaNotas: 'gate.campana.notas',
+  campanaContraprestacion: 'gate.campana.contraprestacion',
+  campanaAnunciante: 'gate.campana.anuncianteId',
+  bannerStoragePath: 'gate.campana.storagePath',
 };
+
+/** B-2231 — la campaña del gate y el id de su banner, que sí sale. */
+export const ID_CAMPANA = `${PREFIJO}campana`;
+export const ID_BANNER_DEL_GATE = 'ban_gate-0000-banner';
+
+export const campanaDelGate = () => ({
+  nombre: CENTINELA.campanaNombre,
+  slug: 'camp-9a7e0000',
+  anuncianteId: CENTINELA.campanaAnunciante,
+  modalidad: 'canje',
+  valor: { montoArs: null, referenciaArs: 7777, contraprestacion: CENTINELA.campanaContraprestacion, cumplida: false },
+  estado: 'activa',
+  notas: CENTINELA.campanaNotas,
+  creatividades: [
+    {
+      id: ID_BANNER_DEL_GATE,
+      slots: ['home-listado'],
+      segmento: { barrio: [], ciudad: [] },
+      desde: new Date(Date.now() - 86_400_000),
+      hasta: new Date(Date.now() + 7 * 86_400_000),
+      peso: 5,
+      pausada: false,
+      ancha: { url: 'https://firebasestorage.googleapis.com/v0/b/gate/o/ancha.jpg', storagePath: CENTINELA.bannerStoragePath, ancho: 2400, alto: 600 },
+      compacta: { url: 'https://firebasestorage.googleapis.com/v0/b/gate/o/compacta.jpg', storagePath: CENTINELA.bannerStoragePath, ancho: 1200, alto: 900 },
+      link: 'https://gate.example/destino',
+      alt: 'Banner del gate',
+      utm: true,
+    },
+  ],
+  createdAt: new Date('2026-12-01T12:00:00Z'),
+  updatedAt: new Date('2026-12-01T12:00:00Z'),
+  createdBy: CENTINELA.createdBy,
+  updatedBy: CENTINELA.createdBy,
+});
 
 /**
  * El id de sesión, que **sí sale** al `events.json` desde B-99 y por eso no está
@@ -1391,6 +1439,8 @@ export const documentosDeLaSemilla = ({
       `usuarios/${PREFIJO}cuenta`,
       { email: CENTINELA.mailDePanel, actualizadoEn: new Date('2026-09-11T12:00:00Z') },
     ],
+    // B-2231 — una campaña activa con un banner: `/vidriera.json` sale con algo.
+    [`campanas/${ID_CAMPANA}`, campanaDelGate()],
   ];
 };
 

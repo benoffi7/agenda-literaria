@@ -55,6 +55,7 @@ import {
   ENTRADA_COMERCIAL,
   POR_QUE_ACA,
   QUE_CONTARNOS,
+  QUE_SE_OFRECE,
   TAMBIEN_EN_LA_GUIA,
   TITULO_COMERCIAL,
   bloqueDeAudiencia,
@@ -124,6 +125,32 @@ const motivos = audiencia ? [...POR_QUE_ACA, audiencia] : POR_QUE_ACA;
               class={`flex min-w-0 flex-col p-5 sm:p-6 ${claseBloque}`}
             >
               <h3 id={`arg-${bloque.id}`} class="headline-sm text-tinta">
+                {bloque.titulo}
+              </h3>
+              <p class="body-lectura mt-2 text-super">{bloque.texto}</p>
+            </section>
+          ))
+        }
+      </div>
+    </section>
+
+    {/*
+      B-2231 — qué se ofrece, ahora que el espacio existe: el banner, dónde sale,
+      las fechas. Misma grilla que «Por qué acá»: son tres cosas
+      independientes, no cuatro pasos.
+    */}
+    <section aria-labelledby="que-se-ofrece" class="mt-14">
+      <h2 id="que-se-ofrece" class="regla-gruesa-arriba pt-4 headline-sm text-acento">
+        Qué se ofrece
+      </h2>
+      <div class="mt-6 grid items-start gap-4 sm:grid-cols-2">
+        {
+          QUE_SE_OFRECE.map((bloque) => (
+            <section
+              aria-labelledby={`ofrece-${bloque.id}`}
+              class={`flex min-w-0 flex-col p-5 sm:p-6 ${claseBloque}`}
+            >
+              <h3 id={`ofrece-${bloque.id}`} class="headline-sm text-tinta">
                 {bloque.titulo}
               </h3>
               <p class="body-lectura mt-2 text-super">{bloque.texto}</p>
