@@ -49,6 +49,7 @@
  * forma de B-85 —una llamada larga en el medio de dos estados— resuelta donde se
  * puede resolver: ordenando.
  */
+import { recalcularEstadoDelCatalogo } from './estado-del-catalogo.js';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { logger } from 'firebase-functions/v2';
 import { defineSecret } from 'firebase-functions/params';
@@ -121,6 +122,9 @@ const OPCIONES = {
   timeZone: 'America/Argentina/Buenos_Aires',
   secrets: [GITHUB_TOKEN],
   maxInstances: 1,
+  // B-379 — el recálculo del tablero lee `/actividades` entera: con miles, el
+  // minuto por defecto queda corto.
+  timeoutSeconds: 300,
 };
 
 /**
@@ -336,6 +340,20 @@ export const verificarFrescuraDelSitio = onSchedule(OPCIONES, async () => {
     // Sin `alerta`: la corrida siguiente vuelve a probar en media hora, y lo peor
     // que pasa es que un banner salga con esa demora.
     logger.warn('no se pudo revisar si la vidriera quedó vieja', { error: e?.message });
+  }
+
+  // B-379 — y el tablero «Estado del catálogo», si quedó viejo. Mismo criterio:
+  // su propio `try`, antes de los cortes de abajo.
+  try {
+    const r = await recalcularEstadoDelCatalogo(db, ahora);
+    if (r.hecho === 'demasiado-grande') {
+      logger.warn('el tablero del catálogo no entra en un documento: el panel calcula en el navegador', r);
+    } else if (r.hecho === 'recalculado') {
+      logger.info('tablero del catálogo recalculado (B-379)', r);
+    }
+  } catch (e) {
+    // Sin `alerta`: el panel cae al cálculo en el navegador si el documento envejece.
+    logger.warn('no se pudo recalcular el estado del catálogo', { error: e?.message });
   }
 
   if (!SITIO_PUBLICO) {

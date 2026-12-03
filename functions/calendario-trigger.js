@@ -32,6 +32,7 @@ import { cargarLabels } from './etiquetas.js';
 import { faltaMarcarPublicada } from './historial.js';
 import { marcarPublicada } from './marca-de-publicada.js';
 import { marcarRebuild } from './marca-de-rebuild.js';
+import { marcarEstadoDelCatalogo } from './estado-del-catalogo.js';
 import {
   conReintentos,
   decidirAnteFallo,
@@ -95,6 +96,15 @@ export const syncCalendar = onDocumentWritten(
           id,
           codigo: e?.code ?? null,
         });
+      }
+      // B-379 — y el tablero «Estado del catálogo» quedó viejo. Misma guarda: el
+      // write-back de esta Function no es contenido y no pide recálculo
+      // (trampa 3). Un fallo acá solo atrasa el tablero hasta el día siguiente,
+      // y el panel lo dice («hace N horas») y ofrece recalcular en el navegador.
+      try {
+        await marcarEstadoDelCatalogo(db);
+      } catch (e) {
+        logger.warn('no se pudo marcar el estado del catálogo', { id, codigo: e?.code ?? null });
       }
     }
 

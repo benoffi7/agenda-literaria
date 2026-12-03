@@ -93,6 +93,9 @@ describe('la lista no vuelve a duplicarse', () => {
       [
         '-rlE',
         '--exclude-dir=node_modules',
+        // B-379 — el bundle generado de `functions/` lleva `meses.ts` adentro, y
+        // no es una copia: lo ata byte a byte `tablero-del-catalogo.test.ts`.
+        '--exclude=*.generado.js',
         PATRON_COPIA,
         'src',
         'functions',

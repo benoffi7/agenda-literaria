@@ -35,14 +35,29 @@ const CODIGOS_PASAJEROS = [4, 8, 10, 14];
 /** Las esperas entre intentos: ~2 s en total, con algo de azar para desparejar la ráfaga. */
 export const ESPERAS_DE_LA_MARCA_MS = Object.freeze([200, 600, 1500]);
 
-export const marcarRebuild = async (
-  db,
-  motivo,
+/**
+ * La escritura con los reintentos de B-2193. La usan las dos marcas que escribe
+ * `syncCalendar` sobre documentos de `/sistema` —el rebuild y, desde B-379, el
+ * estado del catálogo—, que reciben la misma ráfaga en una carga masiva.
+ */
+export const conReintentos = async (
+  escribir,
   { esperas = ESPERAS_DE_LA_MARCA_MS, dormir = (ms) => new Promise((r) => setTimeout(r, ms)) } = {},
 ) => {
   for (let n = 0; ; n++) {
     try {
-      return await db.doc('sistema/rebuild').set(
+      return await escribir();
+    } catch (e) {
+      if (n >= esperas.length || !CODIGOS_PASAJEROS.includes(Number(e?.code))) throw e;
+      await dormir(esperas[n] * (0.5 + Math.random()));
+    }
+  }
+};
+
+export const marcarRebuild = (db, motivo, opciones) =>
+  conReintentos(
+    () =>
+      db.doc('sistema/rebuild').set(
         {
           pendiente: true,
           motivo,
@@ -50,13 +65,9 @@ export const marcarRebuild = async (
           ...CAMPOS_REARME,
         },
         { merge: true },
-      );
-    } catch (e) {
-      if (n >= esperas.length || !CODIGOS_PASAJEROS.includes(Number(e?.code))) throw e;
-      await dormir(esperas[n] * (0.5 + Math.random()));
-    }
-  }
-};
+      ),
+    opciones,
+  );
 
 /**
  * Volver a pedir el build porque **el sitio quedó atrasado**, no porque una

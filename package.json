@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "astro dev",
     "tablero": "node scripts/tablero/servidor.mjs",
+    "generar:tablero": "node scripts/generar-tablero.mjs",
     "backlog:archivar": "node scripts/archivar-backlog.mjs",
     "backlog:archivar:seco": "node scripts/archivar-backlog.mjs --dry-run",
     "backlog:huerfanos": "node scripts/items-referenciados.mjs",
@@ -68,6 +69,7 @@
     "@types/leaflet": "^1.9.12",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "esbuild": "0.28.2",
     "firebase-admin": "^14.5.0",
     "firebase-tools": "^15.28.1",
     "google-auth-library": "~11.3.1",

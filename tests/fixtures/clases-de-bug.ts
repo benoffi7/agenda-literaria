@@ -452,6 +452,9 @@ export const EFECTOS_INCONDICIONALES = [
   // `imagenUrl`, `searchText`, `slug`) no llegan nunca al sitio si el rebuild
   // cuelga del sync.
   'marcarRebuild',
+  // B-379 — la marca del tablero «Estado del catálogo», por lo mismo: el tablero
+  // cuenta borradores y avisos que nunca llegan a Calendar.
+  'marcarEstadoDelCatalogo',
   /*
    * B-285 — la marca de «estuvo publicada alguna vez» corresponde porque la
    * actividad **pasó a publicado**, no porque el calendario haya recibido
