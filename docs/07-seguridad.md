@@ -5153,3 +5153,157 @@ de su última señal de vida. El borrado manual sigue haciendo falta porque
 es **inmediato**: es lo único que honra un «borrame» hoy y no dentro de
 treinta días. El camino normal sigue siendo `rechazado`. **No hay
 subcolección `/versiones` acá**, así que un borrado no se recupera.
+
+### `/emprendimientos/{id}`
+
+#### EMPRENDIMIENTOS — B-2229
+
+*Antes de* `function geoDeEmprendimientoValida(g) {`
+
+**EMPRENDIMIENTOS — B-2229**
+
+El quinto directorio de la Guía: gente que hace cosas para lectores. Es el
+bloque de `/librerias` con dos diferencias, las dos de
+`src/types/emprendimiento.ts`:
+
+  1. `rubros`, una lista de slugs de `/opciones/rubro-emprendimiento`, de
+     selección múltiple. **La regla no itera una lista** (B-842): acota la
+     cantidad, y cada elemento lo filtra la proyección (`rubrosPublicables`).
+  2. **El local es opcional**: `direccion` puede ser `null`, y entonces
+     `horarios` y `geo` **tienen** que ser `null`. Un horario o un punto en
+     el mapa colgados de un local que no existe contradicen al dato de al
+     lado, y la proyección los descarta igual, pero un documento así no se
+     guarda.
+
+Los topes son los de `src/types/emprendimiento.ts` y los ata
+`tests/emprendimientos.test.ts`, que lee **este** bloque: por eso las
+funciones de geo, contacto y slug congelado están acá, con el nombre de
+esta colección, igual que cada directorio tiene las suyas.
+
+#### El logo que manda el formulario público (pedido del dueño, 2026-11-30)
+
+*Antes de* `function logoPropuestoValido(l) {`
+
+El logo que manda el formulario público (pedido del dueño, 2026-11-30): solo
+un `storagePath` de `propuestas/`, que es adonde escribe la callable con App
+Check (`subirFlyerDePropuesta`). Acotado al prefijo por lo mismo que en
+`imagenValida()`: sin eso, un anónimo podría nombrar la foto de otra ficha.
+
+#### El formulario público de `/guia/emprendimientos/sumar`, sin login
+
+*Antes de* `allow create: if emprendimientoValido();`
+
+El formulario público de `/guia/emprendimientos/sumar`, sin login. Los
+testigos: `tests/emprendimientos.integracion.test.ts` (sin local, rubros,
+anónimo sin fotos) y `'emprendimientos'` en `COLECCIONES_ABIERTAS` de
+`tests/escritura-anonima.integracion.test.ts`.
+
+### `/efemerides/{id}`
+
+#### EFEMÉRIDES — B-959
+
+*Antes de* `function slugDeEfemerideCongelado(previo) {`
+
+**EFEMÉRIDES — B-959**
+
+El dato del día —«nació Cortázar»—, sin lugar ni horario. **No es una
+actividad y no va al calendario**: por eso es una colección propia y no un
+`tipo` de `/actividades` (D-1170). La carga solo un admin desde el panel,
+así que el ciclo es el de un borrador (`borrador` → `publicado`) y no el
+de un directorio de la Guía: no hay escritura anónima, no hay bandeja.
+
+Día y mes son **dos enteros** y no un `Timestamp` (trampa 1: una fecha a
+la medianoche de Buenos Aires es el día anterior en UTC). El año del hecho
+es aparte y opcional. Los topes son los de `src/types/efemeride.ts` y los
+ata `tests/efemerides.test.ts`.
+
+#### La forma: lo que vale en toda escritura. `publicadaAlgunaVez` está en `hasOnly` y no en…
+
+*Antes de* `function formaDeEfemeride() {`
+
+La forma: lo que vale en **toda** escritura. `publicadaAlgunaVez` está en
+`hasOnly` y no en `hasAll`: la escribe el trigger con el Admin SDK, así
+que falta en los documentos nuevos; sin ella en `hasOnly`, toda edición
+posterior a la primera publicación se rompería.
+
+#### Solo el admin, para todo — D-128 y trampa 13
+
+*Antes de* `allow get: if esAdmin();`
+
+**Solo el admin, para todo** — D-128 y trampa 13. El sitio no lee de
+acá: lee el `efemerides.json` que produce el build con el Admin SDK, así
+que no hay nada que abrir. Un `get` condicionado a las publicadas
+entregaría el documento **entero** —los uids de `createdBy`/`updatedBy`—
+y un `list` abierto, todos los borradores de una sentada.
+
+**El `publicador` (B-888): nada** — D-1171. No hay «lo suyo» que
+gestionar, y decidir qué efemérides publica el sitio es una decisión
+editorial del dueño.
+
+#### Borrar sí, y es inmediato
+
+*Antes de* `allow delete: if esAdmin();`
+
+Borrar sí, y es inmediato: no hay subcolección `/versiones`, así que no
+se recupera. El panel lo pregunta antes. Si estaba publicada, el trigger
+de rebuild saca su página en el próximo build.
+
+### `/fotosDelCatalogo/{mes}`
+
+#### La foto mensual del tablero — B-378
+
+*Antes de* `allow read: if esAdmin();`
+
+**La foto mensual del tablero** — B-378. Son conteos del catálogo, sin
+ninguna actividad nombrada (`src/lib/fotoDelCatalogo.ts`), pero se leen
+como el tablero: solo el admin. La saca el panel de un admin porque el
+cálculo vive en `src/` (D-20), y **no se reescribe ni se borra**: una
+serie que se puede corregir para atrás deja de ser una serie. La
+segunda pestaña que intenta sacarla el mismo mes cae en `update` y se
+rechaza, que es lo que se quiere.
+
+El publicador no la saca ni la lee: ve una parte del catálogo, y su foto
+sería la de esa parte.
+
+### `/anunciantes/{id}`
+
+#### LA PUBLICIDAD DEL SITIO — B-2231, D-1279
+
+*Antes de* `function formaDeAnunciante() {`
+
+**LA PUBLICIDAD DEL SITIO — B-2231, D-1279**
+
+Tres colecciones, **las tres solo del admin, para todo**. El sitio no lee
+de acá: lee el `/vidriera.json` que proyecta el build con el Admin SDK
+(§2.4), así que no hay lectura pública que abrir — una regla abriría el
+documento **entero**, con el anunciante, lo que paga y su contacto (la
+lección de D-128). **El `publicador`: nada**: lo comercial del sitio es una
+decisión del dueño, y el contacto de un anunciante es el dato de un
+tercero.
+
+La forma se verifica entera en la raíz del documento; las creatividades
+son una lista de maps y las reglas no pueden recorrerla, así que de ellas
+se pide la forma de lista y el tope (el mismo que `TOPES.creatividades`
+de `lib/publicidad/modelo.ts`). Lo que hay adentro de cada una lo valida
+el panel, y lo que sale al público lo vuelve a filtrar la proyección.
+
+### `/campanas/{id}`
+
+#### El `slug` es el `utm_campaign` de cada link ya publicado
+
+*Antes de* `allow update: if esAdmin() && formaDeCampana()`
+
+El `slug` es el `utm_campaign` de cada link ya publicado: cambiarlo
+partiría en dos las visitas de la campaña en la analítica del
+anunciante. Se acuña al crear y no se toca.
+
+### `/publicidadMetricas/{id}`
+
+#### Los contadores los escribe solo la Function del contador, con el Admin SDK (que no pasa…
+
+*Antes de* `allow read: if esAdmin();`
+
+Los contadores los escribe **solo** la Function del contador, con el
+Admin SDK (que no pasa por estas reglas). Ni el admin los toca desde el
+panel: un número que se puede corregir a mano deja de servir como
+reporte para un tercero.

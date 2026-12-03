@@ -62,6 +62,19 @@ import { denegada, denegadaOReglaQueTira } from './fixtures/rechazos-del-emulado
 const vivo = (await emuladorVivo()) && (await emuladorAuthVivo());
 const REGLAS = fileURLToPath(new URL('../firestore.rules', import.meta.url));
 
+/**
+ * La sección de `/emprendimientos` en «Las reglas, comentadas» de `docs/07-seguridad.md`:
+ * desde B-2237 la prosa de las reglas vive ahí, y lo que se exige que **diga**
+ * se exige a la doc; lo que se exige que **haga**, a las reglas.
+ */
+const prosaDeLasReglas = (col: string): string => {
+  const doc = readFileSync(fileURLToPath(new URL('../docs/07-seguridad.md', import.meta.url)), 'utf8');
+  const desde = doc.indexOf(`### \`/${col}/{id}\``, doc.indexOf('## Las reglas, comentadas'));
+  if (desde < 0) throw new Error(`no está la sección de /${col} en «Las reglas, comentadas»`);
+  const hasta = doc.indexOf('\n### ', desde + 1);
+  return doc.slice(desde, hasta < 0 ? undefined : hasta);
+};
+
 const UID = uidDe('uid_emprendimientos_admin');
 const UID_OTRO = uidDe('uid_emprendimientos_admin_2');
 const UID_PELADO = uidDe('uid_emprendimientos_sin_claim');
@@ -1068,8 +1081,9 @@ describe.skipIf(!vivo)('emprendimientos contra el emulador — B-831', () => {
       expect(reglas, 'la regla sigue diciendo que la puerta está cerrada').not.toContain(
         'allow create: if esAdmin() && emprendimientoValido();',
       );
-      expect(reglas).toContain('tests/emprendimientos.integracion.test.ts');
-      expect(reglas).toContain('COLECCIONES_ABIERTAS');
+      const prosa = prosaDeLasReglas('emprendimientos');
+      expect(prosa).toContain('tests/emprendimientos.integracion.test.ts');
+      expect(prosa).toContain('COLECCIONES_ABIERTAS');
     });
   });
 });
