@@ -1,0 +1,82 @@
+[
+  {
+    "nombre": "Feria de libros de Plazoleta Tango",
+    "slug": "plazoleta-tango",
+    "descripcion": "",
+    "direccion": "Av. Leandro N. Alem y Juan Domingo Perón",
+    "barrio": "san-nicolas",
+    "barrioLabel": "San Nicolás",
+    "dias": "De lunes a sábado",
+    "horario": { "otonoInvierno": "De 10 a 18", "primaveraVerano": "De 10 a 19" }
+  },
+  {
+    "nombre": "Feria de libros de Plaza Lavalle",
+    "slug": "plaza-lavalle",
+    "descripcion": "",
+    "direccion": "Lavalle y Talcahuano",
+    "barrio": "san-nicolas",
+    "barrioLabel": "San Nicolás",
+    "dias": "De lunes a viernes",
+    "horario": { "otonoInvierno": "De 10 a 18", "primaveraVerano": "De 10 a 18" }
+  },
+  {
+    "nombre": "Feria de libros de Plaza Houssay",
+    "slug": "plaza-houssay",
+    "descripcion": "",
+    "direccion": "Av. Córdoba y Junín",
+    "barrio": "recoleta",
+    "barrioLabel": "Recoleta",
+    "dias": "De lunes a sábado",
+    "horario": { "otonoInvierno": "De 10 a 18", "primaveraVerano": "De 10 a 19" }
+  },
+  {
+    "nombre": "Feria de libros de Parque Patricios",
+    "slug": "parque-patricios",
+    "descripcion": "",
+    "direccion": "Av. Caseros y Monteagudo",
+    "barrio": "parque-patricios",
+    "barrioLabel": "Parque Patricios",
+    "dias": "Todos los días",
+    "horario": { "otonoInvierno": "De 10 a 18", "primaveraVerano": "De 10 a 20" }
+  },
+  {
+    "nombre": "Feria de libros de Parque Rivadavia",
+    "slug": "parque-rivadavia",
+    "descripcion": "",
+    "direccion": "Av. Rivadavia y Beauchef",
+    "barrio": "caballito",
+    "barrioLabel": "Caballito",
+    "dias": "Todos los días",
+    "horario": { "otonoInvierno": "De 10 a 18", "primaveraVerano": "De 10 a 20" }
+  },
+  {
+    "nombre": "Feria de libros de Plazoleta Primera Junta",
+    "slug": "plazoleta-primera-junta",
+    "descripcion": "",
+    "direccion": "Av. Rivadavia y Del Barco Centenera",
+    "barrio": "caballito",
+    "barrioLabel": "Caballito",
+    "dias": "De lunes a sábado",
+    "horario": { "otonoInvierno": "De 10 a 18", "primaveraVerano": "De 10 a 20" }
+  },
+  {
+    "nombre": "Feria de libros de Parque Centenario",
+    "slug": "parque-centenario",
+    "descripcion": "",
+    "direccion": "Franklin y Leopoldo Marechal",
+    "barrio": "caballito",
+    "barrioLabel": "Caballito",
+    "dias": "Todos los días",
+    "horario": { "otonoInvierno": "De 10 a 18", "primaveraVerano": "De 10 a 20" }
+  },
+  {
+    "nombre": "Feria de libros de Plaza Italia",
+    "slug": "plaza-italia",
+    "descripcion": "En la Plazoleta Santa Fe, a metros de Plaza Italia.",
+    "direccion": "Av. Santa Fe entre Uriarte y Thames",
+    "barrio": "palermo",
+    "barrioLabel": "Palermo",
+    "dias": "Todos los días",
+    "horario": { "otonoInvierno": "De 10 a 18", "primaveraVerano": "De 10 a 21" }
+  }
+]

@@ -108,6 +108,12 @@ describe('las guardas de los scripts que escriben — B-630', () => {
        * guarda de los dos flags le corresponde entera.
        */
       'scripts/sembrar-ciudades.mjs',
+      /*
+       * B-2230 — las ocho ferias de libros del GCBA. Solo crea (no pisa ni
+       * borra), pero crea fichas publicadas y puede sumar barrios a la lista:
+       * la guarda de los dos flags le corresponde igual.
+       */
+      'scripts/sembrar-ferias.mjs',
       // B-950 — el backfill de la geografía de las sedes.
       'scripts/sembrar-geografia.mjs',
       // B-888 / D-660 — el sembrado del índice de slugs. Entró por esta puerta
