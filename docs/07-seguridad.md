@@ -4332,3 +4332,457 @@ de su última señal de vida. El borrado manual sigue haciendo falta porque
 es **inmediato**: es lo único que honra un «borrame» hoy y no dentro de
 treinta días. El camino normal sigue siendo `rechazado`. **No hay
 subcolección `/versiones` acá**, así que un borrado no se recupera.
+
+### `/lugares/{id}`
+
+#### LUGARES PARA EVENTOS — B-833, PRD 4
+
+*Antes de* `function geoDeLugarValida(g) {`
+
+**LUGARES PARA EVENTOS — B-833, PRD 4**
+
+`docs/prd/04-lugares-para-eventos.md` § 3. Es el **tercero de los tres
+directorios** y **el único del proyecto que puede publicar la dirección de
+la casa de una persona** (§ 6). Eso hace que acá haya una cláusula que
+ninguna otra colección tiene, y es la que hay que leer antes de tocar nada:
+ver `direccionPublica` en `lugarDeGuiaValido()`.
+
+El ciclo de vida —tres estados, el grafo, qué escribe la máquina— vive en
+`src/lib/directorios.ts` (B-834) y los campos en `src/types/lugar.ts`. Acá
+vive lo único que no se puede saltear: **la autorización y la forma**.
+
+**Por qué las funciones se llaman `lugarDeGuia*` y no `lugar*`**
+
+Porque `lugarValido(lugar)` **ya existe** en este archivo y es otra cosa:
+valida el sub-mapa `lugar` de una **propuesta** (B-830), que es un
+`{nombre, direccion, barrio}` tipeado a mano por quien propone una
+actividad. El compilador de reglas no tiene espacios de nombres, así que
+dos funciones con el mismo nombre no compilan — y lo importante es que si
+compilaran sería peor: dos validaciones distintas de dos cosas que se
+llaman igual. El sufijo dice de cuál de las dos se está hablando.
+
+**La colección no lleva `/guia/`**
+
+El documento es `/lugares/{id}` y la página se sirve en
+`/guia/lugares/{slug}`.
+
+**Las dos clases de contacto**
+
+`instagram`, `whatsapp`, `mail` y `web` son **públicos y ése es el punto**
+—la ficha existe para que alguien pida el salón—, y
+`contactoDeQuienCargo` es **interno**, como el `contacto` de una propuesta.
+
+**Lo propio de esta colección, que las otras dos no tienen**
+
+1. **`direccionPublica`**, § 6. La regla hace cumplir la mitad que un
+   cliente no puede saltear: **desde el formulario público, un domicilio
+   particular no puede nacer con la dirección publicada**, y el
+   `direccionPublica` de esa rama se fuerza en `false` sin importar lo que
+   mande el cliente (criterio 3 del PRD). Del panel un admin sí puede
+   prenderlo — puede haber pedido permiso —, que es la única forma en que
+   la casa de alguien publica su dirección: a pedido de alguien logueado.
+2. **Un precio con su fecha de carga pegada** (B-837), exactamente igual
+   que en `/suscripciones`: la regla exige que `cargadoEn` sea la hora del
+   servidor o la que ya estaba, nunca una elegida. Sin esa cláusula, la
+   frase «$25.000 por hora · cargado el 24 de septiembre» se fabrica desde
+   el cliente y el mecanismo entero deja de afirmar nada.
+
+**Lo que estas reglas NO pueden hacer, dicho y no supuesto**
+
+**No iteran una lista** (B-842), así que de `imagenes` e `incluye` se acota
+la cantidad y el tipo, nunca la forma de cada elemento. Lo que lo hace
+aceptable es lo mismo que en las otras dos: **nada de un lugar llega a una
+salida pública sin que un admin lo publique**, más que la proyección
+**descarta** todo elemento que no sea un slug (`slugify(v) === v`).
+
+**Y no verifican que los slugs existan** en `/opciones/*`: eso pediría
+cuatro `get()` por evaluación, facturados. Lo que se acota es su **forma**,
+y el criterio 9 del PRD —«un anónimo no puede agregar valores»— lo sostiene
+`/opciones/*`, cuyo `write` sigue en `esAdmin()`.
+
+#### Mismo rango y la misma poda que `geoDeLibreriaValida`
+
+*Antes de* `return g == null || (`
+
+Mismo rango y la misma poda que `geoDeLibreriaValida`: sin `hasAll` y sin
+`is number`, porque el `.get(clave, 999.0)` con un default fuera de rango
+agarra la clave ausente y un valor de otro tipo no se puede comparar con
+`>=`. Una cláusula que no puede fallar en una regla de seguridad es peor
+que ninguna.
+
+⚠️ **Acá el dato pesa más que en una librería**: unas coordenadas son la
+dirección con otro formato, y para una casa eso es la puerta de alguien
+en un mapa. Lo que decide si sale es `direccionPublica` y lo hace cumplir
+la proyección; esta función solo acota la forma.
+
+#### El precio con su fecha — B-837
+
+*Antes de* `return p == null || (`
+
+**El precio con su fecha** — B-837. La forma es la de `DatoConFecha<T>`:
+`{ valor, cargadoEn }`, y no los tres campos sueltos, porque es el
+mecanismo compartido que el § 5 del PRD manda usar.
+
+`monto` es **entero**. `porUnidad` es un vocabulario **cerrado en el
+código** (`UNIDADES_DE_PRECIO_LUGAR`, `src/types/lugar.ts`) y no un slug
+de `/opciones/*`, así que acá va con su `in [...]` y no con un `matches`:
+es la única cota de este archivo que enumera valores de un vocabulario
+que no es una taxonomía, y por eso el test la compara contra la
+constante.
+
+Que `cargadoEn` sea **la hora del servidor** lo exigen el `create` y el
+`update` de abajo, cada uno con su cláusula: acá solo se acota el tipo.
+
+#### El contacto de quien cargó la ficha
+
+*Antes de* `return c == null || (`
+
+El contacto de quien cargó la ficha: **interno, no sale nunca**.
+`null` es legítimo —una ficha cargada por un admin no tiene a quién
+repreguntarle—, y el obligatorio del formulario público vive en
+`lugarPublicoFormSchema`: una regla no sabe si del otro lado hay una
+persona completando un formulario.
+
+Y acá ese contacto tiene un uso que en los otros dos directorios no
+tiene: **es por dónde se pide el permiso del § 6** —que una sede figure
+en una actividad no autoriza a publicarla como lugar que se alquila
+(§ 10)—.
+
+#### ¿El slug de esta ficha ya no se puede tocar? Trampa 10 del §13
+
+*Antes de* `function slugDeLugarCongelado(previo) {`
+
+¿El slug de esta ficha ya no se puede tocar? **Trampa 10 del §13.**
+
+Idéntica a `slugDeLibreriaCongelado` y a `slugDeSuscripcionCongelado`, con
+el mismo razonamiento: se congela **al publicar**, la pregunta de verdad es
+«¿estuvo publicado alguna vez?» (B-285), y la marca ausente se contesta con
+el estado. `slugBloqueado` (`lib/directorios.ts`) suma la marca y el
+estado con el mismo `||` desde D-911: las dos mitades contestan lo mismo.
+
+#### La forma de un lugar
+
+*Antes de* `function formaDeLugar() {`
+
+La forma de un lugar: lo que tiene que valer en **toda** escritura, create
+y update. Lo que solo vale al crearse está en `lugarDeGuiaValido()`.
+
+#### `publicadaAlgunaVez` va en `hasOnly` y no en `hasAll`, por lo mismo que en las otras dos…
+
+*Antes de* `return d.keys().hasOnly(obligatorios.concat(['publicadaAlgunaVez']))`
+
+`publicadaAlgunaVez` va en `hasOnly` y **no** en `hasAll`, por lo mismo
+que en las otras dos colecciones: es un campo opcional que escribe un
+trigger con el Admin SDK, así que hoy está ausente en todos los
+documentos, y sin él en `hasOnly` el día que el trigger lo escriba **toda
+edición del panel se rompería**.
+
+Los campos que pueden ser `null` están igual en `hasAll`: se leen con
+`.get(clave, null)`, así que ausente y `null` serían indistinguibles y la
+presencia hay que declararla.
+
+#### El slug es la URL pública, así que su alfabeto es el de `slugify`
+
+*Antes de* `&& d.slug is string && d.slug.size() <= 120`
+
+El slug **es** la URL pública, así que su alfabeto es el de `slugify`.
+Sin `size() >= 1`: el `+` del patrón ya exige al menos un carácter, y
+una cláusula que no puede fallar es peor que ninguna.
+
+#### El tipo de lugar decide el default del panel de `direccionPublica` (§ 6)
+
+*Antes de* `&& d.tipo is string && d.tipo.size() <= 80`
+
+El tipo de lugar decide el **default del panel** de `direccionPublica`
+(§ 6). Acá solo se acota su forma de slug: la cláusula que defiende la
+dirección del camino público **no lo mira**, justamente porque
+`/opciones/tipo-lugar` es un vocabulario abierto. Ver `lugarDeGuiaValido()`.
+
+#### ⚠️ La dirección es opcional, al revés que en `/librerias` — § 6
+
+*Antes de* `&& (d.get('direccion', null) == null`
+
+⚠️ **La dirección es opcional, al revés que en `/librerias`** — § 6.
+Un lugar puede ser la casa de alguien, y ahí la dirección no se va a
+publicar: exigirla sería pedir el dato más sensible del proyecto para
+guardarlo y no usarlo.
+
+#### B-982 — `null` o texto de hasta 200 (`TOPE_HORARIOS_LUGAR`)
+
+*Antes de* `&& (d.get('horarios', null) == null`
+
+B-982 — `null` o texto de hasta 200 (`TOPE_HORARIOS_LUGAR`). **No
+depende de `direccionPublica`**, a diferencia de la dirección: cuándo
+se puede usar un lugar no identifica una casa.
+
+#### El mismo slug de `/opciones/barrio` que usan las actividades y las librerías (§ 3 del PRD)
+
+*Antes de* `&& d.barrio is string && d.barrio.size() <= 80`
+
+El mismo slug de `/opciones/barrio` que usan las actividades y las
+librerías (§ 3 del PRD): con otro alfabeto, el hub de barrio no cruza
+las tres cosas. **Sale siempre**, también para una casa: es el «más o
+menos por Villa Crespo» que el § 6 sí deja publicar.
+
+B-967 — los tres de la geografía, con el mismo trato que en una
+librería: `barrio` y `ciudad` admiten `''` porque la cascada pide **una**
+de las dos según la provincia, y la provincia se exige. Ver la nota
+larga en `formaDeLibreria()`.
+
+#### ⚠️ El flag del § 6
+
+*Antes de* `&& d.direccionPublica is bool`
+
+⚠️ El flag del § 6. Su **valor** lo deciden `lugarDeGuiaValido()` (al crear,
+con la cláusula del domicilio particular) y el panel; acá solo se acota
+el tipo, que es lo que impide que llegue como `'si'` o como `1` y que
+un truthy lo prenda por la ventana.
+
+#### La lista de lo que incluye
+
+*Antes de* `&& d.incluye is list && d.incluye.size() <= 16`
+
+La lista de lo que incluye. **La regla no la itera** (B-842): acota la
+cantidad y el tipo, y la forma de cada elemento la impone la proyección
+descartando lo que no sea un slug.
+
+#### Los cuatro contactos públicos que terminan en un `href` de una página indexada, con su…
+
+*Antes de* `&& (d.get('instagram', null) == null`
+
+Los cuatro contactos públicos que terminan en un `href` de una página
+**indexada**, con su forma acotada acá y no solo en el schema. La `web`
+acepta `http://`, al revés que el link de cobro de una suscripción: es
+una página institucional, no un destino de pago.
+
+#### Los tres estados son los de `ESTADOS_DIRECTORIO` (`lib/directorios.ts`), atados por el…
+
+*Antes de* `&& d.estado in ['pendiente', 'publicado', 'rechazado']`
+
+Los tres estados son los de `ESTADOS_DIRECTORIO` (`lib/directorios.ts`),
+atados por el test. Y `origen` **no** lleva su `in [...]`, por lo mismo
+que en las otras dos: sería letra muerta — el vocabulario lo fuerza la
+cláusula de coherencia del `create` y la inmutabilidad del `update`.
+
+#### Derivado por `formALugar` con `normalize` (§6)
+
+*Antes de* `&& d.searchText is string && d.searchText.size() <= 2000`
+
+Derivado por `formALugar` con `normalize` (§6). Nadie lo tipea: el tope
+es lo que impide que un campo que nadie mira sirva de bolsa.
+
+⚠️ Y hay algo que esta regla **no puede** verificar y conviene que esté
+dicho: que el `searchText` no lleve la dirección adentro. El índice se
+publica, así que meterla ahí la publicaría esquivando
+`direccionPublica`. Lo sostiene `formALugar` y lo fija
+`tests/lugares.test.ts`; desde acá no hay forma de mirar adentro de una
+cadena derivada.
+
+#### El estado inicial lo fuerza la REGLA y no el cliente
+
+*Antes de* `&& (d.estado == 'pendiente'`
+
+**El estado inicial lo fuerza la REGLA y no el cliente.** Sin esto, un
+`curl` publica su propia lugar y la bandeja no sirve para nada
+(§1 del `prd/README.md`).
+
+**B-983 · desde el panel, un admin puede nacer publicado**
+
+El argumento de arriba es **sobre el anónimo**. Para `origen == 'panel'`
+—que la cláusula de más abajo ata a `esAdmin()`— no hay tercero que
+revisar: quien carga **es** el revisor, y el paso por la bandeja era
+ceremonia. Lo reportó el dueño: «no se sube automáticamente, lo tengo
+que validar después de cargar».
+
+**No da poder nuevo**: un admin ya podía publicar desde la bandeja con
+un `update`. Lo único que saca es el paso intermedio.
+
+`pendiente` sigue siendo alcanzable desde el panel a propósito: los
+estados del directorio no tienen `borrador`, así que es lo que permite
+guardar una ficha a medio cargar sin que salga al sitio. De ahí los dos
+botones del formulario.
+
+#### ⚠️⚠️ § 6 DEL PRD 4, CRITERIO 3 — LA CLÁUSULA QUE NO TIENE NINGUNA OTRA COLECCIÓN
+
+*Antes de* `&& (d.origen != 'formulario-publico' || d.direccionPublica == false)`
+
+⚠️⚠️ **§ 6 DEL PRD 4, CRITERIO 3 — LA CLÁUSULA QUE NO TIENE NINGUNA
+OTRA COLECCIÓN.**
+
+«Ese default no lo puede cambiar **el formulario público**.» Del camino
+público, la dirección **nunca nace publicada**: la prende un admin
+después, al revisar la ficha, que es el momento en que alguien mira.
+
+Los dos agravantes del § 6 son por qué esto vive acá y no solo en el
+schema: **lo carga cualquiera, sin login** —nada garantiza que quien
+cargó la casa sea quien vive ahí— y **`geo` la pone en un mapa**. Con
+la validación solo del lado del cliente, un `curl` publica la dirección
+de la casa de un tercero.
+
+**Por qué NO mira el tipo, que era la primera versión**
+
+Lo encontró el `auditor-privacidad`: la primera redacción decía
+`d.tipo != 'casa' || …`, o sea **una lista negra de un elemento sobre un
+vocabulario abierto**. `tipo` sale de `/opciones/tipo-lugar`, que acepta
+«Otro», y la regla solo puede acotar su **forma**: `ph`, `mi-living`,
+`casa-de-familia` o `domicilio-particular` la pasaban con el flag
+prendido y publicaban la dirección de una casa. El tipo sigue decidiendo
+el **default del panel** (`TIPOS_SIN_DIRECCION_PUBLICA`,
+`src/types/lugar.ts`), que es donde hay alguien mirando; acá la regla es
+de una línea y no puede envejecer con el vocabulario.
+
+**Un admin sí puede prenderlo**, y es deliberado: puede haber pedido
+permiso a quien vive ahí, que es la única forma legítima en que la casa
+de alguien publica su dirección. Por eso la cláusula mira el `origen`.
+
+#### B-837 — el precio nace con la hora del servidor
+
+*Antes de* `&& (d.get('precio', null) == null || d.precio.cargadoEn == request.time)`
+
+**B-837 — el precio nace con la hora del servidor.** Sin esta cláusula,
+quien crea la ficha elige qué fecha se publica al lado del número, y la
+frase «cargado el …» deja de significar nada. Es lo mismo que `creadoEn`
+con `request.time`, aplicado al segundo dato del proyecto que envejece a
+la vista.
+
+#### `!esAdmin()` y no `request.auth == null`, por lo mismo que en las otras dos
+
+*Antes de* `&& ((d.origen == 'formulario-publico' && !esAdmin())`
+
+**`!esAdmin()` y no `request.auth == null`**, por lo mismo que en las
+otras dos: crear una cuenta está al alcance de cualquiera con la API key
+pública, y el dueño —que es admin— tiene que poder usar su propio
+formulario público. **Desde el 2026-09-15 las dos ramas son
+alcanzables** —`/guia/lugares/sumar` existe— y cada una tiene su caso.
+Acá eso importa más que en las otras dos: es la misma cláusula de
+`origen` que la de arriba usa para forzar `direccionPublica == false`,
+o sea que es lo que impide que la dirección de una casa se publique por
+el camino público.
+
+#### Una ficha que llega de afuera nace SIN fotos — decisión del dueño, 2026-09-15
+
+*Antes de* `&& (d.origen == 'panel' || d.imagenes.size() == 0)`
+
+**Una ficha que llega de afuera nace SIN fotos** — decisión del dueño,
+2026-09-15. El argumento entero está en `libreriaValida()`: sin bytes,
+abrir esta puerta no arrastra `storage.rules`, ni la callable de B-896,
+ni el objeto huérfano, ni un `imagenValida()` por entidad que hoy no
+existe (B-907). Las fotos las pone el admin desde el panel.
+
+#### Lo que un admin sí puede cambiarle a un lugar ya creado
+
+*Antes de* `function lugarDeGuiaActualizable() {`
+
+Lo que un admin **sí** puede cambiarle a un lugar ya creado.
+
+Las mismas cinco cláusulas que `suscripcionActualizable()` —la historia, la
+marca de la trampa 10, el slug congelado, la arista que le falta al grafo y
+la firma de la revisión— más la del precio.
+
+⚠️ **`direccionPublica` sí se puede mover acá, y es la decisión.** Un admin
+la prende cuando quien vive ahí lo pidió, y la apaga cuando alguien pide
+que se baje — que es el caso urgente y el que tiene que ser de un click.
+Lo que la cláusula del `create` impide es que la prenda **el formulario
+público**, que es de donde viene el riesgo del § 6.
+
+#### Publicar de un saque lo que ya se había descartado
+
+*Antes de* `&& (previo.get('estado', '') != 'rechazado' || d.estado != 'publicado')`
+
+**Publicar de un saque lo que ya se había descartado.** Es la única
+arista que le falta al grafo de `TRANSICIONES` (`lib/directorios.ts`).
+
+#### B-837 — la fecha del precio no se puede mentir, con las mismas dos mitades que en…
+
+*Antes de* `&& (d.get('precio', null) == null`
+
+**B-837 — la fecha del precio no se puede mentir**, con las mismas dos
+mitades que en `/suscripciones`: si el valor cambió, `cargadoEn` es
+`request.time`; si no cambió, puede quedarse donde estaba **o** volver a
+ser `request.time` («lo revisé hoy y sigue siendo éste»). Lo que no se
+puede es escribir una fecha **elegida**.
+
+#### Y si la revisión se toca, se firma con el uid propio y con la hora del servidor
+
+*Antes de* `&& (!d.diff(previo).affectedKeys().hasAny(['revision'])`
+
+**Y si la revisión se toca, se firma con el uid propio y con la hora del
+servidor.** Condicionada a que `revision` esté en el diff: una edición
+de contenido que no mueve el estado no tiene por qué reescribir la firma
+de quien la revisó.
+
+#### `get` y `list` se deciden por separado, y los dos dan `esAdmin()`
+
+*Antes de* `allow get: if esAdmin();`
+
+**`get` y `list` se deciden por separado, y los dos dan `esAdmin()`**
+
+Los mismos tres motivos que en las otras dos colecciones, y acá el primero
+es el más caro de todo el proyecto:
+
+**`get`: porque una regla no proyecta** (D-128). Es todo-o-nada por
+documento, así que un `get` abierto a «los publicados» entregaría el
+documento **entero** — y en esta colección eso incluye **la dirección y la
+`geo` de una casa cuyo `direccionPublica` está en `false`**. O sea que la
+decisión entera del § 6 se saltearía con una lectura, sin tocar una línea
+de la proyección. Es la trampa 7 del §13 con el dato más sensible del
+proyecto adentro.
+
+**`list`: porque `read` incluye `list`** (trampa 13). Un `list` abierto
+entrega el directorio entero de una sentada —los pendientes, los
+descartados, todos los contactos internos y todas las direcciones—, que es
+la cosecha más barata que existe.
+
+**Y la trampa 7**: ninguno se condiciona por contenido. Un
+`resource.data.estado == 'publicado'` seguiría entregando el documento
+entero **y** obligaría a que toda query del panel trajera ese `where`.
+
+**El `publicador` (B-888): nada, y es la misma decisión escrita**
+
+Las cinco cláusulas se quedan en `esAdmin()` con los tres argumentos de
+`/librerias`, y acá hay un cuarto: decidir si la dirección de una casa se
+publica es exactamente la clase de autoridad que ese rol no tiene.
+
+#### ✅ LA CUARTA ESCRITURA ANÓNIMA DEL PROYECTO, Y ESTÁ ABIERTA (2026-09-15)
+
+*Antes de* `allow create: if lugarDeGuiaValido();`
+
+✅ **LA CUARTA ESCRITURA ANÓNIMA DEL PROYECTO, Y ESTÁ ABIERTA** (2026-09-15).
+
+Cierra el criterio 11 del PRD 4 y el ítem **B-915**. Como en las otras
+dos, lo que este comentario culpaba —B-872— dejó de aplicar porque **la
+ficha que llega de afuera nace sin fotos** (ver la cláusula de `imagenes`
+en `lugarDeGuiaValido()`), así que este camino no toca Storage.
+
+⚠️ **Y acá la puerta abre sobre el problema serio del § 6: la dirección
+de una casa.** Lo que lo cubre está arriba, en `lugarDeGuiaValido()`, y no
+es nuevo: `d.origen != 'formulario-publico' || d.direccionPublica == false`.
+Una ficha cargada desde afuera **nunca** publica su dirección, mire lo que
+mire el `tipo` —que es un vocabulario abierto y por eso la regla no lo
+consulta—. Prenderla es una acción de admin, que es la única forma
+legítima: alguien pidió permiso a quien vive ahí.
+
+El `searchText` es el otro campo a mirar y también está cubierto:
+`formALugar` **no mete la dirección** en él (a diferencia de una
+librería, donde es pública por definición), así que no hay puerta
+lateral. Lo fija `tests/lugares.test.ts` con la mutación probada.
+
+**Los testigos**: `tests/lugares.integracion.test.ts` —el control positivo,
+y la negación que importa: un anónimo **no** puede crear una ficha con
+`direccionPublica: true`— y `'lugares'` en `COLECCIONES_ABIERTAS` de
+`tests/escritura-anonima.integracion.test.ts`.
+
+#### Borrar sí, con el mismo argumento que en las otras dos
+
+*Antes de* `allow delete: if esAdmin();`
+
+**Borrar sí**, con el mismo argumento que en las otras dos: la Function de retención **ya existe**
+(`borrarFichasVencidas`, `functions/retencion-trigger.js`): recorre
+`COLECCIONES_DE_DIRECTORIO`, que se deriva de
+`CAMPOS_PUBLICOS_POR_DIRECTORIO`, así que esta colección entró sola. Borra
+la rechazada a los 30 días del rechazo y la que nadie tocó a los 30 días
+de su última señal de vida. El borrado manual sigue haciendo falta porque
+es **inmediato**: es lo único que honra un «borrame» hoy y no dentro de
+treinta días. Acá hay una razón más: una ficha descartada puede conservar la
+dirección de una casa. El camino normal sigue siendo `rechazado`. **No hay
+subcolección `/versiones` acá**, así que un borrado no se recupera.
