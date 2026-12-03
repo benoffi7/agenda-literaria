@@ -876,7 +876,7 @@ service cloud.firestore {
      *    sitio y las consultas con las que Google nos muestra, o sea texto que
      *    una persona tipeó. Por eso la lectura es de admin y no de cualquiera.
      *
-     * `write: if false` para todos, incluido el admin: los dos los escribe el
+     * `write: if false` para todos, incluido el admin: todos los escribe el
      * Admin SDK desde una Cloud Function, que no pasa por reglas. Así nadie
      * puede pisarle al tablero un número inventado.
      *
@@ -888,8 +888,9 @@ service cloud.firestore {
       /*
        * Sin cambios con el rol nuevo (B-888): `analitica-sitio` trae los rankings
        * de páginas y **las consultas con las que Google nos muestra**, o sea texto
-       * que tipearon visitantes, y el flag de rebuild es infraestructura. Ninguna
-       * de las dos cosas es «lo que él creó». El `write: if false` ya alcanza a los
+       * que tipearon visitantes, el flag de rebuild es infraestructura, y la
+       * audiencia y la serie de visitas (B-2236) son números del sitio entero.
+       * Nada de eso es «lo que él creó». El `write: if false` ya alcanza a los
        * dos roles porque no mira quién escribe.
        */
       allow read: if esAdmin();

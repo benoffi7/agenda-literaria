@@ -166,10 +166,20 @@ const actualizarSerie = async (ahora) => {
     const total = await db.runTransaction(async (tx) => {
       const antes = (await tx.get(ref)).data();
       const dias = unirSerie(antes?.dias, nueva);
+      /*
+       * Una respuesta vacía sin error no avanza `hasta` (lo cobró el
+       * `auditor-trampas`): con una serie guardada, que GA4 no devuelva ni una
+       * fila es casi seguro una falla, y avanzar `hasta` haría que el panel
+       * dibuje como «cero medido» días que no se midieron.
+       */
+      const hasta =
+        nueva.length === 0 && typeof antes?.hasta === 'string'
+          ? antes.hasta
+          : sumarDias(claveDeDia(ahora), -RETRASO.ga4);
       tx.set(ref, {
         ...documentoDeSerie({
           dias,
-          hasta: sumarDias(claveDeDia(ahora), -RETRASO.ga4),
+          hasta,
           generadoEn: ahora.toISOString(),
         }),
         actualizado: FieldValue.serverTimestamp(),
