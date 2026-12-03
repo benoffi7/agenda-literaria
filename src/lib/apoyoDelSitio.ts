@@ -151,7 +151,7 @@ export const QUIEN_LA_HACE: BloqueDeApoyo = {
     'Una persona, en los ratos que le quedan. No cobro por publicar una actividad y no vendo ' +
       'datos de nadie: acá no hay cuenta que abrir. Se mide cuánta gente entra —con Google ' +
       'Analytics, y solo si lo aceptás— y cuántas veces se ve y se toca cada banner, con un ' +
-      'contador propio, sin cookies ni datos tuyos.' +
+      'contador propio, sin cookies, que guarda solo el total por banner y por día.' +
       (hayBoletin()
         ? ' Hay un correo semanal, y anotarse es decisión tuya: esa lista la maneja Mailchimp, ' +
           'que es quien lo manda y registra si abrís cada correo y en qué enlaces hacés clic.'

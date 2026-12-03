@@ -5,6 +5,7 @@ import { diaArgentino, sumarDias } from '@/lib/publicidad/modelo';
 import { leerMetricas } from '@/lib/publicidad/datos';
 import {
   ACLARACION_DEL_REPORTE,
+  avisoDeDiasAnomalos,
   armarReporte,
   csvDelReporte,
   textoDeCtr,
@@ -126,6 +127,11 @@ export function ReportePublicidad({
             </p>
           </div>
           <p className="text-xs text-tinta/70">{ACLARACION_DEL_REPORTE}</p>
+          {avisoDeDiasAnomalos(reporte) && (
+            <p role="note" data-no-imprimir className="rounded-md border border-borde bg-crema px-3 py-2 text-xs text-tinta">
+              {avisoDeDiasAnomalos(reporte)}
+            </p>
+          )}
 
           <dl className="grid grid-cols-3 gap-2 text-center">
             {(

@@ -9,7 +9,8 @@
  * Ni una cookie, ni la IP, ni el user-agent, ni la página, ni la hora: el
  * documento lleva **contadores agregados** por día, banner y lugar, y nada que
  * permita separar una visita de otra. El user-agent se **lee** para descartar
- * bots y se olvida en la misma línea. Por eso los números se le presentan al
+ * bots y se olvida en la misma línea; la IP se usa **en memoria** para el tope
+ * (B-2239) y tampoco se escribe ni se loguea. Por eso los números se le presentan al
  * anunciante como **mínimos estimados**: lo que un bloqueador frena, lo que se
  * pierde si una instancia muere con la cuenta en memoria y lo que el navegador
  * no llega a mandar queda afuera, y nunca se cuenta de más a propósito.
@@ -25,10 +26,19 @@
  *  - **el id tiene que ser de un banner vigente** en ese lugar: se valida contra
  *    las campañas activas, que se releen cada `VIGENCIA_DE_LA_LISTA_MS`;
  *  - **sin bots**: un user-agent de rastreador no cuenta;
- *  - **un tope por minuto por instancia**, y `maxInstances` bajo en el trigger:
- *    acotan lo que alguien puede inflar mandando beacons a mano. No lo impiden —
- *    sin identificar a nadie no hay cómo—, y por eso el reporte dice «mínimos
- *    estimados» y no promete exactitud.
+ *  - **un tope por IP y por minuto** (B-2239), **en memoria y nunca escrito**: un
+ *    `Map` cuyas entradas viven un minuto. Es lo que impide que un solo script
+ *    infle los números o llene el tope global y tape las señales de los demás;
+ *  - **un tope por minuto por instancia**, y `maxInstances` bajo en el trigger,
+ *    como última red. Ninguno impide un inflado distribuido —sin identificar a
+ *    nadie no hay cómo—, y por eso el reporte dice «mínimos estimados» y además
+ *    acota los clics a las vistas (`src/lib/publicidad/reporte.ts`).
+ *
+ * ── Que no se pierdan sumas — B-2239 ──────────────────────────────────────
+ * Lo acumulado se vuelca cada `INTERVALO_DE_VOLCADO_MS` (dentro de un pedido, o
+ * con un temporizador si no llega otro) y **se borra de la memoria recién cuando
+ * la escritura de ese documento confirmó**: lo que falla vuelve a lo pendiente y
+ * sale en el volcado siguiente. El trigger vuelca además al recibir `SIGTERM`.
  *
  * Todo lo que decide es puro y se prueba sin red; el `onRequest` y la lectura de
  * las campañas están en `contador-de-vidriera-trigger.js`.
@@ -66,6 +76,25 @@ export const LARGO_MAXIMO_DEL_CUERPO = 160;
 
 /** Señales por minuto que acepta una instancia. Lo de más se descarta en silencio. */
 export const TOPE_POR_MINUTO = 1200;
+
+/**
+ * Señales por minuto que acepta **una IP** (B-2239). Una página con dos banners
+ * a la vista manda dos vistas y quizá un clic; 30 por minuto es una persona
+ * recorriendo el sitio muy rápido, o varias detrás de la misma red. Lo de más se
+ * descarta en silencio, como el tope global.
+ */
+export const TOPE_POR_IP_POR_MINUTO = 30;
+
+/**
+ * Cuántas IP se recuerdan como mucho. Pasado eso se borran las vencidas, y si
+ * igual no alcanza, se vacía: la memoria del contador no puede crecer con un
+ * ataque. Vaciar deja pasar a las IP de ese minuto, que es preferible a tirar la
+ * instancia.
+ */
+export const MAXIMO_DE_IPS_EN_MEMORIA = 20_000;
+
+/** Si leer las campañas falla, cada cuánto se reintenta (B-2239). */
+export const REINTENTO_DE_LA_LISTA_MS = 30_000;
 
 /** Cada cuánto se relee la lista de banners vigentes. */
 export const VIGENCIA_DE_LA_LISTA_MS = 5 * 60_000;
@@ -144,13 +173,102 @@ export const esDeUnVigente = (senal, vigentes, ahora) => {
 export const ventanaVacia = () => ({ inicio: 0, cuenta: 0 });
 
 /**
+ * **El tope por IP, en memoria** (B-2239). `admite(ip, ahora)` cuenta y contesta
+ * en el mismo paso. Las entradas viven `MINUTO_MS` desde su primera señal; nada
+ * de esto se escribe, se loguea ni sale de la instancia. Sin IP (un pedido raro)
+ * se admite: el tope global sigue mirando.
+ */
+export const crearTopePorIp = ({
+  tope = TOPE_POR_IP_POR_MINUTO,
+  maximo = MAXIMO_DE_IPS_EN_MEMORIA,
+} = {}) => {
+  const ventanas = new Map();
+  const purgar = (ahora) => {
+    for (const [ip, v] of ventanas) if (ahora - v.inicio >= MINUTO_MS) ventanas.delete(ip);
+  };
+  return {
+    admite(ip, ahora) {
+      if (typeof ip !== 'string' || ip === '') return true;
+      let v = ventanas.get(ip);
+      if (!v || ahora - v.inicio >= MINUTO_MS) {
+        if (!v && ventanas.size >= maximo) {
+          purgar(ahora);
+          if (ventanas.size >= maximo) ventanas.clear();
+        }
+        v = { inicio: ahora, cuenta: 0 };
+        ventanas.set(ip, v);
+      }
+      if (v.cuenta >= tope) return false;
+      v.cuenta += 1;
+      return true;
+    },
+    purgar,
+    get tamano() {
+      return ventanas.size;
+    },
+  };
+};
+
+/**
+ * La IP de quien manda, para el tope y nada más. Detrás del rewrite de Hosting
+ * la IP del pedido es la de la CDN; la del navegador llega en
+ * `fastly-client-ip`, que la CDN pisa siempre. Sin ese header (un pedido directo
+ * a la URL de la Function) se usa la del pedido.
+ *
+ * **Se puede falsificar** en un pedido directo a la URL de la Function, que no
+ * pasa por la CDN. Para eso está `ipDeLaRed`.
+ */
+export const ipDelPedido = (req) => {
+  const h = req.get ? req.get('fastly-client-ip') : req.headers?.['fastly-client-ip'];
+  if (typeof h === 'string' && h.trim()) return h.trim();
+  return typeof req.ip === 'string' ? req.ip : '';
+};
+
+/**
+ * La IP que vio el balanceador de Google: el **anteúltimo** valor de
+ * `x-forwarded-for`, que agrega él (el último es el propio balanceador). Lo que
+ * mande el cliente queda a la izquierda, así que no se puede falsificar. Por
+ * Hosting es la IP del nodo de la CDN —muchas personas detrás—, y por eso su
+ * tope es más alto; en un pedido directo es la de quien manda de verdad.
+ */
+export const ipDeLaRed = (req) => {
+  const h = req.get ? req.get('x-forwarded-for') : req.headers?.['x-forwarded-for'];
+  const saltos = typeof h === 'string' ? h.split(',').map((x) => x.trim()).filter(Boolean) : [];
+  if (saltos.length >= 2) return saltos[saltos.length - 2];
+  return typeof req.ip === 'string' ? req.ip : '';
+};
+
+/** Señales por minuto desde un mismo salto de red (un nodo de la CDN, o un script directo). */
+export const TOPE_POR_RED_POR_MINUTO = 600;
+
+/**
+ * ¿El pedido viene del sitio? El `Origin` de la lista, o —si el navegador lo
+ * mandó como `null` o no lo mandó, que es lo que algunos hacen con
+ * `referrerPolicy: 'no-referrer'`— un `Sec-Fetch-Site: same-origin`, que una
+ * página de otro sitio no puede falsificar.
+ */
+export const vieneDelSitio = (origen, sitio) =>
+  (typeof origen === 'string' && ORIGENES_PERMITIDOS.includes(origen)) ||
+  ((!origen || origen === 'null') && sitio === 'same-origin');
+
+/**
  * La decisión entera, pura: qué contestar y qué sumar. `vigentes` ya viene
  * resuelto (lo trae el manejador, con su caché).
  */
-export const decidirSenal = ({ metodo, origen, ua, cuerpo, ahora, ventana, vigentes }) => {
+export const decidirSenal = ({
+  metodo,
+  origen,
+  sitio,
+  ua,
+  cuerpo,
+  ahora,
+  ventana,
+  vigentes,
+  admiteIp = () => true,
+}) => {
   const nada = (estado) => ({ estado, suma: null, ventana });
   if (metodo !== 'POST') return nada(405);
-  if (!origen || !ORIGENES_PERMITIDOS.includes(origen)) return nada(403);
+  if (!vieneDelSitio(origen, sitio)) return nada(403);
   if (typeof cuerpo !== 'string') return nada(400);
   if (Buffer.byteLength(cuerpo, 'utf8') > LARGO_MAXIMO_DEL_CUERPO) return nada(413);
   const senal = leerSenal(cuerpo);
@@ -159,6 +277,8 @@ export const decidirSenal = ({ metodo, origen, ua, cuerpo, ahora, ventana, vigen
   if (esBot(ua)) return nada(204);
   const vigente = esDeUnVigente(senal, vigentes, ahora);
   if (!vigente) return nada(204);
+  // El tope por IP va antes que el global: así un solo script no lo llena.
+  if (!admiteIp()) return nada(204);
   const v = ahora - ventana.inicio < MINUTO_MS ? ventana : { inicio: ahora, cuenta: 0 };
   if (v.cuenta >= TOPE_POR_MINUTO) return { estado: 204, suma: null, ventana: v };
   return {
@@ -218,12 +338,31 @@ const cuerpoComoTexto = (req) => {
   return undefined;
 };
 
+/** Vuelve a sumar en `pendientes` lo que no se pudo escribir. */
+const devolver = (pendientes, id, p) => {
+  const previo = pendientes.get(id);
+  if (!previo) {
+    pendientes.set(id, p);
+    return;
+  }
+  for (const campo of ['impresiones', 'clicks']) {
+    for (const [slot, n] of Object.entries(p[campo])) {
+      previo[campo][slot] = (previo[campo][slot] ?? 0) + n;
+    }
+  }
+};
+
 /**
  * El manejador, con sus efectos inyectados: `leerCampanas()` devuelve
  * `[{ id, datos }]` de las activas, y `volcar(id, escritura)` escribe un
- * documento con `merge`. Lo acumulado se vuelca dentro del pedido, no después
- * de contestar: una Function de segunda generación no garantiza CPU fuera del
- * pedido.
+ * documento con `merge`. Lo acumulado se vuelca dentro del pedido cuando pasó el
+ * intervalo —una Function de segunda generación no garantiza CPU fuera del
+ * pedido—, y si no llega otro pedido lo intenta un temporizador. Lo que se manda
+ * a escribir sale de `pendientes` y **vuelve si la escritura falla**: nada se
+ * pierde por un error de Firestore (B-2239).
+ *
+ * El manejador expone `volcarPendientes()`, que el trigger llama al recibir
+ * `SIGTERM`.
  */
 export const crearManejador = ({
   leerCampanas,
@@ -231,54 +370,107 @@ export const crearManejador = ({
   incrementar,
   avisar = (_mensaje, _campos) => {},
   ahora = () => Date.now(),
+  programar = (fn, ms) => {
+    const t = setTimeout(fn, ms);
+    t.unref?.();
+    return t;
+  },
+  topePorIp = crearTopePorIp(),
+  topePorRed = crearTopePorIp({ tope: TOPE_POR_RED_POR_MINUTO }),
 }) => {
   let ventana = ventanaVacia();
   let vigentes = new Map();
   let leidaEn = -Infinity;
+  let proximaLectura = -Infinity;
   let volcadoEn = 0;
+  let enCurso = null;
+  let temporizador = null;
   const pendientes = new Map();
 
   const vigentesAl = async (t) => {
-    if (t - leidaEn >= VIGENCIA_DE_LA_LISTA_MS) {
+    if (t >= proximaLectura) {
       try {
         vigentes = vigentesDeCampanas(await leerCampanas());
         leidaEn = t;
+        proximaLectura = t + VIGENCIA_DE_LA_LISTA_MS;
       } catch (e) {
-        avisar('no se pudo leer la lista de banners vigentes', { error: e?.message });
+        // Reintento espaciado: sin esto, cada señal volvía a leer `/campanas`.
+        proximaLectura = t + REINTENTO_DE_LA_LISTA_MS;
+        avisar('no se pudo leer la lista de banners vigentes', {
+          error: e?.message,
+          ultimaLecturaBuena: Number.isFinite(leidaEn) ? new Date(leidaEn).toISOString() : null,
+        });
       }
     }
     return vigentes;
   };
 
-  return async (req, res) => {
+  const volcarPendientes = async () => {
+    if (enCurso) return enCurso;
+    if (pendientes.size === 0) return undefined;
+    const lote = [...pendientes.entries()];
+    pendientes.clear();
+    volcadoEn = ahora();
+    enCurso = (async () => {
+      const resultados = await Promise.allSettled(
+        lote.map(([id, p]) => volcar(id, escrituraDe(p, incrementar))),
+      );
+      let fallidos = 0;
+      resultados.forEach((r, i) => {
+        if (r.status === 'rejected') {
+          fallidos += 1;
+          devolver(pendientes, lote[i][0], lote[i][1]);
+        }
+      });
+      if (fallidos > 0) {
+        const error = resultados.find((r) => r.status === 'rejected')?.reason;
+        avisar('no se pudieron volcar los contadores de la vidriera', {
+          error: error?.message,
+          fallidos,
+        });
+      }
+    })().finally(() => {
+      enCurso = null;
+    });
+    return enCurso;
+  };
+
+  const programarVolcado = () => {
+    if (temporizador !== null) return;
+    temporizador = programar(() => {
+      temporizador = null;
+      volcarPendientes().catch(() => {});
+    }, INTERVALO_DE_VOLCADO_MS);
+  };
+
+  const manejar = async (req, res) => {
     const t = ahora();
     const metodo = req.method;
     const origen = req.get ? req.get('origin') : req.headers?.origin;
+    const sitio = req.get ? req.get('sec-fetch-site') : req.headers?.['sec-fetch-site'];
     const ua = req.get ? req.get('user-agent') : req.headers?.['user-agent'];
     const cuerpo = cuerpoComoTexto(req);
     // La lista solo se pide si el pedido pasó lo barato: un POST ajeno no cuesta una lectura.
-    const barato = metodo === 'POST' && origen && ORIGENES_PERMITIDOS.includes(origen);
+    const barato = metodo === 'POST' && vieneDelSitio(origen, sitio);
     const d = decidirSenal({
       metodo,
       origen,
+      sitio,
       ua,
       cuerpo,
       ahora: t,
       ventana,
       vigentes: barato ? await vigentesAl(t) : vigentes,
+      admiteIp: () => topePorRed.admite(ipDeLaRed(req), t) && topePorIp.admite(ipDelPedido(req), t),
     });
     ventana = d.ventana;
     if (d.suma) acumular(pendientes, d.suma);
-    if (pendientes.size > 0 && t - volcadoEn >= INTERVALO_DE_VOLCADO_MS) {
-      const lote = [...pendientes.entries()];
-      pendientes.clear();
-      volcadoEn = t;
-      try {
-        await Promise.all(lote.map(([id, p]) => volcar(id, escrituraDe(p, incrementar))));
-      } catch (e) {
-        avisar('no se pudieron volcar los contadores de la vidriera', { error: e?.message });
-      }
+    if (pendientes.size > 0) {
+      if (t - volcadoEn >= INTERVALO_DE_VOLCADO_MS) await volcarPendientes();
+      else programarVolcado();
     }
     res.status(d.estado).end();
   };
+  manejar.volcarPendientes = volcarPendientes;
+  return manejar;
 };

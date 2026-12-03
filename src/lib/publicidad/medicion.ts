@@ -5,10 +5,18 @@
  *
  * ── Qué viaja ─────────────────────────────────────────────────────────────
  * `{"t":"v"|"c","b":"ban_<uuid>","s":"<lugar>"}` y nada más: ni la página, ni
- * la hora, ni un identificador de quien mira. Sin cookies. Va por
- * `navigator.sendBeacon` a `/senal`, que es del mismo sitio (un rewrite de
- * Hosting a la Function): el link del banner es directo, sin redirección, y el
- * beacon no lo demora.
+ * la hora, ni un identificador de quien mira. Sin cookies. Va por un `fetch`
+ * con `keepalive` a `/senal`, que es del mismo sitio (un rewrite de Hosting a la
+ * Function): el link del banner es directo, sin redirección, y la señal no lo
+ * demora.
+ *
+ * **Sin `Referer` ni credenciales** (B-2239): `sendBeacon` mandaba la URL entera
+ * de la página —con la búsqueda `?q=`— y Cloud Run la loguea junto a la IP. El
+ * `fetch` va con `referrerPolicy: 'no-referrer'` y `credentials: 'omit'`, y el
+ * cuerpo es un string, o sea `text/plain`: un pedido simple, sin preflight. El
+ * `mode` queda en el de siempre a propósito: con otro, el navegador manda
+ * `Origin: null` y el contador lo rechazaría (igual acepta `Sec-Fetch-Site:
+ * same-origin` como respaldo).
  *
  * ── No pasa por el consentimiento — D-1280, B-2238 ─────────────────────────
  * Cuenta también a quien rechazó Google Analytics: no deja cookie ni
@@ -86,6 +94,25 @@ export const primeraVez = (clave: string, almacen: Almacen | null): boolean => {
 /** Para los tests. */
 export const olvidarSenales = (): void => enMemoria.clear();
 
+/**
+ * Las opciones del `fetch` de la señal. Exportadas para que el test las fije:
+ * cada una es una promesa de privacidad o de que la señal llegue.
+ */
+export const OPCIONES_DE_LA_SENAL = Object.freeze({
+  method: 'POST',
+  keepalive: true,
+  referrerPolicy: 'no-referrer',
+  credentials: 'omit',
+} as const satisfies RequestInit);
+
+/** Manda el cuerpo. `false` si no hay `fetch`; un error de red se traga. */
+export const enviarSenal = (url: string, cuerpo: string): boolean => {
+  if (typeof fetch !== 'function') return false;
+  // Un string como cuerpo es `text/plain;charset=UTF-8`: un pedido simple.
+  fetch(url, { ...OPCIONES_DE_LA_SENAL, body: cuerpo }).catch(() => {});
+  return true;
+};
+
 export const mandarSenal = (
   t: TipoDeSenal,
   bannerId: string,
@@ -93,20 +120,15 @@ export const mandarSenal = (
   {
     pagina = typeof location !== 'undefined' ? location.pathname : '/',
     almacen = almacenDeLaSesion(),
-    beacon = (url: string, datos: Blob) =>
-      typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function'
-        ? navigator.sendBeacon(url, datos)
-        : false,
+    enviar = enviarSenal,
   }: {
     pagina?: string;
     almacen?: Almacen | null;
-    beacon?: (url: string, datos: Blob) => boolean;
+    enviar?: (url: string, cuerpo: string) => boolean;
   } = {},
 ): boolean => {
   if (!primeraVez(claveDeSenal(t, bannerId, pagina), almacen)) return false;
-  // `text/plain`: un `application/json` en un beacon pide preflight y algunos
-  // navegadores lo descartan en silencio.
-  return beacon(RUTA_DE_LA_SENAL, new Blob([cuerpoDeSenal(t, bannerId, slot)], { type: 'text/plain' }));
+  return enviar(RUTA_DE_LA_SENAL, cuerpoDeSenal(t, bannerId, slot));
 };
 
 /** La mitad del banner, durante un segundo. */

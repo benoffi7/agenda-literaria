@@ -42,6 +42,10 @@ import { foco } from '@/components/sitio/estilos';
  * comportamiento: mientras `mandarSenal` mande sin consentimiento, ninguna
  * página puede volver a prometer «ninguna medición».
  *
+ * **No dice «ni datos tuyos»**, que fue el primer borrador: el registro de pedidos
+ * de Cloud Run anota la IP de cada pedido aunque el código no la guarde
+ * (auditor-privacidad). Lo que sí se puede afirmar es qué guardamos nosotros.
+ *
  * ── Sin flash de contenido, y fail-safe si el JavaScript no corre ──────────
  * Las dos piezas (el banner y el control de "Cookies" para reabrir) nacen con
  * `hidden` en el HTML del build. Si el JavaScript no corre —bloqueado, error,
@@ -79,7 +83,8 @@ const { rutaMedida = null } = Astro.props;
     <p class="body-sm text-tinta">
       Usamos Google Analytics para saber cuánta gente visita el sitio. No se
       instala Google Analytics hasta que elijas, y se puede cambiar después. Los
-      banners cuentan vistas y clics, sin cookies ni datos tuyos.
+      banners cuentan vistas y clics sin cookies, y de eso se guarda solo el total
+      por banner y por día.
     </p>
     <div class="flex shrink-0 gap-2">
       <button

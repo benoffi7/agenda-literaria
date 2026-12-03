@@ -18910,6 +18910,30 @@ App Check en «Enforced», las escrituras anónimas de los formularios públicos
 tienen tope. Si estuviera apagado, sumar además un trigger que cuente altas por hora
 y avise.
 
+### B-2239 · El contador de publicidad: inflado, pérdidas y fallas silenciosas · P2 — pen-test, arquitectura y auditor-trampas (2026-12-03) — ✅ hecho (2026-12-03)
+
+> ✅ Los cinco puntos: tope por IP en memoria (`crearTopePorIp`), cota clics ≤ vistas por banner/lugar/día con `diasAnomalos` en el reporte, volcado que devuelve lo que falla + temporizador + `SIGTERM`, reintento cada 30 s, `fetch` con `no-referrer`/`credentials: 'omit'` (y `Sec-Fetch-Site: same-origin` como respaldo del `Origin`), y el job «Humo de /senal» en `push-main.yml`. Tests en `publicidad-contador`, `publicidad-reporte` y `workflows`.
+
+Antes de entregarle el primer reporte pago a un anunciante:
+- **Inflado** (pen-test M-1): `Origin` y `User-Agent` se falsifican desde un script
+  y los ids están en `/vidriera.json`; ~2.400 señales por minuto pasan, y un clic no
+  exige impresión (CTR > 100 %). El tope es global por instancia, así que llenarlo
+  también tapa las señales legítimas de otro. Arreglo: tope por IP en memoria (un
+  `Map` con TTL de un minuto, nunca a disco) y la cota clics ≤ impresiones por
+  banner, lugar y día en el reporte.
+- **Pérdida de sumas** (arquitectura #7): `contador-de-vidriera.js:262-277` vacía lo
+  pendiente antes de que la escritura confirme y solo escribe con el pedido
+  siguiente. Escribir con temporizador y vaciar después de confirmar.
+- **Reintento** (auditor-trampas #4): si `leerCampanas` falla, cada beacon vuelve a
+  leer `/campanas` y todo se descarta con 204. En el `catch`, reintentar cada 30 s.
+- **Orden del deploy** (auditor-trampas #3): Hosting y Functions deployan en
+  paralelo; si falla el de Functions, `/senal` apunta a nada y el reporte sale en
+  cero sin error. `needs: functions` en el job de Hosting cuando cambia `functions/`,
+  o un POST de humo post-deploy.
+- **Referer** (auditor-privacidad #2): el beacon viaja con la URL de la página
+  (incluida la búsqueda `?q=`) y Cloud Run la loguea con la IP. Cambiar a
+  `fetch(…, { keepalive: true, referrerPolicy: 'no-referrer', credentials: 'omit' })`.
+
 ## P3 — cuando sobre tiempo
 
 ### B-1132 · Un `rejects.toThrow()` pelado en un test de reglas sigue sin red, y es más débil que lo que B-1130 sacó — ✅ hecho (2026-09-21) · P3 — del `auditor-trampas` sobre el cierre de B-1130 (2026-09-18)

@@ -846,3 +846,27 @@ describe('el chequeo de tipos de functions/ tiene sus dependencias — B-2198', 
     expect(chequea).toBeGreaterThan(instala);
   });
 });
+
+describe('el deploy no deja `/senal` apuntando a nada — B-2239', () => {
+  type JobHumo = { needs?: string[]; if?: string; steps?: { run?: string }[] };
+  const jobs = (parsear('push-main.yml').toJS() as { jobs: Record<string, JobHumo> }).jobs;
+
+  it('un job de humo corre después de Hosting y de Functions, y llama al script', () => {
+    const humo = jobs['humo-senal'];
+    expect(humo, 'falta el job de humo de /senal').toBeDefined();
+    expect([...(humo!.needs ?? [])].sort()).toEqual(['functions', 'hosting']);
+    // `always()`: si uno de los dos se saltea, el humo igual corre tras el otro.
+    expect(humo!.if).toMatch(/always\(\)/);
+    expect(humo!.if).toMatch(/needs\.hosting\.result == 'success'/);
+    expect(humo!.if).toMatch(/needs\.functions\.result == 'success'/);
+    expect((humo!.steps ?? []).map((p) => p.run ?? '').join('\n')).toMatch(/scripts\/humo-de-la-senal\.sh/);
+  });
+
+  it('el script exige que conteste el contador (400/403/405), y nada más lo da por bueno', () => {
+    const script = readFileSync('scripts/humo-de-la-senal.sh', 'utf8');
+    expect(script).toMatch(/\n\s*400\|403\|405\)/);
+    // Un cuerpo que nunca cuenta: el humo no suma vistas.
+    expect(script).toMatch(/--data '\{\}'/);
+    expect(script.trimEnd()).toMatch(/exit 1$/);
+  });
+});

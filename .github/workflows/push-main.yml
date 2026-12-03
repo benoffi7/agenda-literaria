@@ -309,6 +309,25 @@ jobs:
           rm -f /tmp/sa.json
 
   # ───────────────────────────────────────────────────────────────
+  # Humo del contador de los banners — B-2239. Hosting y Functions van en
+  # jobs distintos: si Functions falla, el rewrite `/senal` apunta a nada, el
+  # navegador no se entera y el reporte del anunciante sale en cero sin error.
+  # Corre después de cualquiera de los dos y exige que el contador conteste.
+  # ───────────────────────────────────────────────────────────────
+  humo-senal:
+    name: Humo de /senal
+    needs: [hosting, functions]
+    if: |
+      always() && !cancelled()
+      && (needs.hosting.result == 'success' || needs.functions.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: POST a /senal, que el contador tiene que rechazar
+        run: ./scripts/humo-de-la-senal.sh https://agendaleh.ar
+
+  # ───────────────────────────────────────────────────────────────
   # Los tags. **Dos por deploy y no uno**, y son de distinta naturaleza —
   # pedido del dueño el 2026-09-07: «cada push que hacemos tiene que generar un
   # tag y version».

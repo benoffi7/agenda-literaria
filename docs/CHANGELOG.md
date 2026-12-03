@@ -2,9 +2,19 @@
 
 ## Sin publicar
 
+- **El contador de los banners, endurecido** (B-2239) antes del primer reporte pago:
+  un tope por IP en memoria (la IP no se escribe en ningún lado) para que un script no
+  infle ni tape a los demás; el reporte nunca muestra más clics que vistas y avisa los
+  días raros; lo acumulado se borra de la memoria recién cuando la escritura confirma,
+  con un temporizador y un volcado al apagarse la instancia; si leer las campañas
+  falla, se reintenta cada 30 s y no en cada señal; la señal viaja sin `Referer` ni
+  credenciales; y un humo post-deploy avisa si `/senal` no llega al contador. De paso,
+  el CSV del reporte cita el retorno de carro (B-2245).
+
 - **El aviso de cookies dice la verdad sobre los banners** (B-2238, D-1280): ahora
   dice «No se instala Google Analytics hasta que elijas, y se puede cambiar después.
-  Los banners cuentan vistas y clics, sin cookies ni datos tuyos». Antes prometía
+  Los banners cuentan vistas y clics sin cookies, y de eso se guarda solo el total por
+  banner y por día». Antes prometía
   «ninguna medición» y el contador de banners contaba igual. `/apoyar` dejó de decir
   «lo único que se mide». Un test ata la frase al comportamiento del contador.
 

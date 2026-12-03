@@ -10,6 +10,12 @@
  * (`ACLARACION_DEL_REPORTE`): lo que frena un bloqueador, lo que el navegador no
  * llega a mandar y lo que se pierde en memoria si una instancia se apaga quedan
  * afuera. Ningún número se corrige para arriba.
+ *
+ * **Y los clics nunca pasan a las vistas** (B-2239): por banner, lugar y día, los
+ * clics se acotan a las impresiones. Un clic sin vista es una señal mandada a mano
+ * —el contador no puede exigir la impresión previa sin identificar a nadie—, así
+ * que lo que sobra no se cuenta y el día queda marcado en `diasAnomalos` para que
+ * el panel lo muestre. Un CTR de más del 100 % no llega al anunciante.
  */
 import { slotPorId, type IdDeSlot } from '@/lib/publicidad/slots';
 import type { CampanaConId, MetricaDeBanner } from '@/types/publicidad';
@@ -37,6 +43,11 @@ export interface Reporte {
   total: { impresiones: number; clicks: number; ctr: number | null };
   /** Por día, para ver la serie: `AAAA-MM-DD → {impresiones, clicks}`. */
   porDia: { dia: string; impresiones: number; clicks: number }[];
+  /**
+   * Los días en que algún banner tuvo más clics que vistas en un lugar, con
+   * cuántos clics se descartaron (B-2239). Vacío lo normal.
+   */
+  diasAnomalos: { dia: string; clicksDescartados: number }[];
 }
 
 export const ctr = (impresiones: number, clicks: number): number | null =>
@@ -55,6 +66,7 @@ export const armarReporte = (
   const altDe = new Map(campanas.flatMap((c) => c.creatividades.map((k) => [k.id, k.alt] as const)));
   const filas = new Map<string, FilaDeReporte>();
   const dias = new Map<string, { impresiones: number; clicks: number }>();
+  const anomalos = new Map<string, number>();
 
   for (const m of metricas) {
     if (!deLasCampanas.has(m.campanaId) || !enRango(m.dia, desde, hasta)) continue;
@@ -62,7 +74,10 @@ export const armarReporte = (
     for (const s of slots) {
       const slot = s as IdDeSlot;
       const i = Number(m.impresiones?.[slot] ?? 0) || 0;
-      const c = Number(m.clicks?.[slot] ?? 0) || 0;
+      const crudos = Number(m.clicks?.[slot] ?? 0) || 0;
+      // La cota: por banner, lugar y día, nunca más clics que vistas.
+      const c = Math.min(crudos, i);
+      if (crudos > c) anomalos.set(m.dia, (anomalos.get(m.dia) ?? 0) + (crudos - c));
       const clave = `${m.campanaId}|${m.bannerId}|${slot}`;
       const fila = filas.get(clave) ?? {
         campana: nombreDe.get(m.campanaId) ?? m.campanaId,
@@ -100,7 +115,21 @@ export const armarReporte = (
     porDia: [...dias.entries()]
       .map(([dia, v]) => ({ dia, ...v }))
       .sort((a, b) => a.dia.localeCompare(b.dia)),
+    diasAnomalos: [...anomalos.entries()]
+      .map(([dia, clicksDescartados]) => ({ dia, clicksDescartados }))
+      .sort((a, b) => a.dia.localeCompare(b.dia)),
   };
+};
+
+/** El aviso de los días anómalos, en una línea; `null` si no hubo. */
+export const avisoDeDiasAnomalos = (r: Reporte): string | null => {
+  if (r.diasAnomalos.length === 0) return null;
+  const n = r.diasAnomalos.reduce((s, d) => s + d.clicksDescartados, 0);
+  const dias = r.diasAnomalos.map((d) => d.dia.split('-').reverse().join('/')).join(', ');
+  return (
+    `${n === 1 ? 'Un clic' : `${n} clics`} sin vista que los respalde no se ` +
+    `${n === 1 ? 'contó' : 'contaron'} (${dias}): un banner no puede tocarse más veces de las que se vio.`
+  );
 };
 
 export const textoDeCtr = (x: number | null): string =>
@@ -110,7 +139,8 @@ export const textoDeCtr = (x: number | null): string =>
 export const celdaCsv = (v: string | number): string => {
   let s = String(v);
   if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-  return /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  // `\r` también: un retorno de carro suelto parte la fila en Excel (B-2245).
+  return /[",;\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
 /**

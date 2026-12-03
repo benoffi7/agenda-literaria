@@ -24,6 +24,33 @@ import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { CUENTA_DE_SERVICIO, REGION } from './despliegue.js';
 import { crearManejador } from './contador-de-vidriera.js';
 
+const manejador = crearManejador({
+  leerCampanas: async () => {
+    const snap = await getFirestore()
+      .collection('campanas')
+      .where('estado', '==', 'activa')
+      .select('estado', 'creatividades')
+      .get();
+    return snap.docs.map((d) => ({ id: d.id, datos: d.data() }));
+  },
+  volcar: (id, escritura) =>
+    getFirestore().doc(`publicidadMetricas/${id}`).set(escritura, { merge: true }),
+  incrementar: (n) => FieldValue.increment(n),
+  avisar: (mensaje, campos) => logger.warn(mensaje, campos),
+});
+
+/*
+ * Cloud Run avisa con `SIGTERM` antes de apagar una instancia y le da unos
+ * segundos con CPU: es la última oportunidad de escribir lo acumulado (B-2239).
+ * Solo en la instancia del contador —todas las Functions cargan este módulo—, y
+ * sin salir del proceso: el apagado lo sigue haciendo Cloud Run.
+ */
+if ((process.env.FUNCTION_TARGET ?? process.env.K_SERVICE ?? '').toLowerCase() === 'contarvidriera') {
+  process.once('SIGTERM', () => {
+    manejador.volcarPendientes().catch(() => {});
+  });
+}
+
 export const contarVidriera = onRequest(
   {
     region: REGION,
@@ -33,18 +60,5 @@ export const contarVidriera = onRequest(
     memory: '256MiB',
     timeoutSeconds: 10,
   },
-  crearManejador({
-    leerCampanas: async () => {
-      const snap = await getFirestore()
-        .collection('campanas')
-        .where('estado', '==', 'activa')
-        .select('estado', 'creatividades')
-        .get();
-      return snap.docs.map((d) => ({ id: d.id, datos: d.data() }));
-    },
-    volcar: (id, escritura) =>
-      getFirestore().doc(`publicidadMetricas/${id}`).set(escritura, { merge: true }),
-    incrementar: (n) => FieldValue.increment(n),
-    avisar: (mensaje, campos) => logger.warn(mensaje, campos),
-  }),
+  manejador,
 );

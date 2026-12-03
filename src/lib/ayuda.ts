@@ -1339,6 +1339,12 @@ export const CAPITULOS: CapituloAyuda[] = [
           'Las vistas y los clics son mínimos: lo que frena un bloqueador de anuncios no se ' +
           'cuenta. El reporte se baja en CSV o se imprime como PDF para mandárselo al anunciante.',
       },
+      {
+        texto:
+          'Un banner nunca suma más clics que vistas en un lugar y un día: lo que sobra es tráfico ' +
+          'mandado a mano y no se cuenta. Si pasó, el reporte avisa qué días; ese aviso no sale ' +
+          'en la impresión.',
+      },
     ],
   },
   {

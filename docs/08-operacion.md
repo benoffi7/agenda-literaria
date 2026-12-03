@@ -1632,6 +1632,14 @@ las reglas. El comando de arriba sigue sirviendo para desplegar sin esperar un p
 y para el **primer** deploy de una función nueva, que además necesita los roles de
 `calendar-sync@` del principio de esta sección — ésos la CI no los toca.
 
+**El humo de `/senal`** (B-2239). Hosting y Functions van en jobs distintos, y si
+el de Functions falla el rewrite `/senal` apunta a nada: el navegador no se entera
+y el reporte de publicidad sale en cero sin error. El job «Humo de /senal» corre
+después de cualquiera de los dos y manda un POST inválido
+(`scripts/humo-de-la-senal.sh`): el contador tiene que rechazarlo con 400, 403 o
+405; un 404 o un 5xx pone la corrida en rojo. Se corre a mano igual:
+`scripts/humo-de-la-senal.sh https://agendaleh.ar`.
+
 ### `optimizarImagen` — la Function de imágenes (B-220, D-175)
 
 Es el **primer trigger de Storage** del proyecto y el primero con una dependencia

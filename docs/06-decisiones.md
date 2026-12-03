@@ -14346,14 +14346,19 @@ la verdad sobre él.
 
 **Qué se decidió:** el contador **queda exento** del consentimiento, y el aviso
 dice «No se instala Google Analytics hasta que elijas, y se puede cambiar después.
-Los banners cuentan vistas y clics, sin cookies ni datos tuyos». `/apoyar` dejó de
-decir «lo único que se mide» y nombra los dos.
+Los banners cuentan vistas y clics sin cookies, y de eso se guarda solo el total por
+banner y por día». `/apoyar` dejó de decir «lo único que se mide» y nombra los dos.
+El primer borrador decía «sin cookies ni datos tuyos», y el `auditor-privacidad` lo
+frenó: el registro de pedidos de Cloud Run anota la IP de cada pedido aunque el
+código no la escriba, así que la frase afirma solo lo que guardamos nosotros.
 
 **Por qué exento:** el contador no deja nada que identifique a nadie —ni cookie, ni
 identificador, ni la página, ni la hora; la única marca es una clave de
 `sessionStorage` que evita contar dos veces y se borra al cerrar la pestaña—, no
 cruza nada entre sitios, y lo que guarda es un total por banner, lugar y día. La
-IP se usa en memoria para el tope contra el inflado (B-2239) y **no se escribe**.
+IP se usa en memoria para el tope contra el inflado (B-2239) y el código **no la
+escribe**; la que queda es la del registro de pedidos de la plataforma, como en
+cualquier página servida.
 Atarlo al consentimiento dejaría al anunciante con un número que depende de cuánta
 gente acepta GA, que es justo lo que el informe no puede prometer.
 

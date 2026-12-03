@@ -146,28 +146,6 @@ barre (`propuestas/` no lo recorre `limpiarImagenesHuerfanas`).
 
 ## P2 — mejoras reales
 
-### B-2239 · El contador de publicidad: inflado, pérdidas y fallas silenciosas · P2 — pen-test, arquitectura y auditor-trampas (2026-12-03)
-
-Antes de entregarle el primer reporte pago a un anunciante:
-- **Inflado** (pen-test M-1): `Origin` y `User-Agent` se falsifican desde un script
-  y los ids están en `/vidriera.json`; ~2.400 señales por minuto pasan, y un clic no
-  exige impresión (CTR > 100 %). El tope es global por instancia, así que llenarlo
-  también tapa las señales legítimas de otro. Arreglo: tope por IP en memoria (un
-  `Map` con TTL de un minuto, nunca a disco) y la cota clics ≤ impresiones por
-  banner, lugar y día en el reporte.
-- **Pérdida de sumas** (arquitectura #7): `contador-de-vidriera.js:262-277` vacía lo
-  pendiente antes de que la escritura confirme y solo escribe con el pedido
-  siguiente. Escribir con temporizador y vaciar después de confirmar.
-- **Reintento** (auditor-trampas #4): si `leerCampanas` falla, cada beacon vuelve a
-  leer `/campanas` y todo se descarta con 204. En el `catch`, reintentar cada 30 s.
-- **Orden del deploy** (auditor-trampas #3): Hosting y Functions deployan en
-  paralelo; si falla el de Functions, `/senal` apunta a nada y el reporte sale en
-  cero sin error. `needs: functions` en el job de Hosting cuando cambia `functions/`,
-  o un POST de humo post-deploy.
-- **Referer** (auditor-privacidad #2): el beacon viaja con la URL de la página
-  (incluida la búsqueda `?q=`) y Cloud Run la loguea con la IP. Cambiar a
-  `fetch(…, { keepalive: true, referrerPolicy: 'no-referrer', credentials: 'omit' })`.
-
 ### B-2241 · Antes de ferias: un registro único de directorios y el router del panel por tabla · P2 — revisión de arquitectura (2026-12-03)
 
 Sumar emprendimientos tocó **67 archivos** (`307a3eb5`); ferias hoy serían 55–60.
@@ -228,6 +206,8 @@ publicidad) · Estadísticas · Cuenta.
   la D que acepta la excepción, o cargar el mapa con un botón.
 
 ### B-2245 · Endurecimiento: CSP, CSV, logo atado a su subida y dependencias · P3 — pen-test (2026-12-03)
+
+> 🟡 El CSV ya cita `\r` (2026-12-03, junto con B-2239). Falta lo demás.
 
 CSP en modo report-only (`script-src 'self'` + hashes, `img-src` bucket y OSM,
 `connect-src` Firebase/GA/Nominatim); el CSV de reportes no cita `\r`

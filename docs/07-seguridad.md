@@ -852,16 +852,30 @@ los contadores de `/publicidadMetricas`. Lo que la hace aceptable:
   misma lista de la verificación del navegador), un cuerpo de hasta 160 bytes con
   exactamente `{t, b, s}`, y un banner vigente en ese lugar. Lo demás es 4xx o un
   204 que no cuenta.
-- **Qué no impide:** que alguien infle los números mandando beacons a mano. Lo
-  acota el tope por minuto por instancia y `maxInstances: 2`; por eso los números
-  se presentan como **mínimos estimados** y nunca como exactos.
+- **Qué se acepta, el origen** (B-2239): el `Origin` de la lista, o —si el
+  navegador lo manda `null` por el `no-referrer`— un `Sec-Fetch-Site:
+  same-origin`, que una página de otro sitio no puede falsificar.
+- **Qué no impide:** que alguien infle los números mandando señales a mano desde
+  muchas IP. Lo acotan **un tope por IP y por minuto** (B-2239: un `Map` en la
+  memoria de la instancia con entradas de un minuto; la IP sale de
+  `fastly-client-ip`, y **el código no la escribe ni la loguea**; la memoria tiene
+  techo. Ojo: el registro de pedidos de Cloud Run sí la anota, como la de cualquier
+  pedido, y por eso el aviso no dice «ni datos tuyos». Un segundo tope, más alto,
+  va por el salto que agregó el balanceador de Google —que un pedido directo a la
+  URL de la Function no puede falsificar como sí puede `fastly-client-ip`—), el tope global por instancia y `maxInstances: 2`; y
+  el reporte acota los clics a las vistas por banner, lugar y día y marca los
+  días anómalos. Por eso los números se presentan como **mínimos estimados** y
+  nunca como exactos.
 - **Del lado del navegador** (`src/lib/publicidad/medicion.ts`): una vista es la
   mitad del banner a la vista durante un segundo; una vista y un clic por banner y
   por página, marcados en `sessionStorage` (en memoria si no hay). El link es
-  directo: el aviso va por `sendBeacon` y no hay redirección.
+  directo: la señal va por un `fetch` con `keepalive`, **sin `Referer` ni
+  credenciales** (B-2239; con `sendBeacon` viajaba la URL entera de la página,
+  búsqueda incluida, y Cloud Run la logueaba con la IP), y no hay redirección.
 - **No pasa por el consentimiento** (D-1280, B-2238): cuenta también a quien
   rechazó Google Analytics, y por eso el aviso de cookies lo nombra («Los banners
-  cuentan vistas y clics, sin cookies ni datos tuyos») en vez de prometer «ninguna
+  cuentan vistas y clics sin cookies, y de eso se guarda solo el total por banner y
+  por día») en vez de prometer «ninguna
   medición». `tests/promesas-sobre-datos.test.ts` ata la frase al comportamiento.
 
 ## La vista previa del panel no es una tercera salida

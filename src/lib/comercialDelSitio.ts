@@ -125,7 +125,8 @@ export const ENTRADA_COMERCIAL =
  *    actividad—, porque es lo primero que pregunta una librería: si va a quedar
  *    pegada a la de enfrente;
  *  - **el informe** sale del contador propio, que anota la vista y el toque y
- *    nada de quien mira (ni cookie, ni IP, ni navegador), y dice números
+ *    no **guarda** nada de quien mira (la IP y el navegador se leen en memoria
+ *    para el tope y los bots, y se olvidan; B-2239), y dice números
  *    **mínimos**, porque lo que frena un bloqueador queda afuera. Prometer
  *    «exactos» sería afirmar algo que la medición no puede sostener;
  *  - **sin red de anuncios ni píxeles**: es lo que el código hace (no hay un

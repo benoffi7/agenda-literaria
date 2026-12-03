@@ -17,7 +17,7 @@
  *     espacio acá?» (home) o nada (los hubs: la ranura se esconde);
  *  4. desde la tajada 3, avisa al contador (`medicion.ts`) cuando el banner se
  *     vio —la mitad, un segundo— y cuando se tocó, una vez por página. El link
- *     sigue siendo directo: el aviso va por `sendBeacon` y no lo demora.
+ *     sigue siendo directo: el aviso va por un `fetch` con `keepalive` y no lo demora.
  *
  * **Todo con `createElement` y `textContent`, nunca `innerHTML`**: el alt y los
  * links vienen de un JSON que, aunque lo escriba el build, lo cargó una persona

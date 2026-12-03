@@ -796,7 +796,7 @@ describe('el contador de los banners mide sin consentimiento, y ninguna página 
       mandarSenal('v', 'ban_00000000-0000-4000-8000-000000000000', 'home-listado', {
         pagina: '/prueba-b-2238',
         almacen: null,
-        beacon: (url) => {
+        enviar: (url) => {
           enviadas.push(url);
           return true;
         },
@@ -849,13 +849,17 @@ describe('el contador de los banners mide sin consentimiento, y ninguna página 
     const aviso = prosaDe(readFileSync(raiz('src/components/sitio/AvisoDeCookies.astro'), 'utf8'));
     expect(aviso).toMatch(/banners cuentan vistas y clics/i);
     expect(aviso).toMatch(/No se instala Google Analytics hasta que elijas/);
+    // «ni datos tuyos» no: el registro de pedidos de Cloud Run anota la IP aunque
+    // el código no la guarde. Se afirma lo que guardamos nosotros.
+    expect(aviso).not.toMatch(/ni datos tuyos/i);
+    expect(aviso).toMatch(/se guarda solo el total/);
   });
 
   it('DETECTOR: agarra la frase vieja del aviso y deja pasar la nueva', () => {
     const vieja = 'No se instala ninguna medición hasta que elijas, y se puede cambiar después.';
     const nueva =
       'No se instala Google Analytics hasta que elijas, y se puede cambiar después. Los banners ' +
-      'cuentan vistas y clics, sin cookies ni datos tuyos.';
+      'cuentan vistas y clics sin cookies, y de eso se guarda solo el total por banner y por día.';
     expect([...vieja.matchAll(PROMESA_DE_NO_MEDIR)]).toHaveLength(1);
     expect([...nueva.matchAll(PROMESA_DE_NO_MEDIR)]).toHaveLength(0);
   });
