@@ -23,7 +23,7 @@ Punto de entrada para retomar el proyecto, sea humano o agente.
 | 14 | [`14-plan-de-saneamiento.md`](14-plan-de-saneamiento.md) | Cómo se ataca el backlog acumulado sin que los frentes se pisen. Se reparte por archivo, no por tema. |
 | 15 | [`15-mapa-de-trampas.md`](15-mapa-de-trampas.md) | Las trampas del `CLAUDE.md` §13, con qué test fija cada una — y cuál quedó sin red. Se verifica solo. |
 | 16 | [`16-analitica-del-sitio.md`](16-analitica-del-sitio.md) | Arquitectura de la analítica del **sitio público**, que hoy no mide nada: qué preguntas contestaría un tablero, de dónde saldría cada dato, las fricciones traducidas a algo medible, y las **dos decisiones del dueño** que lo bloquean. Lo único construido de acá es el tablero del catálogo. |
-| 17 | [`17-roadmap.md`](17-roadmap.md) | **El roadmap** relevado el 2026-09-24: 36 propuestas en seis ejes (sitio, panel, analítica, redes y correo, control de datos, otros), con tamaño, prioridad, qué ya existe y las decisiones del dueño con la pregunta escrita. Lo que se construya se anota en el BACKLOG; esto no es la lista de trabajo. |
+| 17 | [`17-roadmap.md`](17-roadmap.md) | **El roadmap vivo**, en tres horizontes —Ahora, Próximo (enero a marzo de 2027) y Después con su condición—, con por qué, métrica, esfuerzo y dependencias de cada ítem. El de septiembre (39 propuestas en seis ejes, cuya numeración «roadmap 3.2» citan el código y el CHANGELOG) está archivado tal cual en [`historico/17-roadmap-2026-09.md`](historico/17-roadmap-2026-09.md). Lo que se construya se anota en el BACKLOG; esto no es la lista de trabajo. |
 | — | [`prd/`](prd/README.md) | **Lo que se está construyendo, especificado.** Cuatro PRDs del 2026-09-08 —el formulario público de propuestas (`/proponer`, construido) y **los tres directorios construidos** —librerías, suscripciones literarias y lugares para eventos, cada uno con su listado y su ficha, y **el alta pública abierta en los tres** desde el 2026-09-15 (B-831/B-832/B-915, **D-700**)— más el inventario archivo por archivo. Con la tajada 4 la Guía quedó completa: ninguna fila de `/guia` dice ya «en camino». Se lee antes de empezar a codear, no en vez del BACKLOG. |
 | — | [`CHANGELOG.md`](CHANGELOG.md) | Qué se hizo y cuándo. |
 | — | [`BACKLOG.md`](BACKLOG.md) | **Qué falta**, priorizado, con el motivo de cada cosa. Solo lo pendiente: 61 ítems. |
@@ -38,7 +38,7 @@ flyers, las páginas de mes, el archivo de lo que pasó y las tres páginas de t
 y desde **B-109** tiene `canonical`, Open Graph, `sitemap.xml` y `robots.txt`, así
 que se puede indexar. Los hubs (**B-108**) y el marcado de navegación
 (**B-107**) se cerraron el 2026-09-02. **Al 2026-12-03** tiene además la Guía
-«Espacios» con cinco secciones, el mapa «Leer cerca» (`/leer-cerca`), las
+«Espacios» con seis secciones (las ferias, B-2230), el mapa «Leer cerca» (`/leer-cerca`), las
 efemérides y publicidad propia (B-2231); el panel suma «Datos que faltan»,
 «Publicidad», el gráfico de visitas y un link por sección.
 

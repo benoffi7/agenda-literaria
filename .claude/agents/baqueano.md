@@ -30,7 +30,7 @@ fuente**, gastando lo menos posible. No auditás, no proponés, no escribís nad
 - `docs/06-decisiones.md` — las D-xxxx. Índice: `grep -n '^### D-' docs/06-decisiones.md`.
 - `docs/BACKLOG.md` (abierto) y `docs/BACKLOG-cerrados.md` (hecho y descartado):
   cada ítem trae lo decidido con el dueño y su fecha. `grep -n '^### B-XXXX'`.
-- `docs/17-roadmap.md` — qué se hizo, qué se descartó y por qué.
+- `docs/17-roadmap.md` — el roadmap vivo (Ahora · Próximo · Después). Las citas «roadmap N.N» son del de septiembre: `docs/historico/17-roadmap-2026-09.md`, con qué se hizo, qué se descartó y por qué.
 
 **Qué existe y cómo funciona**
 - `docs/04-funcionalidades.md` (panel y sitio), `docs/12-sitio-publico.md` (rutas

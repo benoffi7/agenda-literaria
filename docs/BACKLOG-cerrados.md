@@ -17815,7 +17815,7 @@ o queda como registro (recomendado: queda).
 > **Vuelto al BACKLOG el 2026-09-24 (B-1550).** El archivador lo había mandado a
 > los cerrados porque el título llevaba el emoji de hecho junto a «aprobado», y así la decisión aprobada
 > dejó de figurar en cualquier lista de trabajo. Lo encontró el relevamiento del
-> roadmap (`17-roadmap.md`). Toca el sync con Calendar: se trabaja solo con
+> roadmap (`historico/17-roadmap-2026-09.md`). Toca el sync con Calendar: se trabaja solo con
 > emuladores (§10 del CLAUDE.md).
 
 ### B-1793 · El `/404` podía mandar a GA4 la dirección que el visitante pidió · P2 — de `procesos` (2026-09-24, era el ítem 651 del frente del sitio, que nunca entró) · ✅ hecho (2026-09-24)
@@ -18799,7 +18799,7 @@ emprendimiento, actividad), por barrio, etc. Nombre de trabajo: **«Leer cerca»
 
 **Reabre una decisión cerrada, y el dueño la reabre a sabiendas:** el roadmap
 descartó «Mapa con todas las sedes» por la librería pesada, los tiles de terceros
-y una API que puede ser paga (`17-roadmap.md`, `12-sitio-publico.md` §12). Lo que
+y una API que puede ser paga (`historico/17-roadmap-2026-09.md`, `12-sitio-publico.md` §12). Lo que
 cambia el balance es que hoy hay cuatro directorios, no solo actividades. Hay que
 actualizar las dos tablas al hacerlo.
 
