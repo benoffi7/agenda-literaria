@@ -196,8 +196,8 @@ export const datosFaltantes = (l: Leidas, ahora = Date.now()): FilaFaltante[] =>
   }
   for (const f of l.ferias ?? []) {
     if (f.estado !== 'publicado') continue;
-    // Una plaza es espacio público: el punto se pide siempre.
-    const faltan = huecos(sinGeo(f.geo), sinFoto(f.imagenes));
+    // Una plaza es espacio público: el punto se pide siempre, y la zona también.
+    const faltan = huecos(sinGeo(f.geo), sinZona(f.barrio, f.ciudad), sinFoto(f.imagenes));
     if (faltan.length)
       filas.push({ seccion: 'feria', ficha: f, nombre: f.nombre, detalle: detalleDe(f.direccion, f.barrio), faltan });
   }
