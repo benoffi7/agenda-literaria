@@ -1909,6 +1909,12 @@ el mapa» en cada fila), y el resultado de filtrar se anuncia a los lectores de
 pantalla. En el celular, «Leer cerca» está a la vista en la barra y la cartelera pasó
 a «Más» (en la PC el orden no cambia).
 
+Desde B-2242: con «reducir movimiento» del sistema el mapa no vuela ni anima el zoom,
+salta; la región se llama «Mapa de Leer cerca» y le dice al lector de pantalla que los
+puntos están también en la lista; los controles de Leaflet van en español («Acercar»,
+«Alejar», «Cerrar») y el «Ver más» de cada globo lleva el nombre del lugar en
+`sr-only`.
+
 ### Efemérides — el dato del día (B-959)
 
 «Hoy nació Cortázar»: sin lugar ni horario, y **no va al calendario público**.

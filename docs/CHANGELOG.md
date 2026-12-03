@@ -12,7 +12,10 @@
   mal cargado; los errores ya no interrumpen uno por campo: se anuncia un solo resumen.
   Al subir el logo de un emprendimiento o la imagen de un banner, el foco no se pierde
   (ni al quitar el logo) y «Subiendo…» / «Subiste…» se anuncian. Los botones de «Vista
-  previa» de un banner tienen el tamaño táctil y forman un grupo con nombre.
+  previa» de un banner tienen el tamaño táctil y forman un grupo con nombre. El mapa de
+  Leer cerca respeta «reducir movimiento» (salta al barrio en vez de volar), dice que
+  sus puntos están también en la lista, sus botones de zoom y de cerrar dicen «Acercar»,
+  «Alejar» y «Cerrar», y cada «Ver más» del globo nombra el lugar para el lector.
 
 - **Espacios suma su sexta sección: las ferias de libros, con sus puestos** (B-2230).
   Los paseos de libros de plazas y parques —Plaza Italia (la Plazoleta Santa Fe),

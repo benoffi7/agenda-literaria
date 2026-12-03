@@ -35,10 +35,13 @@ interface Props {
   puntos: PuntoDelMapa[];
 }
 
-/** El color de cada tipo, en el mapa y en el filtro. */
-export /** B-2243 — hasta cuántos puntos el mapa va más bajo. */
-const POCOS_PUNTOS = 5;
+/** B-2243 — hasta cuántos puntos el mapa va más bajo. */
+export const POCOS_PUNTOS = 5;
 
+/**
+ * El color de cada tipo, en el mapa y en el filtro. Cada uno llega a 3:1 contra
+ * el papel (WCAG 1.4.11): lo mide `tests/anillos-de-foco.test.ts` — B-2242.
+ */
 const COLOR_DEL_TIPO: Record<TipoDePunto, string> = {
   libreria: '#b4472f',
   feria: '#a3762a',
@@ -75,6 +78,15 @@ const cajaDeZona = async (consulta: string) => {
   cajas.set(consulta, caja);
   return caja;
 };
+
+/**
+ * B-2242 — quien pidió menos movimiento al sistema no recibe el vuelo animado ni
+ * el zoom con animación (WCAG 2.3.3). Se lee al usarlo, no al cargar el módulo:
+ * en el build no hay `window`.
+ */
+const sinMovimiento = (): boolean =>
+  typeof window !== 'undefined' &&
+  (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
 
 const escapar = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -113,7 +125,23 @@ export function MapaLeerCerca({ puntos }: Props) {
         const L = (await import('leaflet')).default;
         await import('leaflet/dist/leaflet.css');
         if (!vivo || !contenedor.current || mapa.current) return;
-        const m = L.map(contenedor.current, { scrollWheelZoom: false }).setView(CENTRO, 12);
+        const quieto = sinMovimiento();
+        const m = L.map(contenedor.current, {
+          scrollWheelZoom: false,
+          // B-2242 — los controles en español: el de Leaflet viene en inglés.
+          zoomControl: false,
+          zoomAnimation: !quieto,
+          fadeAnimation: !quieto,
+          markerZoomAnimation: !quieto,
+        }).setView(CENTRO, 12);
+        L.control.zoom({ zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar' }).addTo(m);
+        // El botón de cerrar el popup dice «Close popup»; no hay opción para el texto.
+        m.on('popupopen', (e) => {
+          e.popup
+            .getElement()
+            ?.querySelector('.leaflet-popup-close-button')
+            ?.setAttribute('aria-label', 'Cerrar');
+        });
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
           maxZoom: 19,
           attribution:
@@ -158,7 +186,8 @@ export function MapaLeerCerca({ puntos }: Props) {
           .bindPopup(
             `<strong>${escapar(p.nombre)}</strong><br>${escapar(NOMBRE_DEL_TIPO_UNO[p.tipo])}` +
               (p.detalle ? ` · ${escapar(p.detalle)}` : '') +
-              `<br><a href="${escapar(p.href)}">Ver más</a>`,
+              // B-2242 — «Ver más» solo no dice de qué, fuera de contexto.
+              `<br><a href="${escapar(p.href)}">Ver más<span class="sr-only"> sobre ${escapar(p.nombre)}</span></a>`,
           )
           .addTo(c);
       }
@@ -166,7 +195,7 @@ export function MapaLeerCerca({ puntos }: Props) {
       if (!zona && conPunto.length > 0) {
         m.fitBounds(
           L.latLngBounds(conPunto.map((p) => [p.geo!.lat, p.geo!.lng] as [number, number])),
-          { padding: [32, 32], maxZoom: 15 },
+          { padding: [32, 32], maxZoom: 15, animate: !sinMovimiento() },
         );
       }
     })();
@@ -184,13 +213,15 @@ export function MapaLeerCerca({ puntos }: Props) {
       const caja = await cajaDeZona(consultaDeZona(z));
       if (!vigente) return;
       const propios = conPunto.filter((p) => p.zona === zona);
+      // B-2242 — sin movimiento, el mapa salta al lugar en vez de volar.
+      const ir = (destino: import('leaflet').LatLngBoundsExpression, padding: number) =>
+        sinMovimiento()
+          ? m.fitBounds(destino, { padding: [padding, padding], maxZoom: 15, animate: false })
+          : m.flyToBounds(destino, { padding: [padding, padding], maxZoom: 15 });
       if (caja) {
-        m.flyToBounds(caja, { padding: [16, 16], maxZoom: 15 });
+        ir(caja, 16);
       } else if (propios.length > 0) {
-        m.flyToBounds(
-          L.latLngBounds(propios.map((p) => [p.geo!.lat, p.geo!.lng] as [number, number])),
-          { padding: [32, 32], maxZoom: 15 },
-        );
+        ir(L.latLngBounds(propios.map((p) => [p.geo!.lat, p.geo!.lng] as [number, number])), 32);
       }
     })();
     return () => {
@@ -278,7 +309,11 @@ export function MapaLeerCerca({ puntos }: Props) {
           }`}
           role="region"
           aria-label="Mapa de Leer cerca"
+          aria-describedby="mapa-descripcion"
         />
+        <p id="mapa-descripcion" className="sr-only">
+          Los puntos del mapa están también en la lista de abajo.
+        </p>
         {zonaSinPuntos && (
           <p className="body-sm absolute inset-x-2 top-2 z-10 border border-borde bg-papel px-3 py-2 text-tinta">
             {etiquetaDeZona} todavía no tiene lugares marcados en el mapa. Abajo está lo que hay.
