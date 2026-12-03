@@ -72,7 +72,15 @@ describe('el ancho lo decide la vista (B-620)', () => {
     }
   });
 
-  it('las demás vistas arrancan angostas: el default es no ensanchar', () => {
+  it('en vista PC, todas las pantallas usan el ancho (pedido del dueño, 2026-12-03)', () => {
+    // Reemplaza la mitad «en PC» del caso de abajo: el dueño pidió que todas
+    // las secciones aprovechen el ancho en escritorio.
+    for (const vista of ['historial', 'reportes', 'taxonomias', 'librerias', 'faltantes', 'inventada']) {
+      expect(ocupaTodoElAncho(vista, 'pc'), vista).toBe(true);
+    }
+  });
+
+  it('las demás vistas arrancan angostas en vista celular: el default es no ensanchar', () => {
     // Agregar una pantalla y olvidarse de esta lista la deja como está hoy, que
     // es el lado barato de equivocarse (mismo criterio que D-41).
     //
@@ -85,10 +93,9 @@ describe('el ancho lo decide la vista (B-620)', () => {
     // formulario. Que `historial` no se ensanche con «PC» es lo que impide leer
     // el interruptor como «ensanchá todo».
     for (const vista of ['historial', 'reportes', 'taxonomias']) {
-      expect(ocupaTodoElAncho(vista, 'pc'), vista).toBe(false);
       expect(ocupaTodoElAncho(vista, 'celular'), vista).toBe(false);
     }
-    expect(ocupaTodoElAncho('inventada', 'pc')).toBe(false);
+    expect(ocupaTodoElAncho('inventada', 'celular')).toBe(false);
   });
 });
 

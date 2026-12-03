@@ -153,9 +153,25 @@ const VISTAS_DE_FORMULARIO: readonly string[] = [
  * el que se equivocara no se iba a enterar. Es la misma razón por la que este
  * módulo existe en vez de un `===` en el JSX: obligar a que alguien lo mire.
  */
+/*
+ * **En vista PC, todas las pantallas usan el ancho** — pedido del dueño del
+ * 2026-12-03 («que aprovechen todo el ancho de la pantalla en modo escritorio»).
+ * Antes solo los formularios y las tres de `VISTAS_A_TODO_ANCHO`; las bandejas
+ * y las demás listas quedaban en 896px con media pantalla vacía. El ancho
+ * completo sigue teniendo tope (`ANCHO_COMPLETO`), y los textos largos se
+ * acotan adentro (`max-w-[65ch]`). En vista celular no cambia nada.
+ *
+ * `VISTAS_DE_FORMULARIO` queda como la lista que cruza `tests/ancho-del-panel`
+ * con `salida-del-panel.ts`: es la que decide que un formulario **no** se
+ * ensanche en vista celular.
+ */
 export const ocupaTodoElAncho = (
   tipoDeVista: string,
   vistaDelPanel: VistaDelPanel,
 ): boolean =>
   (VISTAS_A_TODO_ANCHO as readonly string[]).includes(tipoDeVista) ||
-  (VISTAS_DE_FORMULARIO.includes(tipoDeVista) && usaPestanias(vistaDelPanel));
+  usaPestanias(vistaDelPanel);
+
+/** Las vistas con formulario: las que nunca se ensanchan en vista celular. */
+export const esVistaDeFormulario = (tipoDeVista: string): boolean =>
+  VISTAS_DE_FORMULARIO.includes(tipoDeVista);

@@ -100,9 +100,9 @@ export function DatosFaltantesPanel({ onAbrir }: Props) {
       )}
 
       {visibles.length > 0 && (
-        <ul className="divide-y divide-tinta/10 border-y border-tinta/10">
+        <ul className="grid border-t border-tinta/10 sm:grid-cols-2 xl:grid-cols-3">
           {visibles.map((f) => (
-            <li key={`${f.seccion}-${f.ficha.id}`}>
+            <li key={`${f.seccion}-${f.ficha.id}`} className="border-b border-tinta/10">
               <button
                 type="button"
                 onClick={() => onAbrir(f)}

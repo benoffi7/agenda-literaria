@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+- **En vista PC, todas las pantallas del panel usan el ancho de la pantalla** (pedido del
+  dueño): las bandejas de Espacios, Opciones, Bugs y sugerencias, el historial y
+  «Datos que faltan», que además reparte su lista en columnas. En vista celular no cambia.
+
 - **El encabezado del panel ya no se corta**: el título y el mail van en su línea y los
   botones (Calendario, Opciones, Estadísticas…) bajan y ocupan las líneas que necesiten.
 
