@@ -1,11 +1,13 @@
 /**
- * Pasos 8i a 8l del gate (B-901, B-832, B-833, B-960).
+ * Pasos 8i a 8m del gate (B-901, B-832, B-833, B-960, B-2230).
  */
 import {
   CENTINELA,
   LAT_DE_LA_CASA,
   SLUG_BIBLIOTECA,
   SLUG_BIBLIOTECA_PENDIENTE,
+  SLUG_FERIA,
+  SLUG_FERIA_PENDIENTE,
   SLUG_LIBRERIA,
   SLUG_LIBRERIA_PENDIENTE,
   SLUG_LUGAR,
@@ -16,7 +18,7 @@ import {
 } from '../semilla.mjs';
 import { datoConFecha, etiquetaCon, verificarDirectorio } from '../directorio.mjs';
 
-export const nombre = "los cuatro directorios de la Guía";
+export const nombre = "los directorios de la Guía";
 
 /** @param {import('../contexto.mjs').Contexto} ctx */
 export const chequear = async (ctx) => {
@@ -414,5 +416,52 @@ export const chequear = async (ctx) => {
       'el directorio de bibliotecas salió con la publicada y sin la que espera ' +
       'decisión, con su ficha, su Library sin el costo en el marcado, el costo con ' +
       'su fecha en la página y su entrada de sitemap.',
+  });
+
+  /*
+   * 8m · B-2230 — las ferias de libros. Lo propio son **los puestos**: el
+   * WhatsApp del que tiene la casilla marcada sale en la ficha como `wa.me`
+   * (control positivo), y el del que no la tiene no aparece en ningún archivo
+   * (eso lo frena el barrido del paso 9, con la canasta de esta sección). Quién
+   * atiende sale, como «Atiende: …», y no va al JSON-LD.
+   */
+  await verificarDirectorio(ctx, {
+    coleccion: 'ferias',
+    indice: 'ferias.json',
+    publicadas: [SLUG_FERIA],
+    pendiente: SLUG_FERIA_PENDIENTE,
+    tipoLd: '"@type":"Place"',
+    verificarFicha: async (c, { html, ld }) => {
+      if (!html.includes(`https://wa.me/${CENTINELA.feriaWhatsappPublico}`)) {
+        c.fallo(
+          'la ficha de la feria no publica el WhatsApp del puesto que tiene la casilla marcada.\n' +
+            '  Sin este control, una proyección que no publicara ningún WhatsApp pasaría el\n' +
+            '  barrido en verde: el oculto tampoco aparecería.',
+        );
+      }
+      if (!html.includes(`Atiende: ${CENTINELA.feriaAtiende}`)) {
+        c.fallo('la ficha de la feria no dice quién atiende el puesto («Atiende: …», D-1295).');
+      }
+      if (ld.includes(CENTINELA.feriaAtiende) || ld.includes(CENTINELA.feriaWhatsappPublico)) {
+        c.fallo(
+          'el JSON-LD de la feria lleva quién atiende o el WhatsApp de un puesto.\n' +
+            '  De cada puesto va solo el nombre y el enlace a su ficha.',
+        );
+      }
+    },
+    mensajes: {
+      ...mensajesDeFicha('ferias', 'la feria'),
+      sinLeer: (n) =>
+        `dist/ferias.json salió con ${n} ferias y ninguna es la sembrada.\n` +
+        '  El build no leyó /ferias, así que nada de lo que sigue prueba nada.',
+      pendienteEnElIndice:
+        'dist/ferias.json trae la feria SIN PUBLICAR.\n' +
+        "  Falta o está mal el where('estado','==','publicado') de la lectura\n" +
+        '  (src/lib/contenidoDelSitio.ts, fichasPublicadas).',
+      sinLd: 'la ficha de la feria no emite el JSON-LD `Place`.',
+    },
+    exito: () =>
+      'las ferias salieron con la publicada y sin la que no está publicada, con su ' +
+      'ficha, su Place, el WhatsApp del puesto con casilla y su entrada de sitemap.',
   });
 };

@@ -161,6 +161,17 @@ export const ID_BIBLIOTECA = `${PREFIJO}biblioteca`;
 export const ID_BIBLIOTECA_PENDIENTE = `${PREFIJO}biblioteca-pendiente`;
 export const SLUG_BIBLIOTECA = `${PREFIJO}biblioteca`;
 export const SLUG_BIBLIOTECA_PENDIENTE = `${PREFIJO}biblioteca-pendiente`;
+
+/**
+ * **Las dos ferias del gate** — B-2230. La publicada lleva dos puestos: uno con
+ * el WhatsApp **sin** la casilla (no puede aparecer en ningún archivo) y otro con
+ * la casilla marcada (tiene que aparecer, como `wa.me`, en la ficha). La otra
+ * está sin publicar: es el control del `where`.
+ */
+export const ID_FERIA = `${PREFIJO}feria`;
+export const ID_FERIA_PENDIENTE = `${PREFIJO}feria-pendiente`;
+export const SLUG_FERIA = `${PREFIJO}feria`;
+export const SLUG_FERIA_PENDIENTE = `${PREFIJO}feria-pendiente`;
 /**
  * La latitud de la casa del gate — **un número que no aparece en ningún otro
  * lado**, ni del gate ni del sitio.
@@ -296,6 +307,20 @@ export const CENTINELA = {
   bibliotecaContacto: 'gate.biblioteca.contactoDeQuienCargo',
   bibliotecaMotivo: 'gate.biblioteca.revision.motivo',
   bibliotecaPendiente: 'gate.biblioteca.pendiente.descripcion',
+  /*
+   * B-2230 — las ferias de libros. La dirección, el nombre del puesto, quién lo
+   * atiende y el WhatsApp con la casilla marcada salen a propósito (en
+   * `/ferias.json` y en `/guia/ferias/`); **el WhatsApp sin la casilla** y el
+   * motivo de la revisión no salen a ninguna parte. Los números van solo con
+   * dígitos porque es lo que el documento guarda.
+   */
+  feriaDireccion: 'gate.feria.direccion',
+  feriaPuesto: 'gate.feria.puesto.nombre',
+  feriaAtiende: 'gate.feria.puesto.atiende',
+  feriaWhatsappPublico: '5491100006666',
+  feriaWhatsappOculto: '5491100007777',
+  feriaMotivo: 'gate.feria.revision.motivo',
+  feriaPendiente: 'gate.feria.pendiente.descripcion',
   // B-296 — el epígrafe **sí** sale a la página de detalle (es el `figcaption` de
   // su imagen) y **no** al `events.json`, que solo lleva la URL de la portada.
   // O sea que este centinela se afirma en las dos direcciones a la vez.
@@ -818,6 +843,23 @@ export const CENTINELA_DE_LUGARES = ['lugarDescripcion', 'lugarDireccion'];
 export const CENTINELA_DE_BIBLIOTECAS = ['bibliotecaDescripcion', 'bibliotecaDireccion'];
 
 /**
+ * **La novena canasta: las ferias de libros** — B-2230.
+ *
+ * `/ferias.json`, `/guia/ferias/` y cada `/guia/ferias/{slug}/` publican la
+ * ubicación, el nombre de cada puesto, quién lo atiende («Atiende: …», D-1295)
+ * y el WhatsApp del puesto que tiene la casilla marcada. **Lo que no está es lo
+ * que importa**: `feriaWhatsappOculto` —el número de un puesto sin la casilla,
+ * que cargó el equipo sobre el de otra persona— queda prohibido en todo el
+ * `dist/`, igual que el motivo y la feria sin publicar.
+ */
+export const CENTINELA_DE_FERIAS = [
+  'feriaDireccion',
+  'feriaPuesto',
+  'feriaAtiende',
+  'feriaWhatsappPublico',
+];
+
+/**
  * **La canasta del mapa «Leer cerca»** — B-2232.
  *
  * `/leer-cerca/` lista cada librería, biblioteca y lugar con su **dirección**, que
@@ -826,7 +868,13 @@ export const CENTINELA_DE_BIBLIOTECAS = ['bibliotecaDescripcion', 'bibliotecaDir
  * una casa sigue prohibida acá como en todo el `dist/`, y es lo que este barrido
  * comprueba: el mapa no puede ser la puerta trasera de esa dirección.
  */
-export const CENTINELA_DEL_MAPA = ['libreriaDireccion', 'lugarDireccion', 'bibliotecaDireccion'];
+export const CENTINELA_DEL_MAPA = [
+  'libreriaDireccion',
+  'lugarDireccion',
+  'bibliotecaDireccion',
+  // B-2230 — una feria es una plaza: su ubicación va al mapa como a su ficha.
+  'feriaDireccion',
+];
 
 /**
  * **La cuarta canasta** — B-804.
@@ -1164,6 +1212,55 @@ export const lugarDePrueba = (slug, estado, descripcion, sobre = {}) => ({
   ...sobre,
 });
 
+/**
+ * **Las dos ferias** — B-2230. Los dos puestos de la publicada tienen el mismo
+ * molde y difieren solo en la casilla del WhatsApp: si el oculto aparece en el
+ * `dist/`, la proyección dejó de mirar la casilla.
+ */
+export const feriaDePrueba = (slug, estado, descripcion) => ({
+  nombre: `Gate feria ${estado}`,
+  slug,
+  descripcion,
+  imagenes: [],
+  direccion: CENTINELA.feriaDireccion,
+  provincia: 'caba',
+  barrio: 'gate-barrio',
+  ciudad: 'caba',
+  geo: { lat: -34.60011, lng: -58.43011 },
+  dias: 'Todos los días',
+  horario: { otonoInvierno: 'De 10 a 18', primaveraVerano: 'De 10 a 20' },
+  puestos: [
+    {
+      id: 'pst_gate-oculto-0001',
+      nombre: 'Gate puesto oculto',
+      instagram: null,
+      horario: null,
+      atiende: null,
+      whatsapp: CENTINELA.feriaWhatsappOculto,
+      whatsappPublico: false,
+      ficha: null,
+    },
+    {
+      id: 'pst_gate-publico-0002',
+      nombre: CENTINELA.feriaPuesto,
+      instagram: 'gatepuesto',
+      horario: 'Sábados',
+      atiende: CENTINELA.feriaAtiende,
+      whatsapp: CENTINELA.feriaWhatsappPublico,
+      whatsappPublico: true,
+      ficha: null,
+    },
+  ],
+  estado,
+  origen: 'panel',
+  // Sin la dirección ni los puestos, por lo mismo que las otras fichas del gate:
+  // si aparecen en el `dist/`, los publicó la proyección.
+  searchText: descripcion,
+  creadoEn: new Date('2026-11-30T12:00:00Z'),
+  revision: { porUid: CENTINELA.createdBy, en: new Date('2026-11-30T12:00:00Z'), motivo: CENTINELA.feriaMotivo },
+  publicadaAlgunaVez: estado === 'publicado',
+});
+
 /*
  * **Las dos bibliotecas** — B-960. El par publicada/pendiente, con el mismo
  * molde que librerías y suscripciones.
@@ -1431,6 +1528,13 @@ export const documentosDeLaSemilla = ({
     [
       `bibliotecas/${ID_BIBLIOTECA_PENDIENTE}`,
       bibliotecaDePrueba(SLUG_BIBLIOTECA_PENDIENTE, 'pendiente', CENTINELA.bibliotecaPendiente),
+    ],
+
+    // B-2230 — las ferias: la publicada con sus dos puestos y la sin publicar.
+    [`ferias/${ID_FERIA}`, feriaDePrueba(SLUG_FERIA, 'publicado', 'gate feria')],
+    [
+      `ferias/${ID_FERIA_PENDIENTE}`,
+      feriaDePrueba(SLUG_FERIA_PENDIENTE, 'pendiente', CENTINELA.feriaPendiente),
     ],
 
     // B-888 — la cuenta del panel con su mail. No la lee ninguna parte del build;

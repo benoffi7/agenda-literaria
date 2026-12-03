@@ -124,6 +124,19 @@ export const RUTA_DEL_CENTINELA_DEL_GATE: Record<string, RutaCentinela | null> =
   campanaContraprestacion: null,
   campanaAnunciante: null,
   bannerStoragePath: null,
+  /*
+   * B-2230 — las ferias de libros. Su barrido de vitest es
+   * `tests/feria-publica.test.ts`, con su propio fixture
+   * (`tests/fixtures/centinelas-feria.ts`) y sus propias rutas: estas claves no
+   * se comparan acá. El gate las reparte con `CENTINELA_DE_FERIAS`.
+   */
+  feriaDireccion: null,
+  feriaPuesto: null,
+  feriaAtiende: null,
+  feriaWhatsappPublico: null,
+  feriaWhatsappOculto: null,
+  feriaMotivo: null,
+  feriaPendiente: null,
 };
 
 
