@@ -315,6 +315,8 @@ evento por función.
 | `biblioteca-guardar` | se guardó una biblioteca desde el panel, alta o edición | — | — |
 | `emprendimientos-abrir` | se abre la pantalla de emprendimientos de la Guía | — | emprendimientos esperando decisión (B-2229) |
 | `emprendimiento-guardar` | se guardó un emprendimiento desde el panel, alta o edición | — | — |
+| `ferias-abrir` | se abre la pantalla de ferias de libros de la Guía | — | ferias guardadas sin publicar (B-2230) |
+| `feria-guardar` | se guardó una feria desde el panel, alta o edición (con sus puestos) | — | — |
 | `efemerides-abrir` | se abre la pantalla de efemérides del panel | — | efemérides publicadas (B-959) |
 | `efemeride-guardar` | se guardó una efeméride desde el panel, alta o edición | — | — |
 

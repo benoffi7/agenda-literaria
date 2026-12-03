@@ -4,6 +4,7 @@ import type { SuscripcionLiterariaConId } from '@/types/suscripcion-literaria';
 import type { LugarConId } from '@/types/lugar';
 import type { BibliotecaConId } from '@/types/biblioteca';
 import type { EmprendimientoConId } from '@/types/emprendimiento';
+import type { FeriaConId } from '@/types/feria';
 import type { EfemerideConId } from '@/types/efemeride';
 import {
   esFichaDeDirectorio,
@@ -115,6 +116,7 @@ interface FichasDeDirectorio {
   lugar: LugarConId;
   biblioteca: BibliotecaConId;
   emprendimiento: EmprendimientoConId;
+  feria: FeriaConId;
 }
 
 /** La bandeja de un directorio de la Guía. */

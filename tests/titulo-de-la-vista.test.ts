@@ -50,6 +50,10 @@ const CASOS: [Vista, string][] = [
   [{ tipo: 'emprendimientos' }, 'Emprendimientos'],
   [{ tipo: 'emprendimiento' }, 'Emprendimiento nuevo'],
   [{ tipo: 'emprendimiento', ficha: ficha as never }, 'La Libre'],
+  // B-2230 — las ferias de libros.
+  [{ tipo: 'ferias' }, 'Ferias'],
+  [{ tipo: 'feria' }, 'Feria nueva'],
+  [{ tipo: 'feria', ficha: ficha as never }, 'La Libre'],
   [{ tipo: 'efemerides' }, 'Efemérides'],
   [{ tipo: 'efemeride' }, 'Efeméride nueva'],
   [{ tipo: 'efemeride', efemeride: { titulo: 'Borges' } as never }, 'Borges'],

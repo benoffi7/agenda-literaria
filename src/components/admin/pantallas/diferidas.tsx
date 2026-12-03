@@ -14,6 +14,7 @@ import type { SuscripcionesPanel as TipoSuscripciones } from '@/components/admin
 import type { LugaresPanel as TipoLugares } from '@/components/admin/LugaresPanel';
 import type { BibliotecasPanel as TipoBibliotecas } from '@/components/admin/BibliotecasPanel';
 import type { EmprendimientosPanel as TipoEmprendimientos } from '@/components/admin/EmprendimientosPanel';
+import type { FeriasPanel as TipoFerias } from '@/components/admin/FeriasPanel';
 import type { DatosFaltantesPanel as TipoDatosFaltantes } from '@/components/admin/DatosFaltantesPanel';
 import type { EfemeridesPanel as TipoEfemerides } from '@/components/admin/EfemeridesPanel';
 import type { PublicidadPanel as TipoPublicidad } from '@/components/admin/PublicidadPanel';
@@ -164,6 +165,11 @@ export const EmprendimientosPanel = diferido<Parameters<typeof TipoEmprendimient
   })),
 );
 
+// Diferida por lo mismo que las otras: lee y escribe `/ferias` (B-2230).
+export const FeriasPanel = diferido<Parameters<typeof TipoFerias>[0]>(() =>
+  import('@/components/admin/FeriasPanel').then((m) => ({ default: m.FeriasPanel })),
+);
+
 // Diferida por lo mismo que las otras vistas: lee y escribe `/efemerides`, así
 // que arrastra Firestore (B-09, D-51).
 /**
@@ -186,6 +192,7 @@ export const PANELES_DE_DIRECTORIO = {
   lugares: LugaresPanel,
   bibliotecas: BibliotecasPanel,
   emprendimientos: EmprendimientosPanel,
+  ferias: FeriasPanel,
 } satisfies Record<IdDirectorio, unknown>;
 
 export const EfemeridesPanel = diferido<Parameters<typeof TipoEfemerides>[0]>(() =>

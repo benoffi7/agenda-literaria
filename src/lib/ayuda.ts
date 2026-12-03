@@ -1281,6 +1281,50 @@ export const CAPITULOS: CapituloAyuda[] = [
     ],
   },
   {
+    id: 'ferias',
+    titulo: 'Las ferias de libros',
+    paraQue:
+      'Cargar las ferias de libros de plazas y parques —Plaza Italia, Parque Rivadavia, ' +
+      'Parque Centenario— con sus días, su horario y sus puestos.',
+    puntos: [
+      {
+        texto:
+          'Es la sexta sección de Espacios: menú Espacios → pestaña «Ferias». Las carga solo el ' +
+          'equipo: no hay formulario en el sitio para sumar una feria ni un puesto. Podés guardarla ' +
+          'sin publicar mientras la completás, o publicarla directamente.',
+      },
+      {
+        texto:
+          'El horario va en dos temporadas: otoño e invierno (del 21 de marzo al 20 de ' +
+          'septiembre) y primavera y verano (el resto del año). El sitio muestra la que ' +
+          'corresponde a la fecha. Los días que abre van aparte, como texto: «Todos los días».',
+      },
+      {
+        texto:
+          'Los puestos se cargan adentro de la feria, como los encuentros de una actividad: ' +
+          '«+ Agregar puesto», y cada uno con su nombre, quién atiende, su horario, su Instagram ' +
+          'y su WhatsApp. Si el puesto ya tiene ficha de librería o de emprendimiento, elegila en ' +
+          '«Está en Espacios» y el sitio la enlaza.',
+      },
+      {
+        texto:
+          'El nombre de quien atiende se publica («Atiende: …»). El WhatsApp no: queda guardado ' +
+          'para el equipo, salvo que marques «Es del puesto y se puede publicar». Marcala solo si ' +
+          'la persona está de acuerdo; entonces sale como un botón para escribirle, no como número.',
+        cuidado: true,
+      },
+      {
+        texto:
+          'Una plaza es espacio público: si cargás las coordenadas, la feria aparece en el mapa ' +
+          '«Leer cerca». Si faltan, la feria aparece en «Datos que faltan».',
+      },
+      {
+        texto:
+          'La Feria del Libro no va acá: es un evento con fecha y se carga como actividad.',
+      },
+    ],
+  },
+  {
     id: 'para-revisar',
     titulo: 'Para revisar',
     paraQue:
@@ -2936,6 +2980,8 @@ export const CAPITULO_POR_CONTEXTO = {
   bibliotecas: 'bibliotecas',
   // B-2229 — la quinta pantalla de la Guía.
   emprendimientos: 'emprendimientos',
+  // B-2230 — la sexta pantalla de la Guía.
+  ferias: 'ferias',
   // B-959 — las efemérides. Tampoco son una actividad: abrir la ayuda en el
   // flujo de carga sería mandar a leer lo que no se está mirando.
   efemerides: 'efemerides',
