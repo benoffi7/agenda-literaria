@@ -61,7 +61,7 @@ export function RevisarPanel({ irA }: Props) {
           <div className="min-w-0">
             <p className="text-sm font-medium text-tinta">Datos que faltan</p>
             <p className="text-xs text-tinta/70">
-              Fichas publicadas sin punto en el mapa o sin foto. Se cuentan al abrir.
+              Fichas publicadas sin punto en el mapa, sin barrio o ciudad, o sin foto. Se cuentan al abrir.
             </p>
           </div>
           <button

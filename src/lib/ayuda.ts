@@ -1309,13 +1309,14 @@ export const CAPITULOS: CapituloAyuda[] = [
     id: 'datos-que-faltan',
     titulo: 'Datos que faltan',
     paraQue:
-      'Ver juntas las fichas ya publicadas a las que les falta el punto en el mapa o una foto, ' +
+      'Ver juntas las fichas ya publicadas a las que les falta el punto en el mapa, el barrio o ' +
+      'la ciudad, o una foto, ' +
       'y completarlas una por una.',
     puntos: [
       {
         texto:
           'Se abre desde «Para revisar», abajo de todo. Arriba elegís qué mirar: «Punto ' +
-          'en el mapa» o «Foto», con cuántas faltan de cada una.',
+          'en el mapa», «Barrio o ciudad» o «Foto», con cuántas faltan de cada una.',
       },
       {
         texto:
@@ -1327,6 +1328,11 @@ export const CAPITULOS: CapituloAyuda[] = [
           'Solo pide lo que se va a mostrar: un lugar que es una casa o un emprendimiento sin ' +
           'local no piden punto, y las actividades cuentan solo si son presenciales y tienen ' +
           'encuentros por venir. Es lo que llena el mapa «Leer cerca».',
+      },
+      {
+        texto:
+          'Sin barrio (en CABA) o ciudad, una ficha no aparece en «Leer cerca» aunque tenga el ' +
+          'punto: la lista del mapa se agrupa por zona.',
       },
     ],
   },
