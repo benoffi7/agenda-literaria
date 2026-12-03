@@ -1,0 +1,151 @@
+---
+/**
+ * `/guia/ferias/{slug}` — la ficha de una feria de libros con sus puestos.
+ * B-2230.
+ *
+ * ── Esta plantilla no ve el documento (D-140) ─────────────────────────────
+ * Recibe **solo** una `FichaDeFeria` de `caminosDeDirectorio('ferias')`: el
+ * view-model que `feriaPublica.ts` armó campo por campo y puesto por puesto. El
+ * WhatsApp de un puesto sin la casilla marcada no está en el objeto, así que no
+ * se puede interpolar aunque se quiera; el que sí está llega como `wa.me`.
+ *
+ * ── El horario de la temporada ───────────────────────────────────────────
+ * Se imprimen las dos temporadas y se marca «ahora» la que corresponde. El
+ * build la marca con su fecha, y el `<script>` de abajo la vuelve a calcular en
+ * el navegador con `temporadaVigente` (hora argentina, trampa 1): un sitio
+ * estático no sabe qué día lo leen. Sin JavaScript quedan las dos, con su rango.
+ *
+ * El esqueleto es `FichaDeGuia.astro` (M-10); el JSON-LD (`Place` con sus
+ * puestos) y las migas salen de `feriaPublica.ts`.
+ */
+import Base from '@/layouts/Base.astro';
+import FichaDeGuia from '@/components/sitio/FichaDeGuia.astro';
+import { caminosDeDirectorio } from '@/lib/contenidoDeLaGuia';
+import {
+  datosEstructuradosDeFeria,
+  descripcionDeFeria,
+  migasDeFeria,
+  type FichaDeFeria,
+} from '@/lib/feriaPublica';
+import { NOMBRE } from '@/lib/identidad';
+import { RUTA_FERIAS } from '@/lib/rutasPublicas';
+import { claseBloque, claseEnlace, claseRotulo } from '@/components/sitio/estilos';
+
+export const prerender = true;
+
+export const getStaticPaths = () => caminosDeDirectorio('ferias');
+
+interface Props {
+  ficha: FichaDeFeria;
+}
+
+const { ficha } = Astro.props as Props;
+
+const descripcion = descripcionDeFeria(ficha);
+
+/** Cómo llegar: el único «contacto» de una plaza. Sale ya armado del view-model. */
+const contactos = [{ texto: 'Abrir en Google Maps', href: ficha.mapa }];
+---
+
+<Base
+  seccion="guia"
+  titulo={`${ficha.nombre} — Ferias de libros — ${NOMBRE}`}
+  descripcion={descripcion}
+  imagen={ficha.imagenes[0]?.url ?? null}
+>
+  <FichaDeGuia
+    nombre={ficha.nombre}
+    descripcion={ficha.descripcion}
+    imagenes={ficha.imagenes}
+    seccion={{ texto: 'Ferias de libros', href: RUTA_FERIAS }}
+    volver={{ texto: '← Todas las ferias', href: RUTA_FERIAS }}
+    contactos={contactos}
+    tituloDeContactos="Cómo llegar"
+    contactosConRegla
+    jsonLd={datosEstructuradosDeFeria(ficha)}
+    migas={migasDeFeria(ficha)}
+  >
+    <Fragment slot="cabecera">
+      <p class={`${claseRotulo} mt-4`}>
+        {ficha.zona.map((pieza, i) => (
+          <>
+            {i > 0 && ' · '}
+            {pieza.href ? <a class={claseEnlace} href={pieza.href}>{pieza.texto}</a> : pieza.texto}
+          </>
+        ))}
+      </p>
+
+      <p class="body-md mt-1 text-super">{ficha.direccion}</p>
+
+      {ficha.dias && <p class="body-md mt-1 text-super">{ficha.dias}</p>}
+
+      {
+        ficha.temporadas.length > 0 && (
+          <ul class="mt-2 flex flex-col gap-1" data-horarios-de-feria>
+            {ficha.temporadas.map((t) => (
+              <li class="body-sm text-super" data-temporada={t.temporada}>
+                <strong class="font-medium text-tinta">{t.titulo}</strong> ({t.rango}): {t.horario}
+                <span class="label-caps ml-2 text-azul" data-ahora hidden={t.temporada !== ficha.vigente}>
+                  Ahora
+                </span>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </Fragment>
+
+    {
+      ficha.puestos.length > 0 && (
+        <section class="regla-gruesa-arriba mt-10 pt-6">
+          <h2 class="headline-sm text-tinta">
+            {ficha.puestos.length === 1 ? 'El puesto' : `Los ${ficha.puestos.length} puestos`}
+          </h2>
+          <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+            {ficha.puestos.map((p) => (
+              <li class={`flex min-w-0 flex-col p-4 ${claseBloque}`}>
+                <h3 class="body-md font-medium text-tinta">{p.nombre}</h3>
+                {p.atiende && <p class="body-sm mt-1 text-super">Atiende: {p.atiende}</p>}
+                {p.horario && <p class="body-sm mt-1 text-super">{p.horario}</p>}
+                {(p.ficha || p.enlaces.instagram || p.enlaces.whatsapp) && (
+                  <p class="body-sm mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                    {p.ficha && (
+                      <a class={claseEnlace} href={p.ficha.href}>
+                        {p.ficha.texto}
+                      </a>
+                    )}
+                    {p.enlaces.instagram && (
+                      <a class={claseEnlace} href={p.enlaces.instagram} target="_blank" rel="noopener">
+                        Instagram
+                      </a>
+                    )}
+                    {p.enlaces.whatsapp && (
+                      <a class={claseEnlace} href={p.enlaces.whatsapp} target="_blank" rel="noopener">
+                        WhatsApp
+                      </a>
+                    )}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </FichaDeGuia>
+</Base>
+
+<script>
+  /*
+   * B-2230 — la temporada vigente, recalculada con la fecha de quien mira. El
+   * build marcó «Ahora» con la suya; si pasó un equinoccio desde entonces, esto
+   * lo corrige. La regla es la misma función que usó el build (hora argentina).
+   */
+  import { temporadaVigente } from '@/lib/temporadaDeFeria';
+
+  const vigente = temporadaVigente(new Date());
+  for (const fila of document.querySelectorAll<HTMLElement>('[data-temporada]')) {
+    const ahora = fila.querySelector<HTMLElement>('[data-ahora]');
+    if (ahora) ahora.hidden = fila.dataset.temporada !== vigente;
+  }
+</script>

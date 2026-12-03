@@ -95,6 +95,8 @@ import { bibliotecaPublica, type BibliotecaPublica } from '@/lib/bibliotecaPubli
 import type { Biblioteca } from '@/types/biblioteca';
 import { emprendimientoPublico, type EmprendimientoPublico } from '@/lib/emprendimientoPublico';
 import type { Emprendimiento } from '@/types/emprendimiento';
+import { conFichasPublicadas, feriaPublica, type FeriaPublica } from '@/lib/feriaPublica';
+import type { Feria } from '@/types/feria';
 // B-959 — las efemérides: su propia proyección whitelist, como cada directorio.
 import {
   CAMPOS_DE_LA_PROYECCION_EFEMERIDE,
@@ -751,6 +753,30 @@ const emprendimientosPublicados = (): Promise<EmprendimientoPublico[]> =>
   fichasPublicadas('emprendimientos', CAMPOS_DE_LA_PROYECCION_EMPRENDIMIENTO, (d) => emprendimientoPublico(d as Emprendimiento));
 
 /**
+ * B-2230 — los campos que la proyección de una feria lee. `puestos` va entero
+ * (los campos de cada puesto los elige `puestoPublico`, uno por uno): el
+ * WhatsApp de un puesto sin la casilla marcada llega al proceso de build y no
+ * sale de ahí. `.select()` no puede elegir subcampos de una lista.
+ */
+const CAMPOS_DE_LA_PROYECCION_FERIA = [
+  'slug',
+  'nombre',
+  'descripcion',
+  'direccion',
+  'provincia',
+  'barrio',
+  'ciudad',
+  'geo',
+  'dias',
+  'horario',
+  'puestos',
+  'imagenes',
+] as const;
+
+const feriasPublicadas = (): Promise<FeriaPublica[]> =>
+  fichasPublicadas('ferias', CAMPOS_DE_LA_PROYECCION_FERIA, (d) => feriaPublica(d as Feria));
+
+/**
  * **Las efemérides publicadas** — B-959.
  *
  * El `where` es el mismo de siempre —la primera de las nueve cosas que se
@@ -799,14 +825,26 @@ const LECTURAS_DE_DIRECTORIO = {
   lugares: lugaresPublicados,
   bibliotecas: bibliotecasPublicadas,
   emprendimientos: emprendimientosPublicados,
+  ferias: feriasPublicadas,
 } satisfies Record<IdDirectorio, () => Promise<readonly { slug: string }[]>>;
 
-const leerDirectorios = async (): Promise<FichasDelSitio> =>
-  Object.fromEntries(
+const leerDirectorios = async (): Promise<FichasDelSitio> => {
+  const fichas = Object.fromEntries(
     await Promise.all(
       IDS_DE_DIRECTORIO.map(async (id) => [id, await LECTURAS_DE_DIRECTORIO[id]()] as const),
     ),
   ) as FichasDelSitio;
+  /*
+   * B-2230 — un puesto de feria enlaza a su ficha **solo si está publicada**:
+   * se resuelve acá, una vez, contra las mismas listas que generan las páginas,
+   * así el índice, el listado y la ficha de la feria dicen lo mismo.
+   */
+  const publicadas = {
+    librerias: new Set(fichas.librerias.map((l) => l.slug)),
+    emprendimientos: new Set(fichas.emprendimientos.map((e) => e.slug)),
+  };
+  return { ...fichas, ferias: fichas.ferias.map((f) => conFichasPublicadas(f, publicadas)) };
+};
 
 const leer = async (): Promise<ContenidoDelSitio> => {
   if (hayCredenciales()) {
@@ -1597,6 +1635,7 @@ export const sitemapDelSitio = async (
     lugares,
     bibliotecas,
     emprendimientos,
+    ferias,
     efemerides,
   } = await contenidoDelSitio();
   const instante = relojDelBuild(ahora, indice.generadoEn);
@@ -1622,6 +1661,8 @@ export const sitemapDelSitio = async (
     bibliotecas: bibliotecas.map((b) => ({ slug: b.slug })),
     // B-2229 — las fichas del quinto directorio, por el mismo camino filtrado.
     emprendimientos: emprendimientos.map((e) => ({ slug: e.slug })),
+    // B-2230 — las fichas del sexto directorio, por el mismo camino filtrado.
+    ferias: ferias.map((f) => ({ slug: f.slug })),
     // B-959 — las efemérides publicadas, por el mismo camino: salen de la lectura
     // filtrada, así que un borrador no puede llegar acá.
     efemerides: efemerides.map((e) => ({ slug: e.slug })),

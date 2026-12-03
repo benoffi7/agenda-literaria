@@ -69,6 +69,15 @@ import {
   type IndiceDeLugares,
   type LugarPublico,
 } from '@/lib/lugarPublico';
+import {
+  EJES_DE_FERIA,
+  construirIndiceDeFerias,
+  fichaDeFeria,
+  type EjeDeFeria,
+  type FeriaPublica,
+  type FichaDeFeria,
+  type IndiceDeFerias,
+} from '@/lib/feriaPublica';
 import type { ValorOpcion } from '@/types/actividad';
 
 interface Entidades {
@@ -101,6 +110,12 @@ interface Entidades {
     ficha: FichaDeLugar;
     indice: IndiceDeLugares;
     eje: EjeDeLugar;
+  };
+  ferias: {
+    publica: FeriaPublica;
+    ficha: FichaDeFeria;
+    indice: IndiceDeFerias;
+    eje: EjeDeFeria;
   };
 }
 
@@ -222,6 +237,28 @@ const DIRECTORIOS_DEL_BUILD: { [D in IdDirectorio]: DirectorioDelBuild<Entidades
       fichaDeLugar(l, {
         etiqueta: (campo, slug) => etiquetas[campo]?.[slug],
         rutaDelBarrio: barriosConHub.has(l.donde.barrio) ? rutaDeBarrio(l.donde.barrio) : null,
+      }),
+  },
+  /*
+   * B-2230 — la temporada vigente se decide con la fecha del build
+   * (`INFO_VERSION.generadoEn`), y la página la vuelve a calcular en el
+   * navegador: un sitio estático no puede saber qué día lo leen.
+   */
+  ferias: {
+    ejes: EJES_DE_FERIA,
+    publicas: (c) => c.ferias,
+    delIndice: (i) => i.ferias,
+    filtrosDelIndice: (i, eje) => i.filtros[eje],
+    construirIndice: ({ publicas, ...resto }) =>
+      construirIndiceDeFerias({ ferias: publicas, ...resto }),
+    ficha: (f, { etiquetas, barriosConHub, ciudadesConHub }) =>
+      fichaDeFeria(f, {
+        etiquetaDeBarrio: etiquetas.barrio?.[f.barrio],
+        rutaDelBarrio: barriosConHub.has(f.barrio) ? rutaDeBarrio(f.barrio) : null,
+        etiquetaDeCiudad: etiquetas.ciudad?.[f.ciudad],
+        rutaDeLaCiudad: ciudadesConHub.has(f.ciudad) ? rutaDeCiudad(f.ciudad) : null,
+        etiquetaDeProvincia: etiquetas.provincia?.[f.provincia],
+        ahora: INFO_VERSION.generadoEn ? new Date(INFO_VERSION.generadoEn) : new Date(),
       }),
   },
 };

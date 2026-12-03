@@ -56,7 +56,7 @@
  * estar en Google.
  */
 import type { EntradaDeIndice } from '@/lib/eventsJson';
-import { directoriosDisponibles } from '@/lib/directorios';
+import { directoriosDisponibles, formulariosDeLaGuia } from '@/lib/directorios';
 import { estadoDe } from '@/lib/listadoPublico';
 import { CLASES_DE_TAXONOMIA, hubsOfrecidos } from '@/lib/hubsPublicos';
 import { mesesEnlazables } from '@/lib/mesPublico';
@@ -83,6 +83,7 @@ import {
   rutaDeLugar,
   rutaDeBiblioteca,
   rutaDeEmprendimiento,
+  rutaDeFeria,
   rutaDeEfemeride,
   rutaDeMes,
   rutaDeSuscripcion,
@@ -284,7 +285,7 @@ export const RUTAS_FIJAS: readonly string[] = [
    * se abrió el 2026-09-15 y cada colección tiene su control positivo contra el
    * emulador.
    */
-  ...directoriosDisponibles().map((d) => d.rutaSumar),
+  ...formulariosDeLaGuia().map((d) => d.rutaSumar),
 ];
 
 /** ¿Esta fecha está dentro de la ventana de `dias` contada desde `ahora`? */
@@ -387,6 +388,8 @@ export interface EntradaDelSitio {
   bibliotecas?: readonly { slug: string }[];
   /** B-2229 — las fichas de emprendimientos publicados. */
   emprendimientos?: readonly { slug: string }[];
+  /** B-2230 — las fichas de ferias publicadas. */
+  ferias?: readonly { slug: string }[];
   /** B-959 — las efemérides publicadas. Con ninguna, `/efemerides/` no se ofrece. */
   efemerides?: readonly { slug: string }[];
   /**
@@ -439,6 +442,7 @@ export const rutasDelSitemap = ({
   lugares = [],
   bibliotecas = [],
   emprendimientos = [],
+  ferias = [],
   efemerides = [],
   organizadores = [],
   ahora,
@@ -509,6 +513,7 @@ export const rutasDelSitemap = ({
     // por `directoriosDisponibles`; acá van las fichas.
     ...bibliotecas.filter((b) => b.slug).map((b) => rutaDeBiblioteca(b.slug)),
     ...emprendimientos.filter((e) => e.slug).map((e) => rutaDeEmprendimiento(e.slug)),
+    ...ferias.filter((f) => f.slug).map((f) => rutaDeFeria(f.slug)),
     /*
      * B-959 — las efemérides: el listado **solo si hay alguna** (una página que
      * dice «todavía no hay ninguna» no es algo que ofrecerle a un buscador) y

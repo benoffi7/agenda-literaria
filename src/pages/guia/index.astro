@@ -53,7 +53,7 @@ import {
   GRUPOS_DE_ESPACIOS,
   NOMBRE_DE_LA_GUIA,
   directorioPorId,
-  directoriosDisponibles,
+  formulariosDeLaGuia,
   enumeracionDeLaGuia,
   type Directorio,
 } from '@/lib/directorios';
@@ -140,13 +140,13 @@ const conVidriera = await hayVidrieraPara('guia-portada', null);
 
     {/*
       B-1600 — el cierre manda a cada formulario público (`rutaSumar`), derivado de
-      las secciones disponibles: antes decía «escribinos y lo cargamos», nombraba
+      las secciones disponibles que tienen uno (B-2230: ferias no): antes decía «escribinos y lo cargamos», nombraba
       tres y el sitio ya dejaba cargar cada ficha. El contacto queda para lo que
       no entra en ninguna sección.
     */}
     <p class="body-md mt-12 max-w-[65ch] text-super sm:mt-16">
       ¿Conocés algo que falta? Sumalo desde su sección:{' '}
-      {directoriosDisponibles().map((d, i, lista) => (
+      {formulariosDeLaGuia().map((d, i, lista) => (
         <>
           <a class={claseEnlace} href={d.rutaSumar}>
             {d.titulo.charAt(0).toLowerCase() + d.titulo.slice(1)}
