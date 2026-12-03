@@ -356,8 +356,12 @@ describe('la Guía y sus tres filas — B-835', () => {
     ds.filter((d) => !d.disponible && tienePagina(d)).map((d) => d.id);
 
   /** Una fila de mentira, para que los chequeos de arriba se puedan ver fallar. */
-  const inventada = (over: Partial<Directorio>): Directorio => ({
-    id: 'librerias',
+  const inventada = (over: Partial<Directorio>): Directorio =>
+    ({
+      id: 'librerias',
+    ficha: 'libreria',
+    tituloCorto: 'Inventada',
+    fichaNueva: 'Inventada nueva',
     titulo: 'Inventada',
     singular: 'ficha',
     que: 'No existe: está acá para que el chequeo se pueda ver fallar.',
@@ -365,7 +369,7 @@ describe('la Guía y sus tres filas — B-835', () => {
     rutaSumar: rutaCanonica('/guia/inventada/sumar'),
     disponible: true,
     ...over,
-  });
+  }) as Directorio;
 
   it('son los cinco, en el orden en que se construyen', () => {
     // Control positivo: con un arreglo vacío, los cruces de abajo pasarían sin

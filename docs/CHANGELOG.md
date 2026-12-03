@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+- **Un solo registro de directorios** (B-2241, primera parte, interno): `IdDirectorio`,
+  los eventos de analítica de cada directorio, las colecciones a las que se ata un
+  anunciante y el conteo de `/guia` salen de `DIRECTORIOS` en vez de listas a mano.
+  Lo que no puede importarlo (`functions/`, `firebase.json`, el script de la bandeja)
+  lo compara `tests/registro-de-directorios.test.ts`. Nada cambia a la vista.
+
 - **`firestore.rules` bajó de 207 KB a 82 KB** (B-2237, D-1281) sin cambiar una regla: la
   prosa larga de los comentarios pasó a `docs/07-seguridad.md` → «Las reglas,
   comentadas», bloque por bloque. Firestore rechaza más de 256 KB en el deploy, y con

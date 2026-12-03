@@ -289,16 +289,30 @@ export const slugBloqueado = (ficha: {
 // Cuáles son los directorios — el registro de `/guia`
 // ─────────────────────────────────────────────────────────────────
 
-/** El identificador de un directorio. Es también el segmento de su URL bajo `/guia/`. */
-export type IdDirectorio =
-  | 'librerias'
-  | 'suscripciones'
-  | 'lugares'
-  | 'bibliotecas'
-  | 'emprendimientos';
-
-export interface Directorio {
-  id: IdDirectorio;
+/**
+ * **La forma de una fila del registro** — B-2241. El tipo de cada fila concreta
+ * es `Directorio` (más abajo), que sale de `DIRECTORIOS` con sus literales: de
+ * ahí se derivan `IdDirectorio`, `FichaDeDirectorio` y todas las listas que
+ * antes se escribían a mano en el panel, el sitemap, la publicidad y la
+ * analítica.
+ */
+interface DefinicionDeDirectorio {
+  /**
+   * El identificador. Es **también** el segmento de su URL bajo `/guia/`, el
+   * nombre de su colección de Firestore, la pantalla del panel que muestra la
+   * bandeja y el nombre de su índice (`/<id>.json`).
+   */
+  id: string;
+  /**
+   * La pantalla del panel que abre **una** ficha (su formulario), en singular:
+   * `libreria`, `biblioteca`. Es también el prefijo de su evento
+   * `<ficha>-guardar` en la analítica y el tipo de su punto en el mapa.
+   */
+  ficha: string;
+  /** El nombre corto de la sección en el panel: el botón del menú y el título de la bandeja. */
+  tituloCorto: string;
+  /** El título del formulario cuando la ficha es nueva: «Librería nueva». */
+  fichaNueva: string;
   /** Cómo se llama la sección. Es el texto de la fila de `/guia` y el título de su listado. */
   titulo: string;
   /** Una ficha, en singular. Lo usa el panel: «Publicar esta librería». */
@@ -332,6 +346,14 @@ export interface Directorio {
 }
 
 /**
+ * Escribe una fila conservando el literal de `id` y de `ficha` —de donde salen
+ * `IdDirectorio` y `FichaDeDirectorio`— y dejando el resto como `string`.
+ */
+const fila = <const I extends string, const F extends string>(
+  d: DefinicionDeDirectorio & { id: I; ficha: F },
+): DefinicionDeDirectorio & { id: I; ficha: F } => d;
+
+/**
  * **Los directorios de la Guía, en el orden en que se construyeron.**
  *
  * El orden es el de `prd/README.md` § 6 y no es alfabético ni caprichoso:
@@ -345,10 +367,22 @@ export interface Directorio {
  * `/guia`, el título del panel y el destino salen de esto. Eso es lo que pide el
  * paso 12 —«lo que metas acá no se reescribe después»— y lo que hace que las
  * tajadas 3 y 4 no vuelvan a escribir la página.
+ *
+ * **Desde B-2241 es también la fuente de las listas del resto del sistema**:
+ * `IdDirectorio`, las pantallas del panel y sus permisos (`registroDeVistas.ts`,
+ * `rolDelPanel.ts`), el menú, los eventos de la analítica, las colecciones a las
+ * que se ata un anunciante y el conteo de `/guia`. Lo que vive fuera del bundle
+ * de TypeScript —`functions/`, `firebase.json`, los scripts `.mjs`— no lo puede
+ * importar, y `tests/registro-de-directorios.test.ts` lo compara contra esta
+ * lista: un directorio nuevo que se olvide de alguno de esos archivos queda en
+ * rojo nombrando cuál.
  */
-export const DIRECTORIOS: readonly Directorio[] = [
-  {
+export const DIRECTORIOS = [
+  fila({
     id: 'librerias',
+    ficha: 'libreria',
+    tituloCorto: 'Librerías',
+    fichaNueva: 'Librería nueva',
     titulo: 'Librerías',
     singular: 'librería',
     que: 'Dónde comprar libros: la dirección, el barrio y cómo seguirlas.',
@@ -369,9 +403,12 @@ export const DIRECTORIOS: readonly Directorio[] = [
      * la sección publicada e invisible desde su propio índice.
      */
     disponible: true,
-  },
-  {
+  }),
+  fila({
     id: 'suscripciones',
+    ficha: 'suscripcion',
+    tituloCorto: 'Suscripciones',
+    fichaNueva: 'Suscripción nueva',
     titulo: 'Suscripciones literarias',
     singular: 'suscripción',
     que: 'Cajas y envíos de libros por mes, con qué incluye cada uno.',
@@ -388,9 +425,12 @@ export const DIRECTORIOS: readonly Directorio[] = [
      * que el paso 12 quería probar.
      */
     disponible: true,
-  },
-  {
+  }),
+  fila({
     id: 'lugares',
+    ficha: 'lugar',
+    tituloCorto: 'Lugares',
+    fichaNueva: 'Lugar nuevo',
     titulo: 'Lugares para hacer eventos',
     singular: 'lugar',
     que: 'Salones, cafés y espacios que prestan o alquilan para una actividad.',
@@ -409,9 +449,12 @@ export const DIRECTORIOS: readonly Directorio[] = [
      * un archivo de pantalla, su formulario y **esta** línea.
      */
     disponible: true,
-  },
-  {
+  }),
+  fila({
     id: 'bibliotecas',
+    ficha: 'biblioteca',
+    tituloCorto: 'Bibliotecas',
+    fichaNueva: 'Biblioteca nueva',
     titulo: 'Bibliotecas',
     singular: 'biblioteca',
     que: 'Dónde sacar libros: el horario de sala, si hay que asociarse y el catálogo.',
@@ -437,9 +480,12 @@ export const DIRECTORIOS: readonly Directorio[] = [
      * marcarlo la deja publicada e invisible desde su propio índice.
      */
     disponible: true,
-  },
-  {
+  }),
+  fila({
     id: 'emprendimientos',
+    ficha: 'emprendimiento',
+    tituloCorto: 'Emprendimientos',
+    fichaNueva: 'Emprendimiento nuevo',
     titulo: 'Emprendimientos',
     singular: 'emprendimiento',
     que: 'Señaladores, ilustración, encuadernación y más cosas hechas para lectores.',
@@ -451,8 +497,39 @@ export const DIRECTORIOS: readonly Directorio[] = [
      * `types/emprendimiento.ts`). Las editoriales no van acá.
      */
     disponible: true,
-  },
-];
+  }),
+] as const;
+
+/** Una fila del registro, con sus literales. */
+export type Directorio = (typeof DIRECTORIOS)[number];
+
+/**
+ * El identificador de un directorio — **derivado** del registro (B-2241). Es
+ * también el segmento de su URL bajo `/guia/` y el nombre de su colección.
+ * Sumar una fila a `DIRECTORIOS` lo agranda solo.
+ */
+export type IdDirectorio = Directorio['id'];
+
+/** La pantalla del panel que abre una ficha de ese directorio: `libreria`, `lugar`. */
+export type FichaDeDirectorio = Directorio['ficha'];
+
+/** Los ids, en el orden del registro. Lo que antes se enumeraba a mano en cada lista. */
+export const IDS_DE_DIRECTORIO: readonly IdDirectorio[] = DIRECTORIOS.map((d) => d.id);
+
+/** Las pantallas de ficha del panel, en el orden del registro. */
+export const FICHAS_DE_DIRECTORIO: readonly FichaDeDirectorio[] = DIRECTORIOS.map((d) => d.ficha);
+
+/** ¿Este texto es el id de un directorio? */
+export const esIdDirectorio = (t: string): t is IdDirectorio =>
+  (IDS_DE_DIRECTORIO as readonly string[]).includes(t);
+
+/** ¿Este texto es la pantalla de ficha de un directorio? */
+export const esFichaDeDirectorio = (t: string): t is FichaDeDirectorio =>
+  (FICHAS_DE_DIRECTORIO as readonly string[]).includes(t);
+
+/** El directorio al que pertenece una pantalla de ficha: `libreria` → el de `librerias`. */
+export const directorioDeFicha = (ficha: string): Directorio | undefined =>
+  DIRECTORIOS.find((d) => d.ficha === ficha);
 
 /**
  * **Cómo se llama la Guía para quien la lee** — D-1274. El dueño la renombró

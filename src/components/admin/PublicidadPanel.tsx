@@ -35,6 +35,7 @@ import {
   pausarBanner,
 } from '@/lib/publicidad/datos';
 import { slotPorId } from '@/lib/publicidad/slots';
+import { DIRECTORIOS } from '@/lib/directorios';
 import {
   COLECCIONES_DE_FICHA,
   type AnuncianteConId,
@@ -384,13 +385,10 @@ export function PublicidadPanel({ usuario }: Props) {
   );
 }
 
-const TEXTO_COLECCION: Record<ColeccionDeFicha, string> = {
-  librerias: 'Librerías',
-  bibliotecas: 'Bibliotecas',
-  lugares: 'Lugares',
-  emprendimientos: 'Emprendimientos',
-  suscripciones: 'Suscripciones',
-};
+/** B-2241 — el nombre de cada colección sale del registro de directorios. */
+const TEXTO_COLECCION = Object.fromEntries(
+  DIRECTORIOS.map((d) => [d.id, d.tituloCorto]),
+) as Record<ColeccionDeFicha, string>;
 
 function AnuncianteFormulario({
   uid,

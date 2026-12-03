@@ -22,6 +22,7 @@
  * por whitelist (`lib/publicidad/vidrieraPublica.ts`): ni el anunciante, ni el
  * valor, ni la modalidad, ni el contacto, ni `storagePath`, ni uids.
  */
+import { IDS_DE_DIRECTORIO, type IdDirectorio } from '@/lib/directorios';
 import type { IdDeSlot } from '@/lib/publicidad/slots';
 
 /** Un `Timestamp` de Firestore o un `Date`: el panel lee uno y escribe el otro. */
@@ -44,15 +45,12 @@ export const ESTADOS_DE_CAMPANA = [
 ] as const;
 export type EstadoDeCampana = (typeof ESTADOS_DE_CAMPANA)[number];
 
-/** Las colecciones de la Guía a las que un anunciante puede estar atado. */
-export const COLECCIONES_DE_FICHA = [
-  'librerias',
-  'bibliotecas',
-  'lugares',
-  'emprendimientos',
-  'suscripciones',
-] as const;
-export type ColeccionDeFicha = (typeof COLECCIONES_DE_FICHA)[number];
+/**
+ * Las colecciones de la Guía a las que un anunciante puede estar atado: todas
+ * las del registro de directorios (B-2241), y no una lista escrita a mano.
+ */
+export const COLECCIONES_DE_FICHA: readonly IdDirectorio[] = IDS_DE_DIRECTORIO;
+export type ColeccionDeFicha = IdDirectorio;
 
 export interface FichaDeGuia {
   coleccion: ColeccionDeFicha;

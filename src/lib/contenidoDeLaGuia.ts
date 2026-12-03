@@ -19,7 +19,7 @@ import {
   indiceDelSitio,
   type ContenidoDelSitio,
 } from '@/lib/contenidoDelSitio';
-import type { IdDirectorio } from '@/lib/directorios';
+import { IDS_DE_DIRECTORIO, type IdDirectorio } from '@/lib/directorios';
 import { slugsConHub } from '@/lib/hubsPublicos';
 import type { MapaDeEtiquetas } from '@/lib/listadoPublico';
 import { rutaDeBarrio, rutaDeCiudad } from '@/lib/rutasPublicas';
@@ -358,23 +358,14 @@ export const caminosDeFichas = <F extends { slug: string }>(
  *
  * Cuenta lo que cuenta el listado y no la colección: sale de la misma
  * `vistaDeDirectorio` que pinta `/guia/<x>/`, así que «tiene contenido» quiere
- * decir exactamente «su listado no está vacío». Es un `Record` por
- * `IdDirectorio` para que un directorio nuevo no compile hasta decir de dónde se
- * cuentan sus fichas.
+ * decir exactamente «su listado no está vacío». Desde B-2241 recorre
+ * `IDS_DE_DIRECTORIO`: un directorio nuevo se cuenta solo, porque lo que no
+ * compila sin él es su fila de `DIRECTORIOS_DEL_BUILD`.
  */
 export const fichasPorDirectorio = async (): Promise<Record<IdDirectorio, number>> => {
-  const [librerias, suscripciones, lugares, bibliotecas, emprendimientos] = await Promise.all([
-    vistaDeDirectorio('librerias'),
-    vistaDeDirectorio('suscripciones'),
-    vistaDeDirectorio('lugares'),
-    vistaDeDirectorio('bibliotecas'),
-    vistaDeDirectorio('emprendimientos'),
-  ]);
-  return {
-    librerias: librerias.fichas.length,
-    suscripciones: suscripciones.fichas.length,
-    lugares: lugares.fichas.length,
-    bibliotecas: bibliotecas.fichas.length,
-    emprendimientos: emprendimientos.fichas.length,
-  };
+  // B-2241 — recorre el registro: un directorio nuevo se cuenta solo.
+  const cuantas = await Promise.all(
+    IDS_DE_DIRECTORIO.map(async (id) => [id, (await vistaDeDirectorio(id)).fichas.length] as const),
+  );
+  return Object.fromEntries(cuantas) as Record<IdDirectorio, number>;
 };

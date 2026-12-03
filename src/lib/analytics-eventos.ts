@@ -1,4 +1,5 @@
 import { filaPideOnline, filaPideSede, modalidadResultante } from '@/lib/modalidades';
+import { DIRECTORIOS } from '@/lib/directorios';
 import { colapsarIndices } from '@/lib/rutaCampo';
 import { slugify } from '@/lib/slugify';
 // B-930 — puro, sin SDK: es un store de módulo con el estado de App Check.
@@ -146,6 +147,11 @@ export const CODIGOS_FIREBASE = [
  * evento por función: diez eventos bien elegidos se analizan, cincuenta
  * sueltos no.
  */
+/** `<id>-abrir` y `<ficha>-guardar` de cada directorio — B-2241. */
+const FUNCIONES_DE_DIRECTORIO = DIRECTORIOS.flatMap(
+  (d) => [`${d.id}-abrir` as const, `${d.ficha}-guardar` as const],
+);
+
 export const FUNCIONES = [
   'encuentro-agregar',
   'encuentro-duplicar',
@@ -296,83 +302,25 @@ export const FUNCIONES = [
   'propuestas-abrir',
   'propuesta-convertida',
   'propuesta-rechazada',
-  /**
-   * B-901 — la Guía, primera entidad: `/guia/librerias`.
-   *
-   * **`librerias-abrir` es el mismo termómetro que `propuestas-abrir`**, aplicado
-   * al riesgo que el § 10 del PRD 2 nombra como el contra de esta sección: «un
-   * directorio de librerías vacío es peor que no tenerlo», y eso no lo arregla el
-   * código —se arregla cargando treinta librerías, que es trabajo del dueño—. El
-   * `valor` es cuántas estaban esperando decisión al abrir: si la pantalla no se
-   * abre nunca, la sección no se va a llenar sola y la fila de `/guia` va a
-   * decepcionar.
-   *
-   * `libreria-guardar` contesta la otra mitad: cuántas se cargan de verdad por la
-   * tercera puerta del § 1 —el formulario del panel— que hoy es la única abierta,
-   * porque el `create` público sigue cerrado por B-872. Si esto no se mueve, lo
-   * que falta no es el formulario público: es el contenido.
-   *
-   * Ninguno de los dos lleva `detalle`: el nombre, la dirección y el contacto son
-   * contenido, y el último es de un tercero (§9).
-   */
-  'librerias-abrir',
-  'libreria-guardar',
-  /**
-   * B-832 — la Guía, segunda entidad: `/guia/suscripciones`.
-   *
-   * El mismo par que el de librerías y por el mismo motivo: el riesgo que este
-   * tipo de pantalla acepta es que **nadie la mire**, y el § 10 del PRD 3 lo
-   * nombra como el contra de esta sección —«es el directorio con menos oferta y
-   * más trabajo»—. `suscripciones-abrir` lleva cuántas esperaban decisión al
-   * abrir; `suscripcion-guardar` cuenta las que se cargan de verdad por la
-   * tercera puerta, que hoy es la única abierta.
-   *
-   * Ninguno lleva `detalle`: el nombre, **el precio** y el contacto son
-   * contenido, y el último es de un tercero (§9). El precio además no sale a
-   * ninguna salida como número (DEC-12), así que mandarlo a GA4 sería abrirle
-   * una puerta lateral.
-   */
-  'suscripciones-abrir',
-  'suscripcion-guardar',
-  /**
-   * B-833 — la Guía, tercera entidad: `/guia/lugares`.
-   *
-   * El mismo par que los otros dos y por el mismo motivo: el riesgo que este tipo
-   * de pantalla acepta es que **nadie la mire**. `lugares-abrir` lleva cuántos
-   * esperaban decisión al abrir; `lugar-guardar` cuenta los que se cargan de
-   * verdad por la tercera puerta, que hoy es la única abierta.
-   *
-   * Ninguno lleva `detalle`, y acá esa ausencia es más fuerte que en los otros
-   * dos: el nombre, **la dirección**, el precio y el contacto son contenido, y la
-   * dirección puede ser la de la casa de una persona (§ 6 del PRD 4). Mandarla a
-   * GA4 sería publicarla en un tercero justo después de haber decidido no
-   * publicarla en el sitio.
-   */
-  'lugares-abrir',
-  'lugar-guardar',
   /*
-   * B-960 — la Guía, cuarta entidad: `/guia/bibliotecas`.
+   * **La Guía: un par por directorio, derivado del registro** — B-2241. Para
+   * cada fila de `DIRECTORIOS` (`lib/directorios.ts`) hay `<id>-abrir` (abrir
+   * su bandeja, con cuántas fichas esperaban decisión) y `<ficha>-guardar`
+   * (una ficha guardada de verdad): `librerias-abrir`, `libreria-guardar`,
+   * `bibliotecas-abrir`, `biblioteca-guardar`… Un directorio nuevo los tiene
+   * solos. Hasta B-2241 eran diez líneas escritas a mano, una por cada uno.
    *
-   * El mismo par que los otros tres y por el mismo motivo: el riesgo que este
-   * tipo de pantalla acepta es que **nadie la mire**. `bibliotecas-abrir` lleva
-   * cuántas esperaban decisión al abrir; `biblioteca-guardar` cuenta las que se
-   * cargan de verdad.
+   * El mismo termómetro que `propuestas-abrir`: el riesgo que este tipo de
+   * pantalla acepta es que **nadie la mire**.
    *
-   * Ninguno lleva `detalle`, y acá hay un motivo propio además del de siempre:
-   * **el costo de asociarse no se mide**. Es un `DatoConFecha` cuya regla 2
-   * (`datoConFecha.ts`, D-570) dice que no entra a ningún filtro ni a ningún
-   * orden justamente porque no es comparable entre fichas; mandarlo a GA4 —donde
-   * lo único que se puede hacer con un número es agregarlo y compararlo— sería
-   * deshacer esa decisión en la salida que más la amplifica.
+   * **Ninguno lleva `detalle`**, y el motivo vale para todos: el nombre, la
+   * dirección, el precio y el contacto de una ficha son contenido —y la
+   * dirección de un lugar puede ser la casa de una persona (§ 6 del PRD 4)—, y
+   * el costo de asociarse de una biblioteca es un `DatoConFecha` que no se
+   * compara entre fichas (D-570). Mandarlos a GA4 sería publicarlos en un
+   * tercero.
    */
-  'bibliotecas-abrir',
-  'biblioteca-guardar',
-  /*
-   * B-2229 — la Guía, quinta entidad: `/guia/emprendimientos`. El mismo par que
-   * los otros cuatro, sin `detalle`.
-   */
-  'emprendimientos-abrir',
-  'emprendimiento-guardar',
+  ...FUNCIONES_DE_DIRECTORIO,
   /*
    * B-959 — las efemérides. El mismo par que las pantallas de la Guía, por el
    * mismo riesgo: que la sección exista y nadie la cargue. `efemerides-abrir`
