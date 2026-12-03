@@ -41,13 +41,6 @@ proyecto · **P2** mejora real · **P3** cuando sobre tiempo.
 
 ## Pendiente de acción manual del dueño
 
-- **B-2240** — **verificar en la consola de Firebase que App Check esté exigiendo
-  («Enforced») en Firestore.** Los formularios públicos de Espacios y de propuestas
-  escriben sin login, y las reglas no tienen tope de cantidad: App Check en
-  enforcement es la única capa que frena a un script que cree miles de fichas
-  (pen-test del 2026-12-03, M-2). App Check → Firestore → estado, y que las
-  solicitudes no verificadas estén cerca de cero.
-
 - **B-2221** — corregir en el panel la fecha de fin del encuentro del 25/09 de
   **Tertulias Fanzineras**: dice el año **4050**. En el calendario público es un
   evento de dos mil años. Desde B-2221 el formulario no deja guardarla así, así que
@@ -184,13 +177,6 @@ Antes de entregarle el primer reporte pago a un anunciante:
 - **Referer** (auditor-privacidad #2): el beacon viaja con la URL de la página
   (incluida la búsqueda `?q=`) y Cloud Run la loguea con la IP. Cambiar a
   `fetch(…, { keepalive: true, referrerPolicy: 'no-referrer', credentials: 'omit' })`.
-
-### B-2240 · Verificar que App Check exija en Firestore · P2 — pen-test (2026-12-03), acción del dueño
-
-Es el paso de consola anotado arriba en «Pendiente de acción manual del dueño»: sin
-App Check en «Enforced», las escrituras anónimas de los formularios públicos no
-tienen tope. Si estuviera apagado, sumar además un trigger que cuente altas por hora
-y avise.
 
 ### B-2241 · Antes de ferias: un registro único de directorios y el router del panel por tabla · P2 — revisión de arquitectura (2026-12-03)
 

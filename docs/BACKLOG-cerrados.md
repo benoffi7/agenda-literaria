@@ -18886,6 +18886,18 @@ ocupación y el badge de vencimiento) publicadas después. **✅ Hecho:** con el
 rewrite `/senal` (el segundo paso de la tajada 3) el contador queda conectado y
 `/anunciar` ofrece el informe. Las cinco tajadas, publicadas el 2026-12-03.
 
+### B-2240 · Verificar que App Check exija en Firestore · P2 — pen-test (2026-12-03), acción del dueño — ✅ hecho (2026-12-03)
+
+**Verificado por la API de App Check (2026-12-03):** Firestore `ENFORCED` desde el
+2026-09-10. Storage y Auth `UNENFORCED`, y así tiene que quedar: exigirlo en Storage
+rompe la lectura pública de las imágenes (B-872), y las escrituras anónimas no pasan
+por Auth. No hace falta el trigger de altas por hora.
+
+Es el paso de consola anotado arriba en «Pendiente de acción manual del dueño»: sin
+App Check en «Enforced», las escrituras anónimas de los formularios públicos no
+tienen tope. Si estuviera apagado, sumar además un trigger que cuente altas por hora
+y avise.
+
 ## P3 — cuando sobre tiempo
 
 ### B-1132 · Un `rejects.toThrow()` pelado en un test de reglas sigue sin red, y es más débil que lo que B-1130 sacó — ✅ hecho (2026-09-21) · P3 — del `auditor-trampas` sobre el cierre de B-1130 (2026-09-18)
