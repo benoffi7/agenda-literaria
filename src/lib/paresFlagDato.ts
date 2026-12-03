@@ -55,7 +55,7 @@
  */
 
 /** De qué entidad es un par. Es también el nombre de su colección, menos `actividad`. */
-export type EntidadConPar = 'actividad' | 'suscripcion' | 'lugar';
+export type EntidadConPar = 'actividad' | 'suscripcion' | 'lugar' | 'feria';
 
 export interface ParFlagDato {
   /** Un id legible, para que el mensaje de un test diga cuál se rompió. */
@@ -158,6 +158,19 @@ export const PARES_FLAG_DATO: readonly ParFlagDato[] = [
     flag: 'direccionPublica',
     datos: ['direccion', 'geo'],
     productor: { archivo: 'src/lib/lugarPublico.ts', funcion: 'dondeQueSale' },
+    conHistorial: false,
+  },
+  {
+    /*
+     * B-2230 — el WhatsApp de un puesto de feria. Lo carga el equipo sobre el
+     * número de otra persona: sin la casilla no sale, y con ella sale como
+     * `wa.me` (D-1295). `puestoPublico` lo compara con `=== true`.
+     */
+    id: 'feria/puestos[].whatsappPublico',
+    entidad: 'feria',
+    flag: 'puestos[].whatsappPublico',
+    datos: ['puestos[].whatsapp'],
+    productor: { archivo: 'src/lib/feriaPublica.ts', funcion: 'puestoPublico' },
     conHistorial: false,
   },
 ];

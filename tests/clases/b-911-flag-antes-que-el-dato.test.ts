@@ -227,6 +227,8 @@ describe('clase de B-911 · un flag de publicación se lee antes que el dato que
       actividad: ['src/types/actividad.ts', 'Actividad'],
       suscripcion: ['src/types/suscripcion-literaria.ts', 'SuscripcionLiteraria'],
       lugar: ['src/types/lugar.ts', 'Lugar'],
+      // B-2230 — el WhatsApp de un puesto de feria.
+      feria: ['src/types/feria.ts', 'Feria'],
     };
     for (const par of PARES_FLAG_DATO) {
       const [archivo, nombre] = INTERFAZ[par.entidad]!;
@@ -256,7 +258,7 @@ describe('clase de B-911 · un flag de publicación se lee antes que el dato que
      * (B-2237: la prosa de las reglas bajó a la doc). El `match` termina en la
      * primera llave que cierra a su misma sangría.
      */
-    for (const entidad of ['suscripciones', 'lugares']) {
+    for (const entidad of ['suscripciones', 'lugares', 'ferias']) {
       const desde = reglas.indexOf(`    match /${entidad}/{id} {`);
       expect(desde, `no se encontró el bloque de /${entidad}`).toBeGreaterThan(0);
       const hasta = reglas.indexOf('\n    }\n', desde);
