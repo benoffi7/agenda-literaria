@@ -2,6 +2,41 @@
 
 ## Sin publicar
 
+## 1.11.0 — 2026-12-03
+
+**Tres meses de trabajo en una versión: la Guía con seis secciones, el mapa «Leer
+cerca», la publicidad propia, las páginas por organizador, el tablero que dice qué
+se mira, y las ocho revisiones del 2026-12-03.** Todo lo construido después de
+1.9.0. El `package.json` pasó a 1.10.0 el 2026-09-08 (B-181, D-530) y esa versión
+nunca tuvo encabezado acá: lo suyo son las entradas del final de este bloque. Las
+novedades del panel ya decían 1.11.0 desde el 2026-09-11 (D-117, `08-operacion.md`
+§ «Publicar una versión»).
+
+- **Roadmap nuevo, en tres horizontes** (B-2246): `docs/17-roadmap.md` pasa a ser
+  un documento vivo —Ahora, Próximo y Después con su condición— con por qué,
+  métrica, esfuerzo y dependencias por ítem. El de septiembre queda archivado tal
+  cual en `docs/historico/17-roadmap-2026-09.md`, y las citas «roadmap 3.2» del
+  código siguen apuntando ahí.
+
+- **Borradores de mail para los cinco organizadores que más publican** (B-2246,
+  roadmap 3.9 de septiembre): `npm run organizadores:resumen:prod` lee producción
+  sin escribir y deja en `.estado/` un borrador por organizador con sus
+  actividades y encuentros de los últimos tres meses, las vistas **solo** si
+  alguna de sus páginas está en el top 10 que guarda la analítica, y una
+  invitación a cargar lo próximo por `/proponer`. No manda nada: los manda el
+  dueño. Pasó el `auditor-privacidad` (vistas y no «visitas», `select` exacto,
+  aviso de homónimos); `07-seguridad.md` y `08-operacion.md` lo documentan.
+
+- **El BACKLOG, ordenado** (B-2246): B-731 descartado (esperar un mail no es
+  trabajo; el arreglo está en vivo); B-1235 baja de P1 a P2 vigilado hasta la
+  próxima conversión de una propuesta con foto, así que **no queda ningún P1**;
+  B-2203 y B-2164 a «Vigilado»; la pregunta de B-2176 escrita en «Decisiones
+  pendientes»; el bloque B-770 a B-773 archivado (todo hecho); el de B-370 a B-379
+  queda abierto solo por B-379, que es «Después» en el roadmap.
+
+- **Se vuelve a cortar versión**: 1.11.0 con fecha 2026-12-03, `package.json` al
+  mismo número.
+
 - **Accesibilidad, lo que quedaba de la revisión WCAG 2.2 AA** (B-2242). El gráfico de
   visitas se recorre con las flechas y ahora el lector de pantalla dice cada punto
   (antes el anuncio estaba adentro de una imagen y no se oía). Los anillos de foco de
