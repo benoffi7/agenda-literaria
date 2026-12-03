@@ -64,9 +64,8 @@ describe('el catálogo de lugares', () => {
     expect(RUTAS_SIN_PUBLICIDAD).toContain('/guia/');
   });
 
-  it('los del MVP están activos y los de después no', () => {
-    const activos = SLOTS.filter((s) => s.activo).map((s) => s.id);
-    expect(activos).toEqual(['home-listado', 'hub-barrio', 'hub-ciudad']);
+  it('todos los lugares están prendidos (pedido del dueño, 2026-12-03)', () => {
+    expect(SLOTS.filter((s) => !s.activo).map((s) => s.id)).toEqual([]);
   });
 
   it('/leer-cerca no se ofrece a un anunciante con ficha en Espacios', () => {
@@ -96,6 +95,12 @@ describe('dónde se monta una ranura', () => {
     'components/sitio/CuerpoDeHub.astro',
     'components/sitio/Vidriera.astro',
     'lib/publicidad/ranura.ts',
+    // 2026-12-03 — el dueño prendió todos los lugares: efemérides, la portada de
+    // Espacios (nunca sus directorios) y el mapa.
+    'pages/efemerides/[slug].astro',
+    'pages/efemerides/index.astro',
+    'pages/guia/index.astro',
+    'pages/leer-cerca.astro',
   ];
 
   it('solo la home y los hubs montan una ranura', () => {
@@ -107,10 +112,11 @@ describe('dónde se monta una ranura', () => {
     expect(montan).toEqual([...PERMITIDOS].sort());
   });
 
-  it('el hub monta la ranura solo para barrio y ciudad', () => {
+  it('el hub monta la ranura para cada clase de hub', () => {
     const cuerpo = readFileSync(join(raiz, 'components/sitio/CuerpoDeHub.astro'), 'utf8');
-    expect(cuerpo).toContain("hub.clase === 'barrio'");
-    expect(cuerpo).toContain("hub.clase === 'ciudad'");
+    for (const clase of ['barrio', 'ciudad', 'tipo', 'gratis', 'online']) {
+      expect(cuerpo).toContain(`hub.clase === '${clase}'`);
+    }
     expect(cuerpo).toMatch(/:\s*null;/);
   });
 });
@@ -238,8 +244,8 @@ describe('la validación de una campaña', () => {
     expect(Object.keys(e).sort()).toEqual(['alt', 'ancha', 'link', 'slots']);
   });
 
-  it('no deja un lugar que todavía no existe, ni /leer-cerca a quien tiene ficha', () => {
-    const b = banner({ slots: ['hub-tipo'] });
+  it('no deja un lugar que no existe', () => {
+    const b = banner({ slots: ['inventado' as never] });
     expect(erroresDeCampana(form({ creatividades: [b] }), null).creatividades[b.id]!.slots).toMatch(
       /todavía no/,
     );

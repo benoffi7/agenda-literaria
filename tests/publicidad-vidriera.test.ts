@@ -124,7 +124,7 @@ describe('la proyección es una whitelist', () => {
       banner({ link: 'javascript:alert(1)' }),
       banner({ ancha: null }),
       banner({ id: '3' }),
-      banner({ slots: ['hub-tipo'] }),
+      banner({ slots: ['inventado' as never] }),
       // Una imagen de otro host haría de píxel.
       banner({ ancha: { url: 'https://tercero.example/p.gif', storagePath: '', ancho: 2400, alto: 600 } }),
     ];

@@ -28,6 +28,11 @@ const puntos = puntosDelMapa({
   actividades: contenido.actividades,
   etiquetas: await etiquetasDelDetalle(),
 });
+// La vidriera (B-2231): sale solo si hay un banner que pueda ir acá; sin eso,
+// ni la caja ni el script (pedido del dueño del 2026-12-03: todas las secciones).
+import Vidriera from '@/components/sitio/Vidriera.astro';
+import { hayVidrieraPara } from '@/lib/contenidoDelSitio';
+const conVidriera = await hayVidrieraPara('leer-cerca', null);
 ---
 
 <Base
@@ -43,5 +48,6 @@ const puntos = puntosDelMapa({
     </p>
 
     <MapaLeerCerca client:load puntos={puntos} />
+    {conVidriera && <Vidriera slot="leer-cerca" recorte={null} />}
   </main>
 </Base>

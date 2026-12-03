@@ -37,6 +37,11 @@ const vecinas = vecinasDelMes(efemeride, todas);
 const migas = migasDeEfemeride(efemeride);
 const descripcion = descripcionDeEfemeride(efemeride);
 const nombreDelMes = MESES[efemeride.mes - 1] ?? '';
+// La vidriera (B-2231): sale solo si hay un banner que pueda ir acá; sin eso,
+// ni la caja ni el script (pedido del dueño del 2026-12-03: todas las secciones).
+import Vidriera from '@/components/sitio/Vidriera.astro';
+import { hayVidrieraPara } from '@/lib/contenidoDelSitio';
+const conVidriera = await hayVidrieraPara('efemerides', null);
 ---
 
 <Base
@@ -105,5 +110,6 @@ const nombreDelMes = MESES[efemeride.mes - 1] ?? '';
       is:inline
       set:html={JSON.stringify(migas).replace(/</g, '\\u003c')}
     />
+    {conVidriera && <Vidriera slot="efemerides" recorte={null} />}
   </main>
 </Base>

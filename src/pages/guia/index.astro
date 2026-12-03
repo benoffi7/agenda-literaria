@@ -80,6 +80,11 @@ const secciones = enumeracionDeLaGuia();
 const DESCRIPCION =
   `${secciones.charAt(0).toUpperCase()}${secciones.slice(1)}: el circuito alrededor ` +
   'de las actividades de la agenda.';
+// La vidriera (B-2231): sale solo si hay un banner que pueda ir acá; sin eso,
+// ni la caja ni el script (pedido del dueño del 2026-12-03: todas las secciones).
+import Vidriera from '@/components/sitio/Vidriera.astro';
+import { hayVidrieraPara } from '@/lib/contenidoDelSitio';
+const conVidriera = await hayVidrieraPara('guia-portada', null);
 ---
 
 <Base seccion="guia" titulo={`${TITULO} — ${NOMBRE}`} descripcion={DESCRIPCION}>
@@ -151,5 +156,6 @@ const DESCRIPCION =
       ))}{' '}
       Si no entra en ninguna, <a class={claseEnlace} href={RUTA_CONTACTO}>escribinos</a>.
     </p>
+    {conVidriera && <Vidriera slot="guia-portada" recorte={null} />}
   </main>
 </Base>

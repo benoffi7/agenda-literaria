@@ -77,8 +77,8 @@ const schema = coleccionSchema(hub.titulo, hub.ruta, hub.entradas);
 
 /*
  * B-2231 — el banner de los hubs de barrio y de ciudad, recortado por el slug de
- * la página. Los demás hubs todavía no tienen lugar (`activo: false` en el
- * catálogo). **Sin banner posible no sale nada**, ni el script: la regla de
+ * la página. Desde el 2026-12-03 también los de tipo, `/gratis` y `/online`
+ * (pedido del dueño: «prendé todas las secciones posibles»). **Sin banner posible no sale nada**, ni el script: la regla de
  * «cero JavaScript» de arriba se rompe solo cuando hay algo que mostrar.
  */
 const ranura: { slot: IdDeSlot; recorte: RecorteDePagina } | null =
@@ -86,7 +86,13 @@ const ranura: { slot: IdDeSlot; recorte: RecorteDePagina } | null =
     ? { slot: 'hub-barrio', recorte: { eje: 'barrio', slug: hub.slug } }
     : hub.clase === 'ciudad'
       ? { slot: 'hub-ciudad', recorte: { eje: 'ciudad', slug: hub.slug } }
-      : null;
+      : hub.clase === 'tipo'
+        ? { slot: 'hub-tipo', recorte: null }
+        : hub.clase === 'gratis'
+          ? { slot: 'hub-gratis', recorte: null }
+          : hub.clase === 'online'
+            ? { slot: 'hub-online', recorte: null }
+            : null;
 const conVidriera = ranura ? await hayVidrieraPara(ranura.slot, ranura.recorte) : false;
 ---
 

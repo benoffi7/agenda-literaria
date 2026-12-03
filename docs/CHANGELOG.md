@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+- **Todos los lugares de publicidad prendidos** (B-2231, pedido del dueño): además de
+  la home y los barrios y ciudades, ahora se pueden vender las páginas de cada tipo de
+  actividad, `/gratis`, `/online`, las efemérides, la portada de Espacios y el mapa
+  «Leer cerca» (este último solo para anunciantes sin ficha en Espacios). Sin banner
+  cargado, esas páginas no muestran nada.
+
 - **Cada sección del panel tiene su link** (pedido del dueño): `/admin#estadisticas`,
   `/admin#estadisticas/sitio-publico`, `/admin#publicidad`, etc. La barra de direcciones
   cambia al moverse y un botón «Copiar link» lo deja listo para mandar. Quien lo abre
