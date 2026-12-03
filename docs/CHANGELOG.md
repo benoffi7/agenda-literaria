@@ -2,6 +2,13 @@
 
 ## Sin publicar
 
+- **El logo de un emprendimiento tiene que ser una subida de verdad** (B-2245). El
+  formulario público de emprendimientos podía nombrar como logo cualquier imagen ya
+  subida a las propuestas —el flyer que mandó otra persona, por ejemplo— si sabía su
+  nombre. Ahora el servidor anota cada imagen que recibe y la ficha solo se acepta con
+  un logo que esté en esa lista; la lista nadie la puede leer desde afuera y se limpia
+  sola a las 72 horas. `/proponer` sigue igual.
+
 ## 1.11.0 — 2026-12-03
 
 **Tres meses de trabajo en una versión: la Guía con seis secciones, el mapa «Leer

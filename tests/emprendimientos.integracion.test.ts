@@ -1022,7 +1022,16 @@ describe.skipIf(!vivo)('emprendimientos contra el emulador — B-831', () => {
         creadoEn: serverTimestamp(),
       });
 
+      /** Lo que escribe la callable al subir (B-2245): sin esto, el logo no entra. */
+      const registrarSubida = (nombre: string) =>
+        conAdminSdk(async (adminDb) => {
+          await adminDb
+            .doc(`subidasDePropuesta/${nombre}`)
+            .set({ storagePath: `propuestas/${nombre}`, creadoEn: new Date() });
+        });
+
       it('un anónimo lo manda con el path que devolvió la callable', async () => {
+        await registrarSubida('flyer_abc-123.jpg');
         await signOut(auth());
         await expect(
           setDoc(
@@ -1030,6 +1039,31 @@ describe.skipIf(!vivo)('emprendimientos contra el emulador — B-831', () => {
             anonConLogo({ storagePath: 'propuestas/flyer_abc-123.jpg' }),
           ),
         ).resolves.toBeUndefined();
+      });
+
+      it('pero no con un path que la callable no registró, aunque tenga la forma — B-2245', async () => {
+        await signOut(auth());
+        await denegada(
+          setDoc(
+            doc(db(), 'emprendimientos', 'l_anon_logo_ajeno'),
+            anonConLogo({ storagePath: 'propuestas/prop_de-otra-persona.jpg' }),
+          ),
+        );
+      });
+
+      it('y el registro de subidas no lo lee ni lo escribe ningún cliente — B-2245', async () => {
+        await registrarSubida('prop_visible.jpg');
+        await signOut(auth());
+        await denegada(getDoc(doc(db(), 'subidasDePropuesta', 'prop_visible.jpg')), 'get anónimo');
+        await denegada(
+          setDoc(doc(db(), 'subidasDePropuesta', 'prop_inventada.jpg'), {
+            storagePath: 'propuestas/prop_inventada.jpg',
+            creadoEn: serverTimestamp(),
+          }),
+          'create anónimo',
+        );
+        await entrarComo(UID, { admin: true });
+        await denegada(getDoc(doc(db(), 'subidasDePropuesta', 'prop_visible.jpg')), 'get de un admin');
       });
 
       it.each([

@@ -5218,6 +5218,26 @@ un `storagePath` de `propuestas/`, que es adonde escribe la callable con App
 Check (`subirFlyerDePropuesta`). Acotado al prefijo por lo mismo que en
 `imagenValida()`: sin eso, un anónimo podría nombrar la foto de otra ficha.
 
+#### B-2245: el logo tiene que ser una subida de la callable, no cualquier objeto
+
+*Antes de* `&& (d.get('logoPropuesto', null) == null || exists(…/subidasDePropuesta/…))`
+
+Acotar al prefijo no alcanzaba: el anónimo podía nombrar **cualquier** objeto
+de `propuestas/` con la forma correcta —el flyer que mandó otra persona a
+`/proponer`, por ejemplo— y el admin lo vería como el logo de esta ficha. Desde
+B-2245 la callable `subirFlyerDePropuesta` anota cada objeto que escribe en
+`/subidasDePropuesta/{nombre}` (`{ storagePath, creadoEn }`, el id es el nombre
+sin el prefijo) y la regla de **creación** exige que esa entrada exista
+(`storagePath.split('/')[1]`). Los nombres los acuña el servidor
+(`prop_<uuid>`), así que un anónimo solo puede nombrar lo que le devolvió su
+propia llamada: el uuid no se adivina y el registro no se lista. Solo al crear:
+en el `update` el logo ya no puede cambiar por otro objeto, y la entrada se
+barre a las 72 horas (`borrarSubidasVencidas`, en el barrido de flyers). Un
+fallo al escribir el registro no corta `/proponer`, que no lo usa: se loguea y
+la callable devuelve el path igual. Testigos:
+`tests/emprendimientos.integracion.test.ts` («el logo que manda el formulario
+público»).
+
 #### El formulario público de `/guia/emprendimientos/sumar`, sin login
 
 *Antes de* `allow create: if emprendimientoValido();`
@@ -5364,3 +5384,15 @@ Los contadores los escribe **solo** la Function del contador, con el
 Admin SDK (que no pasa por estas reglas). Ni el admin los toca desde el
 panel: un número que se puede corregir a mano deja de servir como
 reporte para un tercero.
+
+### `/subidasDePropuesta/{id}`
+
+#### Lo escribe solo la callable del flyer (Admin SDK); ningún cliente lo lee
+
+*Antes de* `allow read, write: if false;` (el de `/subidasDePropuesta`)
+
+El registro de B-2245 (ver «el logo tiene que ser una subida de la callable»
+en `/emprendimientos`). `false` para todo cliente, admin incluido: lo lee la
+regla con `exists()`, que no pasa por estas reglas, y lo escribe y lo borra el
+Admin SDK. Listarlo sería entregar los nombres de los flyers vivos, que es
+justo lo que hace que un nombre no se pueda adivinar.

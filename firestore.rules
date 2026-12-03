@@ -1330,6 +1330,8 @@ service cloud.firestore {
         // afuera — el panel sube directo a la galería.
         && (d.origen == 'panel' || d.imagenes.size() == 0)
         && (d.origen == 'formulario-publico' || d.get('logoPropuesto', null) == null)
+        // B-2245: el logo tiene que ser una subida de la callable, no cualquier objeto
+        && (d.get('logoPropuesto', null) == null || exists(/databases/$(database)/documents/subidasDePropuesta/$(d.logoPropuesto.storagePath.split('/')[1])))
         && d.creadoEn == request.time;
     }
 
@@ -1633,6 +1635,12 @@ service cloud.firestore {
       // el porqué: docs/07-seguridad.md, «Las reglas, comentadas»
       allow read: if esAdmin();
       allow write: if false;
+    }
+
+    match /subidasDePropuesta/{id} {
+      // Lo escribe solo la callable del flyer (Admin SDK); ningún cliente lo lee
+      // el porqué: docs/07-seguridad.md, «Las reglas, comentadas»
+      allow read, write: if false;
     }
 
     match /{document=**} {
