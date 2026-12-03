@@ -190,6 +190,11 @@ export const PublicidadPanel = diferido<Parameters<typeof TipoPublicidad>[0]>(()
   import('@/components/admin/PublicidadPanel').then((m) => ({ default: m.PublicidadPanel })),
 );
 
+// B-2231 — cuántos banners vencen en la semana; diferido porque lee /campanas.
+export const PublicidadBadge = diferido<object>(() =>
+  import('@/components/admin/PublicidadBadge').then((m) => ({ default: m.PublicidadBadge })),
+);
+
 export const PropuestasBadge = diferido<object>(() =>
   import('@/components/admin/PropuestasBadge').then((m) => ({ default: m.PropuestasBadge })),
 );

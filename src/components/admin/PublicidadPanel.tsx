@@ -11,6 +11,8 @@ import {
   TEXTO_MODALIDAD,
 } from '@/components/admin/publicidad/CampanaFormulario';
 import { ReportePublicidad } from '@/components/admin/publicidad/ReportePublicidad';
+import { OcupacionPublicidad } from '@/components/admin/publicidad/OcupacionPublicidad';
+import { porVencer } from '@/lib/publicidad/ocupacion';
 import { textoDeFallo } from '@/lib/fallosDelPanel';
 import {
   TEXTO_ESTADO_DE_BANNER,
@@ -58,7 +60,7 @@ interface Props {
   usuario: { uid: string };
 }
 
-type Pestania = 'campanas' | 'anunciantes' | 'reportes';
+type Pestania = 'campanas' | 'ocupacion' | 'anunciantes' | 'reportes';
 
 type Editando =
   | { tipo: 'campana'; campana?: CampanaConId }
@@ -153,6 +155,7 @@ export function PublicidadPanel({ usuario }: Props) {
         {(
           [
             ['campanas', 'Campañas'],
+            ['ocupacion', 'Ocupación'],
             ['anunciantes', 'Anunciantes'],
             ['reportes', 'Reportes'],
           ] as const
@@ -188,6 +191,18 @@ export function PublicidadPanel({ usuario }: Props) {
             sitio. Solo sale lo de una campaña activa, entre sus fechas. Pausar o reanudar se ve en
             el sitio al rato, sin esperar nada más.
           </p>
+          {porVencer(campanas, ahora).length > 0 && (
+            <div
+              role="status"
+              className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900"
+            >
+              {porVencer(campanas, ahora).map(({ campana, banner }) => (
+                <p key={banner.id}>
+                  «{banner.alt}» de {campana.nombre} vence el {fecha(banner.hasta)}.
+                </p>
+              ))}
+            </div>
+          )}
           <div>
             <button
               type="button"
@@ -311,6 +326,8 @@ export function PublicidadPanel({ usuario }: Props) {
           </ul>
         </section>
       )}
+
+      {pestania === 'ocupacion' && <OcupacionPublicidad campanas={campanas} />}
 
       {pestania === 'reportes' && (
         <ReportePublicidad anunciantes={ordenados} campanas={campanas} />

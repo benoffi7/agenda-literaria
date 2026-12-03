@@ -73,7 +73,11 @@ import { fijarRolActivo } from '@/lib/rolActivo';
 // Los dos son estáticos y no rompen el corte de B-09: todo lo que toca
 // Firestore sigue entrando por `import()` desde `diferidas.tsx`.
 import { PantallaDelPanel } from '@/components/admin/pantallas/PantallaDelPanel';
-import { PendientesBadge, PropuestasBadge } from '@/components/admin/pantallas/diferidas';
+import {
+  PendientesBadge,
+  PropuestasBadge,
+  PublicidadBadge,
+} from '@/components/admin/pantallas/diferidas';
 import {
   tituloDeLaVista,
   type DestinoDeVolver,
@@ -615,6 +619,8 @@ export function AdminApp() {
             className="min-h-touch flex shrink-0 items-center rounded-md px-3 text-xs text-tinta/65 hover:bg-black/5"
           >
             Publicidad
+            {/* B-2231 — los banners que vencen en los próximos 7 días. */}
+            <PublicidadBadge />
           </button>
         )}
         {/*

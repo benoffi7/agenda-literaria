@@ -2,6 +2,11 @@
 
 ## Sin publicar
 
+- **La ocupación de cada lugar y el aviso de vencimiento** (B-2231, quinta tajada).
+  Publicidad → Ocupación muestra, semana por semana, si cada lugar está libre,
+  parcial o lleno, con lo reservado aparte. El botón «Publicidad» lleva un número con
+  los banners que vencen en los próximos 7 días.
+
 - **El reporte de cada anunciante** (B-2231, cuarta tajada). En Publicidad →
   Reportes: elegís el anunciante y las fechas y ves cuántas veces se vio y se tocó
   cada banner, en total y por lugar, con el porcentaje de clics. Se baja como CSV o

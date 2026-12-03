@@ -65,6 +65,17 @@ export interface Novedad {
  */
 export const NOVEDADES: Novedad[] = [
   {
+    id: 'ocupacion-de-publicidad',
+    fecha: '2026-12-03',
+    version: '1.11.0',
+    titulo: 'La ocupación de los lugares, y qué vence pronto',
+    detalle:
+      'Semana por semana, si cada lugar está libre, parcial o lleno, con lo reservado aparte: ' +
+      'lo que hay que mirar antes de vender un espacio. El botón Publicidad muestra cuántos ' +
+      'banners vencen en los próximos 7 días.',
+    donde: 'Publicidad → Ocupación (solo administración).',
+  },
+  {
     id: 'reporte-de-publicidad',
     fecha: '2026-12-03',
     version: '1.11.0',

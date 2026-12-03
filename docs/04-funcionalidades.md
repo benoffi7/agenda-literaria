@@ -1771,6 +1771,13 @@ pestañas:
   entera también se pausa en un clic.
 - **Anunciantes**: nombre, rubro, contacto interno, notas y, si tiene, su ficha en
   Espacios (con ficha no se le ofrece el mapa de `/leer-cerca`).
+- **Ocupación** (tajada 5): ocho semanas por cada lugar activo, con cuántos
+  banners activos se cruzan con cada una y los de campañas **reservadas** aparte;
+  libre, parcial o lleno (`CAPACIDAD_POR_LUGAR` = 4 rotando juntos,
+  `lib/publicidad/ocupacion.ts`). Es lo que se mira antes de vender un lugar.
+- **El aviso de vencimiento** (tajada 5): el botón «Publicidad» del listado lleva
+  un badge con los banners en el aire que vencen en los próximos 7 días
+  (`PublicidadBadge`, diferido), y la pestaña Campañas los nombra arriba.
 - **Reportes** (tajada 4): se elige el anunciante y el rango (por defecto los
   últimos 30 días) y se leen sus `/publicidadMetricas` (índice `campanaId` +
   `dia`). Muestra vistas, clics y CTR en total y por campaña, banner y lugar, con
