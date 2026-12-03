@@ -859,6 +859,10 @@ los contadores de `/publicidadMetricas`. Lo que la hace aceptable:
   mitad del banner a la vista durante un segundo; una vista y un clic por banner y
   por página, marcados en `sessionStorage` (en memoria si no hay). El link es
   directo: el aviso va por `sendBeacon` y no hay redirección.
+- **No pasa por el consentimiento** (D-1280, B-2238): cuenta también a quien
+  rechazó Google Analytics, y por eso el aviso de cookies lo nombra («Los banners
+  cuentan vistas y clics, sin cookies ni datos tuyos») en vez de prometer «ninguna
+  medición». `tests/promesas-sobre-datos.test.ts` ata la frase al comportamiento.
 
 ## La vista previa del panel no es una tercera salida
 

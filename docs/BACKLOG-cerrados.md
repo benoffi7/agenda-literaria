@@ -15808,6 +15808,18 @@ año; una feria de tres días entra. `tests/schema.test.ts` con el caso real
 (mutación probada). El dato en sí lo corrige el dueño: ver «Pendiente de acción
 manual».
 
+### B-2238 · El aviso de cookies dice «no se instala ninguna medición» y el contador de banners mide igual · P1 — auditor-privacidad (2026-12-03) — ✅ hecho (2026-12-03)
+
+> ✅ Texto del aviso corregido, `/apoyar` sin «lo único que se mide», D-1280 deja al contador exento del consentimiento, y `tests/promesas-sobre-datos.test.ts` ata la frase al comportamiento de `mandarSenal` (mutación probada).
+
+`AvisoDeCookies.astro:70-71` promete que no hay medición hasta elegir, pero
+`ranura.ts` manda la señal del banner (y marca `sessionStorage`) sin mirar el
+consentimiento, también a quien eligió «Rechazar». Es la clase de B-848: una
+promesa que una función nueva volvió falsa. Arreglo recomendado: reescribir el
+aviso («No se instala Google Analytics hasta que elijas. Los banners cuentan
+vistas y clics, sin cookies ni datos tuyos») y dejar escrito en una D que el
+contador queda exento; con test que ate la frase al código de `medicion.ts`.
+
 ## P2 — mejoras reales
 
 ### B-1113 · La red de D-88 no ve las dos copias que existen hoy, y su firma no puede verlas — ✅ hecho (2026-09-21) · P2 — del `auditor-trampas` (2026-09-17)

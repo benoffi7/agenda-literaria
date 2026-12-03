@@ -77,16 +77,6 @@ la prosa larga de las reglas a `docs/07-seguridad.md`, dejando una línea con el
 porqué y la referencia D/B. Antes hay que ajustar los ~49 tests que leen el texto
 de las reglas. **Bloquea B-2230.**
 
-### B-2238 · El aviso de cookies dice «no se instala ninguna medición» y el contador de banners mide igual · P1 — auditor-privacidad (2026-12-03)
-
-`AvisoDeCookies.astro:70-71` promete que no hay medición hasta elegir, pero
-`ranura.ts` manda la señal del banner (y marca `sessionStorage`) sin mirar el
-consentimiento, también a quien eligió «Rechazar». Es la clase de B-848: una
-promesa que una función nueva volvió falsa. Arreglo recomendado: reescribir el
-aviso («No se instala Google Analytics hasta que elijas. Los banners cuentan
-vistas y clics, sin cookies ni datos tuyos») y dejar escrito en una D que el
-contador queda exento; con test que ate la frase al código de `medicion.ts`.
-
 ### B-1235 · La imagen de una propuesta no queda en la actividad al promoverla · P1 — 🟡 arreglado y verificado por partes, falta una conversión real (2026-09-24)
 
 > 🟡 **Causa encontrada y verificada contra el bucket de producción (2026-09-23).** No era la cadena de guardado: era el **CORS**. La respuesta con los bytes (`alt=media`) no manda `Access-Control-Allow-Origin` para ningún origen, así que el `fetch` de `promoverImagenDePropuesta` falla en el navegador («Failed to fetch»); en el emulador anda porque no aplica el CORS del bucket, y en la bandeja la foto «se ve» porque un `<img>` no lo necesita. **Hecho** (`de19dc2`, `d245919`): `cors.json` en la raíz (solo GET/HEAD desde los cuatro orígenes del sitio), y una alerta visible arriba del formulario cuando la foto no entra, con la causa y qué hacer (`avisoDeImagenNoPromovida`, `Conversion.imagenNoPromovida`). **Falta:** B-1235a, y probar una conversión real. Se cierra cuando una propuesta con foto se convierta y la actividad reabra con el flyer.

@@ -32,6 +32,16 @@ import { foco } from '@/components/sitio/estilos';
  * es de lo único que este banner puede hablar. Lo señaló el
  * `auditor-privacidad`.
  *
+ * ── «No se instala Google Analytics», y no «ninguna medición» — B-2238 ────
+ * Desde B-2231 los banners cuentan sus vistas y sus clics con un contador
+ * propio (`lib/publicidad/medicion.ts`), y ese contador **no pasa por este
+ * banner**: es la decisión D-1280. Así que «ninguna medición hasta que elijas»
+ * volvió a ser falsa, de la misma forma que «nada» con B-848. La frase nombra
+ * ahora lo único que de verdad espera la elección —Google Analytics— y dice qué
+ * hace el contador. `tests/promesas-sobre-datos.test.ts` lo ata al
+ * comportamiento: mientras `mandarSenal` mande sin consentimiento, ninguna
+ * página puede volver a prometer «ninguna medición».
+ *
  * ── Sin flash de contenido, y fail-safe si el JavaScript no corre ──────────
  * Las dos piezas (el banner y el control de "Cookies" para reabrir) nacen con
  * `hidden` en el HTML del build. Si el JavaScript no corre —bloqueado, error,
@@ -68,7 +78,8 @@ const { rutaMedida = null } = Astro.props;
   <div class="mx-auto flex max-w-3xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
     <p class="body-sm text-tinta">
       Usamos Google Analytics para saber cuánta gente visita el sitio. No se
-      instala ninguna medición hasta que elijas, y se puede cambiar después.
+      instala Google Analytics hasta que elijas, y se puede cambiar después. Los
+      banners cuentan vistas y clics, sin cookies ni datos tuyos.
     </p>
     <div class="flex shrink-0 gap-2">
       <button

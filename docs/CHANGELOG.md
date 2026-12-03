@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+- **El aviso de cookies dice la verdad sobre los banners** (B-2238, D-1280): ahora
+  dice «No se instala Google Analytics hasta que elijas, y se puede cambiar después.
+  Los banners cuentan vistas y clics, sin cookies ni datos tuyos». Antes prometía
+  «ninguna medición» y el contador de banners contaba igual. `/apoyar` dejó de decir
+  «lo único que se mide». Un test ata la frase al comportamiento del contador.
+
 - **Ocho revisiones del 2026-12-03** (documentación, privacidad, trampas, pen-test,
   arquitectura, accesibilidad, UX y roadmap) anotadas en el BACKLOG como B-2237 a
   B-2246. Ninguna encontró algo crítico; dos P1: el tamaño de `firestore.rules` y el

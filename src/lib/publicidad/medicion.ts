@@ -10,6 +10,12 @@
  * Hosting a la Function): el link del banner es directo, sin redirección, y el
  * beacon no lo demora.
  *
+ * ── No pasa por el consentimiento — D-1280, B-2238 ─────────────────────────
+ * Cuenta también a quien rechazó Google Analytics: no deja cookie ni
+ * identificador. El aviso de cookies lo dice, y
+ * `tests/promesas-sobre-datos.test.ts` prohíbe prometer «ninguna medición»
+ * mientras esta función mande sin mirar el consentimiento.
+ *
  * ── Cuándo es una impresión ───────────────────────────────────────────────
  * Cuando **la mitad del banner estuvo a la vista durante un segundo seguido**
  * (`IntersectionObserver` con umbral 0,5). Un banner pintado debajo del pliegue

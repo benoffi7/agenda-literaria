@@ -14335,3 +14335,35 @@ anunciante.»
 no tenerlos), slots administrables desde el panel (un lugar sin ranura en el
 marcado es cobrar por nada), y que el build decida la vigencia (dejaría un banner
 vencido en el aire hasta el próximo rebuild).
+
+## D-1280 · El contador de los banners no pasa por el consentimiento, y el aviso lo dice
+
+**B-2238, 2026-12-03, auditor-privacidad; el dueño eligió corregir el texto.** El
+aviso de cookies decía «no se instala ninguna medición hasta que elijas» y el
+contador propio de los banners (D-1279) mandaba la vista y el clic también a quien
+apretó «Rechazar». Había dos salidas: atar el contador al consentimiento, o decir
+la verdad sobre él.
+
+**Qué se decidió:** el contador **queda exento** del consentimiento, y el aviso
+dice «No se instala Google Analytics hasta que elijas, y se puede cambiar después.
+Los banners cuentan vistas y clics, sin cookies ni datos tuyos». `/apoyar` dejó de
+decir «lo único que se mide» y nombra los dos.
+
+**Por qué exento:** el contador no deja nada que identifique a nadie —ni cookie, ni
+identificador, ni la página, ni la hora; la única marca es una clave de
+`sessionStorage` que evita contar dos veces y se borra al cerrar la pestaña—, no
+cruza nada entre sitios, y lo que guarda es un total por banner, lugar y día. La
+IP se usa en memoria para el tope contra el inflado (B-2239) y **no se escribe**.
+Atarlo al consentimiento dejaría al anunciante con un número que depende de cuánta
+gente acepta GA, que es justo lo que el informe no puede prometer.
+
+**La red:** `tests/promesas-sobre-datos.test.ts` deriva la premisa del
+comportamiento —manda una señal con el consentimiento en «rechazado» y mira si
+sale— y, mientras salga, ninguna página del sitio puede decir «ninguna medición»,
+«no se mide nada» ni «lo único que se mide». Si un día el contador pasa a esperar
+el consentimiento, el caso se apaga solo.
+
+**Qué se descartó:** condicionar el contador al consentimiento (achica y sesga el
+número que se le vende al anunciante sin proteger nada que hoy quede expuesto), y
+sacar la frase del aviso sin reemplazarla (el aviso es el único lugar donde quien
+rechaza se entera de qué sigue contando).

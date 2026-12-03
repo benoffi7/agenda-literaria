@@ -54,6 +54,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { mandarSenal, olvidarSenales } from '@/lib/publicidad/medicion';
 
 const raiz = (rel: string): string => fileURLToPath(new URL(`../${rel}`, import.meta.url));
 
@@ -763,6 +764,100 @@ describe('una negación cuyo objeto es «nada» no se salva con una condición �
     const nueva = 'Usamos Google Analytics. No se instala ninguna medición hasta que elijas.';
     expect([...vieja.matchAll(OBJETO_ABSOLUTO)]).toHaveLength(1);
     expect([...nueva.matchAll(OBJETO_ABSOLUTO)]).toHaveLength(0);
+  });
+});
+
+describe('el contador de los banners mide sin consentimiento, y ninguna página lo niega — B-2238', () => {
+  /*
+   * **La premisa se deriva del comportamiento, no se afirma a mano** — el mismo
+   * criterio que `elSitioVendeEspacio()`. El aviso de cookies decía «no se
+   * instala ninguna medición hasta que elijas» mientras `mandarSenal` mandaba la
+   * vista y el clic de cada banner también a quien había apretado «Rechazar».
+   * D-1280 deja al contador exento del consentimiento (sin cookies, sin
+   * identificador, sin IP guardada); lo que no puede quedar es una página que
+   * prometa lo contrario.
+   *
+   * Si el día de mañana el contador pasa a esperar el consentimiento,
+   * `elContadorMideSinConsentimiento()` da `false` y la promesa vuelve a ser
+   * escribible sin que nadie tenga que venir a borrar este caso.
+   */
+  const elContadorMideSinConsentimiento = (): boolean => {
+    olvidarSenales();
+    const enviadas: string[] = [];
+    // Quien rechazó: el consentimiento guardado dice «rechazado».
+    const previo = (globalThis as { localStorage?: unknown }).localStorage;
+    const almacen = new Map<string, string>([['agenda:consentimiento-analitica', 'rechazado']]);
+    (globalThis as { localStorage?: unknown }).localStorage = {
+      getItem: (k: string) => almacen.get(k) ?? null,
+      setItem: (k: string, v: string) => void almacen.set(k, v),
+      removeItem: (k: string) => void almacen.delete(k),
+    };
+    try {
+      mandarSenal('v', 'ban_00000000-0000-4000-8000-000000000000', 'home-listado', {
+        pagina: '/prueba-b-2238',
+        almacen: null,
+        beacon: (url) => {
+          enviadas.push(url);
+          return true;
+        },
+      });
+    } finally {
+      (globalThis as { localStorage?: unknown }).localStorage = previo;
+      olvidarSenales();
+    }
+    return enviadas.length > 0;
+  };
+
+  /*
+   * Las formas de prometer que no hay medición sin elegir. Angostas a propósito:
+   * «ninguna medición», «no se mide nada», «lo único que se mide». El barrido
+   * general de B-781 no las ve, porque vienen con su condición («hasta que
+   * elijas») y la condición dice *cuándo*, no *qué* — es la misma lección que
+   * B-848.
+   */
+  const PROMESA_DE_NO_MEDIR =
+    /ninguna medici[óo]n|no se mide nada|no medimos nada|lo [úu]nico que (se mide|medimos)/gi;
+
+  it('la premisa: una señal de banner sale aunque el consentimiento diga «rechazado»', () => {
+    expect(
+      elContadorMideSinConsentimiento(),
+      'si el contador pasó a esperar el consentimiento, el caso de abajo sobra: borralo con su motivo (D-1280)',
+    ).toBe(true);
+  });
+
+  it('ninguna página promete «ninguna medición» mientras el contador mida sin consentimiento', () => {
+    /*
+     * MUTACIÓN PROBADA: volver a poner «No se instala ninguna medición hasta que
+     * elijas» en `AvisoDeCookies.astro` pone este caso en rojo, y el barrido
+     * general lo deja pasar por la condición.
+     */
+    if (!elContadorMideSinConsentimiento()) return;
+    const hallazgos: string[] = [];
+    for (const { archivo, prosa } of deArchivos(archivosBarridos())) {
+      for (const m of prosa.matchAll(PROMESA_DE_NO_MEDIR)) {
+        hallazgos.push(`${archivo}: «${ventana(prosa, m.index, m[0].length).trim()}»`);
+      }
+    }
+    expect(
+      hallazgos,
+      'el contador de los banners mide sin consentimiento (D-1280): nombrá lo que espera la ' +
+        'elección —Google Analytics— y decí qué cuenta el contador',
+    ).toEqual([]);
+  });
+
+  it('y el aviso de cookies dice qué cuentan los banners', () => {
+    const aviso = prosaDe(readFileSync(raiz('src/components/sitio/AvisoDeCookies.astro'), 'utf8'));
+    expect(aviso).toMatch(/banners cuentan vistas y clics/i);
+    expect(aviso).toMatch(/No se instala Google Analytics hasta que elijas/);
+  });
+
+  it('DETECTOR: agarra la frase vieja del aviso y deja pasar la nueva', () => {
+    const vieja = 'No se instala ninguna medición hasta que elijas, y se puede cambiar después.';
+    const nueva =
+      'No se instala Google Analytics hasta que elijas, y se puede cambiar después. Los banners ' +
+      'cuentan vistas y clics, sin cookies ni datos tuyos.';
+    expect([...vieja.matchAll(PROMESA_DE_NO_MEDIR)]).toHaveLength(1);
+    expect([...nueva.matchAll(PROMESA_DE_NO_MEDIR)]).toHaveLength(0);
   });
 });
 

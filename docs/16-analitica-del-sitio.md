@@ -506,6 +506,9 @@ carga el tag.** Tres reglas que se sostienen con el mismo mecanismo:
    cookies»: `debeCargarGA`/`debeMostrarBanner` (`src/lib/analyticsSitio.ts`) solo
    conocen `'sin-decidir'`, `'aceptado'` y `'rechazado'`, y el tag nunca se carga
    en el primero.
+   **La excepción es el contador de los banners** (D-1280, B-2238): no es GA, no
+   deja cookie ni identificador, y cuenta también a quien rechazó. El aviso lo
+   dice con todas las letras.
 2. **La preferencia se guarda en el navegador de cada uno, nunca en Firestore.**
    Una sola clave de `localStorage` — no hay nada que guardar del lado nuestro, y
    el §4 de `07-seguridad.md` es explícito en que del público no se guarda nada.

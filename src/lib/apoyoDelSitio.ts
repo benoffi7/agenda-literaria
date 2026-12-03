@@ -139,14 +139,19 @@ export const DESCRIPCION_DE_APOYO =
  * Lo que quedó es lo verificable, con la condición dicha: se mide cuánta gente
  * entra, con Google Analytics y **solo si lo aceptás**. Y hay un test que
  * prohíbe volver a la versión sin condición.
+ *
+ * **«Lo único que se mide» dejó de ser cierto con los banners** (B-2238,
+ * D-1280): el contador de vistas y clics no pasa por el consentimiento, así que
+ * la frase los nombra en vez de prometer exclusividad.
  */
 export const QUIEN_LA_HACE: BloqueDeApoyo = {
   id: 'quien-la-hace',
   titulo: 'Quién hace esto',
   parrafos: [
     'Una persona, en los ratos que le quedan. No cobro por publicar una actividad y no vendo ' +
-      'datos de nadie: acá no hay cuenta que abrir, y lo único que se mide es cuánta gente ' +
-      'entra — con Google Analytics, y solo si lo aceptás.' +
+      'datos de nadie: acá no hay cuenta que abrir. Se mide cuánta gente entra —con Google ' +
+      'Analytics, y solo si lo aceptás— y cuántas veces se ve y se toca cada banner, con un ' +
+      'contador propio, sin cookies ni datos tuyos.' +
       (hayBoletin()
         ? ' Hay un correo semanal, y anotarse es decisión tuya: esa lista la maneja Mailchimp, ' +
           'que es quien lo manda y registra si abrís cada correo y en qué enlaces hacés clic.'
