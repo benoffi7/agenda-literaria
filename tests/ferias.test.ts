@@ -164,6 +164,15 @@ describe('el schema y el armado del documento', () => {
     expect(rutas(r)).toEqual(expect.arrayContaining(['puestos.0.nombre', 'puestos.1.id']));
   });
 
+  it('un id que el schema acepta también lo publica la proyección (clase de B-88)', () => {
+    expect(rutas(feriaFormSchema.safeParse(form({ puestos: [{ ...puestoVacio(), id: 'pst_x', nombre: 'X' }] })))).toContain(
+      'puestos.0.id',
+    );
+    const p = { ...puestoVacio(), nombre: 'X' };
+    expect(feriaFormSchema.safeParse(form({ puestos: [p] })).success).toBe(true);
+    expect(feriaPublica({ ...feriaCentinela(), puestos: [formAPuesto(p)] }).puestos).toHaveLength(1);
+  });
+
   it('dos puestos con el mismo id no pasan', () => {
     const p = { ...puestoVacio(), nombre: 'X' };
     expect(rutas(feriaFormSchema.safeParse(form({ puestos: [p, { ...p }] })))).toContain('puestos.1.id');

@@ -19,6 +19,7 @@ import { esProvincia, geografiaNormalizada } from '@/lib/geografia.mjs';
 import { imagenSchema } from '@/lib/imagen-schema';
 import { MAXIMO_IMAGENES } from '@/lib/imagenes';
 import { searchTextDeFeria } from '@/lib/feriaPublica';
+import { RE_ID_PUESTO } from '@/lib/puestos';
 import {
   CIUDAD_POR_DEFECTO,
   DIRECTORIOS_DE_PUESTO,
@@ -84,7 +85,12 @@ export const valorDeFicha = (ficha: Puesto['ficha']): string =>
 
 const puestoSchema = z.object({
   /* Trampa 2: el id lo genera el cliente al crear la fila (`nuevoPuestoId`). */
-  id: z.string().regex(/^pst_/, 'Falta el identificador del puesto: recargá la página'),
+  // Y con el mismo patrón que la proyección (`RE_ID_PUESTO`): un id que el
+  // schema aceptara y la proyección no, guardaría un puesto que nunca sale.
+  id: z
+    .string()
+    .regex(/^pst_/, 'Falta el identificador del puesto: recargá la página')
+    .regex(RE_ID_PUESTO, 'El identificador del puesto no es válido: recargá la página'),
   nombre: texto
     .min(1, '¿Cómo se llama el puesto?')
     .max(TOPE_NOMBRE_PUESTO, 'El nombre tiene que ser más corto'),

@@ -1811,6 +1811,9 @@ fila con su id `pst_<uuid>`. En `/guia` va en «Espacios para comprar libros».
 - **El horario de dos temporadas.** La ficha imprime las dos con su rango y marca
   «Ahora» en la que toca: el build con su fecha, y un `<script>` chico la recalcula en
   el navegador con `temporadaVigente` (`lib/temporadaDeFeria.ts`, hora argentina).
+  Sin JavaScript (o para un buscador) queda la marca del último build: si pasa un
+  equinoccio sin rebuild, dice la temporada anterior hasta el próximo. Se acepta: las
+  dos temporadas se imprimen siempre con su rango.
 - **Cada puesto**: nombre, quién atiende (sale como «Atiende: …»), horario,
   Instagram, WhatsApp **oculto salvo la casilla** («Es del puesto y se puede
   publicar»), y «Está en Espacios» para enlazarlo a una librería o un emprendimiento
