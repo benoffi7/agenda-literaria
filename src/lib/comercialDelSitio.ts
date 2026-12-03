@@ -47,6 +47,7 @@
 import { ASUNTO_COMERCIAL, urlDeContactoComercial } from '@/lib/enlaces';
 import { RUTA_CONTACTO, RUTA_SUMAR_LUGAR } from '@/lib/rutasPublicas';
 import { nombreDeMes } from '@/lib/meses';
+import { SLOTS_ACTIVOS, type IdDeSlot } from '@/lib/publicidad/slots';
 
 /**
  * Un bloque de la página: un título corto y uno o dos párrafos.
@@ -120,7 +121,9 @@ export const ENTRADA_COMERCIAL =
  * código no tenga:
  *
  *  - **los lugares** son los del catálogo (`lib/publicidad/slots.ts`) que están
- *    activos: la home y las páginas de cada barrio y ciudad. Se nombra la regla
+ *    activos, y **la lista se deriva de ahí** (B-2244): escrita a mano decía
+ *    «la home y las páginas de cada barrio y ciudad» cuando ya había siete
+ *    lugares más. Se nombra la regla
  *    de dónde **no** sale —las fichas de Espacios y el detalle de una
  *    actividad—, porque es lo primero que pregunta una librería: si va a quedar
  *    pegada a la de enfrente;
@@ -132,6 +135,43 @@ export const ENTRADA_COMERCIAL =
  *  - **sin red de anuncios ni píxeles**: es lo que el código hace (no hay un
  *    script de terceros para esto), así que se puede afirmar.
  */
+/**
+ * **Cómo se nombra cada lugar en `/anunciar`** — B-2244. Un `Record` sobre
+ * todos los ids y no solo los activos: un lugar nuevo en el catálogo no compila
+ * hasta que alguien escriba cómo se le dice a un anunciante, y el día que se
+ * activa entra solo a la página. El nombre del panel (`Slot.nombre`) no sirve:
+ * está escrito para quien carga, no para quien compra.
+ */
+export const LUGAR_PARA_ANUNCIANTES: Readonly<Record<IdDeSlot, string>> = {
+  'home-listado': 'el listado de la portada',
+  'hub-barrio': 'las páginas de cada barrio',
+  'hub-ciudad': 'las páginas de cada ciudad',
+  'hub-tipo': 'las de cada tipo de actividad (talleres, clubes de lectura…)',
+  'hub-gratis': 'la de lo gratis',
+  'hub-online': 'la de lo online',
+  efemerides: 'las efemérides',
+  'guia-portada': 'la portada de Espacios',
+  'leer-cerca': 'el mapa «Leer cerca», si no tenés ficha en Espacios',
+};
+
+/** «a, b y c». */
+const enumerar = (xs: readonly string[]): string =>
+  xs.length <= 1 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}`;
+
+/** El párrafo de «Dónde sale», armado con los lugares activos del catálogo. */
+export const textoDeLugares = (activos: readonly { id: IdDeSlot; segmento: unknown }[]): string => {
+  const nombrar = (xs: readonly { id: IdDeSlot }[]) =>
+    enumerar(xs.map((s) => LUGAR_PARA_ANUNCIANTES[s.id]));
+  const recortables = activos.filter((s) => s.segmento);
+  return (
+    `En ${nombrar(activos)}.` +
+    (recortables.length
+      ? ` En ${nombrar(recortables)} se puede elegir llegarle solo a la gente de tu zona.`
+      : '') +
+    ' Nunca en la ficha de otra librería ni en la página de una actividad.'
+  );
+};
+
 export const QUE_SE_OFRECE: BloqueComercial[] = [
   {
     id: 'banner',
@@ -145,10 +185,7 @@ export const QUE_SE_OFRECE: BloqueComercial[] = [
   {
     id: 'lugares',
     titulo: 'Dónde sale',
-    texto:
-      'En el listado de la portada, y en las páginas de cada barrio y de cada ciudad, que es ' +
-      'donde se puede elegir llegarle solo a la gente de tu zona. Nunca en la ficha de otra ' +
-      'librería ni en la página de una actividad.',
+    texto: textoDeLugares(SLOTS_ACTIVOS),
   },
   {
     id: 'fechas',

@@ -7,7 +7,9 @@
   (`esImagenDelBucket` mira el nombre del bucket además del host). «Datos que faltan» suma
   el hueco **Barrio o ciudad**: una ficha sin zona desaparecía del mapa «Leer cerca»
   sin que el panel lo dijera. «← Volver» desde «Datos que faltan» o «Propuestas» lleva a
-  «Para revisar» si se llegó desde ahí, no al listado de actividades.
+  «Para revisar» si se llegó desde ahí, no al listado de actividades. `/anunciar` nombra
+  todos los lugares donde sale un banner —la lista sale del catálogo de lugares
+  activos—, no solo la portada, los barrios y las ciudades.
 
 - **Los formularios del panel también te llevan al primer error**: los de Espacios,
   efemérides y campañas de publicidad nombran lo que falta y bajan hasta el primer

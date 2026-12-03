@@ -15,7 +15,10 @@ import {
   QUE_SE_OFRECE,
   QUE_CONTARNOS,
   TITULO_COMERCIAL,
+  LUGAR_PARA_ANUNCIANTES,
+  textoDeLugares,
 } from '@/lib/comercialDelSitio';
+import { SLOTS, SLOTS_ACTIVOS } from '@/lib/publicidad/slots';
 
 /**
  * La sección comercial `/anunciar` — B-770.
@@ -489,5 +492,35 @@ describe('la sección comercial `/anunciar` — B-770', () => {
       encabezado.includes('RUTA_ANUNCIAR'),
       'si la sección comercial sale de la barra, actualizá el motivo acá y en el pie',
     ).toBe(true);
+  });
+});
+
+/**
+ * B-2244 — «Dónde sale» se escribía a mano y nombraba la home, los barrios y
+ * las ciudades cuando el catálogo ya tenía nueve lugares activos. Ahora se arma
+ * con `SLOTS_ACTIVOS`, y esto ata el texto al catálogo en las dos direcciones.
+ */
+describe('«Dónde sale» es el catálogo de lugares activos — B-2244', () => {
+  const lugares = QUE_SE_OFRECE.find((b) => b.id === 'lugares')!.texto;
+
+  it('nombra cada lugar activo', () => {
+    for (const s of SLOTS_ACTIVOS) expect(lugares, s.id).toContain(LUGAR_PARA_ANUNCIANTES[s.id]);
+  });
+
+  it('no nombra un lugar que no está activo', () => {
+    // Un catálogo con un solo lugar activo: los otros ocho no se nombran.
+    const soloLaHome = textoDeLugares(SLOTS.filter((s) => s.id === 'home-listado'));
+    expect(soloLaHome).toContain(LUGAR_PARA_ANUNCIANTES['home-listado']);
+    for (const s of SLOTS.filter((x) => x.id !== 'home-listado'))
+      expect(soloLaHome, s.id).not.toContain(LUGAR_PARA_ANUNCIANTES[s.id]);
+    // Sin un lugar que se recorte por zona, la página no promete elegir la zona.
+    expect(soloLaHome).not.toMatch(/tu zona/);
+  });
+
+  it('promete elegir la zona solo donde el catálogo lo permite', () => {
+    for (const s of SLOTS_ACTIVOS.filter((x) => x.segmento))
+      expect(lugares.split('se puede elegir')[0]!.split('.').at(-1), s.id).toContain(
+        LUGAR_PARA_ANUNCIANTES[s.id],
+      );
   });
 });
