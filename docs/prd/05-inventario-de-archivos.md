@@ -71,7 +71,7 @@ que el único modo de atarla es un test que lea el archivo.
 | `src/pages/guia/librerias/sumar.astro` | formulario público | 2 | `proponer.astro` |
 | `src/pages/guia/suscripciones/{index,[slug],sumar}.astro` | idem | 3 | idem |
 | `src/pages/guia/lugares/{index,[slug],sumar}.astro` | idem | 4 | idem |
-| `src/pages/librerias.json.ts` | el JSON del listado | 2 | `src/pages/events.json.ts` |
+| `src/pages/librerias.json.ts` (desde B-2241, `src/pages/[directorio].json.ts`, uno para todos) | el JSON del listado | 2 | `src/pages/events.json.ts` |
 | `src/pages/suscripciones.json.ts` | idem | 3 | idem |
 | `src/pages/lugares.json.ts` | idem | 4 | idem |
 

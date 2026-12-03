@@ -510,7 +510,8 @@ nueva o una puerta nueva se agrega acá**, una ruta por línea. Vivía en el
 - `src/components/publico/GuardarBusqueda.tsx`
 - `src/lib/enviar-ficha.ts`
 - `src/components/admin/BoletinPanel.tsx`
-- `src/pages/librerias.json.ts`
+- `src/pages/[directorio].json.ts`
+- `src/components/publico/BuscadorDeDirectorio.tsx`
 - `src/pages/guia/librerias/index.astro`
 - `src/pages/guia/librerias/[slug].astro`
 - `src/components/publico/FichaDeLibreriaFila.tsx`
@@ -519,7 +520,6 @@ nueva o una puerta nueva se agrega acá**, una ruta por línea. Vivía en el
 - `src/lib/suscripcionesLiterarias.ts`
 - `src/lib/suscripcion-literaria-schema.ts`
 - `src/lib/datoConFecha.ts`
-- `src/pages/suscripciones.json.ts`
 - `src/pages/guia/suscripciones/index.astro`
 - `src/pages/guia/suscripciones/[slug].astro`
 - `src/components/publico/FichaDeSuscripcionFila.tsx`
@@ -545,7 +545,6 @@ nueva o una puerta nueva se agrega acá**, una ruta por línea. Vivía en el
 - `src/components/publico/SumarEmprendimiento.tsx`
 - `src/components/publico/BuscadorDeEmprendimientos.tsx`
 - `src/components/publico/FichaDeEmprendimientoFila.tsx`
-- `src/pages/bibliotecas.json.ts`
 - `src/pages/guia/bibliotecas/index.astro`
 - `src/pages/guia/bibliotecas/[slug].astro`
 - `src/pages/guia/bibliotecas/sumar.astro`
@@ -553,7 +552,6 @@ nueva o una puerta nueva se agrega acá**, una ruta por línea. Vivía en el
 - `src/lib/lugares.ts`
 - `src/lib/lugar-schema.ts`
 - `src/lib/paresFlagDato.ts`
-- `src/pages/lugares.json.ts`
 - `src/pages/guia/lugares/index.astro`
 - `src/pages/guia/lugares/[slug].astro`
 - `src/components/publico/FichaDeLugarFila.tsx`

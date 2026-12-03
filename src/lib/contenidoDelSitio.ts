@@ -84,7 +84,11 @@ import { aIsoSeguro, toPublic, type ActividadPublica } from '@/lib/toPublic';
 import { libreriaPublica, type LibreriaPublica } from '@/lib/libreriaPublica';
 import { suscripcionPublica, type SuscripcionPublica } from '@/lib/suscripcionPublica';
 import { lugarPublico, type LugarPublico } from '@/lib/lugarPublico';
-import { ESTADO_PUBLICO as ESTADO_PUBLICO_DE_FICHA } from '@/lib/directorios';
+import {
+  ESTADO_PUBLICO as ESTADO_PUBLICO_DE_FICHA,
+  IDS_DE_DIRECTORIO,
+  type IdDirectorio,
+} from '@/lib/directorios';
 import { esSlugDeFicha } from '@/lib/rutasPublicas';
 import type { Libreria } from '@/types/libreria';
 import { bibliotecaPublica, type BibliotecaPublica } from '@/lib/bibliotecaPublica';
@@ -135,7 +139,24 @@ const ESTADO_PUBLICO = 'publicado';
  */
 const ESTADO_CANCELADO = 'cancelado';
 
-export interface ContenidoDelSitio {
+/**
+ * **Las fichas publicadas de cada directorio de la Guía, ya proyectadas** —
+ * B-831 en adelante; derivado del registro desde B-2241. Una clave por
+ * directorio (`librerias`, `lugares`…), con el tipo que devuelve su lectura.
+ *
+ * Viven al lado de las actividades y no mezcladas con ellas, y cada directorio
+ * aparte de los otros: son queries distintas sobre colecciones distintas, así
+ * que el listado de librerías no puede mostrar una suscripción aunque alguien
+ * se olvide de filtrar — no la recibe. Y en lugares la separación hace algo
+ * más: `LugarPublico` es el **único** tipo del que una dirección puede haber
+ * sido quitada por un flag, así que tenerlo aparte impide que una lista de otra
+ * cosa lo reciba y lo trate como un documento crudo.
+ */
+export type FichasDelSitio = {
+  [D in IdDirectorio]: Awaited<ReturnType<(typeof LECTURAS_DE_DIRECTORIO)[D]>>;
+};
+
+export interface ContenidoDelSitio extends FichasDelSitio {
   /** **Las publicadas, y nada más.** Es lo que alimenta todas las listas. */
   actividades: ActividadPublica[];
   /**
@@ -211,36 +232,6 @@ export interface ContenidoDelSitio {
    */
   canceladasEditadasEn: Record<string, string>;
   opciones: Partial<Record<CampoTaxonomia, ValorOpcion[]>>;
-  /**
-   * **Las librerías publicadas, ya proyectadas** — B-831.
-   *
-   * Viven al lado de las actividades y no mezcladas con ellas por lo mismo que
-   * `canceladas`: son dos queries distintas sobre dos colecciones distintas, y
-   * ninguna lista del sitio puede confundirlas porque no las recibe juntas.
-   */
-  librerias: LibreriaPublica[];
-  bibliotecas: BibliotecaPublica[];
-  /** Los emprendimientos publicados, ya proyectados — B-2229. */
-  emprendimientos: EmprendimientoPublico[];
-  /**
-   * **Las suscripciones literarias publicadas, ya proyectadas** — B-832.
-   *
-   * Tercera colección y mismo trato que las dos anteriores: su propia query, su
-   * propio campo, su propia proyección. Que estén al lado y no mezcladas es lo
-   * que hace que el listado de librerías no pueda mostrar una suscripción aunque
-   * alguien se olvide de filtrar — no la recibe.
-   */
-  suscripciones: SuscripcionPublica[];
-  /**
-   * **Los lugares para eventos publicados, ya proyectados** — B-833.
-   *
-   * Cuarta colección y mismo trato que las tres anteriores: su propia query, su
-   * propio campo, su propia proyección. Y acá la separación hace algo más:
-   * `LugarPublico` es el **único** tipo del que una dirección puede haber sido
-   * quitada por un flag, así que tenerlo aparte impide que una lista de otra cosa
-   * lo reciba y lo trate como un documento crudo.
-   */
-  lugares: LugarPublico[];
   /**
    * **Las efemérides publicadas, ya proyectadas** — B-959.
    *
@@ -447,6 +438,45 @@ const CAMPOS_DE_LA_PROYECCION = [
 ] as const;
 
 /**
+ * **La lectura de un directorio de la Guía, una sola vez** — B-2241.
+ *
+ * Hasta B-2241 eran cinco funciones casi iguales —`libreriasPublicadas` y sus
+ * hermanas—, cada una con su `where`, su `.select()` y su descarte del slug
+ * raro copiados. Ahora las cinco son una línea que llama a ésta con su
+ * colección, su lista de campos y su proyección, y **las tres garantías viven
+ * acá, escritas una vez**:
+ *
+ * - el `where('estado','==', ESTADO_PUBLICO)` en la query: es la **primera de
+ *   las nueve cosas que se rompen en silencio** (`prd/05-inventario-de-archivos.md`
+ *   § 6). Sin él se publica lo pendiente, con el `contactoDeQuienCargo` de quien
+ *   la cargó adentro; y filtrar **después** de leer no es lo mismo: el documento
+ *   entero pasaría por la memoria del runner de CI. El estado sale de
+ *   `lib/directorios.ts`, no del literal;
+ * - el `.select(...campos)`, su otra mitad (D-159): el `where` decide qué
+ *   documentos se leen y esto qué campos de cada uno. La lista es de cada
+ *   entidad y la ata su test contra su proyección;
+ * - el descarte de la ficha cuyo slug no es un slug (`esSlugDeFicha`): la
+ *   colección recibe altas anónimas, y un documento raro no puede apagar el
+ *   build entero ni publicar una URL que `getStaticPaths` no genera.
+ *
+ * **La proyección sigue siendo por entidad** (`toPublic` no genérico, § 1.2 del
+ * inventario): esto lee, la whitelist de cada una decide qué sale.
+ */
+const fichasPublicadas = async <P extends { slug: string }>(
+  coleccion: IdDirectorio,
+  campos: readonly string[],
+  proyectar: (documento: unknown) => P,
+): Promise<P[]> => {
+  const snap = await adminDb()
+    .collection(coleccion)
+    .where('estado', '==', ESTADO_PUBLICO_DE_FICHA)
+    .select(...campos)
+    .get();
+
+  return snap.docs.map((d) => proyectar(d.data())).filter((f) => esSlugDeFicha(f.slug));
+};
+
+/**
  * **Las librerías publicadas** — B-831, y **B-903 cerrado acá**.
  *
  * ── El `where` no es un filtro de presentación ────────────────────────────
@@ -492,17 +522,8 @@ const CAMPOS_DE_LA_PROYECCION = [
  * `getStaticPaths` no genera. Se descarta, que es lo que ya hacen los guardados
  * del navegador con un slug que no reconocen.
  */
-const libreriasPublicadas = async (): Promise<LibreriaPublica[]> => {
-  const snap = await adminDb()
-    .collection('librerias')
-    .where('estado', '==', ESTADO_PUBLICO_DE_FICHA)
-    .select(...CAMPOS_DE_LA_PROYECCION)
-    .get();
-
-  return snap.docs
-    .map((d) => libreriaPublica(d.data() as Libreria))
-    .filter((l) => esSlugDeFicha(l.slug));
-};
+const libreriasPublicadas = (): Promise<LibreriaPublica[]> =>
+  fichasPublicadas('librerias', CAMPOS_DE_LA_PROYECCION, (d) => libreriaPublica(d as Libreria));
 
 /**
  * Los campos que la query de suscripciones pide, que son **exactamente** los que
@@ -560,17 +581,8 @@ const CAMPOS_DE_LA_PROYECCION_SUSCRIPCION = [
  * recibir altas de cualquiera, así que no hay garantía de que el slug haya pasado
  * por `slugDeFicha`, y un solo documento raro no puede apagar el build entero.
  */
-const suscripcionesPublicadas = async (): Promise<SuscripcionPublica[]> => {
-  const snap = await adminDb()
-    .collection('suscripciones')
-    .where('estado', '==', ESTADO_PUBLICO_DE_FICHA)
-    .select(...CAMPOS_DE_LA_PROYECCION_SUSCRIPCION)
-    .get();
-
-  return snap.docs
-    .map((d) => suscripcionPublica(d.data() as SuscripcionLiteraria))
-    .filter((s) => esSlugDeFicha(s.slug));
-};
+const suscripcionesPublicadas = (): Promise<SuscripcionPublica[]> =>
+  fichasPublicadas('suscripciones', CAMPOS_DE_LA_PROYECCION_SUSCRIPCION, (d) => suscripcionPublica(d as SuscripcionLiteraria));
 
 /**
  * Los campos que la query de lugares pide.
@@ -643,17 +655,8 @@ const CAMPOS_DE_LA_PROYECCION_LUGAR = [
  * cualquiera, así que no hay garantía de que el slug haya pasado por
  * `slugDeFicha`, y un solo documento raro no puede apagar el build entero.
  */
-const lugaresPublicados = async (): Promise<LugarPublico[]> => {
-  const snap = await adminDb()
-    .collection('lugares')
-    .where('estado', '==', ESTADO_PUBLICO_DE_FICHA)
-    .select(...CAMPOS_DE_LA_PROYECCION_LUGAR)
-    .get();
-
-  return snap.docs
-    .map((d) => lugarPublico(d.data() as Lugar))
-    .filter((l) => esSlugDeFicha(l.slug));
-};
+const lugaresPublicados = (): Promise<LugarPublico[]> =>
+  fichasPublicadas('lugares', CAMPOS_DE_LA_PROYECCION_LUGAR, (d) => lugarPublico(d as Lugar));
 
 /** Los cinco documentos de `/opciones/*`, en una sola ida (§4.1). */
 /**
@@ -717,17 +720,8 @@ const CAMPOS_DE_LA_PROYECCION_BIBLIOTECA = [
  * que no hay garantía de que el slug haya pasado por `slugDeFicha`, y un solo
  * documento raro no puede apagar el build entero.
  */
-const bibliotecasPublicadas = async (): Promise<BibliotecaPublica[]> => {
-  const snap = await adminDb()
-    .collection('bibliotecas')
-    .where('estado', '==', ESTADO_PUBLICO_DE_FICHA)
-    .select(...CAMPOS_DE_LA_PROYECCION_BIBLIOTECA)
-    .get();
-
-  return snap.docs
-    .map((d) => bibliotecaPublica(d.data() as Biblioteca))
-    .filter((b) => esSlugDeFicha(b.slug));
-};
+const bibliotecasPublicadas = (): Promise<BibliotecaPublica[]> =>
+  fichasPublicadas('bibliotecas', CAMPOS_DE_LA_PROYECCION_BIBLIOTECA, (d) => bibliotecaPublica(d as Biblioteca));
 
 /**
  * B-2229 — los campos que la proyección de un emprendimiento lee, y ninguno más:
@@ -753,17 +747,8 @@ const CAMPOS_DE_LA_PROYECCION_EMPRENDIMIENTO = [
   'searchText',
 ] as const;
 
-const emprendimientosPublicados = async (): Promise<EmprendimientoPublico[]> => {
-  const snap = await adminDb()
-    .collection('emprendimientos')
-    .where('estado', '==', ESTADO_PUBLICO_DE_FICHA)
-    .select(...CAMPOS_DE_LA_PROYECCION_EMPRENDIMIENTO)
-    .get();
-
-  return snap.docs
-    .map((d) => emprendimientoPublico(d.data() as Emprendimiento))
-    .filter((e) => esSlugDeFicha(e.slug));
-};
+const emprendimientosPublicados = (): Promise<EmprendimientoPublico[]> =>
+  fichasPublicadas('emprendimientos', CAMPOS_DE_LA_PROYECCION_EMPRENDIMIENTO, (d) => emprendimientoPublico(d as Emprendimiento));
 
 /**
  * **Las efemérides publicadas** — B-959.
@@ -803,40 +788,43 @@ const opcionesDeTaxonomia = async (): Promise<Partial<Record<CampoTaxonomia, Val
   return porCampo;
 };
 
+/**
+ * **La lectura de cada directorio, por id** — B-2241. `leer()` las recorre en
+ * paralelo en vez de nombrarlas una por una; el `satisfies` hace que un
+ * directorio del registro sin su lectura no compile.
+ */
+const LECTURAS_DE_DIRECTORIO = {
+  librerias: libreriasPublicadas,
+  suscripciones: suscripcionesPublicadas,
+  lugares: lugaresPublicados,
+  bibliotecas: bibliotecasPublicadas,
+  emprendimientos: emprendimientosPublicados,
+} satisfies Record<IdDirectorio, () => Promise<readonly { slug: string }[]>>;
+
+const leerDirectorios = async (): Promise<FichasDelSitio> =>
+  Object.fromEntries(
+    await Promise.all(
+      IDS_DE_DIRECTORIO.map(async (id) => [id, await LECTURAS_DE_DIRECTORIO[id]()] as const),
+    ),
+  ) as FichasDelSitio;
+
 const leer = async (): Promise<ContenidoDelSitio> => {
   if (hayCredenciales()) {
-    const [
-      publicadasConPagina,
-      canceladasConPagina,
-      opciones,
-      librerias,
-      suscripciones,
-      lugares,
-      bibliotecas,
-      emprendimientos,
-      efemerides,
-    ] = await Promise.all([
-      publicadas(),
-      canceladas(),
-      opcionesDeTaxonomia(),
-      libreriasPublicadas(),
-      suscripcionesPublicadas(),
-      lugaresPublicados(),
-      bibliotecasPublicadas(),
-      emprendimientosPublicados(),
-      efemeridesPublicadas(),
-    ]);
+    const [publicadasConPagina, canceladasConPagina, opciones, fichas, efemerides] =
+      await Promise.all([
+        publicadas(),
+        canceladas(),
+        opcionesDeTaxonomia(),
+        leerDirectorios(),
+        efemeridesPublicadas(),
+      ]);
     return {
       actividades: publicadasConPagina.actividades,
       publicadasEditadasEn: publicadasConPagina.editadasEn,
       canceladas: canceladasConPagina.actividades,
       canceladasEditadasEn: canceladasConPagina.editadasEn,
       opciones,
-      librerias,
-      suscripciones,
-      lugares,
-      bibliotecas,
-      emprendimientos,
+      ...fichas,
       efemerides,
     };
   }
@@ -868,11 +856,7 @@ const leer = async (): Promise<ContenidoDelSitio> => {
     canceladas: [],
     canceladasEditadasEn: {},
     opciones: {},
-    librerias: [],
-    suscripciones: [],
-    lugares: [],
-    bibliotecas: [],
-    emprendimientos: [],
+    ...(Object.fromEntries(IDS_DE_DIRECTORIO.map((id) => [id, []])) as unknown as FichasDelSitio),
     efemerides: [],
   };
 };

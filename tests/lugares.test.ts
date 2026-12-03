@@ -800,7 +800,8 @@ describe('la lectura del build no lee lo que no va a publicar', () => {
 
   it('control positivo: el archivo tiene la lectura de lugares', () => {
     expect(CONTENIDO).toContain('const lugaresPublicados =');
-    expect(CONTENIDO).toContain(".collection('lugares')");
+    // B-2241 — la lectura es la genérica de los directorios, con su colección y sus campos.
+    expect(CONTENIDO).toContain("fichasPublicadas('lugares', CAMPOS_DE_LA_PROYECCION_LUGAR,");
   });
 
   it('la query lleva el `where`, y el estado sale de `ESTADO_PUBLICO` del motor', () => {
@@ -809,7 +810,7 @@ describe('la lectura del build no lee lo que no va a publicar', () => {
      * snapshot completo deja este caso en rojo.
      */
     const cuerpo = sinComentarios(CONTENIDO);
-    const desde = cuerpo.indexOf('const lugaresPublicados =');
+    const desde = cuerpo.indexOf('const fichasPublicadas =');
     const lectura = cuerpo.slice(desde, cuerpo.indexOf('};', desde));
     expect(lectura, 'la lectura de lugares no filtra en la query').toContain(
       ".where('estado', '==', ESTADO_PUBLICO_DE_FICHA)",
@@ -840,7 +841,7 @@ describe('la lectura del build no lee lo que no va a publicar', () => {
     const pedidos = [...bloque![1]!.matchAll(/'([^']+)'/g)].map((m) => m[1]!);
 
     expect(cuerpo, 'la query no usa `.select()`').toContain(
-      '.select(...CAMPOS_DE_LA_PROYECCION_LUGAR)',
+      '.select(...campos)',
     );
 
     const proyeccion = readFileSync(raiz('src/lib/lugarPublico.ts'), 'utf8');
@@ -893,7 +894,7 @@ describe('la lectura del build no lee lo que no va a publicar', () => {
   });
 
   it('y la ficha con un slug que no es un slug se descarta en vez de tirar el build', () => {
-    expect(sinComentarios(CONTENIDO)).toContain('esSlugDeFicha(l.slug)');
+    expect(sinComentarios(CONTENIDO)).toContain('esSlugDeFicha(f.slug)');
   });
 
   it('el rebuild de la Function cubre esta colección — trampa 8', () => {

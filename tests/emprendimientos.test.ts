@@ -545,7 +545,8 @@ describe('la lectura del build no lee lo que no va a publicar — B-903', () => 
     // Sin esto, los asertos de abajo pasarían por omisión el día que la función
     // se renombre o se mueva de archivo.
     expect(CONTENIDO).toContain('const emprendimientosPublicados =');
-    expect(CONTENIDO).toContain(".collection('emprendimientos')");
+    // B-2241 — la lectura es la genérica de los directorios, con su colección y sus campos.
+    expect(CONTENIDO).toContain("fichasPublicadas('emprendimientos', CAMPOS_DE_LA_PROYECCION_EMPRENDIMIENTO,");
   });
 
   it('la query lleva el `where`, y el estado sale de `ESTADO_PUBLICO` del motor', () => {
@@ -560,7 +561,7 @@ describe('la lectura del build no lee lo que no va a publicar — B-903', () => 
      * snapshot completo deja este caso en rojo.
      */
     const cuerpo = sinComentarios(CONTENIDO);
-    const desde = cuerpo.indexOf('const emprendimientosPublicados =');
+    const desde = cuerpo.indexOf('const fichasPublicadas =');
     const lectura = cuerpo.slice(desde, cuerpo.indexOf('};', desde));
     expect(lectura, 'la lectura de emprendimientos no filtra en la query').toContain(
       ".where('estado', '==', ESTADO_PUBLICO_DE_FICHA)",
@@ -592,7 +593,7 @@ describe('la lectura del build no lee lo que no va a publicar — B-903', () => 
     const pedidos = [...bloque![1]!.matchAll(/'([^']+)'/g)].map((m) => m[1]!);
 
     expect(cuerpo, 'la query no usa `.select()`').toContain(
-      '.select(...CAMPOS_DE_LA_PROYECCION_EMPRENDIMIENTO)',
+      '.select(...campos)',
     );
 
     // La whitelist se lee del fuente de la proyección, no de un objeto: así el
@@ -616,10 +617,10 @@ describe('la lectura del build no lee lo que no va a publicar — B-903', () => 
      * poder pedir cualquiera, así que no hay garantía de que haya pasado por
      * `slugDeFicha`. Tirar dejaría que un documento raro apague el sitio entero.
      *
-     * MUTACIÓN PROBADA: sacar el `.filter((l) => esSlugDeFicha(l.slug))` deja
+     * MUTACIÓN PROBADA: sacar el `.filter((l) => esSlugDeFicha(f.slug))` deja
      * este caso en rojo.
      */
-    expect(sinComentarios(CONTENIDO)).toContain('esSlugDeFicha(l.slug)');
+    expect(sinComentarios(CONTENIDO)).toContain('esSlugDeFicha(f.slug)');
   });
 
   it('el rebuild de la Function cubre esta colección — trampa 8', () => {

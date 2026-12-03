@@ -82,3 +82,36 @@ describe('lo que no puede importar el registro dice lo mismo — B-2241', () => 
     );
   });
 });
+
+describe('la lectura, el índice y el buscador son uno solo para todos — B-2241', () => {
+  it('cada directorio se lee con la lectura genérica de `contenidoDelSitio.ts`', () => {
+    const contenido = sinComentarios(fuente('src/lib/contenidoDelSitio.ts'));
+    for (const id of IDS_DE_DIRECTORIO) {
+      expect(contenido, `«${id}» no se lee con fichasPublicadas`).toContain(
+        `fichasPublicadas('${id}',`,
+      );
+    }
+    // Y la lectura genérica tiene las tres garantías, escritas una vez.
+    const desde = contenido.indexOf('const fichasPublicadas =');
+    const lectura = contenido.slice(desde, contenido.indexOf('};', desde));
+    expect(lectura).toContain(".where('estado', '==', ESTADO_PUBLICO_DE_FICHA)");
+    expect(lectura).toContain('.select(...campos)');
+    expect(lectura).toContain('esSlugDeFicha(f.slug)');
+  });
+
+  it('el índice `/<id>.json` sale de una sola página que recorre el registro', () => {
+    const pagina = sinComentarios(fuente('src/pages/[directorio].json.ts'));
+    expect(pagina).toContain('IDS_DE_DIRECTORIO.map');
+  });
+
+  it('el buscador de cada listado es el genérico, apuntado a su índice', () => {
+    for (const id of IDS_DE_DIRECTORIO) {
+      const listado = fuente(`src/pages/guia/${id}/index.astro`);
+      const isla = /from '@\/components\/publico\/(BuscadorDe\w+)'/.exec(listado);
+      expect(isla, `el listado de «${id}» no monta un buscador`).not.toBeNull();
+      const buscador = fuente(`src/components/publico/${isla![1]}.tsx`);
+      expect(buscador).toContain('<BuscadorDeDirectorio');
+      expect(buscador).toContain(`rutaDelIndice: '/${id}.json'`);
+    }
+  });
+});

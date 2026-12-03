@@ -545,7 +545,8 @@ describe('la lectura del build no lee lo que no va a publicar', () => {
 
   it('control positivo: el archivo tiene la lectura de bibliotecas', () => {
     expect(CONTENIDO).toContain('const bibliotecasPublicadas =');
-    expect(CONTENIDO).toContain(".collection('bibliotecas')");
+    // B-2241 — la lectura es la genérica de los directorios, con su colección y sus campos.
+    expect(CONTENIDO).toContain("fichasPublicadas('bibliotecas', CAMPOS_DE_LA_PROYECCION_BIBLIOTECA,");
   });
 
   it('la query lleva el `where`, y el estado sale de `ESTADO_PUBLICO` del motor', () => {
@@ -554,7 +555,7 @@ describe('la lectura del build no lee lo que no va a publicar', () => {
      * el snapshot completo deja este caso en rojo.
      */
     const cuerpo = sinComentarios(CONTENIDO);
-    const desde = cuerpo.indexOf('const bibliotecasPublicadas =');
+    const desde = cuerpo.indexOf('const fichasPublicadas =');
     const lectura = cuerpo.slice(desde, cuerpo.indexOf('};', desde));
     expect(lectura, 'la lectura de bibliotecas no filtra en la query').toContain(
       ".where('estado', '==', ESTADO_PUBLICO_DE_FICHA)",
@@ -573,10 +574,10 @@ describe('la lectura del build no lee lo que no va a publicar', () => {
      * rojo.
      */
     const cuerpo = sinComentarios(CONTENIDO);
-    const desde = cuerpo.indexOf('const bibliotecasPublicadas =');
+    const desde = cuerpo.indexOf('const fichasPublicadas =');
     const lectura = cuerpo.slice(desde, cuerpo.indexOf('};', desde));
     expect(lectura, 'la lectura de bibliotecas baja el documento entero').toContain(
-      '.select(...CAMPOS_DE_LA_PROYECCION_BIBLIOTECA)',
+      '.select(...campos)',
     );
     const bloque = /const CAMPOS_DE_LA_PROYECCION_BIBLIOTECA = \[([\s\S]*?)\] as const;/.exec(
       cuerpo,
