@@ -85,6 +85,26 @@ import {
   type Vista,
 } from '@/components/admin/pantallas/vista';
 import type { User } from 'firebase/auth';
+import type { ComponentType } from 'react';
+import {
+  REGISTRO_DE_VISTAS,
+  contextoDeAyuda,
+  tiposDeVistaQue,
+  type TipoDeVista,
+} from '@/lib/registroDeVistas';
+
+/** Las pantallas con entrada en el menú, en el orden del registro (B-2241). */
+const ENTRADAS_DEL_MENU = tiposDeVistaQue((v) => v.menu !== null);
+
+/**
+ * El número que acompaña a algunas entradas: lo que espera una decisión. Los
+ * tres son diferidos (`diferidas.tsx`), así que no suman Firestore al login.
+ */
+const BADGES: Partial<Record<TipoDeVista, ComponentType>> = {
+  taxonomias: PendientesBadge,
+  propuestas: PropuestasBadge,
+  publicidad: PublicidadBadge,
+};
 
 /**
  * Cerrar sesión se lleva los borradores del navegador (B-191).
@@ -534,152 +554,31 @@ export function AdminApp() {
           </button>
         )}
 
-        {vista.tipo === 'lista' && (
-          <button
-            type="button"
-            onClick={() => setVista({ tipo: 'calendario' })}
-            className="min-h-touch shrink-0 rounded-md px-3 text-xs text-tinta/65 hover:bg-black/5"
-          >
-            Calendario
-          </button>
-        )}
-        {vista.tipo === 'lista' && puedeVer(rol, 'taxonomias') && (
-          <button
-            type="button"
-            onClick={() => setVista({ tipo: 'taxonomias' })}
-            className="min-h-touch flex shrink-0 items-center rounded-md px-3 text-xs text-tinta/65 hover:bg-black/5"
-          >
-            Opciones
-            <PendientesBadge />
-          </button>
-        )}
-        {vista.tipo === 'lista' && puedeVer(rol, 'estadisticas') && (
-          <button
-            type="button"
-            onClick={() => setVista({ tipo: 'estadisticas' })}
-            className="min-h-touch shrink-0 rounded-md px-3 text-xs text-tinta/65 hover:bg-black/5"
-          >
-            Estadísticas
-          </button>
-        )}
         {/*
-          B-1230 — la entrada al borrador del correo semanal. Solo desde el
-          listado, como «Opciones» y «Estadísticas»: ahí no hay nada que perder,
-          así que no va envuelta en `salirDe` (B-35).
+          B-2241 — **los botones salen del registro de pantallas**
+          (`REGISTRO_DE_VISTAS`), filtrados por `puedeVer`: el publicador no ve
+          la puerta de lo que las reglas le van a rechazar. Solo desde el
+          listado, donde no hay nada que perder, así que no van envueltos en
+          `salirDe` (B-35). Hasta B-2241 eran doce botones copiados, uno por
+          pantalla.
         */}
-        {vista.tipo === 'lista' && puedeVer(rol, 'boletin') && (
-          <button
-            type="button"
-            onClick={() => setVista({ tipo: 'boletin' })}
-            className="min-h-touch shrink-0 rounded-md px-3 text-xs text-tinta/65 hover:bg-black/5"
-          >
-            Correo
-          </button>
-        )}
-        {/*
-          B-830 — la entrada a la bandeja, con su badge de pendientes. Solo desde
-          el listado, como «Opciones» y «Estadísticas»: ahí no hay nada que
-          perder, así que no va envuelta en `salirDe` (B-35).
-        */}
-        {vista.tipo === 'lista' && puedeVer(rol, 'propuestas') && (
-          <button
-            type="button"
-            onClick={() => setVista({ tipo: 'propuestas' })}
-            className="min-h-touch flex shrink-0 items-center rounded-md px-3 text-xs text-tinta/65 hover:bg-black/5"
-          >
-            Propuestas
-            <PropuestasBadge />
-          </button>
-        )}
-        {/*
-          B-901 — la entrada a la Guía. Solo desde el listado, como «Opciones»,
-          «Estadísticas» y «Propuestas»: ahí no hay nada que perder, así que no va
-          envuelta en `salirDe` (B-35).
-        */}
-        {vista.tipo === 'lista' && puedeVer(rol, 'librerias') && (
-          <button
-            type="button"
-            onClick={() => setVista({ tipo: 'librerias' })}
-            className="min-h-touch flex shrink-0 items-center rounded-md px-3 text-xs text-tinta/65 hover:bg-black/5"
-          >
-            Librerías
-          </button>
-        )}
-        {/* B-832 — la segunda sección de la Guía. Mismo trato que la de arriba. */}
-        {vista.tipo === 'lista' && puedeVer(rol, 'suscripciones') && (
-          <button
-            type="button"
-            onClick={() => setVista({ tipo: 'suscripciones' })}
-            className="min-h-touch flex shrink-0 items-center rounded-md px-3 text-xs text-tinta/65 hover:bg-black/5"
-          >
-            Suscripciones
-          </button>
-        )}
-        {/* B-960 — la cuarta sección de la Guía. Mismo trato que las otras. */}
-        {vista.tipo === 'lista' && puedeVer(rol, 'bibliotecas') && (
-          <button
-            type="button"
-            onClick={() => setVista({ tipo: 'bibliotecas' })}
-            className="min-h-touch flex shrink-0 items-center rounded-md px-3 text-xs text-tinta/65 hover:bg-black/5"
-          >
-            Bibliotecas
-          </button>
-        )}
-        {/* B-2229 — la quinta sección de la Guía. Mismo trato que las otras. */}
-        {vista.tipo === 'lista' && puedeVer(rol, 'emprendimientos') && (
-          <button
-            type="button"
-            onClick={() => setVista({ tipo: 'emprendimientos' })}
-            className="min-h-touch flex shrink-0 items-center rounded-md px-3 text-xs text-tinta/65 hover:bg-black/5"
-          >
-            Emprendimientos
-          </button>
-        )}
-        {/* B-2233 — lo que les falta a las fichas publicadas (el punto, la foto). */}
-        {vista.tipo === 'lista' && puedeVer(rol, 'faltantes') && (
-          <button
-            type="button"
-            onClick={() => setVista({ tipo: 'faltantes' })}
-            className="min-h-touch flex shrink-0 items-center rounded-md px-3 text-xs text-tinta/65 hover:bg-black/5"
-          >
-            Datos que faltan
-          </button>
-        )}
-        {/* B-2231 — la publicidad del sitio. Mismo trato que las de arriba. */}
-        {vista.tipo === 'lista' && puedeVer(rol, 'publicidad') && (
-          <button
-            type="button"
-            onClick={() => setVista({ tipo: 'publicidad' })}
-            className="min-h-touch flex shrink-0 items-center rounded-md px-3 text-xs text-tinta/65 hover:bg-black/5"
-          >
-            Publicidad
-            {/* B-2231 — los banners que vencen en los próximos 7 días. */}
-            <PublicidadBadge />
-          </button>
-        )}
-        {/*
-          B-959 — las efemérides. Solo desde el listado, como las de la Guía: ahí
-          no hay nada que perder, así que no va envuelta en `salirDe` (B-35).
-        */}
-        {vista.tipo === 'lista' && puedeVer(rol, 'efemerides') && (
-          <button
-            type="button"
-            onClick={() => setVista({ tipo: 'efemerides' })}
-            className="min-h-touch flex shrink-0 items-center rounded-md px-3 text-xs text-tinta/65 hover:bg-black/5"
-          >
-            Efemérides
-          </button>
-        )}
-        {/* B-833 — la tercera sección de la Guía. */}
-        {vista.tipo === 'lista' && puedeVer(rol, 'lugares') && (
-          <button
-            type="button"
-            onClick={() => setVista({ tipo: 'lugares' })}
-            className="min-h-touch flex shrink-0 items-center rounded-md px-3 text-xs text-tinta/65 hover:bg-black/5"
-          >
-            Lugares
-          </button>
-        )}
+        {vista.tipo === 'lista' &&
+          ENTRADAS_DEL_MENU.filter((t) => t !== 'lista' && t !== 'reportes' && puedeVer(rol, t)).map(
+            (t) => {
+              const Badge = BADGES[t];
+              return (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setVista({ tipo: t } as Vista)}
+                  className="min-h-touch flex shrink-0 items-center rounded-md px-3 text-xs text-tinta/65 hover:bg-black/5"
+                >
+                  {REGISTRO_DE_VISTAS[t].menu?.etiqueta}
+                  {Badge && <Badge />}
+                </button>
+              );
+            },
+          )}
         {vista.tipo !== 'reportes' && puedeVer(rol, 'reportes') && (
           <button
             type="button"
@@ -709,35 +608,8 @@ export function AdminApp() {
         {/* Única entrada a la ayuda y a las novedades (D-61): el encabezado se
             ve en todas las pantallas, y al ser una capa se puede consultar sin
             perder el formulario a medio cargar. */}
-        <BotonAyuda
-          contexto={
-            vista.tipo === 'lista'
-              ? 'lista'
-              : vista.tipo === 'calendario'
-                ? 'calendario'
-                : vista.tipo === 'propuestas'
-                ? 'propuestas'
-                : vista.tipo === 'librerias' || vista.tipo === 'libreria'
-                  ? 'librerias'
-                : vista.tipo === 'suscripciones' || vista.tipo === 'suscripcion'
-                  ? 'suscripciones'
-                : vista.tipo === 'lugares' || vista.tipo === 'lugar'
-                  ? 'lugares'
-                : vista.tipo === 'bibliotecas' || vista.tipo === 'biblioteca'
-                  ? 'bibliotecas'
-                : vista.tipo === 'emprendimientos' || vista.tipo === 'emprendimiento'
-                  ? 'emprendimientos'
-                : vista.tipo === 'efemerides' || vista.tipo === 'efemeride'
-                  ? 'efemerides'
-                : vista.tipo === 'faltantes'
-                  ? 'faltantes'
-                : vista.tipo === 'publicidad'
-                  ? 'publicidad'
-                  : vista.tipo === 'taxonomias' || vista.tipo === 'estadisticas'
-                    ? 'lista'
-                    : 'formulario'
-          }
-        />
+        {/* B-2241 — el capítulo lo dice la fila de la pantalla en el registro. */}
+        <BotonAyuda contexto={contextoDeAyuda(vista.tipo)} />
         <button
           type="button"
           onClick={() => salirDe(() => void cerrarSesion())}

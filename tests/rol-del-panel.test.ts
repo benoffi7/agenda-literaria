@@ -25,12 +25,16 @@ import {
   rolDeClaims,
   type PantallaDelPanel,
 } from '@/lib/rolDelPanel';
+import { REGISTRO_DE_VISTAS, TIPOS_DE_VISTA } from '@/lib/registroDeVistas';
+import { DIRECTORIOS } from '@/lib/directorios';
 
 const raiz = (rel: string): string => `${process.cwd()}/${rel}`;
 const ADMIN_APP = readFileSync(raiz('src/components/admin/AdminApp.tsx'), 'utf8');
 // M-17 — el tipo `Vista` salió del chasis a su propio módulo, que es el que
 // comparten `AdminApp` y el router de pantallas.
 const VISTA = readFileSync(raiz('src/components/admin/pantallas/vista.ts'), 'utf8');
+// B-2241 — el menú: hoy vive en el chasis, y desde B-2243 en su propio componente.
+const MENU = ADMIN_APP;
 const REGLAS = readFileSync(raiz('firestore.rules'), 'utf8');
 
 describe('rolDeClaims — el desempate es el mismo que el de la regla (D-650)', () => {
@@ -76,25 +80,26 @@ describe('rolDeClaims — el desempate es el mismo que el de la regla (D-650)', 
 });
 
 describe('PERMISOS — ninguna pantalla se olvida de decidir quién la ve', () => {
-  it('la lista de pantallas es la de las vistas que `AdminApp` sabe montar', () => {
+  it('la lista de pantallas es la del registro, y el tipo `Vista` no compila si se separan', () => {
     /*
-     * **Chequeo de clase, y la lista se deriva del fuente** (§"Verificar la clase,
-     * no la instancia"): los `tipo:` del tipo `Vista` de `pantallas/vista.ts`. Una vista
-     * nueva que no esté en `PANTALLAS_DEL_PANEL` pone esto en rojo, así que no
-     * puede nacer sin que alguien decida quién la ve — que es el momento en que
-     * conviene decidirlo, no un mes después.
+     * **B-2241: la lista ya no se lee del fuente.** `PANTALLAS_DEL_PANEL` sale
+     * de `REGISTRO_DE_VISTAS`, y `pantallas/vista.ts` declara
+     * `VISTA_Y_REGISTRO_COINCIDEN`, que no compila si el tipo `Vista` y el
+     * registro nombran pantallas distintas. Una vista nueva sigue sin poder
+     * nacer sin decidir quién la ve: su fila del registro dice `publicador`.
      *
-     * MUTACIÓN PROBADA: agregar `| { tipo: 'inventada' }` al tipo `Vista` deja
-     * este caso en rojo nombrando la vista.
+     * MUTACIÓN PROBADA: agregar `| { tipo: 'inventada' }` al tipo `Vista` rompe
+     * el typecheck en esa línea.
      */
-    const tipoVista = VISTA.slice(VISTA.indexOf('type Vista ='));
-    const cuerpo = tipoVista.slice(0, tipoVista.indexOf('\n\n/**'));
-    const vistas = [...cuerpo.matchAll(/tipo:\s*'([a-z]+)'/g)].map((m) => m[1]);
-
-    // Control positivo: si el barrido dejara de encontrarlas —porque alguien
-    // cambió la forma del tipo— la comparación de abajo pasaría sin mirar nada.
-    expect(vistas.length, 'no se encontraron las vistas de AdminApp').toBeGreaterThan(8);
-    expect([...new Set(vistas)].sort()).toEqual([...PANTALLAS_DEL_PANEL].sort());
+    expect(VISTA).toContain('VISTA_Y_REGISTRO_COINCIDEN: Iguales<Vista[\'tipo\'], TipoDeVista> = true');
+    expect([...PANTALLAS_DEL_PANEL].sort()).toEqual([...TIPOS_DE_VISTA].sort());
+    // Control positivo: con el registro vacío, la comparación pasaría sin mirar nada.
+    expect(PANTALLAS_DEL_PANEL.length).toBeGreaterThan(20);
+    // Y las de los directorios están, derivadas de `DIRECTORIOS`.
+    for (const d of DIRECTORIOS) {
+      expect(PANTALLAS_DEL_PANEL).toContain(d.id);
+      expect(PANTALLAS_DEL_PANEL).toContain(d.ficha);
+    }
   });
 
   it('el admin las ve todas y el publicador un subconjunto propio', () => {
@@ -172,15 +177,17 @@ describe('el gating de `AdminApp` — la pantalla que no corresponde no tiene pu
      * publicador, y el síntoma es un `permission-denied` en una pantalla que no
      * tendría que haber podido abrir.
      *
-     * MUTACIÓN PROBADA: sacarle el `puedeVer(rol, 'propuestas') &&` a la puerta de
-     * la bandeja deja este caso en rojo nombrando la pantalla, y ningún otro caso
-     * del archivo se mueve.
+     * B-2241 — los botones ya no se escriben uno por uno: salen del registro y
+     * pasan **todos** por el mismo `puedeVer(rol, t)`. Se afirma el filtro una
+     * vez y que cada una de estas pantallas esté cerrada para el publicador.
+     *
+     * MUTACIÓN PROBADA: sacarle el `puedeVer(rol, t)` al filtro del menú deja
+     * este caso en rojo.
      */
+    expect(MENU, 'el menú no filtra por puedeVer').toMatch(/puedeVer\(rol, t\)/);
     for (const pantalla of CON_BOTON_PROPIO) {
       expect(puedeVer('publicador', pantalla), `«${pantalla}» ya no está cerrada`).toBe(false);
-      expect(ADMIN_APP, `la puerta de «${pantalla}» no pasa por puedeVer`).toContain(
-        `puedeVer(rol, '${pantalla}')`,
-      );
+      expect(REGISTRO_DE_VISTAS[pantalla].menu, `«${pantalla}» no tiene entrada en el menú`).not.toBeNull();
     }
   });
 

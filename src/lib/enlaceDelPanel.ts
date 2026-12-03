@@ -1,3 +1,4 @@
+import { tiposDeVistaQue, type TipoDeVista } from '@/lib/registroDeVistas';
 /**
  * **Un link por sección del panel** — pedido del dueño (2026-12-03): «quiero
  * compartir lo de estadísticas sin hacer captura y decirle "entrá en
@@ -19,23 +20,9 @@
  * Es puro: lo prueba `tests/enlace-del-panel.test.ts`.
  */
 
-export const VISTAS_CON_ENLACE = [
-  'calendario',
-  'reportes',
-  'taxonomias',
-  'estadisticas',
-  'propuestas',
-  'librerias',
-  'suscripciones',
-  'lugares',
-  'bibliotecas',
-  'emprendimientos',
-  'efemerides',
-  'boletin',
-  'faltantes',
-  'publicidad',
-] as const;
-export type VistaConEnlace = (typeof VISTAS_CON_ENLACE)[number];
+/** B-2241 — las que el registro marca con `enlace`: un directorio nuevo tiene su link solo. */
+export const VISTAS_CON_ENLACE: readonly TipoDeVista[] = tiposDeVistaQue((v) => v.enlace);
+export type VistaConEnlace = TipoDeVista;
 
 const esVistaConEnlace = (t: string): t is VistaConEnlace =>
   (VISTAS_CON_ENLACE as readonly string[]).includes(t);

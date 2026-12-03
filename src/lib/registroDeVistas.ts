@@ -1,0 +1,224 @@
+/**
+ * **El registro de las pantallas del panel** — B-2241.
+ *
+ * Hasta acá cada pregunta sobre una pantalla tenía su propia lista escrita a
+ * mano en su propio archivo: quién la ve (`rolDelPanel.ts`), si tiene
+ * formulario que avisar al salir (`salida-del-panel.ts`), si usa todo el ancho
+ * (`anchoDelPanel.ts`), si tiene link por hash (`enlaceDelPanel.ts`), qué
+ * capítulo de la ayuda abre (un ternario de quince ramas en `AdminApp.tsx`) y
+ * qué botón tiene en el encabezado (quince botones copiados). Sumar
+ * emprendimientos tocó todas. Ahora es **una fila por pantalla**, acá, y esos
+ * archivos la leen.
+ *
+ * Las de los directorios de la Guía **no se escriben**: salen de `DIRECTORIOS`
+ * (`lib/directorios.ts`) —la bandeja con el `id` del directorio, el formulario
+ * con su `ficha`—, así que un directorio nuevo aparece en el panel con su menú,
+ * su link, su ayuda y su permiso sin tocar este archivo.
+ *
+ * ── Es puro, y no por prolijidad ──────────────────────────────────────────
+ * Lo importa `rolDelPanel.ts`, que viaja en el chunk de la pantalla de login
+ * (B-09, D-51): nada de Firestore ni de React. Qué **componente** monta cada
+ * pantalla sigue en `components/admin/pantallas/`, porque eso sí es React.
+ */
+import { DIRECTORIOS, type FichaDeDirectorio, type IdDirectorio } from '@/lib/directorios';
+import type { ContextoAyuda } from '@/lib/ayuda';
+
+/**
+ * **Los seis grupos del menú del panel** — B-2243, propuesta de la revisión de
+ * UX del 2026-12-03. Agrupan por qué vas a hacer, no por qué colección es.
+ */
+export const GRUPOS_DEL_MENU = [
+  { id: 'revisar', titulo: 'Para revisar' },
+  { id: 'agenda', titulo: 'Agenda' },
+  { id: 'espacios', titulo: 'Espacios' },
+  { id: 'difusion', titulo: 'Difusión' },
+  { id: 'estadisticas', titulo: 'Estadísticas' },
+  { id: 'cuenta', titulo: 'Cuenta' },
+] as const;
+export type GrupoDelMenu = (typeof GRUPOS_DEL_MENU)[number]['id'];
+
+export interface DefinicionDeVista {
+  /**
+   * El título del encabezado. Las pantallas que abren un documento (editar una
+   * actividad, una ficha que ya existe) lo arman con su nombre en
+   * `tituloDeLaVista`; esto es el de cuando no hay documento.
+   */
+  titulo: string;
+  /** El capítulo de la ayuda por el que abre «Ayuda» en esta pantalla. */
+  ayuda: ContextoAyuda;
+  /** ¿Tiene un formulario cuya salida avisa si quedaron cambios sin guardar? (B-35) */
+  formulario: boolean;
+  /** ¿Usa todo el ancho también en vista celular? (B-620) */
+  aTodoAncho: boolean;
+  /** ¿Se puede abrir con un link `/admin#<tipo>`? Solo las que no necesitan un documento. */
+  enlace: boolean;
+  /** ¿La ve el publicador? El admin las ve todas (B-888). */
+  publicador: boolean;
+  /** ¿Un formulario abierto desde acá vuelve acá al guardar o cancelar? */
+  volverA: boolean;
+  /** Su entrada en el menú, si tiene. Las de un documento se abren desde adentro de otra. */
+  menu: { grupo: GrupoDelMenu; etiqueta: string } | null;
+}
+
+const NADA: DefinicionDeVista = {
+  titulo: '',
+  ayuda: 'formulario',
+  formulario: false,
+  aTodoAncho: false,
+  enlace: false,
+  publicador: false,
+  volverA: false,
+  menu: null,
+};
+
+const vista = (d: Partial<DefinicionDeVista> & Pick<DefinicionDeVista, 'titulo'>) => ({
+  ...NADA,
+  ...d,
+});
+
+/** Las pantallas que no son de un directorio, en el orden en que aparecen en el menú. */
+const VISTAS_FIJAS = {
+  lista: vista({
+    titulo: 'Actividades',
+    ayuda: 'lista',
+    aTodoAncho: true,
+    publicador: true,
+    volverA: true,
+    menu: { grupo: 'agenda', etiqueta: 'Actividades' },
+  }),
+  calendario: vista({
+    titulo: 'Calendario',
+    ayuda: 'calendario',
+    aTodoAncho: true,
+    enlace: true,
+    publicador: true,
+    volverA: true,
+    menu: { grupo: 'agenda', etiqueta: 'Calendario' },
+  }),
+  efemerides: vista({
+    titulo: 'Efemérides',
+    ayuda: 'efemerides',
+    enlace: true,
+    volverA: true,
+    menu: { grupo: 'agenda', etiqueta: 'Efemérides' },
+  }),
+  propuestas: vista({
+    titulo: 'Propuestas',
+    ayuda: 'propuestas',
+    enlace: true,
+    volverA: true,
+    menu: { grupo: 'revisar', etiqueta: 'Propuestas' },
+  }),
+  faltantes: vista({
+    titulo: 'Datos que faltan',
+    ayuda: 'faltantes',
+    enlace: true,
+    volverA: true,
+    menu: { grupo: 'revisar', etiqueta: 'Datos que faltan' },
+  }),
+  boletin: vista({
+    titulo: 'Correo semanal',
+    ayuda: 'formulario',
+    enlace: true,
+    volverA: true,
+    menu: { grupo: 'difusion', etiqueta: 'Correo semanal' },
+  }),
+  publicidad: vista({
+    titulo: 'Publicidad',
+    ayuda: 'publicidad',
+    enlace: true,
+    menu: { grupo: 'difusion', etiqueta: 'Publicidad' },
+  }),
+  estadisticas: vista({
+    titulo: 'Estado del catálogo',
+    ayuda: 'lista',
+    aTodoAncho: true,
+    enlace: true,
+    volverA: true,
+    menu: { grupo: 'estadisticas', etiqueta: 'Estadísticas' },
+  }),
+  taxonomias: vista({
+    titulo: 'Opciones de los desplegables',
+    ayuda: 'lista',
+    enlace: true,
+    menu: { grupo: 'cuenta', etiqueta: 'Opciones de los desplegables' },
+  }),
+  reportes: vista({
+    titulo: 'Bugs y sugerencias',
+    ayuda: 'formulario',
+    enlace: true,
+    menu: { grupo: 'cuenta', etiqueta: 'Reportar algo' },
+  }),
+  nueva: vista({ titulo: 'Nueva actividad', formulario: true, publicador: true }),
+  editar: vista({ titulo: 'Editar actividad', formulario: true, publicador: true }),
+  duplicar: vista({ titulo: 'Copia de una actividad', formulario: true, publicador: true }),
+  convertir: vista({ titulo: 'Propuesta', formulario: true }),
+  historial: vista({ titulo: 'Historial' }),
+  efemeride: vista({ titulo: 'Efeméride nueva', ayuda: 'efemerides', formulario: true }),
+} as const satisfies Record<string, DefinicionDeVista>;
+
+export type TipoDeVistaFija = keyof typeof VISTAS_FIJAS;
+
+/** El tipo de toda pantalla del panel: las fijas, más la bandeja y el formulario de cada directorio. */
+export type TipoDeVista = TipoDeVistaFija | IdDirectorio | FichaDeDirectorio;
+
+/**
+ * Las dos pantallas de cada directorio, derivadas del registro. La ayuda es la
+ * del directorio y **tiene** que existir: `d.id` se tipa como `ContextoAyuda`,
+ * así que un directorio sin capítulo de ayuda no compila.
+ */
+const vistasDeDirectorio = (): [TipoDeVista, DefinicionDeVista][] =>
+  DIRECTORIOS.flatMap((d) => {
+    const ayuda: ContextoAyuda = d.id;
+    return [
+      [
+        d.id,
+        vista({
+          titulo: d.tituloCorto,
+          ayuda,
+          enlace: true,
+          volverA: true,
+          menu: { grupo: 'espacios', etiqueta: d.tituloCorto },
+        }),
+      ],
+      [d.ficha, vista({ titulo: d.fichaNueva, ayuda, formulario: true })],
+    ];
+  });
+
+/**
+ * **Todas las pantallas del panel.** El orden es el del menú: primero lo que
+ * espera una decisión, después la agenda, Espacios, la difusión, los números y
+ * la cuenta. Lo recorren el menú, los permisos y los links.
+ */
+export const REGISTRO_DE_VISTAS: Readonly<Record<TipoDeVista, DefinicionDeVista>> = (() => {
+  const { propuestas, faltantes, lista, calendario, efemerides, ...resto } = VISTAS_FIJAS;
+  return Object.fromEntries([
+    ['propuestas', propuestas],
+    ['faltantes', faltantes],
+    ['lista', lista],
+    ['calendario', calendario],
+    ['efemerides', efemerides],
+    ...vistasDeDirectorio(),
+    ...Object.entries(resto),
+  ]) as Record<TipoDeVista, DefinicionDeVista>;
+})();
+
+/** Los tipos, en el orden del registro. */
+export const TIPOS_DE_VISTA = Object.keys(REGISTRO_DE_VISTAS) as TipoDeVista[];
+
+/** ¿Este texto es una pantalla del panel? */
+export const esTipoDeVista = (t: string): t is TipoDeVista =>
+  Object.prototype.hasOwnProperty.call(REGISTRO_DE_VISTAS, t);
+
+/** La fila de una pantalla, o `undefined` si no existe. */
+export const definicionDeVista = (t: string): DefinicionDeVista | undefined =>
+  esTipoDeVista(t) ? REGISTRO_DE_VISTAS[t] : undefined;
+
+/** Los tipos que cumplen una condición, en el orden del registro. */
+export const tiposDeVistaQue = (
+  condicion: (d: DefinicionDeVista) => boolean,
+): TipoDeVista[] => TIPOS_DE_VISTA.filter((t) => condicion(REGISTRO_DE_VISTAS[t]));
+
+/** El capítulo de la ayuda de una pantalla. Reemplaza el ternario de `AdminApp` (B-2241). */
+export const contextoDeAyuda = (tipo: string): ContextoAyuda =>
+  definicionDeVista(tipo)?.ayuda ?? 'formulario';

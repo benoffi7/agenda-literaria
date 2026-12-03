@@ -2,6 +2,14 @@
 
 ## Sin publicar
 
+- **El panel por tabla** (B-2241, segunda parte, interno): `REGISTRO_DE_VISTAS`
+  (`src/lib/registroDeVistas.ts`) tiene una fila por pantalla —título, capítulo de
+  ayuda, si tiene formulario, si usa todo el ancho, si tiene link, quién la ve y su
+  entrada de menú— y de ahí salen los permisos, el aviso de salida, el ancho, los
+  links, la ayuda y los botones del encabezado. Las cinco bandejas de Espacios se
+  montan desde una sola rama del router. Al guardar una suscripción ahora se vuelve a
+  donde se vino, como en los otros directorios.
+
 - **Un solo registro de directorios** (B-2241, primera parte, interno): `IdDirectorio`,
   los eventos de analítica de cada directorio, las colecciones a las que se ata un
   anunciante y el conteo de `/guia` salen de `DIRECTORIOS` en vez de listas a mano.

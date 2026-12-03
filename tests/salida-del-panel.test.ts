@@ -72,11 +72,15 @@ describe('todas las salidas del panel pasan por el aviso (B-35)', () => {
      * "Propuestas" y las cuatro secciones de la Guía solo se ofrecen desde el
      * listado, donde no hay nada que perder.
      *
-     * MUTACIÓN PROBADA: sacarle el `salirDe` al `onCancelar` de
-     * `BibliotecasPanel` —o al de cualquiera de los otros tres— deja este caso
-     * en rojo (7 usos + la definición = 8).
+     * B-2241 — las cinco bandejas de la Guía se montan desde **una** rama
+     * del router, así que sus cinco «Cancelar» son un solo `salirDe`: quedan
+     * siete usos (Volver, Reportar algo, Salir, el hashchange, el formulario de
+     * actividad, el de efeméride y el de la Guía) más la definición.
+     *
+     * MUTACIÓN PROBADA: sacarle el `salirDe` al `onCancelar` de la bandeja de
+     * la Guía deja este caso en rojo.
      */
-    expect([...ADMIN_APP.matchAll(/salirDe\(/g)]).toHaveLength(12); // 11 usos + la definición
+    expect([...ADMIN_APP.matchAll(/salirDe\(/g)]).toHaveLength(8); // 7 usos + la definición
   });
 
   it('la salida del formulario respeta a dónde volver', () => {

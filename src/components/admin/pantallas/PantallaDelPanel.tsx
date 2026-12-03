@@ -1,23 +1,21 @@
-import type { Dispatch, SetStateAction } from 'react';
+import type { ComponentType, Dispatch, SetStateAction } from 'react';
 import {
   ActividadFormulario,
-  BibliotecasPanel,
   DatosFaltantesPanel,
-  EmprendimientosPanel,
   BoletinPanel,
   CalendarioActividades,
   EfemeridesPanel,
   EstadisticasPanel,
   HistorialActividad,
-  LibreriasPanel,
   ListaActividades,
-  LugaresPanel,
+  PANELES_DE_DIRECTORIO,
   PropuestasPanel,
   PublicidadPanel,
   ReportesPanel,
-  SuscripcionesPanel,
   TaxonomiasPanel,
+  type PropsDeBandeja,
 } from '@/components/admin/pantallas/diferidas';
+import { directorioDeFicha, directorioPorId } from '@/lib/directorios';
 import type { DestinoDeVolver, Vista } from '@/components/admin/pantallas/vista';
 // B-919 — puro: la misma pregunta que decide los botones de la fila del listado.
 import { esSoloLectura } from '@/lib/formulario/autoria';
@@ -84,6 +82,11 @@ export function PantallaDelPanel({
   salirDe,
   destinoDeVolver,
 }: Props) {
+  // B-2241 — el directorio de la vista abierta, si es una bandeja o una ficha de la Guía.
+  const directorio = directorioPorId(vista.tipo) ?? directorioDeFicha(vista.tipo);
+  const BandejaDeDirectorio = directorio
+    ? (PANELES_DE_DIRECTORIO[directorio.id] as ComponentType<PropsDeBandeja<unknown>>)
+    : null;
   return (
     <>
       {vista.tipo === 'lista' && (
@@ -226,64 +229,25 @@ export function PantallaDelPanel({
       )}
 
       {/*
-        B-901 — las dos vistas montan el mismo componente a propósito: así la
-        suscripción a `/librerias` sigue viva mientras el formulario está abierto
-        y volver a la bandeja no cuesta una lectura nueva.
+        B-2241 — **la bandeja de cada directorio de la Guía, en una sola rama.**
+        La bandeja (`librerias`) y su formulario (`libreria`) montan el mismo
+        componente a propósito: así la suscripción a la colección sigue viva
+        mientras el formulario está abierto y volver a la bandeja no cuesta una
+        lectura nueva (B-901). Al guardar o cancelar se vuelve a donde se vino
+        (`destinoDeVolver`): la bandeja, o «Datos que faltan» si se entró por ahí.
       */}
-      {(vista.tipo === 'librerias' || vista.tipo === 'libreria') && (
-        <LibreriasPanel
+      {directorio && BandejaDeDirectorio && (
+        <BandejaDeDirectorio
           usuario={{ uid: usuario.uid }}
           editando={
-            vista.tipo === 'libreria' ? (vista.ficha ?? 'nueva') : null
+            vista.tipo === directorio.ficha && 'ficha' in vista ? (vista.ficha ?? 'nueva') : null
           }
           onAbrirFormulario={(ficha) => {
             // Vuelve a la bandeja y no al listado: se llegó acá desde ahí, y lo
             // más probable es que haya más de una ficha que atender en la misma
             // sentada (mismo criterio que la bandeja de propuestas).
-            setVolverA('librerias');
-            setVista({ tipo: 'libreria', ficha });
-          }}
-          onGuardado={() => setVista(destinoDeVolver())}
-          onCancelar={() => salirDe(() => setVista(destinoDeVolver()))}
-        />
-      )}
-
-      {/* B-833 — ídem para los lugares para eventos. */}
-      {(vista.tipo === 'lugares' || vista.tipo === 'lugar') && (
-        <LugaresPanel
-          usuario={{ uid: usuario.uid }}
-          editando={vista.tipo === 'lugar' ? (vista.ficha ?? 'nueva') : null}
-          onAbrirFormulario={(ficha) => {
-            setVolverA('lugares');
-            setVista({ tipo: 'lugar', ficha });
-          }}
-          onGuardado={() => setVista(destinoDeVolver())}
-          onCancelar={() => salirDe(() => setVista(destinoDeVolver()))}
-        />
-      )}
-
-      {/* B-960 — ídem para las bibliotecas, el cuarto directorio. */}
-      {(vista.tipo === 'bibliotecas' || vista.tipo === 'biblioteca') && (
-        <BibliotecasPanel
-          usuario={{ uid: usuario.uid }}
-          editando={vista.tipo === 'biblioteca' ? (vista.ficha ?? 'nueva') : null}
-          onAbrirFormulario={(ficha) => {
-            setVolverA('bibliotecas');
-            setVista({ tipo: 'biblioteca', ficha });
-          }}
-          onGuardado={() => setVista(destinoDeVolver())}
-          onCancelar={() => salirDe(() => setVista(destinoDeVolver()))}
-        />
-      )}
-
-      {/* B-2229 — ídem para los emprendimientos, el quinto directorio. */}
-      {(vista.tipo === 'emprendimientos' || vista.tipo === 'emprendimiento') && (
-        <EmprendimientosPanel
-          usuario={{ uid: usuario.uid }}
-          editando={vista.tipo === 'emprendimiento' ? (vista.ficha ?? 'nueva') : null}
-          onAbrirFormulario={(ficha) => {
-            setVolverA('emprendimientos');
-            setVista({ tipo: 'emprendimiento', ficha });
+            setVolverA(directorio.id);
+            setVista({ tipo: directorio.ficha, ficha } as Vista);
           }}
           onGuardado={() => setVista(destinoDeVolver())}
           onCancelar={() => salirDe(() => setVista(destinoDeVolver()))}
@@ -300,20 +264,6 @@ export function PantallaDelPanel({
             setVista({ tipo: 'efemeride', efemeride });
           }}
           onGuardado={() => setVista({ tipo: 'efemerides' })}
-          onCancelar={() => salirDe(() => setVista(destinoDeVolver()))}
-        />
-      )}
-
-      {/* B-832 — ídem para las suscripciones literarias. */}
-      {(vista.tipo === 'suscripciones' || vista.tipo === 'suscripcion') && (
-        <SuscripcionesPanel
-          usuario={{ uid: usuario.uid }}
-          editando={vista.tipo === 'suscripcion' ? (vista.ficha ?? 'nueva') : null}
-          onAbrirFormulario={(ficha) => {
-            setVolverA('suscripciones');
-            setVista({ tipo: 'suscripcion', ficha });
-          }}
-          onGuardado={() => setVista({ tipo: 'suscripciones' })}
           onCancelar={() => salirDe(() => setVista(destinoDeVolver()))}
         />
       )}

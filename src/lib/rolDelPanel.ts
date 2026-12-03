@@ -16,95 +16,23 @@
  * puertas o en nueve.
  */
 
+import { TIPOS_DE_VISTA, tiposDeVistaQue, type TipoDeVista } from '@/lib/registroDeVistas';
+
 export const ROLES_DEL_PANEL = ['admin', 'publicador'] as const;
 export type RolDelPanel = (typeof ROLES_DEL_PANEL)[number];
 
 /**
- * Las pantallas del panel, con el mismo nombre que el `tipo` de la `Vista` de
- * `AdminApp.tsx`.
+ * Las pantallas del panel, con el mismo nombre que el `tipo` de la `Vista`.
  *
- * **La lista se afirma contra el fuente** (`tests/rol-del-panel.test.ts`): una
- * vista nueva en `AdminApp` que no esté acá pone el chequeo en rojo, así que no
- * puede nacer sin que alguien decida quién la ve. Es el patrón de los chequeos
- * de clase del §"Verificar la clase, no la instancia".
+ * **Desde B-2241 no se escriben acá**: salen de `REGISTRO_DE_VISTAS`
+ * (`lib/registroDeVistas.ts`), que es la tabla de todas las pantallas —las de
+ * cada directorio de la Guía derivadas de `DIRECTORIOS`—. Una pantalla nueva
+ * no puede nacer sin decidir quién la ve porque su fila del registro tiene que
+ * decir `publicador: true` o `false`, y `pantallas/vista.ts` no compila si su
+ * tipo `Vista` y el registro dejan de nombrar las mismas.
  */
-export const PANTALLAS_DEL_PANEL = [
-  'lista',
-  'nueva',
-  'editar',
-  'duplicar',
-  'calendario',
-  'historial',
-  'taxonomias',
-  'estadisticas',
-  'reportes',
-  'propuestas',
-  'convertir',
-  /*
-   * B-901 — la Guía, primera entidad: `librerias` es la bandeja del directorio y
-   * `libreria` su formulario. Son **dos** y no una porque el aviso de salida con
-   * cambios sin guardar (`salida-del-panel.ts`) se decide por la vista del
-   * router: con el formulario adentro de la bandeja, abandonarlo no preguntaría
-   * nada, que es lo que B-35 cerró.
-   */
-  'librerias',
-  'libreria',
-  /*
-   * B-832 — la Guía, segunda entidad. Son **dos** por el mismo motivo que las de
-   * librerías: el aviso de salida con cambios sin guardar se decide por la vista
-   * del router, y con el formulario adentro de la bandeja abandonarlo no
-   * preguntaría nada (B-35).
-   */
-  'suscripciones',
-  'suscripcion',
-  /*
-   * B-833 — la Guía, tercera entidad. Son **dos** por el mismo motivo que las
-   * otras: el aviso de salida con cambios sin guardar se decide por la vista del
-   * router, y con el formulario adentro de la bandeja abandonarlo no preguntaría
-   * nada (B-35).
-   */
-  'lugares',
-  'lugar',
-  /*
-   * B-960 — la Guía, cuarta entidad. Son **dos** por el mismo motivo que las
-   * otras tres: el aviso de salida con cambios sin guardar se decide por la
-   * vista del router, y con el formulario adentro de la bandeja abandonarlo no
-   * preguntaría nada (B-35).
-   */
-  'bibliotecas',
-  'biblioteca',
-  // B-2229 — la quinta entidad de la Guía, con las mismas dos vistas.
-  'emprendimientos',
-  'emprendimiento',
-  /*
-   * B-1230 — el borrador del correo semanal. Es la única pantalla del panel que
-   * **no lee Firestore** (se arma con el `/events.json` publicado, D-801), así
-   * que no hay regla que le haga de espejo: acá se decide sola. Y se decide como
-   * `estadisticas` —solo el admin—, por la misma clase de motivo que aquélla: el
-   * correo es la voz del proyecto, mandarlo es decidir qué se le anuncia a la
-   * lista entera, y esa autoridad es justamente la que el publicador no tiene.
-   */
-  'boletin',
-  /*
-   * B-959 — las efemérides. Dos por el motivo de siempre (el aviso de salida se
-   * decide por la vista del router, B-35). **Solo del admin**, como la Guía: el
-   * `publicador` no las ve ni en el panel ni en las reglas (D-1171).
-   */
-  'efemerides',
-  'efemeride',
-  /*
-   * B-2233 — la bandeja de datos que faltan. **Solo del admin**, como la Guía:
-   * lee los cinco directorios, que el publicador no ve.
-   */
-  'faltantes',
-  /*
-   * B-2231 — la publicidad. **Solo del admin**, como en las reglas: lo comercial
-   * del sitio es del dueño, y el contacto de un anunciante es el dato de un
-   * tercero (D-1279).
-   */
-  'publicidad',
-] as const;
-export type PantallaDelPanel = (typeof PANTALLAS_DEL_PANEL)[number];
+export const PANTALLAS_DEL_PANEL: readonly TipoDeVista[] = TIPOS_DE_VISTA;
+export type PantallaDelPanel = TipoDeVista;
 
 export interface PermisosDelPanel {
   /** Qué pantallas se le ofrecen. Lo demás ni se dibuja ni se puede alcanzar. */
@@ -192,7 +120,7 @@ export const PERMISOS: Record<RolDelPanel, PermisosDelPanel> = {
      * documento lleva el contacto de un tercero. Acá la UI dice lo mismo en vez
      * de ofrecer un botón que la regla va a rechazar.
      */
-    pantallas: ['lista', 'nueva', 'editar', 'duplicar', 'calendario'],
+    pantallas: tiposDeVistaQue((v) => v.publicador),
     veTodoElCatalogo: false,
     escribeTaxonomias: false,
     // B-893 — por la callable: nacen sin aprobar y no le aparecen a nadie más

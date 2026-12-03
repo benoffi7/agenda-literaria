@@ -1,3 +1,4 @@
+import { tiposDeVistaQue, type TipoDeVista } from '@/lib/registroDeVistas';
 /**
  * B-35 — ¿hay que preguntar antes de abandonar lo que está a medio cargar?
  *
@@ -21,7 +22,10 @@
  */
 
 /**
- * Las vistas del router que tienen un formulario adentro.
+ * Las vistas del router que tienen un formulario adentro. **Desde B-2241 las
+ * marca su fila de `REGISTRO_DE_VISTAS`** (`formulario: true`), y las de cada
+ * directorio salen de `DIRECTORIOS`: un directorio nuevo avisa al salir sin
+ * tocar este archivo.
  *
  * `'convertir'` entra con B-830 y es la que más caro sale olvidar: lo que hay
  * adentro salió de una propuesta que **no se puede volver a abrir igual** —la
@@ -35,45 +39,9 @@
  * —doce campos, no treinta— pero la mitad cara es la misma: la galería, que puede
  * llevar cuatro fotos subidas a mano, y esas no se recuperan tecleando de nuevo.
  */
-export const VISTAS_CON_FORMULARIO = [
-  'nueva',
-  'editar',
-  'duplicar',
-  'convertir',
-  'libreria',
-  /*
-   * `'suscripcion'` entra con B-832. Lo que se pierde al abandonarla es **más**
-   * que en una librería: el formulario tiene el doble de campos, y la mitad cara
-   * sigue siendo la misma —la galería, que puede llevar cuatro fotos subidas a
-   * mano, y ésas no se recuperan tecleando de nuevo—.
-   */
-  'suscripcion',
-  /*
-   * `'lugar'` entra con B-833. Lo que se pierde al abandonarlo es lo mismo que en
-   * los otros dos —la galería, que puede llevar cuatro fotos subidas a mano, y
-   * ésas no se recuperan tecleando de nuevo— más algo propio: la decisión sobre
-   * `direccionPublica`, que es la que hay que volver a tomar a conciencia y no
-   * la que conviene que se pierda a mitad de camino.
-   */
-  'lugar',
-  /*
-   * `'biblioteca'` entra con B-960. Lo que se pierde al abandonarla es lo mismo
-   * que en una librería —la galería, que puede llevar cuatro fotos subidas a
-   * mano, y ésas no se recuperan tecleando de nuevo— más algo propio: el costo
-   * de asociarse, cuya fecha la pone el servidor al guardar. Volver a tipearlo
-   * es barato; lo que no vuelve es la fecha en que se había cargado.
-   */
-  'biblioteca',
-  // B-2229 — el de un emprendimiento: la galería, igual que en una librería.
-  'emprendimiento',
-  /*
-   * `'efemeride'` entra con B-959. Es un formulario chico, pero la descripción
-   * es texto tipeado a mano y abandonarlo sin aviso es exactamente B-35.
-   */
-  'efemeride',
-] as const;
+export const VISTAS_CON_FORMULARIO: readonly TipoDeVista[] = tiposDeVistaQue((v) => v.formulario);
 
-export type VistaConFormulario = (typeof VISTAS_CON_FORMULARIO)[number];
+export type VistaConFormulario = TipoDeVista;
 
 export const tieneFormulario = (tipoDeVista: string): boolean =>
   (VISTAS_CON_FORMULARIO as readonly string[]).includes(tipoDeVista);

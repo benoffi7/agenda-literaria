@@ -1,3 +1,4 @@
+import { tiposDeVistaQue, type TipoDeVista } from '@/lib/registroDeVistas';
 import { usaPestanias, type VistaDelPanel } from '@/lib/vistaDelPanel';
 
 /**
@@ -70,9 +71,10 @@ import { usaPestanias, type VistaDelPanel } from '@/lib/vistaDelPanel';
  * una línea; repartir la grilla por dentro es el trabajo real**, y eso todavía
  * no está hecho.
  */
-export const VISTAS_A_TODO_ANCHO = ['lista', 'estadisticas', 'calendario'] as const;
+// B-2241 — la marca vive en la fila de `REGISTRO_DE_VISTAS` (`aTodoAncho`).
+export const VISTAS_A_TODO_ANCHO: readonly TipoDeVista[] = tiposDeVistaQue((v) => v.aTodoAncho);
 
-export type VistaATodoAncho = (typeof VISTAS_A_TODO_ANCHO)[number];
+export type VistaATodoAncho = TipoDeVista;
 
 /**
  * Las vistas del formulario, que **dependen de la vista del panel** — B-814.
@@ -102,46 +104,8 @@ export type VistaATodoAncho = (typeof VISTAS_A_TODO_ANCHO)[number];
  * intacto, así que vuelve al ancho de lectura. Es la misma vista la que decide las
  * dos cosas, que es lo que evita la combinación absurda: apilado y a 1900px.
  */
-const VISTAS_DE_FORMULARIO: readonly string[] = [
-  'nueva',
-  'editar',
-  'duplicar',
-  'convertir',
-  /*
-   * B-901 — el formulario de una librería. Entra acá por lo mismo que los otros
-   * cuatro y no por simetría: sus campos **ya reparten en dos columnas**
-   * (`grid sm:grid-cols-2`), así que el ancho no se estira, se usa — que es lo
-   * que B-621 pide antes de ensanchar algo. Es además la lista que
-   * `salida-del-panel.ts` declara, y `tests/ancho-del-panel.test.ts` cruza las
-   * dos: una vista con formulario que no esté acá queda encajonada en PC.
-   */
-  'libreria',
-  /*
-   * B-832 — el formulario de una suscripción. Entra por lo mismo que el de una
-   * librería y con más razón: es el más largo de los tres directorios —seis
-   * desplegables, tres listas de chips, la galería y el precio— y sus campos ya
-   * reparten en dos columnas, así que el ancho no se estira, se usa (B-621).
-   */
-  'suscripcion',
-  /*
-   * B-833 — el formulario de un lugar. Entra por lo mismo que los otros dos: sus
-   * campos ya reparten en dos columnas (la dirección con su casilla, la
-   * capacidad con sus notas, el precio con su unidad), así que el ancho no se
-   * estira, se usa (B-621).
-   */
-  'lugar',
-  /*
-   * B-960 — el formulario de una biblioteca. Entra por lo mismo que los otros
-   * tres: sus campos ya reparten en dos columnas (el tipo con la dirección, los
-   * dos horarios uno al lado del otro, el catálogo con la cascada de lugar), así
-   * que el ancho no se estira, se usa (B-621).
-   */
-  'biblioteca',
-  // B-2229 — el formulario de un emprendimiento, con el trato de una librería.
-  'emprendimiento',
-  // B-959 — el formulario de una efeméride, con el mismo trato que los de la Guía.
-  'efemeride',
-];
+// B-2241 — las mismas que `salida-del-panel.ts`: las dos leen `formulario` del registro.
+const VISTAS_DE_FORMULARIO: readonly string[] = tiposDeVistaQue((v) => v.formulario);
 
 /**
  * ¿Esta vista se pinta a todo ancho?

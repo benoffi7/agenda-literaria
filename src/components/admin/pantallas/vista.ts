@@ -5,6 +5,12 @@ import type { LugarConId } from '@/types/lugar';
 import type { BibliotecaConId } from '@/types/biblioteca';
 import type { EmprendimientoConId } from '@/types/emprendimiento';
 import type { EfemerideConId } from '@/types/efemeride';
+import {
+  esFichaDeDirectorio,
+  type FichaDeDirectorio,
+  type IdDirectorio,
+} from '@/lib/directorios';
+import { REGISTRO_DE_VISTAS, type TipoDeVista } from '@/lib/registroDeVistas';
 
 /**
  * Las pantallas del panel, una por `tipo` (M-17). La leen el chasis
@@ -60,42 +66,19 @@ export type Vista =
       alGuardar: (actividadId: string) => Promise<void>;
     }
   /*
-   * B-901 — la Guía, primera entidad. Son **dos** vistas y no una, y el motivo es
-   * el aviso de salida con cambios sin guardar: `debeConfirmarSalida` pregunta
-   * por `vista.tipo`, así que un formulario montado adentro de la bandeja se
-   * abandonaría sin decir nada (B-35). `librerias` es la bandeja; `libreria`, su
-   * formulario, con la ficha que se edita o nada si es un alta.
+   * **La Guía: dos vistas por directorio, derivadas del registro** — B-2241.
+   * `{ tipo: 'librerias' }` es la bandeja; `{ tipo: 'libreria', ficha? }`, su
+   * formulario, con la ficha que se edita o nada si es un alta. Son dos y no
+   * una por el aviso de salida (B-35): `debeConfirmarSalida` pregunta por
+   * `vista.tipo`, así que un formulario montado adentro de la bandeja se
+   * abandonaría sin decir nada. Las dos montan el **mismo** componente, que
+   * mantiene viva la suscripción a la colección al abrir y cerrar el formulario.
    *
-   * Las dos montan el **mismo** componente (`LibreriasPanel`), que es lo que
-   * mantiene viva la suscripción a la colección al abrir y cerrar el formulario:
-   * volver a la bandeja no cuesta una lectura nueva.
+   * Hasta B-2241 eran diez líneas, dos por directorio; ahora salen de
+   * `DIRECTORIOS` y de `FichasDeDirectorio` (abajo).
    */
-  | { tipo: 'librerias' }
-  | { tipo: 'libreria'; ficha?: LibreriaConId }
-  /*
-   * B-832 — la Guía, segunda entidad. Dos vistas por el mismo motivo que las de
-   * librerías, y montando el mismo componente: así la suscripción a la colección
-   * sigue viva mientras el formulario está abierto.
-   */
-  | { tipo: 'suscripciones' }
-  | { tipo: 'suscripcion'; ficha?: SuscripcionLiterariaConId }
-  /*
-   * B-833 — la Guía, tercera entidad. Dos vistas por el mismo motivo que las de
-   * los otros dos directorios, y montando el mismo componente: así la suscripción
-   * a la colección sigue viva mientras el formulario está abierto.
-   */
-  | { tipo: 'lugares' }
-  | { tipo: 'lugar'; ficha?: LugarConId }
-  /*
-   * B-960 — la Guía, cuarta entidad. Dos vistas por el mismo motivo que las
-   * otras tres, y montando el mismo componente: así la suscripción a la
-   * colección sigue viva mientras el formulario está abierto.
-   */
-  | { tipo: 'bibliotecas' }
-  | { tipo: 'biblioteca'; ficha?: BibliotecaConId }
-  // B-2229 — la Guía, quinta entidad, con las mismas dos vistas.
-  | { tipo: 'emprendimientos' }
-  | { tipo: 'emprendimiento'; ficha?: EmprendimientoConId }
+  | VistaDeBandeja
+  | VistaDeFicha
   /*
    * B-959 — las efemérides. Dos vistas por el mismo motivo que las de la Guía
    * (el aviso de salida, B-35), montando el mismo componente para que la
@@ -120,87 +103,71 @@ export type Vista =
   | { tipo: 'publicidad' };
 
 /**
+ * **La ficha que edita el formulario de cada directorio** — B-2241. Es la única
+ * línea por directorio que queda en este archivo, y no se puede olvidar: el
+ * tipo de abajo recorre `FichaDeDirectorio` y no compila si falta una.
+ */
+interface FichasDeDirectorio {
+  libreria: LibreriaConId;
+  suscripcion: SuscripcionLiterariaConId;
+  lugar: LugarConId;
+  biblioteca: BibliotecaConId;
+  emprendimiento: EmprendimientoConId;
+}
+
+/** La bandeja de un directorio de la Guía. */
+export type VistaDeBandeja = { tipo: IdDirectorio };
+
+/** El formulario de una ficha de la Guía, con la ficha o nada si es un alta. */
+export type VistaDeFicha = {
+  [F in FichaDeDirectorio]: { tipo: F; ficha?: FichasDeDirectorio[F] };
+}[FichaDeDirectorio];
+
+/**
+ * **El tipo `Vista` y el registro nombran las mismas pantallas** — B-2241.
+ * Si se suma una pantalla a uno y no al otro, esta línea no compila: es lo que
+ * reemplaza al chequeo que leía el fuente en `tests/rol-del-panel.test.ts`.
+ */
+type Iguales<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
+export const VISTA_Y_REGISTRO_COINCIDEN: Iguales<Vista['tipo'], TipoDeVista> = true;
+
+/**
  * Las pantallas a las que vuelve un formulario al guardar o cancelar: las que
- * abren uno. El porqué de que exista está en el `volverA` de `AdminApp`.
+ * abren uno y no llevan nada adentro. El porqué de que exista está en el
+ * `volverA` de `AdminApp`. Las bandejas de la Guía entran todas (B-2241).
  */
 export type DestinoDeVolver =
   | 'lista'
   | 'calendario'
   | 'estadisticas'
   | 'propuestas'
-  | 'librerias'
-  | 'suscripciones'
-  | 'lugares'
-  | 'bibliotecas'
-  | 'emprendimientos'
   | 'efemerides'
   // Roadmap 2.8 — después de cancelar un encuentro desde los recordatorios, se
   // vuelve al lunes de difusión: hay más recordatorios para mirar.
   | 'boletin'
   // B-2233 — después de completar una ficha se vuelve a la lista de lo que falta.
-  | 'faltantes';
+  | 'faltantes'
+  | IdDirectorio;
 
 /**
- * El título del encabezado. `switch` y no un ternario encadenado: con veintidós
- * vistas, una que falte no compila (`never` al final).
+ * El título del encabezado. **Desde B-2241 sale del registro**
+ * (`REGISTRO_DE_VISTAS`); acá quedan solo las pantallas que abren un documento
+ * y se titulan con su nombre. Una ficha de la Guía que ya existe se llama como
+ * ella; una nueva, con el `fichaNueva` de su directorio.
  */
 export const tituloDeLaVista = (vista: Vista): string => {
   switch (vista.tipo) {
-    case 'lista':
-      return 'Actividades';
-    case 'nueva':
-      return 'Nueva actividad';
     case 'editar':
       return vista.actividad.titulo;
     case 'duplicar':
       return `Copia de ${vista.tituloOrigen}`;
-    case 'reportes':
-      return 'Bugs y sugerencias';
-    case 'calendario':
-      return 'Calendario';
     case 'historial':
       return `Historial de ${vista.actividad.titulo}`;
-    case 'taxonomias':
-      return 'Opciones de los desplegables';
-    case 'estadisticas':
-      return 'Estado del catálogo';
-    case 'boletin':
-      return 'Correo semanal';
-    case 'propuestas':
-      return 'Propuestas';
     case 'convertir':
       return `Propuesta de ${vista.tituloOrigen}`;
-    case 'librerias':
-      return 'Librerías';
-    case 'libreria':
-      return vista.ficha ? vista.ficha.nombre : 'Librería nueva';
-    case 'suscripciones':
-      return 'Suscripciones';
-    case 'suscripcion':
-      return vista.ficha ? vista.ficha.nombre : 'Suscripción nueva';
-    case 'lugares':
-      return 'Lugares';
-    case 'lugar':
-      return vista.ficha ? vista.ficha.nombre : 'Lugar nuevo';
-    case 'bibliotecas':
-      return 'Bibliotecas';
-    case 'biblioteca':
-      return vista.ficha ? vista.ficha.nombre : 'Biblioteca nueva';
-    case 'emprendimientos':
-      return 'Emprendimientos';
-    case 'emprendimiento':
-      return vista.ficha ? vista.ficha.nombre : 'Emprendimiento nuevo';
-    case 'efemerides':
-      return 'Efemérides';
-    case 'faltantes':
-      return 'Datos que faltan';
-    case 'publicidad':
-      return 'Publicidad';
     case 'efemeride':
-      return vista.efemeride ? vista.efemeride.titulo : 'Efeméride nueva';
-    default: {
-      const nunca: never = vista;
-      return nunca;
-    }
+      return vista.efemeride ? vista.efemeride.titulo : REGISTRO_DE_VISTAS.efemeride.titulo;
   }
+  if (esFichaDeDirectorio(vista.tipo) && 'ficha' in vista && vista.ficha) return vista.ficha.nombre;
+  return REGISTRO_DE_VISTAS[vista.tipo].titulo;
 };

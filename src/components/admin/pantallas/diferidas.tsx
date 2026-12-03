@@ -1,5 +1,6 @@
 import { Suspense, lazy, type ComponentType, type ReactNode } from 'react';
 import { SiNoCarga } from '@/components/admin/SiNoCarga';
+import type { IdDirectorio } from '@/lib/directorios';
 import type { ActividadFormulario as TipoFormulario } from '@/components/admin/ActividadFormulario';
 import type { CalendarioActividades as TipoCalendario } from '@/components/admin/CalendarioActividades';
 import type { HistorialActividad as TipoHistorial } from '@/components/admin/HistorialActividad';
@@ -163,6 +164,28 @@ export const EmprendimientosPanel = diferido<Parameters<typeof TipoEmprendimient
 
 // Diferida por lo mismo que las otras vistas: lee y escribe `/efemerides`, así
 // que arrastra Firestore (B-09, D-51).
+/**
+ * **La bandeja de cada directorio, por id** — B-2241. El router monta la de la
+ * vista abierta desde acá en vez de tener una rama por directorio: las cinco
+ * reciben las mismas props (`PropsDeBandeja`), y un directorio nuevo es una
+ * línea en este objeto. El `satisfies` hace que falte una y no compile.
+ */
+export interface PropsDeBandeja<F> {
+  usuario: { uid: string };
+  editando: F | 'nueva' | null;
+  onAbrirFormulario: (ficha?: F) => void;
+  onGuardado: () => void;
+  onCancelar: () => void;
+}
+
+export const PANELES_DE_DIRECTORIO = {
+  librerias: LibreriasPanel,
+  suscripciones: SuscripcionesPanel,
+  lugares: LugaresPanel,
+  bibliotecas: BibliotecasPanel,
+  emprendimientos: EmprendimientosPanel,
+} satisfies Record<IdDirectorio, unknown>;
+
 export const EfemeridesPanel = diferido<Parameters<typeof TipoEfemerides>[0]>(() =>
   import('@/components/admin/EfemeridesPanel').then((m) => ({ default: m.EfemeridesPanel })),
 );
