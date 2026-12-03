@@ -68,19 +68,6 @@ Las ya resueltas, con sus tablas
   pudo decidir solo: «buscando» en *Club Pino presenta: Al margen de los libros*, y un
   @usuario y un mail juntos en *Buenos Aires desde los ojos de Roberto Arlt*. El resto
   ya se corrigió el 2026-09-29.
-- **B-2246 — mandar el resumen a los cinco organizadores que más publican**
-  (roadmap A1). Correr, con la cuenta del dueño (`gcloud auth application-default
-  login` una vez):
-
-  ```bash
-  npm run organizadores:resumen:prod
-  ```
-
-  Solo lee producción y no manda nada: deja los cinco borradores en
-  `.estado/resumen-para-organizadores.txt`. Revisar cada uno (si dice «OJO: N
-  contactos distintos», bajo ese nombre hay más de un organizador), firmarlo y
-  mandarlo a mano por mail o por mensaje de Instagram. Anotar acá cuántos
-  contestaron y cuántos mandaron una propuesta en los 30 días siguientes.
 - **B-1235** — la próxima vez que se convierta una propuesta con foto, fijarse que
   la actividad reabra con el flyer. Ya no es una tarea aparte: pasó a «Vigilado».
 

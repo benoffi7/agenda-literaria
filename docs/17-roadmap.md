@@ -17,7 +17,7 @@ semana o más. «Dueño» = lo hace el dueño, no el código.
 > [`historico/17-roadmap-2026-09.md`](historico/17-roadmap-2026-09.md): 39
 > propuestas: 34 hechas, una descartada y cuatro que pasan acá. Las citas «roadmap 3.2», «roadmap 2.1», etc. del código,
 > del CHANGELOG y del BACKLOG usan **su** numeración, y ahí siguen valiendo. Los
-> ítems de acá se citan por letra: A1, P2, D3.
+> ítems de acá se citan por letra: A2, P2, D3.
 
 ## Dónde estamos
 
@@ -33,19 +33,6 @@ que el dato publicado esté limpio.
 ---
 
 ## Ahora — diciembre de 2026
-
-### A1 · Mandarles el resumen a los cinco organizadores que más publican · S (dueño)
-
-- **Por qué:** es la forma más barata de que quien más carga empiece a cargar
-  directo, y el primer paso de algo que se pueda ofrecer. Estaba vencido: la
-  decisión era esperar tres meses de datos, y se cumplieron.
-- **Métrica:** de los cinco, cuántos contestan y cuántos mandan una propuesta por
-  `/proponer` en los 30 días siguientes. Meta: dos.
-- **Cómo:** `npm run organizadores:resumen:prod` arma los borradores (solo lee, no
-  manda); el dueño los revisa y los manda a mano. Ver
-  [`08-operacion.md`](08-operacion.md) § «El resumen para organizadores».
-- **Depende de:** nada. Si uno de los cinco aparece partido en dos nombres,
-  juntarlo antes (B-2178, P4).
 
 ### A2 · Limpiar el dato que el tablero ya marca · S (dueño)
 
@@ -79,17 +66,6 @@ que el dato publicado esté limpio.
 ---
 
 ## Próximo — enero a marzo de 2027
-
-### P1 · El resumen mensual por organizador, si A1 funcionó · M–L
-
-- **Por qué:** si los organizadores contestan, mandarlo todos los meses a mano no
-  escala; si no contestan, no vale construirlo.
-- **Métrica:** la misma de A1, sostenida tres meses.
-- **Cómo:** hoy la analítica guarda solo el top 10 de páginas; un resumen honesto
-  por organizador pide guardar las vistas de **cada** actividad por mes. Se manda
-  revisado por el dueño, no solo.
-- **Depende de:** A1 con al menos dos respuestas, y una decisión del dueño sobre
-  mandar números a terceros todos los meses.
 
 ### P2 · Dibujar la serie del catálogo · S
 
@@ -125,7 +101,8 @@ que el dato publicado esté limpio.
 | D1 | **El correo semanal sale solo** desde un feed (ex 4.5) | que la semana ocupada salga igual | haya **dos semanas sin correo en un mes**. Revisado el 2026-12-03: sigue a mano (D-800, la curaduría es lo que vale); los envíos viven en Mailchimp y no hay evidencia de semanas salteadas. Si se hace: «sale solo si nadie lo mandó antes del jueves» | M |
 | D2 | **Un correo por ciudad** (ex 4.6) | que Mar del Plata no reciba Palermo | haya **dos ciudades con semana propia** de actividades | M |
 | D3 | **Datos abiertos** (ex 6.4): una página con licencia para el `events.json` | que medios y bibliotecas citen la agenda | **alguien pida reusar** los datos, o el formato quede quieto seis meses | S |
-| D4 | **Que los organizadores carguen con cuenta propia** | menos trabajo de carga del equipo | un organizador mande **cuatro o más propuestas por mes** (sale de A1/P1) | M |
+| D0 | **El resumen a los organizadores que más publican** (ex A1/P1): `npm run organizadores:resumen:prod` arma los borradores, el dueño los manda | que quien más carga empiece a cargar directo | **haya más volumen** — decisión del dueño (2026-12-03): con el catálogo de hoy, todavía no. El script ya está listo y probado | S |
+| D4 | **Que los organizadores carguen con cuenta propia** | menos trabajo de carga del equipo | un organizador mande **cuatro o más propuestas por mes** (sale de D0) | M |
 | D5 | **El tablero agrega en el servidor** (B-379) | que no agrupe miles en el navegador | el catálogo pase las **3.000 actividades** o el tablero tarde en abrir | M — ✅ hecho (2026-12-03, adelantado: D-1298) |
 | D6 | **Imágenes por dominio propio y App Check en Storage** (B-222, B-846) | egreso y portabilidad; cerrar la URL portadora de los flyers privados | el egreso de Storage **aparezca en la factura** o la bandeja tenga volumen | L |
 
