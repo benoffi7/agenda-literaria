@@ -7,34 +7,8 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     /*
-     * ══ LOS DOS ROLES DEL PANEL — B-888 ══════════════════════════════════
-     *
-     * `admin` es el de siempre: ve y toca todo. `publicador` es el rol acotado —
-     * **gestiona solo las actividades que él mismo creó**, y las publica sin que
-     * nadie revise. Todo lo demás del panel (reportes, propuestas, taxonomías,
-     * tablero, historial) le está cerrado acá, en las reglas, y no en la UI:
-     * **que el panel esconda un botón no impide nada** a quien abra la consola de
-     * Firebase con su propia sesión (es el mismo razonamiento de D-128, que cerró
-     * una puerta que ninguna proyección atravesaba).
-     *
-     * Cruza el umbral que B-28 dejó escrito —«la confianza, no la cantidad:
-     * vuelve cuando entre una tercera cuenta que no sea de confianza»— y por eso
-     * el rol existe como claim y no como convención.
-     *
-     * ── El orden de las guardas, que es lo que hace que el rol se ejerza ──
-     * Cada regla de abajo se lee `esAdmin() || (esPublicador() && …)`, y `||`
-     * cortocircuita: **si `esAdmin()` diera true para una cuenta que además es
-     * publicadora, la rama acotada no se evaluaría nunca** y el rol nuevo sería
-     * decorativo. Por eso `esAdmin()` exige, además del claim, **no ser
-     * publicador**: un token con los dos claims —que solo puede salir de un error
-     * del operador, porque `setCustomUserClaims` reemplaza el objeto entero y
-     * nunca lo fusiona— cae del lado **acotado**, que es la dirección en la que
-     * conviene fallar. El caso está en `tests/rol-publicador.integracion.test.ts`.
-     *
-     * `token.get('publicador', false)` y no `token.publicador`, por el mismo
-     * motivo que ya decía `esAdmin()`: leer una clave ausente de un map es un
-     * evaluation error, no `false`, y el cliente recibe "evaluation error" en
-     * lugar de un permission-denied limpio.
+     * ══ LOS DOS ROLES DEL PANEL — B-888 ══
+     * B-888, D-128, B-28 · el porqué: docs/07-seguridad.md, «Las reglas, comentadas»
      */
     function esPublicador() {
       return request.auth != null && request.auth.token.get('publicador', false) == true;
@@ -52,79 +26,8 @@ service cloud.firestore {
     }
 
     /*
-     * ══ QUIÉN ES CADA UID — B-888 ════════════════════════════════════════
-     *
-     * `/actividades` guarda `createdBy`/`updatedBy`, que son **uids**: el panel no
-     * tiene con qué decir «la cargó fulano». D-610 ya decidió que el mail **no
-     * entra al documento de la actividad**, y esa decisión no se toca: los dos
-     * costos que la fundaron —un dato personal más del que acordarse en cada
-     * salida pública (§5.1), y el mail copiado dentro de cada versión del §12, o
-     * sea imborrable— son costos del **campo en `/actividades`**, no del dato.
-     *
-     * Acá el mail vive **una vez, en su propia colección**, fuera de la
-     * proyección pública y fuera del historial: se renombra una cuenta y se
-     * arregla en un lugar, no en doscientos documentos ni en sus versiones.
-     *
-     * ── Por qué se le puede creer al mail (y por qué no hace falta una Function)
-     * `d.email == request.auth.token.get('email', '')`. Ese `email` **no es un
-     * dato que mande el cliente**: es un claim del ID token que emite Identity
-     * Platform y que sale del registro de la cuenta. Se verificó contra el
-     * emulador que **ni siquiera un developer claim llamado `email` en un custom
-     * token lo pisa** — el token emitido sigue trayendo el mail de la cuenta. O
-     * sea que forjarlo exige la service account, y quien la tiene ya no necesita
-     * esta colección para nada.
-     *
-     * `email_verified` es la otra mitad, y es la que importa el día que alguien
-     * habilite el proveedor de mail+contraseña en la consola: con Google el login
-     * llega siempre verificado, pero un alta con contraseña deja elegir la
-     * dirección **sin probarla**, y sin esta cláusula esa cuenta podría
-     * presentarse con el mail de otra persona del equipo.
-     *
-     * Una Function no agrega nada acá y sí quita: la autorización real son las
-     * reglas (es lo que dice el bloque de `/reportes` más abajo), y un `onCall`
-     * tendría que revalidar a mano exactamente lo que estas cuatro líneas ya
-     * verifican contra el token.
-     *
-     * ── El uid del path es la guarda, y no `resource.data` ────────────────
-     * `uid == request.auth.uid` condiciona por la **ruta**, no por el contenido:
-     * no reintroduce el mecanismo de la trampa 7 (una condición sobre
-     * `resource.data` obliga a que toda query traiga el `where` correspondiente).
-     * La contracara es que un publicador no puede **listar** `/usuarios`: pide su
-     * propio documento por id. El único que lista es el admin, y para él la regla
-     * no mira contenido.
-     */
-    /*
-     * ── Cuatro cláusulas, y ninguna de adorno ─────────────────────────────
-     * El primer borrador tenía siete: copiaba de `propuestaValida()` el `hasAll`,
-     * el `is string` y el tope de largo. **Tres de esas no podían fallar**, y la
-     * mutación las delató (`hasAll` daba verde con el aserto puesto). El motivo es
-     * que las dos funciones no se parecen en lo que importa: `propuestaValida()`
-     * acota **texto libre de un desconocido**, y acá el `email` no es un valor que
-     * el cliente elija —tiene que ser **idéntico a un claim del token**—, así que
-     * el tipo y el largo ya los decidió el alta de la cuenta.
-     *
-     *  - `hasAll` es letra muerta: una clave ausente la agarra la comparación de
-     *    abajo, porque `.get(clave, default)` devuelve el default y el default
-     *    **no puede ser igual** al mail del token. (En `revisionValida()` sí
-     *    frena, y ahí está dicho por qué: allá `null` es un valor legítimo.)
-     *  - `is string` tampoco: un valor de otro tipo no es igual al mail del
-     *    token, así que la comparación de abajo lo rechaza igual.
-     *  - Y el tope de largo tampoco: el único mail que pasa es el de la cuenta, y
-     *    ése lo acota Identity Platform, no nosotros.
-     *
-     * ── La cuarta cláusula **no** es de adorno, y creerlo duró un borrador ──
-     * `size() > 0` estuvo a punto de irse con las otras tres, con este
-     * argumento: «queda cubierto por `email_verified`, que no puede ser true en
-     * una cuenta sin dirección». Lo marcó el `auditor-privacidad` como un
-     * **supuesto sobre Identity Platform declarado sin verificar**, se probó
-     * contra el emulador, y es **falso**: una cuenta creada con `emailVerified:
-     * true` y **sin** `email` emite un token con `email_verified: true` y sin
-     * claim `email`. Ahí `.get('email','')` da `''` en los dos lados, `'' == ''`
-     * es true, y el registro entraría con el mail vacío.
-     *
-     * O sea que la cláusula que parecía la más obvia de borrar era la única de
-     * las cuatro que tapaba un caso que ninguna otra tapa. Tiene su testigo en
-     * `tests/usuarios.integracion.test.ts`.
+     * ══ QUIÉN ES CADA UID — B-888 ══
+     * B-888, D-610 · el porqué: docs/07-seguridad.md, «Las reglas, comentadas»
      */
     function usuarioValido() {
       let d = request.resource.data;
@@ -147,154 +50,14 @@ service cloud.firestore {
       // del que escribe.
       allow create, update: if esDelPanel() && uid == request.auth.uid && usuarioValido();
 
-      /*
-       * **El registro sobrevive al claim, y es a propósito.** Las actividades que
-       * cargó una cuenta siguen existiendo cuando se le saca el permiso, y su
-       * `createdBy` las sigue señalando: borrar el documento dejaría al panel
-       * mostrando un uid pelado en trabajo que sí pasó. Si alguna vez hay que
-       * borrar de verdad a una persona, es un `delete` con el Admin SDK — una
-       * decisión explícita, no un botón.
-       */
+      // El registro sobrevive al claim, y es a propósito
+      // el porqué: docs/07-seguridad.md, «Las reglas, comentadas»
       allow delete: if false;
     }
 
     match /actividades/{id} {
-      /*
-       * Solo el admin lee — D-128, desvío deliberado del §5.3 del `CLAUDE.md`,
-       * que prescribía `allow read: if resource.data.estado == 'publicado'`.
-       *
-       * Esa condición era coherente con §2.4/§2.5 (el público hace UN fetch de
-       * `events.json` y CERO lecturas de Firestore), pero dejaba la puerta
-       * abierta igual — y **las reglas son todo-o-nada por documento: no
-       * filtran campos**. Con la API key web —pública por diseño y versionada
-       * en `.env.production` de un repo público— un anónimo hacía la query con
-       * el `where('estado','==','publicado')` y recibía el documento ENTERO:
-       * `online.url` con `urlPublica:false`, `difusion.notas` y `arrobar`, la
-       * URL del material con `publico:false`, `createdBy`/`updatedBy`,
-       * `sesiones[].calendarEventId` y `imagenes[].storagePath`. Es la lista
-       * completa del §5.1, salteando `toPublic` por completo.
-       *
-       * O sea: toda la maquinaria de proyección estaba cuidando una puerta que
-       * tenía otra abierta al lado. Se reprodujo contra el emulador antes de
-       * tocar esto, y los dos `it` de `actividades.integracion.test.ts` lo
-       * fijan — uno por documento y otro por query, porque son dos permisos
-       * distintos.
-       *
-       * No rompe nada: el panel siempre está logueado, y el sitio público
-       * (B-01) sirve el `events.json` que produce el build con el Admin SDK. Si
-       * alguna vez hace falta lectura en vivo desde el cliente, el camino **no**
-       * es volver a esta regla: es sacar los campos privados del documento (una
-       * subcolección `privado/{doc}` con `allow read: if esAdmin()`), porque una
-       * regla no puede proyectar.
-       *
-       * Nota del emulador, que importa para escribir los tests: cuando la
-       * **lectura** se deniega, el `message` de la `FirebaseError` no es
-       * "Missing or insufficient permissions" —eso es de las escrituras— sino la
-       * traza de evaluación (`false for 'get' @ L50`), o directamente
-       * `Property estado is undefined on object` cuando la regla no se puede
-       * evaluar. Pero el **`code` sí es `permission-denied`** en todos esos
-       * casos, y es `unavailable` si el emulador no está.
-       *
-       * Por eso los tests de lectura afirman el `code` y no el mensaje
-       * (`rechazadaPorPermisos` en `actividades.integracion.test.ts`): un
-       * `rejects.toThrow()` pelado lo satisface un emulador caído, y un matcher
-       * por mensaje falla contra la traza. Se probó en las dos direcciones.
-       */
-      /*
-       * ── Y el publicador lee **las suyas**, con la trampa 7 a la vista ─────
-       * B-888. `allow read` **incluye el `list`**, y una condición sobre
-       * `resource.data` obliga a que toda query la traiga como `where`: sin
-       * `where('createdBy','==',uid)` Firestore **rechaza la query entera**, no
-       * filtra (trampa 7, y trampa 13 en Storage). O sea que el listado del panel
-       * para un publicador tiene que ser esa query y no el barrido de hoy — y
-       * `listarActividades()` ordena por `updatedAt`, así que hace falta el índice
-       * compuesto `createdBy ASC, updatedAt DESC` que se agregó a
-       * `firestore.indexes.json`. Es el trabajo de la tajada 2; acá queda dicho
-       * porque la regla es la que lo obliga.
-       *
-       * El otro efecto, y hay que saberlo: `slugDisponible()`
-       * (`src/lib/actividades.ts`) barría **toda** la colección sin `where`, así
-       * que para un publicador esa query se rechazaba entera. El slug único es un
-       * invariante de todo el catálogo y no se puede verificar mirando solo lo
-       * propio. **Lo resolvió la tajada 2 con `/slugs/{slug}`** — el bloque está
-       * más abajo en este archivo, con el descarte de la Function anotado.
-       *
-       * `.get('createdBy', '')` y no `resource.data.createdBy`, y esto se probó
-       * contra el emulador en las dos formas: las dos sirven para el análisis de
-       * la query (la lista con el `where` correcto pasa igual), pero el acceso
-       * directo devuelve `Property createdBy is undefined on object` sobre un
-       * documento anterior al campo, y con el default el rechazo es limpio. Es el
-       * mismo idiom que `esAdmin()` y por el mismo motivo.
-       */
-      /*
-       * ── Y desde B-919, también **las de su ciudad** ──────────────────────
-       *
-       * Pedido del dueño: «ella solo va a cargar eventos en Mar del Plata pero
-       * puede ser que no sea la única. La idea es que en su bandeja de eventos
-       * aparezcan los que ella creó (puede full editar) pero también aparezcan
-       * los de esa ciudad que están en la base». Y la corrección que define la
-       * forma de esta regla: **«era modo lectura los otros que no son de ella»**.
-       *
-       * Por eso la ciudad entra en `allow read` y en **ninguna** de las tres
-       * escrituras. Lo ajeno de su ciudad se ve y no se toca: `update` y `delete`
-       * siguen pidiendo `createdBy == uid`, palabra por palabra igual que antes
-       * de este ítem. Es la versión más chica del permiso que satisface el pedido,
-       * y la que no obliga a contestar «¿puede borrar trabajo de otro?».
-       *
-       * ── Las tres cláusulas del disyunto, y por qué cada una ───────────────
-       *
-       * 1. `resource.data.get('ciudades', [])` — **`ciudades` y no
-       *    `modalidades[].sede.ciudad`**, que es donde la ciudad vive de verdad
-       *    (D-130). Dos motivos, y cualquiera de los dos alcanza:
-       *      · una regla **no puede inspeccionar adentro de un array de maps** —
-       *        es lo mismo que frenó abrir `/opciones` en B-888— así que
-       *        `modalidades` no es consultable desde acá ni con un `where`;
-       *      · y hasta B-950 la ciudad era un `<input>` de **texto libre**, así
-       *        que «Mar del Plata», «mar del plata» y « MAR DEL PLATA » eran tres
-       *        strings distintos y un `==` contra lo tipeado era **un permiso que
-       *        falla en silencio**. Desde D-710 es taxonomía y esa mitad dejó de
-       *        valer para lo nuevo — pero **sigue valiendo para lo viejo**: el
-       *        backfill (`npm run geografia:sembrar`) es opcional a propósito, así
-       *        que hay documentos con la forma anterior y la regla los ve crudos.
-       *    `ciudades` es el derivado normalizado que `formADocumento` escribe en
-       *    cada guardado, con el MISMO `slugify` que usa el claim (D-690).
-       *
-       * 2. `in` sobre una lista **sí** se puede en una regla, y por eso el campo
-       *    es un array de slugs y no un escalar: una actividad presencial en dos
-       *    ciudades tiene que aparecerle a las dos publicadoras.
-       *
-       * 3. `request.auth.token.get('ciudad', '') != ''` **no es de adorno, y se
-       *    probó**: `--publicador` sin `--ciudad` produce un claim sin ciudad, y
-       *    ahí `.get('ciudad','')` da `''`. `ciudadesDe()` filtra los vacíos, así
-       *    que hoy ninguna actividad guardada desde el panel tiene `''` en la
-       *    lista — pero **una escrita a mano sí puede**, y sin esta cláusula esa
-       *    actividad se la abriría a toda cuenta publicadora sin ciudad. Es la
-       *    misma lección que `size() > 0` en `usuarioValido()`: la cláusula que
-       *    parecía tapada por otra era la única que tapaba su caso. Su testigo
-       *    está en `tests/rol-publicador.integracion.test.ts`.
-       *
-       * ── El `list`, que es donde esto se paga (trampa 7) ──────────────────
-       * `read` incluye `list`, y ahora la condición es una **disyunción**: no hay
-       * una sola query que la satisfaga entera. Firestore no filtra, **rechaza la
-       * query completa**, así que el listado del panel necesita **dos** consultas
-       * —`where('createdBy','==',uid)` y `where('ciudades','array-contains',
-       * ciudad)`— unidas en memoria. Se midió contra el emulador que cada una pasa
-       * por su disyunto y que un `or()` de las dos **también** pasa; se eligieron
-       * las dos sueltas igual, y el motivo está en `listarActividades()`.
-       * El índice `ciudades ARRAY_CONTAINS, updatedAt DESC` está en
-       * `firestore.indexes.json` por el `orderBy` de esa segunda query.
-       */
-      /*
-       * ── De lo ajeno de su ciudad, **solo lo publicado** (B-920, roadmap 2.5) ──
-       * Decisión del dueño, tomada **antes** de dar la segunda cuenta: una regla
-       * es todo-o-nada por documento, así que el disyunto de la ciudad entregaba
-       * el documento crudo —link de la reunión, `difusion`, uids— también de los
-       * **borradores** ajenos, de los que nunca salió nada a ninguna parte. Con la
-       * cláusula de `estado`, lo ajeno que ve ya era público en su mayor parte; lo
-       * propio lo sigue viendo entero, en cualquier estado. La segunda query de
-       * `listarActividades` lleva el mismo `where` (trampa 7), y su índice está
-       * en `firestore.indexes.json`.
-       */
+      // Solo el admin lee — D-128, desvío deliberado del §5.3 del `CLAUDE.md`, que prescribía…
+      // D-128, B-01, B-888, B-919, D-130 · el porqué: docs/07-seguridad.md, «Las reglas, comentadas»
       allow read: if esAdmin()
         || (esPublicador()
              && (resource.data.get('createdBy', '') == request.auth.uid
@@ -302,84 +65,8 @@ service cloud.firestore {
                        && request.auth.token.get('ciudad', '') in resource.data.get('ciudades', [])
                        && resource.data.get('estado', '') == 'publicado')));
 
-      /*
-       * ── Las tres escrituras, separadas porque el dueño se verifica distinto ──
-       *
-       * Un publicador **nace dueño** de lo que crea y no puede dejar de serlo ni
-       * volverse dueño de lo ajeno. Cada una de esas dos mitades es una cláusula,
-       * y las dos hacen falta:
-       *
-       *  - en el `create`, `request.resource.data.createdBy == uid`: nadie carga
-       *    una actividad a nombre de otro;
-       *  - en el `update`, el dueño se mira en el documento **previo**
-       *    (`resource.data`), así que una actividad ajena no se puede tomar
-       *    escribiéndole el `createdBy` propio: la regla ya falló antes de mirar
-       *    lo que se quiere escribir;
-       *  - y además `createdBy` **no puede cambiar** en el update, o sea que
-       *    tampoco se puede regalar la propia. Sin esa cláusula un publicador
-       *    podría empujar contenido al nombre de otra cuenta —incluido un admin—
-       *    y perder de vista lo que cargó.
-       *
-       * **`updatedBy` tiene que ser el propio**, que es la otra mitad de la marca
-       * de autoría: desde B-888 el panel muestra el mail de quien tocó el
-       * documento por última vez, así que dejarlo libre sería dejar firmar a
-       * nombre de otro. Los tres caminos de escritura del panel ya lo escriben
-       * siempre (`formADocumento`, `marcarCupoCompleto`, `restaurarCampo`), así
-       * que la cláusula no rompe nada y fija lo que hoy es costumbre.
-       *
-       * **Lo que a propósito NO se restringe: `estado`.** El pedido del dueño es
-       * que lo que carga un publicador salga publicado sin que nadie revise, y que
-       * pueda publicar, despublicar y volver a borrador lo suyo. Si alguna vez hay
-       * que moderar, la cláusula va acá y no en el panel.
-       *
-       * El admin queda como estaba —puede todo, incluido reasignar un
-       * `createdBy`—: no es una omisión, es el rol que ya existía.
-       */
-      /*
-       * ══ B-921 — el publicador con ciudad carga **solo en su ciudad** ═════
-       *
-       * La decisión del dueño, textual: «un publicador que tiene una ciudad
-       * asignada debería no poder publicar fuera de esa. Puede haber
-       * publicadores generales» (D-1150).
-       *
-       * `dentroDeSuCiudad()` mira el documento que **se va a escribir**:
-       *
-       *  1. **Claim sin ciudad → pasa.** Es el publicador **general**
-       *     (`--publicador` sin `--ciudad`): carga donde sea. Su lectura no
-       *     cambió —ve lo suyo y nada más—, así que «general» es dónde carga, no
-       *     qué ve (D-1152).
-       *  2. **`ciudades.hasOnly([su ciudad])` → pasa.** `hasOnly` es «todo
-       *     elemento de la lista está en esta otra», así que una actividad con una
-       *     sede en su ciudad y otra en Rosario **no** pasa. Y **una lista vacía
-       *     pasa**, que es la decisión sobre lo virtual (D-1151): una reunión por
-       *     Meet no pasa en ninguna ciudad, así que no pasa fuera de la suya, y
-       *     negarla le sacaría a una publicadora de Mar del Plata el club que
-       *     hace por Zoom.
-       *  3. **Y la primera sede tiene que tener ciudad** (D-1154). Fuera de CABA
-       *     la ciudad no se exige para publicar, y `ciudadesDe()` descarta las
-       *     vacías: sin esta cláusula, una presencial en Santa Fe **sin ciudad**
-       *     quedaba con `ciudades: []` y pasaba por el punto 2 como si fuera
-       *     virtual. Lo encontró el `auditor-privacidad`. Se mira en `sede`, el
-       *     derivado «la primera fila que tenga sede» (D-130), porque es lo único
-       *     de las sedes que una regla puede leer; las filas siguientes las frena
-       *     el panel (`alcanceDeCiudad.ts`) y quedan dentro del límite de abajo.
-       *     `sede` ausente o `null` es una actividad sin sede: la virtual.
-       *  4. **Si no, no.** Una `ciudades` que no sea lista (escrita a mano) hace
-       *     tirar a `hasOnly`, y una `sede` que no sea map hace tirar al `get`: una
-       *     regla que tira deniega, así que falla cerrado.
-       *
-       * **Mira `ciudades` y no `modalidades`, y ése es el límite.** Es el mismo
-       * derivado de D-690 —una regla no puede recorrer un array de maps—, así que
-       * la garantía es «nadie que guarde por el panel carga fuera de su ciudad».
-       * Quien arme el documento a mano con el SDK puede escribir una sede de
-       * Rosario con `ciudades: ['mar-del-plata']`: el derivado mentiría, y esta
-       * regla no tiene con qué verlo. No es una fuga —es contenido propio,
-       * publicado en otra ciudad por una cuenta que ya publica sin revisión— y
-       * está anotado como B-1920 con su arreglo.
-       *
-       * `request.auth.token.get('ciudad', '')`, con default, por el mismo motivo
-       * que `esPublicador()`: una clave ausente de un map es un evaluation error.
-       */
+      // Las tres escrituras, separadas porque el dueño se verifica distinto
+      // B-888, B-921, D-1150, D-1152, D-1151 · el porqué: docs/07-seguridad.md, «Las reglas, comentadas»
       function dentroDeSuCiudad() {
         return request.auth.token.get('ciudad', '') == ''
           || (request.resource.data.get('ciudades', []).hasOnly([request.auth.token.get('ciudad', '')])
@@ -393,38 +80,8 @@ service cloud.firestore {
              && request.resource.data.get('updatedBy', '') == request.auth.uid
              && dentroDeSuCiudad());
 
-      /*
-       * **B-919 no tocó ni una letra de estas dos reglas, y eso es la decisión.**
-       * (B-921 le sumó al `update` la cláusula de la ciudad de abajo, que es
-       * sobre **dónde** se escribe lo propio y no sobre de quién es.)
-       * El alcance por ciudad es de lectura: «era modo lectura los otros que no
-       * son de ella» (el dueño). Así que lo de su ciudad que cargó otra cuenta se
-       * ve y no se escribe, y no hay ninguna pregunta que contestar sobre borrar
-       * trabajo ajeno ni sobre apropiarse de una ficha. Si alguna vez hace falta
-       * que edite lo ajeno de su ciudad, el disyunto de `read` se copia acá — y
-       * recién ahí hay que decidir qué pasa con `delete` y con `createdBy`.
-       */
-      /*
-       * **B-921 — y en el update, «lo ya cargado no se toca».** La segunda mitad
-       * del disyunto deja pasar una edición que **no cambia** `ciudades`: una
-       * actividad propia que ya estaba en otra ciudad antes de esta regla se
-       * sigue pudiendo mantener —despublicarla, marcar el cupo, corregir una
-       * fecha—, pero no mudarla a una tercera. Sin ella, la regla nueva le
-       * dejaría congeladas cosas que cargó cuando estaba permitido, y ni siquiera
-       * podría cancelarlas.
-       *
-       * Lo que cierra es el otro borde que B-921 anotaba: **editar la sede de una
-       * propia para mandarla a otra ciudad** cambia `ciudades` (lo reescribe
-       * `formADocumento` en cada guardado), así que cae en la primera mitad y
-       * rebota. El `==` de listas es **en orden**: reordenar dos ciudades ajenas
-       * cuenta como cambio, y falla cerrado.
-       *
-       * Un documento anterior a B-919 sin `ciudades` se compara como `[]`, y el
-       * panel le va a escribir el derivado: si es de su ciudad pasa por la
-       * primera mitad, y si es de otra no pasa por ninguna. Es otro motivo para
-       * que el backfill (`npm run ciudades:sembrar:prod`) sea un paso del
-       * despliegue.
-       */
+      // B-919 no tocó ni una letra de estas dos reglas, y eso es la decisión
+      // B-919, B-921 · el porqué: docs/07-seguridad.md, «Las reglas, comentadas»
       allow update: if slugDeActividadIntacto()
         && (esAdmin()
         || (esPublicador()
@@ -434,47 +91,21 @@ service cloud.firestore {
              && (dentroDeSuCiudad()
                   || request.resource.data.get('ciudades', []) == resource.data.get('ciudades', []))));
 
-      /*
-       * B-2210 — **el slug de una actividad que estuvo publicada no cambia**
-       * (trampa 10). El formulario y la restauración del historial ya lo frenan
-       * (`slugRestaurable`), pero hasta acá la regla no: la consola o un SDK con
-       * la sesión de alguien podían cambiar la URL de una página indexada. Es la
-       * misma guarda que tienen las fichas de Espacios (`slugDeLibreriaCongelado`):
-       * la marca `publicadaAlgunaVez`, o el estado si la marca todavía no llegó.
-       * Al **publicar** se puede elegir el slug: el previo no estaba publicado.
-       */
+      // B-2210 — el slug de una actividad que estuvo publicada no cambia (trampa 10)
+      // B-2210 · el porqué: docs/07-seguridad.md, «Las reglas, comentadas»
       function slugDeActividadIntacto() {
         return !(resource.data.get('publicadaAlgunaVez', false) == true
                  || resource.data.get('estado', '') == 'publicado')
           || request.resource.data.get('slug', '') == resource.data.get('slug', '');
       }
 
-      /*
-       * Borrar lo propio sí, y es una decisión y no un descuido: `estado:
-       * 'borrador'` ya saca una actividad del sitio y de Calendar (§7.3), así que
-       * negar el borrado no protegería nada —solo dejaría al publicador
-       * acumulando— y el §12 guarda la versión del borrado (B-41), que es de donde
-       * se recupera. Lo ajeno, no: es la misma cláusula del update.
-       */
+      // Borrar lo propio sí, y es una decisión y no un descuido
+      // B-41 · el porqué: docs/07-seguridad.md, «Las reglas, comentadas»
       allow delete: if esAdmin()
         || (esPublicador() && resource.data.get('createdBy', '') == request.auth.uid);
 
-      /*
-       * §12 — historial de versiones. Solo lo escribe la Function con Admin SDK.
-       *
-       * **Y sigue siendo solo del admin, también con el rol nuevo** (B-888). El
-       * panel del publicador es su listado más la vista de calendario; el
-       * historial es una de las pantallas que no ve, así que la regla dice lo
-       * mismo que la UI en vez de contradecirla.
-       *
-       * Y si algún día hay que abrirlo, el problema no es encontrar el dueño —el
-       * documento de la versión guarda el documento entero, así que lo tiene en
-       * `documento.createdBy`— sino que **`read` incluye `list`**: el historial se
-       * lista, y con una condición sobre `resource.data` esa query necesitaría
-       * `where('documento.createdBy','==',uid)` y su índice, o un `get()` al
-       * documento padre desde la regla (que se factura como lectura en cada
-       * evaluación). Nada de eso hace falta hoy.
-       */
+      // §12 — historial de versiones
+      // B-888 · el porqué: docs/07-seguridad.md, «Las reglas, comentadas»
       match /versiones/{version} {
         allow read: if esAdmin();
         allow write: if false;
