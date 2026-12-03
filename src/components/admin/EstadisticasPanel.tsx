@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { escribirHash, hashDeVista, vistaDelHash } from '@/lib/enlaceDelPanel';
 import { textoDeFallo } from '@/lib/fallosDelPanel';
 // M-17 — cada pestaña en su archivo; este se queda con la carga y las pestañas.
 import { PanelCatalogo } from '@/components/admin/estadisticas/PanelCatalogo';
@@ -92,7 +93,19 @@ export function EstadisticasPanel({ onEditar }: Props) {
   const [actividades, setActividades] = useState<ActividadConId[]>([]);
   const [cargando, setCargando] = useState(true);
   const [fallo, setFallo] = useState<string | null>(null);
-  const [pestania, setPestania] = useState<Pestania>('catalogo');
+  /*
+   * La pestaña sale del link (`#estadisticas/sitio-publico`) y se escribe en él al
+   * cambiarla, para poder compartir «El sitio público» directo (pedido del dueño,
+   * 2026-12-03, `lib/enlaceDelPanel.ts`).
+   */
+  const [pestania, setPestaniaSola] = useState<Pestania>(() => {
+    const sub = vistaDelHash(globalThis.location?.hash ?? '')?.sub;
+    return PESTANIAS.some((p) => p.id === sub) ? (sub as Pestania) : 'catalogo';
+  });
+  const setPestania = (p: Pestania) => {
+    setPestaniaSola(p);
+    escribirHash(hashDeVista('estadisticas', p === 'catalogo' ? '' : p) ?? '');
+  };
   /**
    * El resumen del sitio (B-374/B-373). `null` = todavía no se pidió.
    *

@@ -18,7 +18,7 @@
  */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/actividades', () => ({
   listarActividades: vi.fn(async () => []),
@@ -101,6 +101,15 @@ const montar = async () => {
   // mismo instante en que se apaga «Cargando…».
   return screen.findByRole('tablist');
 };
+
+/*
+ * La pestaña elegida se escribe en el hash (el link de la sección, pedido del
+ * dueño del 2026-12-03), y jsdom comparte `location` entre casos: sin esto, un
+ * caso que abre «El sitio público» haría arrancar ahí al siguiente.
+ */
+beforeEach(() => {
+  window.history.replaceState(null, '', '/admin');
+});
 
 describe('EstadisticasPanel — qué panel se muestra (B-501)', () => {
   it('arranca en «El catálogo», con su contenido', async () => {

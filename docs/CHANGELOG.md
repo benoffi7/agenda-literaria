@@ -2,6 +2,11 @@
 
 ## Sin publicar
 
+- **Cada sección del panel tiene su link** (pedido del dueño): `/admin#estadisticas`,
+  `/admin#estadisticas/sitio-publico`, `/admin#publicidad`, etc. La barra de direcciones
+  cambia al moverse y un botón «Copiar link» lo deja listo para mandar. Quien lo abre
+  entra a esa sección después de iniciar sesión, si su cuenta la puede ver.
+
 - **«Leer cerca», ajustes del dueño**: el mapa ya no se monta sobre el encabezado al
   bajar, elegir un barrio lo lleva hasta ahí aunque no tenga puntos, se sacó el
   conteo de abajo del mapa y no aparecen fichas sin barrio ni ciudad.

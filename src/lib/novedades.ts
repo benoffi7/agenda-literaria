@@ -65,6 +65,18 @@ export interface Novedad {
  */
 export const NOVEDADES: Novedad[] = [
   {
+    id: 'link-por-seccion',
+    fecha: '2026-12-03',
+    version: '1.11.0',
+    titulo: 'Cada sección tiene su link',
+    detalle:
+      'Al entrar a una sección (Estadísticas, Publicidad, Espacios…) la dirección del ' +
+      'navegador cambia, y el botón «Copiar link» del encabezado la copia. Quien la abre ' +
+      'llega directo ahí después de iniciar sesión. En Estadísticas el link recuerda también ' +
+      'la pestaña («El sitio público»).',
+    donde: 'El botón «Copiar link» arriba, en cualquier sección que no sea el listado.',
+  },
+  {
     id: 'ocupacion-de-publicidad',
     fecha: '2026-12-03',
     version: '1.11.0',

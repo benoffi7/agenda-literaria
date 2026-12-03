@@ -65,6 +65,7 @@ import {
 // Puro: la tabla de qué ve cada rol. No toca Firestore, así que puede ser un
 // import estático del chunk del login (B-09, D-51).
 import { puedeVer, type RolDelPanel } from '@/lib/rolDelPanel';
+import { escribirHash, hashDeVista, vistaDelHash } from '@/lib/enlaceDelPanel';
 // Store de módulo, sin Firestore ni React context (mismo patrón que
 // `formulario-sucio.ts`): es lo que le permite a `campos-del-panel.tsx` decidir
 // si ofrece «Otro…» sin cablear un booleano por seis componentes.
@@ -257,6 +258,48 @@ export function AdminApp() {
    * una salida nueva no pueda olvidarse del aviso: el botón nuevo se escribe
    * como `salirDe(() => …)` porque es la forma que tienen todos los demás.
    */
+  /*
+   * **Un link por sección** (pedido del dueño, 2026-12-03, `lib/enlaceDelPanel.ts`).
+   * Al resolverse la sesión se abre la pantalla del hash, si el rol la ve; después,
+   * cada cambio de pantalla se escribe en el hash para que la barra de direcciones
+   * sea el link para compartir. Las sub-pestañas (`#estadisticas/sitio-publico`)
+   * las escribe cada pantalla, y acá no se pisan.
+   */
+  const hashAplicado = useRef(false);
+  useEffect(() => {
+    if (!rol || hashAplicado.current) return;
+    hashAplicado.current = true;
+    const pedida = vistaDelHash(globalThis.location?.hash ?? '');
+    if (pedida && puedeVer(rol, pedida.tipo)) setVista({ tipo: pedida.tipo } as Vista);
+  }, [rol]);
+  useEffect(() => {
+    if (!hashAplicado.current) return;
+    const actual = globalThis.location?.hash ?? '';
+    if (actual.startsWith(`#${vista.tipo}/`)) return;
+    const hash = hashDeVista(vista.tipo);
+    if (hash !== null) escribirHash(hash);
+  }, [vista.tipo]);
+  useEffect(() => {
+    const alCambiar = () => {
+      const pedida = vistaDelHash(globalThis.location?.hash ?? '');
+      if (pedida && rol && puedeVer(rol, pedida.tipo) && pedida.tipo !== vista.tipo) {
+        salirDe(() => setVista({ tipo: pedida.tipo } as Vista));
+      }
+    };
+    globalThis.addEventListener?.('hashchange', alCambiar);
+    return () => globalThis.removeEventListener?.('hashchange', alCambiar);
+  });
+  const [linkCopiado, setLinkCopiado] = useState(false);
+  const copiarLink = async () => {
+    try {
+      await navigator.clipboard.writeText(globalThis.location.href);
+      setLinkCopiado(true);
+      setTimeout(() => setLinkCopiado(false), 2000);
+    } catch {
+      setLinkCopiado(false);
+    }
+  };
+
   const salirDe = (accion: () => void): void => {
     if (debeConfirmarSalida(vista.tipo, hayCambiosSinGuardar())) {
       if (!confirm(AVISO_CAMBIOS_SIN_GUARDAR)) return;
@@ -498,6 +541,15 @@ export function AdminApp() {
             className="min-h-touch shrink-0 rounded-md border border-borde bg-white px-3 text-sm"
           >
             ← Volver
+          </button>
+        )}
+        {hashDeVista(vista.tipo) && (
+          <button
+            type="button"
+            onClick={() => void copiarLink()}
+            className="min-h-touch shrink-0 rounded-md px-3 text-xs text-tinta/65 hover:bg-black/5"
+          >
+            {linkCopiado ? 'Link copiado' : 'Copiar link'}
           </button>
         )}
         {vista.tipo === 'lista' && (
