@@ -25530,3 +25530,11 @@ arregló—, o llevar las fechas de la fila al view-model y repartir los lugares
 verdad. La segunda es la buena y es más grande que este ítem.
 
 ---
+
+### B-2248 · Umbral sostenido para la alerta de «verificación del navegador» · P3 — ✅ hecho (2026-12-03) en lo que toca al repo
+
+Aprobado por el dueño el 2026-12-03. La política de alertas vive en GCP (el repo no
+versiona Monitoring), así que lo del repo es escribir los comandos exactos —métrica
+basada en logs, política de **3 o más en 15 minutos** y el filtro nuevo de la de todas
+las `alerta`— en `docs/08-operacion.md` § «El umbral sostenido de este aviso». Correrlos
+queda en «Pendiente de acción manual del dueño».

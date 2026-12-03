@@ -1884,14 +1884,11 @@ materia de este documento.
 
 **Y se puede falsificar, y se acepta** (B-2245, D-1296). Sin App Check no hay forma
 de saber que el aviso viene del panel: cualquiera con la URL puede mandar un motivo
-válido con un `Origin` inventado. Lo que consigue es **ruido**: a lo sumo un mail por
-hora (la política de GCP), sin texto propio adentro y con `maxInstances: 1` y el tope
-por minuto acotando el log. Lo que no se hace es exigir un umbral sostenido en la
-alerta **hoy**: con dos o tres personas cargando, el caso real es *un* aviso, y un
-umbral lo escondería. Si llega un mail que nadie del panel reconoce, el paso está en
-`docs/08-operacion.md` § «Un navegador del panel sin verificar»: sacar este valor de
-la alerta de todas las `alerta` y pasarlo a una política propia con umbral (vigilado
-en el BACKLOG).
+válido con un `Origin` inventado. Lo que consigue es **ruido**, sin texto propio
+adentro y con `maxInstances: 1` y el tope por minuto acotando el log. Para que ese
+ruido no sea un mail por aviso, la alerta pasa a un **umbral sostenido** (3 o más en
+15 minutos, B-2248): la política vive en GCP y los comandos están en
+`docs/08-operacion.md` § «El umbral sostenido de este aviso».
 
 **Y eso está fijado, no supuesto.** `tests/escritura-anonima.integracion.test.ts`
 (B-836) afirma la propiedad contra el emulador: ni un anónimo ni alguien logueado

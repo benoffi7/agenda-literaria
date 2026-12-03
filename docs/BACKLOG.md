@@ -43,6 +43,9 @@ Las ya resueltas, con sus tablas
 
 ## Pendiente de acción manual del dueño
 
+- **B-2248** — crear la alerta con umbral de «verificación del navegador» (3 o más en
+  15 minutos) y sacarla de la alerta general: tres comandos y un cambio de filtro en
+  `docs/08-operacion.md` § «El umbral sostenido de este aviso», en ese orden.
 - **B-2247** — mirar unos días la consola del navegador (F12 → Consola) en el sitio y
   en el panel: si aparece «[Report Only] Refused to …», avisar qué dice. Sin avisos, la
   CSP se pasa a obligatoria.
@@ -327,13 +330,6 @@ subir una imagen—, y no aparezca ningún «[Report Only] Refused to …». Ent
 `Content-Security-Policy` que ya existe (que hoy solo lleva `frame-ancestors 'none'`) y
 borrar la de `Report-Only`. Si aparece algún aviso, se agrega ese host a la directiva y
 al test antes de pasarla.
-
-### B-2248 · Umbral sostenido para la alerta de «verificación del navegador» · P3 — vigilado (2026-12-03)
-
-El aviso se puede mandar a mano sin App Check y se acepta (D-1296): como mucho un mail
-por hora. **Condición:** que llegue uno que nadie del panel reconozca. Entonces, el
-paso de consola de `docs/08-operacion.md` § «Si llega un aviso que nadie del panel
-reconoce» (la política vive en GCP, no en el repo).
 
 ### B-1235 · La imagen de una propuesta no queda en la actividad al promoverla · P2 — vigilado (2026-12-03): se cierra con la próxima conversión de una propuesta con foto
 

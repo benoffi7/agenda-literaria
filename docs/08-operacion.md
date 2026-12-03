@@ -3459,23 +3459,78 @@ gcloud run services add-iam-policy-binding reportarverificaciondelnavegador \
   --member=allUsers --role=roles/run.invoker
 ```
 
-### Si llega un aviso que nadie del panel reconoce (B-2245, D-1296)
+### El umbral sostenido de este aviso (B-2248, D-1296)
 
 El endpoint no exige App Check —es justo lo que falta cuando avisa—, así que
-cualquiera con la URL puede mandar un aviso válido. Lo peor es un mail por hora. Si
-pasa (un aviso que nadie del panel tuvo en pantalla, o varios seguidos), **acción
-del dueño en la consola de GCP**, no en el repo —la política vive allá—:
+cualquiera con la URL puede mandar un aviso válido, y con la alerta de todas las
+`alerta` cada uno es un mail. El dueño aprobó el 2026-12-03 pasarlo a un **umbral
+sostenido: 3 o más avisos en 15 minutos**. Un navegador trabado de verdad recarga y
+vuelve a avisar (el panel reporta una vez por carga), así que tres en un cuarto de
+hora es el caso real; uno suelto es ruido o alguien que ya lo resolvió.
 
-1. Logging → Log-based metrics → crear una métrica de contador
-   `verificacion_del_navegador` con el filtro
-   `jsonPayload.alerta="verificacion-del-navegador"`.
-2. En la política `Agenda LEH — algo necesita atención`, cambiar el filtro a
-   `jsonPayload.alerta:* AND NOT jsonPayload.alerta="verificacion-del-navegador"`.
-3. Una política nueva sobre la métrica: **3 o más en 30 minutos**, con el mismo
-   canal de mail.
+**La política vive en GCP, no en el repo**: este repo no versiona Monitoring (no hay
+Terraform ni deploy de políticas), y cambiarla es **acción del dueño**, con su cuenta
+(`gcloud auth login` con la del proyecto). Los comandos exactos:
 
-Mientras no pase, queda como está: el caso real es una persona y un aviso, y un
-umbral lo escondería.
+1. La métrica basada en logs:
+
+   ```bash
+   gcloud logging metrics create verificacion_del_navegador \
+     --project agenda-literaria \
+     --description='Avisos de «no pudimos verificar tu navegador» (B-930, B-2248)' \
+     --log-filter='jsonPayload.alerta="verificacion-del-navegador" AND severity>=WARNING'
+   ```
+
+2. La política nueva. Guardar esto como `/tmp/verificacion-del-navegador.json`:
+
+   ```json
+   {
+     "displayName": "Agenda LEH — verificación del navegador sostenida",
+     "combiner": "OR",
+     "conditions": [
+       {
+         "displayName": "3 o más avisos en 15 minutos",
+         "conditionThreshold": {
+           "filter": "metric.type=\"logging.googleapis.com/user/verificacion_del_navegador\"",
+           "aggregations": [
+             { "alignmentPeriod": "900s", "perSeriesAligner": "ALIGN_SUM", "crossSeriesReducer": "REDUCE_SUM" }
+           ],
+           "comparison": "COMPARISON_GT",
+           "thresholdValue": 2,
+           "duration": "0s",
+           "trigger": { "count": 1 }
+         }
+       }
+     ],
+     "alertStrategy": { "autoClose": "3600s" }
+   }
+   ```
+
+   y crearla con el canal de mail de la política que ya existe:
+
+   ```bash
+   CANAL=$(gcloud alpha monitoring policies list --project agenda-literaria \
+     --filter='displayName="Agenda LEH — algo necesita atención"' \
+     --format='value(notificationChannels[0])')
+   gcloud alpha monitoring policies create --project agenda-literaria \
+     --policy-from-file=/tmp/verificacion-del-navegador.json \
+     --notification-channels="$CANAL"
+   ```
+
+3. **Recién después**, sacar este valor de la alerta de todas las `alerta`: Monitoring
+   → Alerting → `Agenda LEH — algo necesita atención` → Edit → el filtro del log pasa
+   a
+
+   ```
+   jsonPayload.alerta:*
+   NOT jsonPayload.alerta="verificacion-del-navegador"
+   severity>=WARNING
+   ```
+
+   En ese orden, para que no haya un rato sin ninguna de las dos.
+
+**Probarlo:** el `curl` de arriba tres veces seguidas tiene que dar **un** mail de la
+política nueva y ninguno de la vieja; una sola vez, ninguno.
 
 ## Alerta de rebuild agotado (B-21)
 
