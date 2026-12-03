@@ -28,12 +28,14 @@ import type { ContextoAyuda } from '@/lib/ayuda';
  * UX del 2026-12-03. Agrupan por qué vas a hacer, no por qué colección es.
  */
 export const GRUPOS_DEL_MENU = [
-  { id: 'revisar', titulo: 'Para revisar' },
-  { id: 'agenda', titulo: 'Agenda' },
-  { id: 'espacios', titulo: 'Espacios' },
-  { id: 'difusion', titulo: 'Difusión' },
-  { id: 'estadisticas', titulo: 'Estadísticas' },
-  { id: 'cuenta', titulo: 'Cuenta' },
+  // `directo`: un botón que va a la primera pantalla del grupo, sin abrir lista.
+  { id: 'revisar', titulo: 'Para revisar', directo: true },
+  { id: 'agenda', titulo: 'Agenda', directo: false },
+  // Espacios es una pantalla con pestañas, una por directorio (`PestaniasDeEspacios`).
+  { id: 'espacios', titulo: 'Espacios', directo: true },
+  { id: 'difusion', titulo: 'Difusión', directo: false },
+  { id: 'estadisticas', titulo: 'Estadísticas', directo: true },
+  { id: 'cuenta', titulo: 'Cuenta', directo: false },
 ] as const;
 export type GrupoDelMenu = (typeof GRUPOS_DEL_MENU)[number]['id'];
 
@@ -58,6 +60,12 @@ export interface DefinicionDeVista {
   volverA: boolean;
   /** Su entrada en el menú, si tiene. Las de un documento se abren desde adentro de otra. */
   menu: { grupo: GrupoDelMenu; etiqueta: string } | null;
+  /**
+   * El grupo del menú que se marca mientras está abierta, si no tiene entrada
+   * propia: el formulario de una actividad marca «Agenda»; una propuesta,
+   * «Para revisar».
+   */
+  dentroDe: GrupoDelMenu | null;
 }
 
 const NADA: DefinicionDeVista = {
@@ -69,6 +77,7 @@ const NADA: DefinicionDeVista = {
   publicador: false,
   volverA: false,
   menu: null,
+  dentroDe: null,
 };
 
 const vista = (d: Partial<DefinicionDeVista> & Pick<DefinicionDeVista, 'titulo'>) => ({
@@ -78,6 +87,14 @@ const vista = (d: Partial<DefinicionDeVista> & Pick<DefinicionDeVista, 'titulo'>
 
 /** Las pantallas que no son de un directorio, en el orden en que aparecen en el menú. */
 const VISTAS_FIJAS = {
+  // B-2243 — la bandeja de todo lo que espera una decisión, con un solo número.
+  revisar: vista({
+    titulo: 'Para revisar',
+    ayuda: 'revisar',
+    enlace: true,
+    volverA: true,
+    menu: { grupo: 'revisar', etiqueta: 'Para revisar' },
+  }),
   lista: vista({
     titulo: 'Actividades',
     ayuda: 'lista',
@@ -107,14 +124,15 @@ const VISTAS_FIJAS = {
     ayuda: 'propuestas',
     enlace: true,
     volverA: true,
-    menu: { grupo: 'revisar', etiqueta: 'Propuestas' },
+    // B-2243 — se llega desde «Para revisar», que es la que lleva el número.
+    dentroDe: 'revisar',
   }),
   faltantes: vista({
     titulo: 'Datos que faltan',
     ayuda: 'faltantes',
     enlace: true,
     volverA: true,
-    menu: { grupo: 'revisar', etiqueta: 'Datos que faltan' },
+    dentroDe: 'revisar',
   }),
   boletin: vista({
     titulo: 'Correo semanal',
@@ -149,12 +167,22 @@ const VISTAS_FIJAS = {
     enlace: true,
     menu: { grupo: 'cuenta', etiqueta: 'Reportar algo' },
   }),
-  nueva: vista({ titulo: 'Nueva actividad', formulario: true, publicador: true }),
-  editar: vista({ titulo: 'Editar actividad', formulario: true, publicador: true }),
-  duplicar: vista({ titulo: 'Copia de una actividad', formulario: true, publicador: true }),
-  convertir: vista({ titulo: 'Propuesta', formulario: true }),
-  historial: vista({ titulo: 'Historial' }),
-  efemeride: vista({ titulo: 'Efeméride nueva', ayuda: 'efemerides', formulario: true }),
+  nueva: vista({ titulo: 'Nueva actividad', formulario: true, publicador: true, dentroDe: 'agenda' }),
+  editar: vista({ titulo: 'Editar actividad', formulario: true, publicador: true, dentroDe: 'agenda' }),
+  duplicar: vista({
+    titulo: 'Copia de una actividad',
+    formulario: true,
+    publicador: true,
+    dentroDe: 'agenda',
+  }),
+  convertir: vista({ titulo: 'Propuesta', formulario: true, dentroDe: 'revisar' }),
+  historial: vista({ titulo: 'Historial', dentroDe: 'agenda' }),
+  efemeride: vista({
+    titulo: 'Efeméride nueva',
+    ayuda: 'efemerides',
+    formulario: true,
+    dentroDe: 'agenda',
+  }),
 } as const satisfies Record<string, DefinicionDeVista>;
 
 export type TipoDeVistaFija = keyof typeof VISTAS_FIJAS;
@@ -181,7 +209,7 @@ const vistasDeDirectorio = (): [TipoDeVista, DefinicionDeVista][] =>
           menu: { grupo: 'espacios', etiqueta: d.tituloCorto },
         }),
       ],
-      [d.ficha, vista({ titulo: d.fichaNueva, ayuda, formulario: true })],
+      [d.ficha, vista({ titulo: d.fichaNueva, ayuda, formulario: true, dentroDe: 'espacios' })],
     ];
   });
 
@@ -191,8 +219,9 @@ const vistasDeDirectorio = (): [TipoDeVista, DefinicionDeVista][] =>
  * la cuenta. Lo recorren el menú, los permisos y los links.
  */
 export const REGISTRO_DE_VISTAS: Readonly<Record<TipoDeVista, DefinicionDeVista>> = (() => {
-  const { propuestas, faltantes, lista, calendario, efemerides, ...resto } = VISTAS_FIJAS;
+  const { revisar, propuestas, faltantes, lista, calendario, efemerides, ...resto } = VISTAS_FIJAS;
   return Object.fromEntries([
+    ['revisar', revisar],
     ['propuestas', propuestas],
     ['faltantes', faltantes],
     ['lista', lista],
@@ -222,3 +251,15 @@ export const tiposDeVistaQue = (
 /** El capítulo de la ayuda de una pantalla. Reemplaza el ternario de `AdminApp` (B-2241). */
 export const contextoDeAyuda = (tipo: string): ContextoAyuda =>
   definicionDeVista(tipo)?.ayuda ?? 'formulario';
+
+/** El grupo del menú que se marca con esta pantalla abierta (B-2243). */
+export const grupoDeLaVista = (tipo: string): GrupoDelMenu | null => {
+  const d = definicionDeVista(tipo);
+  return d?.menu?.grupo ?? d?.dentroDe ?? null;
+};
+
+/**
+ * Las pantallas que van en las pestañas de Espacios: las bandejas de cada
+ * directorio, en el orden del registro (B-2243).
+ */
+export const PESTANIAS_DE_ESPACIOS: readonly IdDirectorio[] = DIRECTORIOS.map((d) => d.id);

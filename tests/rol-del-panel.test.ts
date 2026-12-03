@@ -33,8 +33,8 @@ const ADMIN_APP = readFileSync(raiz('src/components/admin/AdminApp.tsx'), 'utf8'
 // M-17 — el tipo `Vista` salió del chasis a su propio módulo, que es el que
 // comparten `AdminApp` y el router de pantallas.
 const VISTA = readFileSync(raiz('src/components/admin/pantallas/vista.ts'), 'utf8');
-// B-2241 — el menú: hoy vive en el chasis, y desde B-2243 en su propio componente.
-const MENU = ADMIN_APP;
+// B-2241 / B-2243 — el menú vive en su propio componente.
+const MENU = readFileSync(raiz('src/components/admin/MenuDelPanel.tsx'), 'utf8');
 const REGLAS = readFileSync(raiz('firestore.rules'), 'utf8');
 
 describe('rolDeClaims — el desempate es el mismo que el de la regla (D-650)', () => {
@@ -163,6 +163,8 @@ describe('el gating de `AdminApp` — la pantalla que no corresponde no tiene pu
     'estadisticas',
     'propuestas',
     'reportes',
+    // B-2243 — la bandeja de todo lo que espera una decisión.
+    'revisar',
     // B-901 / B-832 — la Guía. `libreria` y `suscripcion` (los formularios) no
     // entran: se alcanzan desde adentro de su bandeja, así que su gating es el de
     // su origen.
@@ -187,7 +189,10 @@ describe('el gating de `AdminApp` — la pantalla que no corresponde no tiene pu
     expect(MENU, 'el menú no filtra por puedeVer').toMatch(/puedeVer\(rol, t\)/);
     for (const pantalla of CON_BOTON_PROPIO) {
       expect(puedeVer('publicador', pantalla), `«${pantalla}» ya no está cerrada`).toBe(false);
-      expect(REGISTRO_DE_VISTAS[pantalla].menu, `«${pantalla}» no tiene entrada en el menú`).not.toBeNull();
+      // Se llega por el menú, o desde una pantalla de un grupo del menú
+      // (B-2243: «Propuestas» se abre desde «Para revisar»).
+      const def = REGISTRO_DE_VISTAS[pantalla];
+      expect(def.menu ?? def.dentroDe, `«${pantalla}» no tiene cómo abrirse`).not.toBeNull();
     }
   });
 

@@ -17,6 +17,8 @@ import type { EmprendimientosPanel as TipoEmprendimientos } from '@/components/a
 import type { DatosFaltantesPanel as TipoDatosFaltantes } from '@/components/admin/DatosFaltantesPanel';
 import type { EfemeridesPanel as TipoEfemerides } from '@/components/admin/EfemeridesPanel';
 import type { PublicidadPanel as TipoPublicidad } from '@/components/admin/PublicidadPanel';
+import type { RevisarPanel as TipoRevisar } from '@/components/admin/RevisarPanel';
+import type { ParaRevisarBadge as TipoParaRevisarBadge } from '@/components/admin/ParaRevisarBadge';
 
 /*
  * M-17 — las puertas diferidas del panel, en un módulo propio. Vivían arriba de
@@ -220,6 +222,15 @@ export const PublicidadBadge = diferido<object>(() =>
 
 export const PropuestasBadge = diferido<object>(() =>
   import('@/components/admin/PropuestasBadge').then((m) => ({ default: m.PropuestasBadge })),
+);
+
+/** B-2243 — la bandeja «Para revisar» y su número del menú. */
+export const RevisarPanel = diferido<Parameters<typeof TipoRevisar>[0]>(() =>
+  import('@/components/admin/RevisarPanel').then((m) => ({ default: m.RevisarPanel })),
+);
+
+export const ParaRevisarBadge = diferido<Parameters<typeof TipoParaRevisarBadge>[0]>(() =>
+  import('@/components/admin/ParaRevisarBadge').then((m) => ({ default: m.ParaRevisarBadge })),
 );
 
 export const PendientesBadge = diferido<object>(() =>

@@ -75,8 +75,8 @@ import { fijarRolActivo } from '@/lib/rolActivo';
 // Firestore sigue entrando por `import()` desde `diferidas.tsx`.
 import { PantallaDelPanel } from '@/components/admin/pantallas/PantallaDelPanel';
 import {
+  ParaRevisarBadge,
   PendientesBadge,
-  PropuestasBadge,
   PublicidadBadge,
 } from '@/components/admin/pantallas/diferidas';
 import {
@@ -85,26 +85,10 @@ import {
   type Vista,
 } from '@/components/admin/pantallas/vista';
 import type { User } from 'firebase/auth';
-import type { ComponentType } from 'react';
-import {
-  REGISTRO_DE_VISTAS,
-  contextoDeAyuda,
-  tiposDeVistaQue,
-  type TipoDeVista,
-} from '@/lib/registroDeVistas';
+import { contextoDeAyuda } from '@/lib/registroDeVistas';
+import { MenuDelPanel } from '@/components/admin/MenuDelPanel';
+import { NOMBRE } from '@/lib/identidad';
 
-/** Las pantallas con entrada en el menú, en el orden del registro (B-2241). */
-const ENTRADAS_DEL_MENU = tiposDeVistaQue((v) => v.menu !== null);
-
-/**
- * El número que acompaña a algunas entradas: lo que espera una decisión. Los
- * tres son diferidos (`diferidas.tsx`), así que no suman Firestore al login.
- */
-const BADGES: Partial<Record<TipoDeVista, ComponentType>> = {
-  taxonomias: PendientesBadge,
-  propuestas: PropuestasBadge,
-  publicidad: PublicidadBadge,
-};
 
 /**
  * Cerrar sesión se lleva los borradores del navegador (B-191).
@@ -267,6 +251,35 @@ export function AdminApp() {
   const [falloAlAceptar, setFalloAlAceptar] = useState<string | null>(null);
 
   /**
+   * B-2243 — el aviso de guardado: «Guardado. Sale en el sitio en unos
+   * minutos», con «Ver en el sitio» cuando hay página. Vive acá porque el
+   * formulario se desmonta al guardar; se va solo a los ocho segundos.
+   */
+  const [avisoDeGuardado, setAvisoDeGuardado] = useState<{ href: string | null } | null>(null);
+  useEffect(() => {
+    if (!avisoDeGuardado) return;
+    const t = setTimeout(() => setAvisoDeGuardado(null), 8000);
+    return () => clearTimeout(t);
+  }, [avisoDeGuardado]);
+
+  /*
+   * B-2242 — al cambiar de pantalla, la pestaña del navegador dice cuál es y el
+   * foco va al título. La primera pintada no mueve el foco: la persona recién
+   * entra y no tocó nada.
+   */
+  const titulo = useRef<HTMLHeadingElement>(null);
+  const primeraVista = useRef(true);
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.title = `${tituloDeLaVista(vista)} · Panel · ${NOMBRE}`;
+    if (primeraVista.current) {
+      primeraVista.current = false;
+      return;
+    }
+    titulo.current?.focus();
+  }, [vista]);
+
+  /**
    * B-35 — toda salida del formulario pasa por acá.
    *
    * Antes cada botón del encabezado hacía su `setVista` directo, así que
@@ -291,6 +304,9 @@ export function AdminApp() {
     hashAplicado.current = true;
     const pedida = vistaDelHash(globalThis.location?.hash ?? '');
     if (pedida && puedeVer(rol, pedida.tipo)) setVista({ tipo: pedida.tipo } as Vista);
+    // B-2244 — un link a una pantalla que este rol no ve abre el listado y no
+    // deja el hash puesto: la barra mentiría dónde está parada la persona.
+    else if (pedida) escribirHash('');
   }, [rol]);
   useEffect(() => {
     if (!hashAplicado.current) return;
@@ -300,24 +316,33 @@ export function AdminApp() {
     if (hash !== null) escribirHash(hash);
   }, [vista.tipo]);
   useEffect(() => {
-    const alCambiar = () => {
+    const alCambiar = (e: HashChangeEvent) => {
       const pedida = vistaDelHash(globalThis.location?.hash ?? '');
-      if (pedida && rol && puedeVer(rol, pedida.tipo) && pedida.tipo !== vista.tipo) {
-        salirDe(() => setVista({ tipo: pedida.tipo } as Vista));
-      }
+      if (!pedida || !rol || pedida.tipo === vista.tipo) return;
+      /*
+       * B-2244 — si la pantalla no es para este rol, o la persona cancela el
+       * aviso de cambios sin guardar, la barra vuelve a decir dónde está: sin
+       * esto quedaba mostrando otra sección y el link copiado de ahí mentía.
+       */
+      const anterior = e.oldURL ? new URL(e.oldURL).hash : '';
+      const fue =
+        puedeVer(rol, pedida.tipo) && salirDe(() => setVista({ tipo: pedida.tipo } as Vista));
+      if (!fue) escribirHash(anterior);
     };
     globalThis.addEventListener?.('hashchange', alCambiar);
     return () => globalThis.removeEventListener?.('hashchange', alCambiar);
   });
 
-  const salirDe = (accion: () => void): void => {
+  /** Devuelve si la salida ocurrió: `false` si la persona eligió quedarse. */
+  const salirDe = (accion: () => void): boolean => {
     if (debeConfirmarSalida(vista.tipo, hayCambiosSinGuardar())) {
-      if (!confirm(AVISO_CAMBIOS_SIN_GUARDAR)) return;
+      if (!confirm(AVISO_CAMBIOS_SIN_GUARDAR)) return false;
       // La persona eligió perderlos: el store queda limpio para que el aviso no
       // se repita en la pantalla siguiente si el desmontaje llega después.
       marcarCambiosSinGuardar(false);
     }
     accion();
+    return true;
   };
 
   /**
@@ -529,95 +554,138 @@ export function AdminApp() {
     >
       <AvisoVersionNueva {...estadoVersion} />
       <AvisoVerificacion estado={verificacion} />
-      <header className="mb-6 flex flex-wrap items-center gap-3 border-b border-borde pb-4">
-        <div className="min-w-0 basis-full">
-          <h1 className="font-serif text-xl font-semibold">
+      <header className="mb-6 flex flex-col gap-3">
+        {/*
+          B-2243 — **el menú, en todas las pantallas.** Seis grupos del registro
+          (`GRUPOS_DEL_MENU`), filtrados por `puedeVer`: el publicador no ve la
+          puerta de lo que las reglas le van a rechazar. Toda navegación pasa
+          por `salirDe` (B-35): con el menú visible adentro de un formulario,
+          irse por el menú avisa igual que «Volver».
+        */}
+        <MenuDelPanel
+          rol={rol}
+          actual={vista.tipo}
+          irA={(tipo) => salirDe(() => setVista({ tipo } as Vista))}
+          badges={{
+            /*
+              B-2243 — un solo número en «Para revisar», con todo lo que espera
+              (se recuenta al cambiar de pantalla). Opciones y Publicidad
+              conservan el suyo adentro de su grupo.
+            */
+            revisar: <ParaRevisarBadge refrescar={vista.tipo} />,
+            taxonomias: <PendientesBadge />,
+            publicidad: <PublicidadBadge />,
+          }}
+          cuenta={
+            <>
+              {/*
+                B-814 / B-889 — las dos preferencias de carga. En «Cuenta» desde
+                B-2243: son preferencias, y se buscan donde están las preferencias.
+              */}
+              <InterruptorDeVista vista={vistaDelPanel} onCambiar={elegirVista} />
+              <InterruptorDeFormato
+                formato={formatoDeHora}
+                onCambiar={elegirFormatoDeHora}
+                inerte={vistaDelPanel === 'celular'}
+              />
+              <p className="truncate px-1 text-xs text-tinta/65">{usuario.email}</p>
+              {/*
+                La versión, al lado de quién está logueado (pedido del dueño,
+                2026-09-07): es el dato que se pide cuando algo no funciona.
+              */}
+              <div className="px-1">
+                <PieVersion {...estadoVersion} enLinea />
+              </div>
+              <button
+                type="button"
+                onClick={() => salirDe(() => void cerrarSesion())}
+                className="min-h-touch rounded-md border border-borde bg-white px-3 text-left text-sm"
+              >
+                Salir
+              </button>
+            </>
+          }
+          aLaMano={
+            <>
+              {/* B-2243 — cargar una actividad está siempre a un toque. */}
+              <button
+                type="button"
+                onClick={() =>
+                  salirDe(() => {
+                    setVolverA('lista');
+                    setEtiquetasSinRegistrar([]);
+                    setVista({ tipo: 'nueva' });
+                  })
+                }
+                className="min-h-touch shrink-0 rounded-md bg-acento px-3 text-sm font-medium text-white"
+              >
+                + Nueva actividad
+              </button>
+              {/* Única entrada a la ayuda y a las novedades (D-61): se ve en todas
+                  las pantallas, y al ser una capa se puede consultar sin perder
+                  el formulario a medio cargar. B-2241 — el capítulo lo dice la
+                  fila de la pantalla en el registro. */}
+              <BotonAyuda contexto={contextoDeAyuda(vista.tipo)} />
+            </>
+          }
+        />
+        <div className="flex flex-wrap items-center gap-3">
+          {/*
+            B-2242 — el título recibe el foco al cambiar de pantalla (`tabIndex`
+            -1 para poder enfocarlo sin sumarlo al Tab): quien usa un lector de
+            pantalla se entera de dónde cayó en vez de quedar en el botón que
+            tocó, que puede haber desaparecido.
+          */}
+          <h1
+            ref={titulo}
+            tabIndex={-1}
+            className="min-w-0 flex-1 font-serif text-xl font-semibold focus:outline-none"
+          >
             {tituloDeLaVista(vista)}
           </h1>
-          <p className="truncate text-xs text-tinta/65">{usuario.email}</p>
-          {/*
-            **Debajo del mail** — pedido del dueño (2026-09-07). Antes vivía al
-            pie del contenido, y para leerla había que scrollear el formulario
-            entero: es el dato que se pide justo cuando algo no funciona. Acá
-            queda al lado de quién está logueado, que es la otra mitad de «contra
-            qué versión se probó».
-          */}
-          <PieVersion {...estadoVersion} enLinea />
-        </div>
-        {vista.tipo !== 'lista' && (
-          <button
-            type="button"
-            onClick={() => salirDe(() => setVista(destinoDeVolver()))}
-            className="min-h-touch shrink-0 rounded-md border border-borde bg-white px-3 text-sm"
-          >
-            ← Volver
-          </button>
-        )}
-
-        {/*
-          B-2241 — **los botones salen del registro de pantallas**
-          (`REGISTRO_DE_VISTAS`), filtrados por `puedeVer`: el publicador no ve
-          la puerta de lo que las reglas le van a rechazar. Solo desde el
-          listado, donde no hay nada que perder, así que no van envueltos en
-          `salirDe` (B-35). Hasta B-2241 eran doce botones copiados, uno por
-          pantalla.
-        */}
-        {vista.tipo === 'lista' &&
-          ENTRADAS_DEL_MENU.filter((t) => t !== 'lista' && t !== 'reportes' && puedeVer(rol, t)).map(
-            (t) => {
-              const Badge = BADGES[t];
-              return (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() => setVista({ tipo: t } as Vista)}
-                  className="min-h-touch flex shrink-0 items-center rounded-md px-3 text-xs text-tinta/65 hover:bg-black/5"
-                >
-                  {REGISTRO_DE_VISTAS[t].menu?.etiqueta}
-                  {Badge && <Badge />}
-                </button>
-              );
-            },
+          {vista.tipo !== 'lista' && (
+            <button
+              type="button"
+              onClick={() => salirDe(() => setVista(destinoDeVolver()))}
+              className="min-h-touch shrink-0 rounded-md border border-borde bg-white px-3 text-sm"
+            >
+              ← Volver
+            </button>
           )}
-        {vista.tipo !== 'reportes' && puedeVer(rol, 'reportes') && (
+        </div>
+      </header>
+
+      {/*
+        B-2243 — el aviso de guardado: unos segundos, y dice lo que nadie sabía,
+        que el sitio tarda unos minutos en mostrarlo (§8). `role="status"` para
+        que un lector de pantalla lo diga sin robar el foco.
+      */}
+      {avisoDeGuardado && (
+        <div
+          role="status"
+          className="fixed bottom-4 left-1/2 z-40 flex max-w-[calc(100%-2rem)] -translate-x-1/2 flex-wrap items-center gap-3 rounded-md bg-tinta px-4 py-3 text-sm text-white shadow-lg"
+        >
+          <span>Guardado. Sale en el sitio en unos minutos.</span>
+          {avisoDeGuardado.href && (
+            <a
+              href={avisoDeGuardado.href}
+              target="_blank"
+              rel="noopener"
+              className="font-medium underline"
+            >
+              Ver en el sitio<span className="sr-only"> (se abre en otra pestaña)</span>
+            </a>
+          )}
           <button
             type="button"
-            onClick={() => salirDe(() => setVista({ tipo: 'reportes' }))}
-            className="min-h-touch shrink-0 rounded-md px-3 text-xs text-tinta/65 hover:bg-black/5"
+            onClick={() => setAvisoDeGuardado(null)}
+            className="ml-1 rounded px-1 text-white/80 hover:text-white"
+            aria-label="Cerrar el aviso"
           >
-            Reportar algo
+            ×
           </button>
-        )}
-        {/*
-          B-814 — el interruptor de la forma del formulario. Va en la cabecera y
-          no en el formulario (decisión del dueño): es una **preferencia**, y se
-          busca donde están las preferencias. Se ve en todas las pantallas, así
-          que también se puede elegir antes de entrar a cargar.
-        */}
-        <InterruptorDeVista vista={vistaDelPanel} onCambiar={elegirVista} />
-        {/*
-          B-889 / D-720 — en qué formato se tipean las horas. Al lado del de
-          arriba y por el mismo argumento: es una preferencia. Queda inerte en la
-          vista de celular, donde el control del teléfono es el que gana.
-        */}
-        <InterruptorDeFormato
-          formato={formatoDeHora}
-          onCambiar={elegirFormatoDeHora}
-          inerte={vistaDelPanel === 'celular'}
-        />
-        {/* Única entrada a la ayuda y a las novedades (D-61): el encabezado se
-            ve en todas las pantallas, y al ser una capa se puede consultar sin
-            perder el formulario a medio cargar. */}
-        {/* B-2241 — el capítulo lo dice la fila de la pantalla en el registro. */}
-        <BotonAyuda contexto={contextoDeAyuda(vista.tipo)} />
-        <button
-          type="button"
-          onClick={() => salirDe(() => void cerrarSesion())}
-          className="min-h-touch shrink-0 rounded-md px-3 text-xs text-tinta/65 hover:bg-black/5"
-        >
-          Salir
-        </button>
-      </header>
+        </div>
+      )}
 
       {usarEmuladores && (
         <p className="mb-4 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
@@ -648,6 +716,8 @@ export function AdminApp() {
         onCerrar={() => setEtiquetasSinRegistrar([])}
       />
 
+      {/* B-2242 — la región principal: el menú es `<nav>`, la pantalla es `<main>`. */}
+      <main>
       <PantallaDelPanel
         vista={vista}
         usuario={usuario}
@@ -668,7 +738,9 @@ export function AdminApp() {
         setFalloAlAceptar={setFalloAlAceptar}
         salirDe={salirDe}
         destinoDeVolver={destinoDeVolver}
+        avisarGuardado={(href) => setAvisoDeGuardado({ href })}
       />
+      </main>
     </div>
   );
 }

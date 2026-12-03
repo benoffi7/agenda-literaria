@@ -76,7 +76,8 @@ describe('el aviso de etiqueta sin registrar llega a la pantalla (B-177)', () =>
   it('el formulario le pasa las etiquetas a quien sobrevive al guardado', () => {
     // Al guardar, el formulario se desmonta: si el aviso viviera acá, no se
     // vería nunca. Viaja por `onGuardado`.
-    expect(FORMULARIO).toContain('onGuardado(r.id, r.etiquetasSinRegistrar)');
+    // B-2243 — y de tercero, la dirección si quedó publicada (el aviso de guardado).
+    expect(FORMULARIO).toContain('onGuardado(r.id, r.etiquetasSinRegistrar,');
   });
 
   it('el chasis del panel lo pinta', () => {

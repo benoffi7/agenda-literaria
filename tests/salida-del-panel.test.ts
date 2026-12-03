@@ -73,14 +73,17 @@ describe('todas las salidas del panel pasan por el aviso (B-35)', () => {
      * listado, donde no hay nada que perder.
      *
      * B-2241 — las cinco bandejas de la Guía se montan desde **una** rama
-     * del router, así que sus cinco «Cancelar» son un solo `salirDe`: quedan
-     * siete usos (Volver, Reportar algo, Salir, el hashchange, el formulario de
-     * actividad, el de efeméride y el de la Guía) más la definición.
+     * del router, así que sus cinco «Cancelar» son un solo `salirDe`.
+     * B-2243 — el menú está en todas las pantallas, así que **toda** su
+     * navegación pasa por uno solo (`irA`), y «+ Nueva actividad» por otro.
+     * Quedan ocho usos (Volver, el menú, + Nueva actividad, Salir, el
+     * hashchange, el formulario de actividad, el de efeméride y el de la Guía)
+     * más la definición.
      *
      * MUTACIÓN PROBADA: sacarle el `salirDe` al `onCancelar` de la bandeja de
      * la Guía deja este caso en rojo.
      */
-    expect([...ADMIN_APP.matchAll(/salirDe\(/g)]).toHaveLength(8); // 7 usos + la definición
+    expect([...ADMIN_APP.matchAll(/salirDe\(/g)]).toHaveLength(9); // 8 usos + la definición
   });
 
   it('la salida del formulario respeta a dónde volver', () => {

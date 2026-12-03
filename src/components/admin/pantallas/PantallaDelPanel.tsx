@@ -1,4 +1,4 @@
-import type { ComponentType, Dispatch, SetStateAction } from 'react';
+import type { ComponentType, Dispatch, ReactNode, SetStateAction } from 'react';
 import {
   ActividadFormulario,
   DatosFaltantesPanel,
@@ -12,10 +12,32 @@ import {
   PropuestasPanel,
   PublicidadPanel,
   ReportesPanel,
+  RevisarPanel,
   TaxonomiasPanel,
   type PropsDeBandeja,
 } from '@/components/admin/pantallas/diferidas';
-import { directorioDeFicha, directorioPorId } from '@/lib/directorios';
+import { directorioDeFicha, directorioPorId, type IdDirectorio } from '@/lib/directorios';
+import { PestaniasDeEspacios } from '@/components/admin/PestaniasDeEspacios';
+import { rutaDeDetalle } from '@/lib/rutasPublicas';
+
+/** Las pestañas de Espacios, solo con una bandeja abierta (`actual`); con un formulario, nada. */
+function EnEspacios({
+  actual,
+  irA,
+  children,
+}: {
+  actual: IdDirectorio | null;
+  irA: (id: IdDirectorio) => void;
+  children: ReactNode;
+}) {
+  return actual ? (
+    <PestaniasDeEspacios actual={actual} irA={irA}>
+      {children}
+    </PestaniasDeEspacios>
+  ) : (
+    <>{children}</>
+  );
+}
 import type { DestinoDeVolver, Vista } from '@/components/admin/pantallas/vista';
 // B-919 — puro: la misma pregunta que decide los botones de la fila del listado.
 import { esSoloLectura } from '@/lib/formulario/autoria';
@@ -59,6 +81,11 @@ interface Props {
   setFalloAlAceptar: Dispatch<SetStateAction<string | null>>;
   salirDe: (accion: () => void) => void;
   destinoDeVolver: () => Vista;
+  /**
+   * B-2243 — el aviso de unos segundos después de guardar. `href` es la página
+   * pública cuando la hay («Ver en el sitio»); `null` si no.
+   */
+  avisarGuardado: (href: string | null) => void;
 }
 
 export function PantallaDelPanel({
@@ -81,6 +108,7 @@ export function PantallaDelPanel({
   setFalloAlAceptar,
   salirDe,
   destinoDeVolver,
+  avisarGuardado,
 }: Props) {
   // B-2241 — el directorio de la vista abierta, si es una bandeja o una ficha de la Guía.
   const directorio = directorioPorId(vista.tipo) ?? directorioDeFicha(vista.tipo);
@@ -89,6 +117,16 @@ export function PantallaDelPanel({
     : null;
   return (
     <>
+      {/* B-2243 — la bandeja de todo lo que espera una decisión. */}
+      {vista.tipo === 'revisar' && (
+        <RevisarPanel
+          irA={(tipo) => {
+            setVolverA('revisar');
+            setVista({ tipo } as Vista);
+          }}
+        />
+      )}
+
       {vista.tipo === 'lista' && (
         <ListaActividades
           filtros={filtros}
@@ -237,6 +275,15 @@ export function PantallaDelPanel({
         (`destinoDeVolver`): la bandeja, o «Datos que faltan» si se entró por ahí.
       */}
       {directorio && BandejaDeDirectorio && (
+        /*
+          B-2243 — con la bandeja abierta, arriba van las pestañas de Espacios
+          (una por directorio). Con el formulario de una ficha abierto no: ahí
+          se sale por «Volver» o «Cancelar», que avisan si quedó algo sin guardar.
+        */
+        <EnEspacios
+          actual={vista.tipo === directorio.id ? directorio.id : null}
+          irA={(id) => setVista({ tipo: id })}
+        >
         <BandejaDeDirectorio
           usuario={{ uid: usuario.uid }}
           editando={
@@ -249,9 +296,13 @@ export function PantallaDelPanel({
             setVolverA(directorio.id);
             setVista({ tipo: directorio.ficha, ficha } as Vista);
           }}
-          onGuardado={() => setVista(destinoDeVolver())}
+          onGuardado={() => {
+            avisarGuardado(null);
+            setVista(destinoDeVolver());
+          }}
           onCancelar={() => salirDe(() => setVista(destinoDeVolver()))}
         />
+        </EnEspacios>
       )}
 
       {/* B-959 — las efemérides: la lista y su formulario, en el mismo componente. */}
@@ -263,7 +314,10 @@ export function PantallaDelPanel({
             setVolverA('efemerides');
             setVista({ tipo: 'efemeride', efemeride });
           }}
-          onGuardado={() => setVista({ tipo: 'efemerides' })}
+          onGuardado={() => {
+            avisarGuardado(null);
+            setVista({ tipo: 'efemerides' });
+          }}
           onCancelar={() => salirDe(() => setVista(destinoDeVolver()))}
         />
       )}
@@ -303,8 +357,10 @@ export function PantallaDelPanel({
           avisos={vista.tipo === 'convertir' ? vista.avisos : undefined}
           imagenNoPromovida={vista.tipo === 'convertir' ? vista.imagenNoPromovida : null}
           onCancelar={() => salirDe(() => setVista({ tipo: volverA }))}
-          onGuardado={(id, sinRegistrar) => {
+          onGuardado={(id, sinRegistrar, slugPublicado) => {
             setVersion((v) => v + 1);
+            // B-2243 — el aviso, con «Ver en el sitio» si quedó publicada.
+            avisarGuardado(slugPublicado ? rutaDeDetalle(slugPublicado) : null);
             setEtiquetasSinRegistrar(sinRegistrar ?? []);
             /*
              * D-600, segundo movimiento: la actividad ya existe, así que ahora

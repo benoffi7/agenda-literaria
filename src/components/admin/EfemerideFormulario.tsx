@@ -119,7 +119,7 @@ export function EfemerideFormulario({ uid, inicial, onGuardado, onCancelar }: Pr
     if (!inicial) return;
     const aviso =
       inicial.estado === 'publicado'
-        ? 'Esta efeméride está publicada: si la borrás, su página deja de existir en el próximo rebuild. No se puede deshacer. ¿Borrar igual?'
+        ? 'Esta efeméride está publicada: si la borrás, su página deja de existir en la próxima actualización del sitio. No se puede deshacer. ¿Borrar igual?'
         : 'Borrar esta efeméride no se puede deshacer. ¿Borrar igual?';
     if (!confirm(aviso)) return;
     setGuardando(true);

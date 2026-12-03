@@ -65,6 +65,20 @@ export interface Novedad {
  */
 export const NOVEDADES: Novedad[] = [
   {
+    id: 'menu-del-panel',
+    fecha: '2026-12-03',
+    version: '1.11.0',
+    titulo: 'Un menú en todas las pantallas, y «Para revisar»',
+    detalle:
+      'Arriba de todo hay un menú en seis grupos: Para revisar, Agenda (actividades, calendario ' +
+      'y efemérides), Espacios (una pantalla con una pestaña por sección), Difusión (correo ' +
+      'semanal y publicidad), Estadísticas y Cuenta (opciones, vista, formato de hora, salir). ' +
+      'Se ve en todas las pantallas, y «+ Nueva actividad» y «Ayuda» están siempre a mano. ' +
+      '«Para revisar» junta con un solo número todo lo que espera una decisión: propuestas, ' +
+      'fichas de Espacios que llegaron del sitio, opciones nuevas y banners que vencen.',
+    donde: 'Arriba de todo, en cualquier pantalla del panel.',
+  },
+  {
     id: 'panel-a-todo-el-ancho',
     fecha: '2026-12-03',
     version: '1.11.0',

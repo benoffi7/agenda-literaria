@@ -614,7 +614,7 @@ export const CAPITULOS: CapituloAyuda[] = [
     puntos: [
       {
         texto:
-          'Se entra con el botón «Calendario» del listado. El listado muestra una tarjeta por ' +
+          'Se entra desde el menú: Agenda → Calendario. El listado muestra una tarjeta por ' +
           'actividad; el calendario muestra un renglón por encuentro, así que un ciclo de ocho ' +
           'aparece ocho veces. Cada renglón dice qué encuentro es («Encuentro 3 de 8») y al ' +
           'tocarlo se abre la actividad completa, que sigue siendo la única cosa que se edita.',
@@ -932,7 +932,7 @@ export const CAPITULOS: CapituloAyuda[] = [
       {
         texto:
           'Espacios es la parte del sitio que no habla de actividades: el circuito que las rodea. ' +
-          'Librerías es la primera sección, y se carga desde el botón «Librerías» del listado.',
+          'Librerías es la primera sección, y se carga desde el menú: Espacios → pestaña «Librerías».',
       },
       {
         texto:
@@ -1029,7 +1029,7 @@ export const CAPITULOS: CapituloAyuda[] = [
       {
         texto:
           'Es la segunda sección de Espacios, al lado de las librerías, y funciona igual: se carga ' +
-          'desde el botón «Suscripciones» del listado, guardar no publica, y la ficha espera ' +
+          'desde el menú: Espacios → pestaña «Suscripciones», guardar no publica, y la ficha espera ' +
           'decisión hasta que toques «Publicar».',
       },
       {
@@ -1143,7 +1143,7 @@ export const CAPITULOS: CapituloAyuda[] = [
       {
         texto:
           'Es la cuarta sección de Espacios y funciona igual que las otras tres: se carga desde ' +
-          'el botón «Bibliotecas» del listado, guardar no publica, y la ficha espera decisión ' +
+          'el menú: Espacios → pestaña «Bibliotecas», guardar no publica, y la ficha espera decisión ' +
           'hasta que toques «Publicar».',
       },
       {
@@ -1250,7 +1250,7 @@ export const CAPITULOS: CapituloAyuda[] = [
       {
         texto:
           'Es la quinta sección de Espacios y funciona igual que las otras: se carga desde el ' +
-          'botón «Emprendimientos» del listado, guardar no publica, y la ficha espera decisión ' +
+          'menú: Espacios → pestaña «Emprendimientos», guardar no publica, y la ficha espera decisión ' +
           'hasta que toques «Publicar».',
       },
       {
@@ -1281,6 +1281,31 @@ export const CAPITULOS: CapituloAyuda[] = [
     ],
   },
   {
+    id: 'para-revisar',
+    titulo: 'Para revisar',
+    paraQue:
+      'Ver en un solo lugar todo lo que espera que decidas algo: propuestas de actividades, ' +
+      'fichas de Espacios que llegaron desde el sitio, opciones nuevas de los desplegables y ' +
+      'banners que están por vencer.',
+    puntos: [
+      {
+        texto:
+          'Es el primer botón del menú. El número de al lado suma todo lo que espera: si dice 0, ' +
+          'no hay nada pendiente.',
+      },
+      {
+        texto:
+          'Cada fila dice cuántas hay y tiene un botón que te lleva a resolverlas. Las que están en ' +
+          'cero quedan abajo, más claritas.',
+      },
+      {
+        texto:
+          '«Datos que faltan» (fichas publicadas sin punto en el mapa o sin foto) está abajo de ' +
+          'todo y no suma al número: se cuenta recién cuando la abrís.',
+      },
+    ],
+  },
+  {
     id: 'datos-que-faltan',
     titulo: 'Datos que faltan',
     paraQue:
@@ -1289,7 +1314,7 @@ export const CAPITULOS: CapituloAyuda[] = [
     puntos: [
       {
         texto:
-          'Se abre con el botón «Datos que faltan» del listado. Arriba elegís qué mirar: «Punto ' +
+          'Se abre desde «Para revisar», abajo de todo. Arriba elegís qué mirar: «Punto ' +
           'en el mapa» o «Foto», con cuántas faltan de cada una.',
       },
       {
@@ -1314,7 +1339,7 @@ export const CAPITULOS: CapituloAyuda[] = [
     puntos: [
       {
         texto:
-          'Se abre con el botón «Publicidad» del listado y tiene cuatro pestañas: Campañas, ' +
+          'Se abre desde el menú: Difusión → Publicidad, y tiene cuatro pestañas: Campañas, ' +
           'Ocupación, Anunciantes y Reportes. El número del botón cuenta los banners que vencen ' +
           'en los próximos 7 días.',
       },
@@ -1359,11 +1384,11 @@ export const CAPITULOS: CapituloAyuda[] = [
       '**No va al calendario público**: no es una actividad y no tiene horario.',
     ejemplo:
       'Qué pasó: «Nace Julio Cortázar». Día 26, mes agosto, año 1914. Guardar y publicar: desde ' +
-      'el próximo rebuild tiene su página, y cada 26 de agosto aparece en la home.',
+      'la próxima actualización del sitio (unos minutos) tiene su página, y cada 26 de agosto aparece en la home.',
     puntos: [
       {
         texto:
-          'Se carga desde el botón «Efemérides» del listado. «Guardar borrador» la deja fuera ' +
+          'Se carga desde el menú: Agenda → Efemérides. «Guardar borrador» la deja fuera ' +
           'del sitio; «Guardar y publicar» la manda. Desde la lista se puede publicar o ' +
           'despublicar sin abrirla.',
       },
@@ -1443,8 +1468,8 @@ export const CAPITULOS: CapituloAyuda[] = [
       },
       {
         texto:
-          'Borrar no se puede deshacer, y si estaba publicada su página deja de existir en el ' +
-          'próximo rebuild. Para sacarla del sitio sin perderla, despublicala.',
+          'Borrar no se puede deshacer, y si estaba publicada su página deja de existir en la ' +
+          'próxima actualización del sitio. Para sacarla del sitio sin perderla, despublicala.',
         cuidado: true,
       },
     ],
@@ -1460,7 +1485,7 @@ export const CAPITULOS: CapituloAyuda[] = [
       {
         texto:
           'Es la tercera sección de Espacios y funciona igual que las otras dos: se carga desde ' +
-          'el botón «Lugares» del listado, guardar no publica, y la ficha espera decisión hasta ' +
+          'el menú: Espacios → pestaña «Lugares», guardar no publica, y la ficha espera decisión hasta ' +
           'que toques «Publicar».',
       },
       {
@@ -1561,7 +1586,7 @@ export const CAPITULOS: CapituloAyuda[] = [
     puntos: [
       {
         texto:
-          'El botón «Correo» del listado arma el borrador de los siete días que vienen, ' +
+          'El «Correo semanal» del menú (Difusión) arma el borrador de los siete días que vienen, ' +
           'contados desde hoy: el asunto, el texto que se ve en la bandeja antes de abrir, la ' +
           'lista de lo que hay agrupada por día, y el cuerpo en dos versiones para copiar.',
       },
@@ -1607,7 +1632,7 @@ export const CAPITULOS: CapituloAyuda[] = [
     puntos: [
       {
         texto:
-          'El botón «Propuestas» del listado abre la bandeja, y el número al lado dice cuántas ' +
+          '«Para revisar» → Propuestas abre la bandeja, y el número de «Para revisar» suma cuántas ' +
           'están esperando que alguien las mire. Arranca mostrando solo esas: las que ya ' +
           'aceptaste o rechazaste aparecen tildando «Ver aceptadas y rechazadas».',
       },
@@ -1863,7 +1888,7 @@ export const CAPITULOS: CapituloAyuda[] = [
     puntos: [
       {
         texto:
-          'El botón «Opciones» del listado abre las cinco listas que se administran solas: ' +
+          'Cuenta → «Opciones de los desplegables» abre las cinco listas que se administran solas: ' +
           'arancel, tipo, barrio, plataforma y etiquetas. Al lado de cada valor dice cuántas ' +
           'actividades lo usan.',
       },
@@ -2814,7 +2839,7 @@ export const CAPITULOS: CapituloAyuda[] = [
       },
       {
         texto:
-          'Cuando hay algo que todavía no viste, el botón «Ayuda» del encabezado muestra un número. ' +
+          'Cuando hay algo que todavía no viste, el botón «Ayuda» del menú muestra un número. ' +
           'Al abrir las novedades el número desaparece.',
       },
       {
@@ -2911,6 +2936,8 @@ export const CAPITULO_POR_CONTEXTO = {
   // 2026-12-03 — las dos pantallas nuevas tienen su capítulo.
   faltantes: 'datos-que-faltan',
   publicidad: 'publicidad',
+  // B-2243 — la bandeja «Para revisar».
+  revisar: 'para-revisar',
 } as const;
 
 export type ContextoAyuda = keyof typeof CAPITULO_POR_CONTEXTO;

@@ -19,6 +19,8 @@ import { REGISTRO_DE_VISTAS, type TipoDeVista } from '@/lib/registroDeVistas';
  * arrastra nada al chunk del login (B-09, D-51).
  */
 export type Vista =
+  // B-2243 — la bandeja «Para revisar»: todo lo que espera una decisión.
+  | { tipo: 'revisar' }
   | { tipo: 'lista' }
   | { tipo: 'nueva' }
   // Roadmap 2.8 — `sesion`: el encuentro en el que abre, cuando se llega desde
@@ -137,6 +139,7 @@ export const VISTA_Y_REGISTRO_COINCIDEN: Iguales<Vista['tipo'], TipoDeVista> = t
  * `volverA` de `AdminApp`. Las bandejas de la Guía entran todas (B-2241).
  */
 export type DestinoDeVolver =
+  | 'revisar'
   | 'lista'
   | 'calendario'
   | 'estadisticas'

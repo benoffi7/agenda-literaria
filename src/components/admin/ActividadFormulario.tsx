@@ -154,7 +154,11 @@ interface Props {
    * formulario se desmonta: el aviso lo pinta el chasis del panel, que es lo
    * único que sobrevive al cambio de vista.
    */
-  onGuardado: (id: string, etiquetasSinRegistrar?: readonly string[]) => void;
+  /**
+   * `slugPublicado` — B-2243: la dirección de la actividad si quedó publicada,
+   * para que el aviso de guardado ofrezca «Ver en el sitio». `null` si no.
+   */
+  onGuardado: (id: string, etiquetasSinRegistrar?: readonly string[], slugPublicado?: string | null) => void;
   onCancelar: () => void;
   /**
    * **B-919 — la ficha se mira y no se guarda.**
@@ -653,7 +657,7 @@ export function ActividadFormulario({
       if (r.estado === 'slug-tomado') {
         medicion.guardadoFallido('slug-tomado', accion);
         setErrores(r.errores);
-        setFallo('El slug está tomado.');
+        setFallo('Esa dirección web ya la usa otra actividad. Cambiala y volvé a guardar.');
         return;
       }
       if (r.estado === 'fuera-de-ciudad') {
@@ -686,7 +690,7 @@ export function ActividadFormulario({
       // El borrador del navegador ya no tiene sentido: lo guardado es esto
       // mismo, y dejarlo haría que reapareciera encima de la versión buena.
       autoguardado.limpiar();
-      onGuardado(r.id, r.etiquetasSinRegistrar);
+      onGuardado(r.id, r.etiquetasSinRegistrar, (estadoDestino ?? form.estado) === 'publicado' ? form.slug || null : null);
     } finally {
       setGuardando(false);
     }
@@ -785,8 +789,8 @@ export function ActividadFormulario({
             Los encuentros son nuevos y todavía no están en el calendario: los del
             original quedan intactos. Las fechas se corrieron en semanas enteras
             para conservar el día y la hora. Revisá <strong>título</strong>,{' '}
-            <strong>slug</strong> y <strong>fechas</strong> antes de publicar: el
-            slug queda fijo después.
+            <strong>dirección web</strong> y <strong>fechas</strong> antes de publicar: la
+            dirección web queda fija después.
           </p>
         </div>
       )}
@@ -860,8 +864,8 @@ export function ActividadFormulario({
           <p className="mt-1 text-tinta/70">
             Está en borrador: guardar no la publica. Los encuentros son nuevos y no están en el
             calendario. El contacto de quien propuso no viaja acá, queda en la bandeja. Revisá{' '}
-            <strong>título</strong> y <strong>slug</strong> antes de publicar: el slug queda fijo
-            después.
+            <strong>título</strong> y <strong>dirección web</strong> antes de publicar: la
+            dirección web queda fija después.
           </p>
           {avisos && avisos.length > 0 && (
             <ul className="mt-1.5 list-disc pl-4 text-tinta/70">

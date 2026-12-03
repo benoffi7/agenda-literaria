@@ -2,6 +2,18 @@
 
 ## Sin publicar
 
+- **Un menú en todas las pantallas del panel** (B-2243): seis grupos —Para revisar,
+  Agenda, Espacios, Difusión, Estadísticas y Cuenta—, con «+ Nueva actividad» y
+  «Ayuda» siempre a mano. Espacios es una pantalla con una pestaña por sección (los
+  links `/admin#lugares` siguen andando). **«Para revisar»** junta con un solo número
+  las propuestas, las fichas de Espacios que llegaron del sitio (hasta ahora no
+  avisaban), las opciones nuevas y los banners que vencen en 7 días; las fichas se
+  cuentan en el servidor sin bajar las colecciones. De accesibilidad (B-2242): el menú
+  es un `<nav>`, la pantalla un `<main>`, el foco va al título al cambiar de pantalla
+  y la pestaña del navegador dice dónde estás. Cancelar el aviso de salida ya no deja
+  la barra de direcciones con otra sección (B-2244). Sin «rebuild» ni «slug» en la
+  ayuda y los avisos del panel.
+
 - **«+N más» del calendario lleva al día**: antes cambiaba a la agenda y la dejaba
   arriba de todo (lo reportó el dueño).
 

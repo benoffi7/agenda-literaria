@@ -38,6 +38,42 @@ decidió quién la ve.
 **Cada cuenta se registra al entrar** (`/usuarios`, D-650), con el mail de su
 propio ID token. Es lo que le da nombre a las dos cosas de abajo.
 
+### El menú del panel y «Para revisar» (B-2243)
+
+**El menú se ve en todas las pantallas**, arriba de todo, en seis grupos que salen de
+`GRUPOS_DEL_MENU` (`src/lib/registroDeVistas.ts`) y se filtran por rol (`puedeVer`):
+
+| Grupo | Qué tiene | Quién lo ve |
+|---|---|---|
+| **Para revisar** | la bandeja de todo lo que espera una decisión, con un solo número | admin |
+| **Agenda** | Actividades, Calendario, Efemérides | los dos (el publicador, sin Efemérides) |
+| **Espacios** | una pantalla con una pestaña por directorio (`PestaniasDeEspacios`) | admin |
+| **Difusión** | Correo semanal, Publicidad | admin |
+| **Estadísticas** | el tablero | admin |
+| **Cuenta** | Opciones de los desplegables y Reportar algo (admin), vista PC/celular, formato de hora, mail, versión y Salir | los dos |
+
+«+ Nueva actividad» y «Ayuda» quedan siempre a la vista a la derecha. En la PC es una
+fila; en el celular la misma fila se parte en renglones y las listas se abren debajo.
+Toda navegación del menú pasa por `salirDe` (B-35): irse por el menú desde un
+formulario con cambios avisa igual que «Volver». Cada pestaña de Espacios sigue siendo
+su propia pantalla, así que `/admin#lugares` abre esa pestaña.
+
+**«Para revisar»** (`RevisarPanel`, `src/lib/paraRevisar.ts`): una fila por cosa que
+espera —propuestas, las fichas pendientes de cada directorio de Espacios, opciones
+nuevas de los desplegables y banners que vencen en 7 días—, con su número y un botón
+para resolverla. El número del menú las suma. **Las fichas se cuentan con
+`getCountFromServer`** (una consulta de conteo por directorio, al abrir el panel y al
+cambiar de pantalla), no bajando las colecciones. «Datos que faltan» va abajo y sin
+número: contarlo obliga a leer todas las fichas publicadas, y se hace al abrirla.
+
+**El aviso de guardado**: al guardar una actividad, una ficha o una efeméride aparece
+abajo, por ocho segundos, «Guardado. Sale en el sitio en unos minutos», con «Ver en el
+sitio» si la actividad quedó publicada.
+
+**Accesibilidad** (B-2242): el menú es `<nav aria-label="Secciones del panel">`, la
+pantalla va en `<main>`, al cambiar de pantalla el foco va al título y la pestaña del
+navegador dice «<pantalla> · Panel · …».
+
 ### Listado
 
 Búsqueda por `searchText`, que ignora acentos y mayúsculas (§6) — la misma

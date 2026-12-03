@@ -154,7 +154,7 @@ export function EfemeridesPanel({
         <h2 className="font-serif text-base font-semibold">Efemérides</h2>
         <p className="text-xs text-tinta/65">
           Una efeméride en borrador no está en el sitio. Publicarla la suma a la sección
-          Efemérides y, el día que corresponde, al renglón de la home —en el próximo rebuild—. No
+          Efemérides y, el día que corresponde, al renglón de la home —en la próxima actualización del sitio, en unos minutos—. No
           va al calendario público.
         </p>
 

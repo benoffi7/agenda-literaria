@@ -202,7 +202,7 @@ export function DirectorioPanel({
       <p className="text-xs text-tinta/65">
         Hasta que no la publiques, esta {singular} no está en el sitio: no aparece en Espacios,
         ni en el buscador, ni en el mapa del sitio. Publicar la deja visible para cualquiera en
-        el próximo rebuild.
+        unos minutos, cuando el sitio se actualiza.
       </p>
 
       {aRevisar.length > 0 && (
