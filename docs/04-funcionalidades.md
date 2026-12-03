@@ -1119,6 +1119,13 @@ motivo por el que el orden de B-780 quedó escrito y no solo ejecutado.
 
 ### El tablero — «Estado del catálogo» (B-370)
 
+> **Solo lo actual o futuro** (decisión del dueño, 2026-12-03): «lo que pasó ya no
+> sirve arreglarlo». Todo el tablero —los números de arriba, los porcentajes, los
+> repartos y los avisos— cuenta las actividades con algún encuentro por venir (o
+> sin encuentros cargados todavía). Las publicadas de siempre quedan solo como
+> cifra de contexto (`publicadas.historicas`). Afecta también a la foto mensual del
+> catálogo desde diciembre de 2026: la serie anterior contaba todo.
+
 Botón **«Estadísticas»** en el encabezado del listado, al lado de «Opciones» y
 «Propuestas», y **solo para el admin**: el publicador no lo ve (`PERMISOS` de
 [`src/lib/rolDelPanel.ts`](../src/lib/rolDelPanel.ts)), y no es solo una decisión

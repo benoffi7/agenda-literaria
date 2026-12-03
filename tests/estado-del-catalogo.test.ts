@@ -1028,3 +1028,36 @@ describe('el aviso del organizador que no es un organizador (B-2178)', () => {
     expect(clases([con('pasada', 'A conf', pasado)])).not.toContain('organizador-que-no-es');
   });
 });
+
+/**
+ * **Solo lo actual o futuro** — decisión del dueño (2026-12-03): «lo que pasó ya
+ * no sirve arreglarlo». Una actividad que ya pasó no entra a ningún aviso ni a
+ * ningún porcentaje; solo a la cifra de contexto `historicas`.
+ */
+describe('lo que ya pasó no cuenta', () => {
+  const pasada = acto({
+    id: 'pasada',
+    sesiones: [sesion('2026-08-01T20:00:00Z')],
+    imagenes: [],
+    tags: [],
+    descripcion: 'corta',
+  });
+  const viene = acto({ id: 'viene', sesiones: [sesion('2026-09-20T20:00:00Z')] });
+
+  it('no aparece en ningún aviso', () => {
+    expect(clases([pasada, viene])).toEqual([]);
+  });
+
+  it('no entra en los porcentajes ni en los repartos, solo en las históricas', () => {
+    const e = estadoDelCatalogo([pasada, viene], AHORA);
+    expect(e.total).toBe(1);
+    expect(e.publicadas.total).toBe(1);
+    expect(e.publicadas.conFlyer).toBe(1);
+    expect(e.publicadas.historicas).toBe(2);
+  });
+
+  it('un borrador sin encuentros cargados sigue contando: todavía no pasó nada', () => {
+    const borrador = acto({ id: 'b', estado: 'borrador', sesiones: [] });
+    expect(estadoDelCatalogo([borrador], AHORA).total).toBe(1);
+  });
+});

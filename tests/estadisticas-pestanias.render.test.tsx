@@ -116,7 +116,7 @@ describe('EstadisticasPanel — qué panel se muestra (B-501)', () => {
     await montar();
     const tabCatalogo = screen.getByRole('tab', { name: 'El catálogo' });
     expect(tabCatalogo.getAttribute('aria-selected')).toBe('true');
-    expect(screen.getByText(/Todavía no hay actividades cargadas/)).not.toBeNull();
+    expect(screen.getByText(/No hay actividades por venir/)).not.toBeNull();
     expect(screen.queryByText(ANCLA_SITIO)).toBeNull();
   });
 
@@ -133,7 +133,7 @@ describe('EstadisticasPanel — qué panel se muestra (B-501)', () => {
     // «Cargando…». `findByText` espera ese tick — con `getByText` este caso
     // fallaría por la carrera y no por el cableado que verifica.
     expect(await screen.findByText(ANCLA_SITIO)).not.toBeNull();
-    expect(screen.queryByText(/Todavía no hay actividades cargadas/)).toBeNull();
+    expect(screen.queryByText(/No hay actividades por venir/)).toBeNull();
   });
 });
 

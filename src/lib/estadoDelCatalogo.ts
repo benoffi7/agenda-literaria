@@ -239,7 +239,10 @@ export interface EstadoDelCatalogo {
     enLosProximosDias: number;
   };
   publicadas: {
+    /** Las publicadas **vigentes** (con algo por venir): la base del tablero. */
     total: number;
+    /** Todas las publicadas, pasadas incluidas. Solo para la cifra de contexto. */
+    historicas: number;
     conFuturo: number;
     conFlyer: number;
     conEtiquetas: number;
@@ -475,6 +478,17 @@ export const estadoDelCatalogo = (
   actividades: ActividadConId[],
   ahora: Date,
 ): EstadoDelCatalogo => {
+  /*
+   * **Solo lo actual o futuro** — decisión del dueño (2026-12-03): «en el estado
+   * del catálogo y todo lo que falta siempre tienen que ser eventos actuales o
+   * futuros; lo que pasó ya no sirve arreglarlo». Extiende a todo el tablero lo
+   * que B-1124 había decidido para tres avisos. Una actividad sin ningún
+   * encuentro cargado (un borrador a medio hacer) cuenta como vigente: todavía
+   * no pasó nada.
+   */
+  const vigente = (a: ActividadConId) => tieneFuturo(a, ahora) || (a.sesiones ?? []).length === 0;
+  const todasLasPublicadas = actividades.filter((a) => a.estado === 'publicado');
+  actividades = actividades.filter(vigente);
   const publicadas = actividades.filter((a) => a.estado === 'publicado');
   /** B-703 — el subconjunto sobre el que `conCupo` y `completas` significan algo. */
   const conInscripcion = publicadas.filter((a) => a.inscripcion?.requiere === true);
@@ -486,15 +500,12 @@ export const estadoDelCatalogo = (
 
   const candidatos: Record<ClaseDeAviso, ActividadConId[]> = {
     // El peor de los seis: el sitio ofrece algo a lo que no se puede entrar.
-    'inscripcion-cerrada': publicadas.filter(
-      (a) => tieneFuturo(a, ahora) && inscripcionCerrada(a, ahora),
-    ),
-    'lugar-que-no-cierra': publicadas.filter(
-      (a) => tieneFuturo(a, ahora) && sedesDe(a).some((s) => geografiaQueNoCierra(s) !== null),
+    'inscripcion-cerrada': publicadas.filter((a) => inscripcionCerrada(a, ahora)),
+    'lugar-que-no-cierra': publicadas.filter((a) =>
+      sedesDe(a).some((s) => geografiaQueNoCierra(s) !== null),
     ),
     'organizador-que-no-es': publicadas.filter(
       (a) =>
-        tieneFuturo(a, ahora) &&
         organizadorDeRelleno(
           a.organizador?.nombre,
           sedesDe(a).flatMap((s) => [s?.barrio ?? '', s?.ciudad ?? '']).filter(Boolean),
@@ -548,6 +559,9 @@ export const estadoDelCatalogo = (
     },
     publicadas: {
       total: publicadas.length,
+      // Las publicadas de siempre, para la cifra de contexto: el resto del
+      // tablero ya no las cuenta.
+      historicas: todasLasPublicadas.length,
       conFuturo: publicadas.filter((a) => tieneFuturo(a, ahora)).length,
       conFlyer: publicadas.filter((a) => !faltaElFlyer(imagenesDe(a))).length,
       conEtiquetas: publicadas.filter((a) => (a.tags ?? []).length > 0).length,

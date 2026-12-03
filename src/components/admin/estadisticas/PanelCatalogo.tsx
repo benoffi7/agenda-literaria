@@ -101,8 +101,8 @@ export function PanelCatalogo({
   if (estado.total === 0) {
     return (
       <p className="text-sm text-tinta/65">
-        Todavía no hay actividades cargadas. Cuando haya, acá aparece qué se está
-        ofreciendo y qué le falta.
+        No hay actividades por venir. Cuando haya, acá aparece qué se está ofreciendo y
+        qué le falta.
       </p>
     );
   }
@@ -110,15 +110,16 @@ export function PanelCatalogo({
   return (
     <div className="space-y-8">
       <p className="text-sm text-tinta/65">
-        Esto es lo que se sabe del catálogo cargado: nada de acá sale del navegador
-        de nadie que visite el sitio.
+        Esto es lo que se sabe del catálogo cargado, contando solo lo que está pasando o
+        viene: lo que ya pasó no se cuenta ni se pide arreglar. Nada de acá sale del
+        navegador de nadie que visite el sitio.
       </p>
 
       {/* ── El encabezado de números ── */}
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
-          { que: 'Actividades', valor: estado.total },
-          { que: 'Publicadas', valor: estado.publicadas.total },
+          { que: 'Actividades por venir', valor: estado.total },
+          { que: 'Publicadas por venir', valor: estado.publicadas.total },
           { que: 'Encuentros por venir', valor: estado.encuentros.porVenir },
           { que: `En los próximos ${DIAS_PROXIMOS} días`, valor: estado.encuentros.enLosProximosDias },
         ].map((n) => (
@@ -189,7 +190,8 @@ export function PanelCatalogo({
           <section>
             <h2 className="font-serif text-lg font-semibold">Lo que se publica, completo o no</h2>
             <p className="mt-0.5 text-xs text-tinta/65">
-              Sobre las {estado.publicadas.total} publicadas.
+              Sobre las {estado.publicadas.total} publicadas por venir (de{' '}
+              {estado.publicadas.historicas} publicadas desde el principio).
             </p>
             <ul className="mt-3 space-y-3">
               <Cobertura
@@ -209,12 +211,6 @@ export function PanelCatalogo({
                 cuantas={estado.publicadas.conDescripcionSuficiente}
                 total={estado.publicadas.total}
                 falta="La descripción es lo que Google muestra debajo del título."
-              />
-              <Cobertura
-                que="Con encuentros por venir"
-                cuantas={estado.publicadas.conFuturo}
-                total={estado.publicadas.total}
-                falta="Las demás ya pasaron y quedaron como archivo."
               />
             </ul>
             {/*

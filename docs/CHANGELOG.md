@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+- **«Estado del catálogo» cuenta solo lo que viene** (pedido del dueño): los avisos de
+  qué arreglar, los porcentajes y los repartos dejan afuera las actividades que ya
+  pasaron.
+
 - **Huecos chicos de publicidad, mapa y panel** (B-2244): la pieza de un banner
   tiene que venir del bucket del proyecto, no de cualquier bucket de Google
   (`esImagenDelBucket` mira el nombre del bucket además del host). «Datos que faltan» suma
