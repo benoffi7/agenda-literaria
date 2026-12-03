@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Campo, claseInput } from '@/components/campos/Campo';
+import { irAlPrimerError, textoDeFaltantes } from '@/components/publico/primerError';
 import {
   claseBotonPrimario,
   claseBotonSecundario,
@@ -141,6 +142,14 @@ export function FormularioPublico({ incluyeOfrecido }: Props) {
 
   const errorDe = (ruta: string): string | undefined => errores[ruta];
 
+  /** B-2243 — ver `primerError.ts`: el mensaje nombra lo que falta y lleva al primero. */
+  const formularioConErrores = useRef<HTMLFormElement | null>(null);
+  const [intentoConErrores, setIntentoConErrores] = useState(0);
+  useEffect(() => {
+    if (intentoConErrores === 0) return;
+    setFallo(textoDeFaltantes(irAlPrimerError(formularioConErrores.current)));
+  }, [intentoConErrores]);
+
   const agregarFecha = () =>
     set('fechas', [...form.fechas, { dia: '', desde: '', hasta: '' }]);
 
@@ -197,7 +206,9 @@ export function FormularioPublico({ incluyeOfrecido }: Props) {
       const nuevos: Record<string, string> = {};
       for (const i of r.error.issues) nuevos[i.path.join('.')] = i.message;
       setErrores(nuevos);
-      setFallo('Faltan algunas cosas. Están marcadas abajo.');
+      // B-2243 — después de pintar los campos marcados, al primero y diciendo cuáles.
+      formularioConErrores.current = e.currentTarget instanceof HTMLFormElement ? e.currentTarget : null;
+      setIntentoConErrores((n) => n + 1);
       return;
     }
 

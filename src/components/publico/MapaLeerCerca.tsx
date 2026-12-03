@@ -36,7 +36,10 @@ interface Props {
 }
 
 /** El color de cada tipo, en el mapa y en el filtro. */
-export const COLOR_DEL_TIPO: Record<TipoDePunto, string> = {
+export /** B-2243 — hasta cuántos puntos el mapa va más bajo. */
+const POCOS_PUNTOS = 5;
+
+const COLOR_DEL_TIPO: Record<TipoDePunto, string> = {
   libreria: '#b4472f',
   biblioteca: '#2f5d8a',
   emprendimiento: '#8a5a2f',
@@ -89,6 +92,9 @@ export function MapaLeerCerca({ puntos }: Props) {
     [puntos, tipos, zona, ahora],
   );
   const conPunto = visibles.filter((p) => p.geo);
+  // B-2243 — el barrio elegido sin ningún punto: se avisa arriba del mapa.
+  const zonaSinPuntos = Boolean(zona) && !conPunto.some((p) => p.zona === zona);
+  const etiquetaDeZona = zonas.find((z) => z.slug === zona)?.label ?? 'Este barrio';
 
   const contenedor = useRef<HTMLDivElement>(null);
   const mapa = useRef<import('leaflet').Map | null>(null);
@@ -125,6 +131,12 @@ export function MapaLeerCerca({ puntos }: Props) {
       mapa.current = null;
     };
   }, []);
+
+  // B-2243 — el alto cambia con la cantidad de puntos: Leaflet tiene que volver a medirse.
+  const bajo = conPunto.length <= POCOS_PUNTOS;
+  useEffect(() => {
+    mapa.current?.invalidateSize();
+  }, [bajo]);
 
   // Repintar los marcadores con cada filtro.
   useEffect(() => {
@@ -251,12 +263,36 @@ export function MapaLeerCerca({ puntos }: Props) {
         </div>
       </div>
 
-      <div
-        ref={contenedor}
-        className="relative isolate z-0 h-[60vh] min-h-[320px] w-full border border-borde bg-hondo"
-        role="region"
-        aria-label="Mapa"
-      />
+      {/*
+        B-2243 — con pocos puntos el mapa es más bajo: un mapa casi vacío
+        ocupando el 60 % de la pantalla del celular tapaba la lista, que es
+        donde está todo. Y si el barrio elegido no tiene ningún punto, se dice
+        arriba del mapa en vez de mostrar un mapa vacío sin explicación.
+      */}
+      <div className="relative">
+        <div
+          ref={contenedor}
+          className={`relative isolate z-0 w-full border border-borde bg-hondo ${
+            bajo ? 'h-[35vh] min-h-[220px]' : 'h-[60vh] min-h-[320px]'
+          }`}
+          role="region"
+          aria-label="Mapa de Leer cerca"
+        />
+        {zonaSinPuntos && (
+          <p className="body-sm absolute inset-x-2 top-2 z-10 border border-borde bg-papel px-3 py-2 text-tinta">
+            {etiquetaDeZona} todavía no tiene lugares marcados en el mapa. Abajo está lo que hay.
+          </p>
+        )}
+      </div>
+      {/*
+        B-2242 — el resultado de filtrar se anuncia a quien usa un lector de
+        pantalla, sin volver a mostrar el conteo que el dueño sacó (2026-12-03).
+      */}
+      <p className="sr-only" aria-live="polite">
+        {visibles.length === 0
+          ? 'No hay nada con estos filtros.'
+          : `${visibles.length} ${visibles.length === 1 ? 'lugar' : 'lugares'} en la lista, ${conPunto.length} en el mapa.`}
+      </p>
       {falloDelMapa && (
         <p className="body-sm text-super">
           No se pudo cargar el mapa. La lista de abajo tiene todo lo mismo.
@@ -274,10 +310,19 @@ export function MapaLeerCerca({ puntos }: Props) {
           <ul className="mt-2 grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
             {g.puntos.map((p) => (
               <li key={p.id} className="flex gap-2">
+                {/*
+                  B-2243 — la marca discreta: el cuadradito lleno es «está en el
+                  mapa»; el que tiene solo el borde, no. Antes cada fila sin
+                  punto decía «· sin punto en el mapa», que en un mapa casi
+                  vacío era casi todas.
+                */}
                 <span
                   aria-hidden="true"
-                  className="mt-1.5 inline-block h-3 w-3 shrink-0"
-                  style={{ backgroundColor: COLOR_DEL_TIPO[p.tipo] }}
+                  className="mt-1.5 inline-block h-3 w-3 shrink-0 border-2"
+                  style={{
+                    borderColor: COLOR_DEL_TIPO[p.tipo],
+                    backgroundColor: p.geo ? COLOR_DEL_TIPO[p.tipo] : 'transparent',
+                  }}
                 />
                 <span>
                   <a className={claseEnlace} href={p.href}>
@@ -286,7 +331,7 @@ export function MapaLeerCerca({ puntos }: Props) {
                   <span className="body-sm block text-super">
                     {NOMBRE_DEL_TIPO_UNO[p.tipo]}
                     {p.detalle ? ` · ${p.detalle}` : ''}
-                    {p.geo ? '' : ' · sin punto en el mapa'}
+                    {p.geo && <span className="sr-only"> · en el mapa</span>}
                   </span>
                 </span>
               </li>

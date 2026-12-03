@@ -72,7 +72,8 @@ describe('el formulario público manda una propuesta', () => {
     expect(enviarPropuesta).not.toHaveBeenCalled();
     // Por texto y no por `role="alert"`: cada `Campo` rechazado pinta el suyo, así
     // que con el formulario vacío hay varios y `findByRole` no sabría cuál.
-    expect(await screen.findByText(/Faltan algunas cosas/)).toBeTruthy();
+    // B-2243 — el mensaje nombra los campos que faltan y lleva al primero.
+    expect(await screen.findByText(/Falta completar o corregir: .+\. Te llevamos al primero\./)).toBeTruthy();
   });
 
   it('y con lo mínimo completo, manda y agradece', async () => {

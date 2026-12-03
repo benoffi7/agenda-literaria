@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { ZodType } from 'zod';
 import { claseBloque, foco } from '@/components/sitio/estilos';
+import { irAlPrimerError, textoDeFaltantes } from '@/components/publico/primerError';
 
 /**
  * **Las dos capas anti-abuso que viven en el navegador, escritas una sola vez.**
@@ -98,6 +99,17 @@ export function useAltaPublica<T>({
   /** El campo trampa. No se manda a ninguna parte: solo se mira si está vacío. */
   const [trampa, setTrampa] = useState('');
   const abierto = useRef(Date.now());
+  /*
+   * B-2243 — el formulario del último envío con errores y un contador: después
+   * de pintar los campos marcados, se lleva a la persona al primero y el
+   * mensaje nombra cuáles faltan (`primerError.ts`).
+   */
+  const formulario = useRef<HTMLFormElement | null>(null);
+  const [intentoConErrores, setIntentoConErrores] = useState(0);
+  useEffect(() => {
+    if (intentoConErrores === 0) return;
+    setFallo(textoDeFaltantes(irAlPrimerError(formulario.current)));
+  }, [intentoConErrores]);
 
   useEffect(() => {
     abierto.current = Date.now();
@@ -132,7 +144,8 @@ export function useAltaPublica<T>({
       const nuevos: Record<string, string> = {};
       for (const i of r.error.issues) nuevos[i.path.join('.')] = i.message;
       setErrores(nuevos);
-      setFallo('Faltan algunas cosas. Están marcadas abajo.');
+      formulario.current = e.currentTarget instanceof HTMLFormElement ? e.currentTarget : null;
+      setIntentoConErrores((n) => n + 1);
       return;
     }
 

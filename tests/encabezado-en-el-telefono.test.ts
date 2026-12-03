@@ -107,8 +107,9 @@ describe('el encabezado en una pantalla de teléfono — B-1134', () => {
      * medio la dejaría afuera de las dos, o en las dos.
      */
     const c = codigo();
-    expect(c).toContain('ENLACES.slice(0, A_LA_VISTA_EN_MOBILE)');
-    expect(c).toContain('ENLACES.slice(A_LA_VISTA_EN_MOBILE)');
+    // B-2243 — se nombran por sección; las secundarias son «todas las demás».
+    expect(c).toContain('A_LA_VISTA_EN_MOBILE.map((sec) => ENLACES.find((e) => e.seccion === sec)!)');
+    expect(c).toContain('ENLACES.filter((e) => !A_LA_VISTA_EN_MOBILE.includes(e.seccion))');
   });
 
   it('en el teléfono, el desplegable se esconde de `sm` para arriba y la fila larga al revés', () => {
@@ -167,9 +168,14 @@ describe('el encabezado en una pantalla de teléfono — B-1134', () => {
      * sitio. Si alguien reordena la lista y el corte deja de coincidir con ese
      * grupo, esto se pone rojo y hay que releer la decisión, no correr el número.
      */
+    /*
+     * B-2243 — desde la revisión de UX del 2026-12-03 son la agenda, Espacios y
+     * el mapa «Leer cerca»; la cartelera pasó a «Más». En la PC el orden de la
+     * fila no cambia: la cartelera sigue segunda (B-265).
+     */
     const c = codigo();
-    expect(c).toContain('const A_LA_VISTA_EN_MOBILE = 3');
-    const orden = [...c.matchAll(/seccion: '([a-z]+)'/g)].map((m) => m[1]);
-    expect(orden.slice(0, 3)).toEqual(['agenda', 'cartelera', 'guia']);
+    expect(c).toContain("const A_LA_VISTA_EN_MOBILE: readonly Seccion[] = ['agenda', 'guia', 'leer-cerca']");
+    const orden = [...c.matchAll(/seccion: '([a-z-]+)'/g)].map((m) => m[1]);
+    expect(orden.slice(0, 2)).toEqual(['agenda', 'cartelera']);
   });
 });

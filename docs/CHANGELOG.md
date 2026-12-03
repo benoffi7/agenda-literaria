@@ -2,6 +2,15 @@
 
 ## Sin publicar
 
+- **El sitio público, más fácil en el celular** (B-2243): los formularios públicos
+  (proponer, sumar a Espacios) nombran lo que falta y llevan al primer campo con error
+  en vez de decir «están marcadas abajo» al pie; «Sumá tu emprendimiento» tiene textos
+  propios, un error del logo que se entiende y la miniatura del logo subido; el
+  «¿Tu espacio acá?» de la home es bajo también en el celular; el mapa «Leer cerca» es
+  más bajo cuando hay pocos puntos, avisa si el barrio no tiene ninguno y marca con un
+  cuadradito lleno lo que está en el mapa; en el celular «Leer cerca» queda a la vista
+  y la cartelera pasa a «Más».
+
 - **Un menú en todas las pantallas del panel** (B-2243): seis grupos —Para revisar,
   Agenda, Espacios, Difusión, Estadísticas y Cuenta—, con «+ Nueva actividad» y
   «Ayuda» siempre a mano. Espacios es una pantalla con una pestaña por sección (los

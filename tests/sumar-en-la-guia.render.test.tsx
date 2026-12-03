@@ -104,7 +104,8 @@ describe('el formulario público de una librería', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Mandar la librería' }));
 
     expect(enviarLibreria).not.toHaveBeenCalled();
-    expect(await screen.findByText(/Faltan algunas cosas/)).toBeTruthy();
+    // B-2243 — el mensaje nombra los campos que faltan y lleva al primero.
+    expect(await screen.findByText(/Falta completar o corregir: .+\. Te llevamos al primero\./)).toBeTruthy();
   });
 
   it('exige el contacto interno, que del lado del panel es opcional', async () => {

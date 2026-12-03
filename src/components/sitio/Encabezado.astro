@@ -191,22 +191,23 @@ const ENLACES: { seccion: Seccion; href: string; texto: string }[] = [
 ];
 
 /**
- * **Cuántas quedan a la vista en el teléfono** — B-1134.
+ * **Cuáles quedan a la vista en el teléfono** — B-1134, y B-2243 las cambió.
  *
- * Tres, y no es un número elegido por cuántas entran: es **el primer grupo de la
- * lista de arriba**, el que el comentario de «Guía» define como «las tres formas
- * de buscar algo en este sitio» —la lista de actividades, la pared de afiches y
- * el directorio—. Las cinco que siguen son las de después de haber encontrado y
- * las de cómo se sostiene el proyecto.
+ * Tres, y siguen siendo **formas de buscar algo en este sitio**: la agenda,
+ * Espacios y el mapa «Leer cerca». Hasta B-2243 eran las tres primeras de la
+ * lista (agenda, cartelera y Espacios), y «Leer cerca» —el mapa, que en el
+ * teléfono es justo donde más sirve— quedaba escondido en «Más». La revisión de
+ * UX del 2026-12-03 propuso cambiarlo: la cartelera es la pared de afiches de lo
+ * mismo que la agenda, y va a «Más».
  *
- * O sea que el corte **ya estaba escrito y argumentado**; lo único que hace esta
- * constante es usarlo. Si mañana entra una sección que también es una forma de
- * buscar, va acá arriba y este número sube con ella.
+ * Se nombran por sección y no por posición: en la PC el orden de la fila no
+ * cambia (la cartelera sigue segunda, B-265). Las demás quedan en «Más», en el
+ * orden de la lista.
  */
-const A_LA_VISTA_EN_MOBILE = 3;
+const A_LA_VISTA_EN_MOBILE: readonly Seccion[] = ['agenda', 'guia', 'leer-cerca'];
 
-const PRINCIPALES = ENLACES.slice(0, A_LA_VISTA_EN_MOBILE);
-const SECUNDARIAS = ENLACES.slice(A_LA_VISTA_EN_MOBILE);
+const PRINCIPALES = A_LA_VISTA_EN_MOBILE.map((sec) => ENLACES.find((e) => e.seccion === sec)!);
+const SECUNDARIAS = ENLACES.filter((e) => !A_LA_VISTA_EN_MOBILE.includes(e.seccion));
 
 /**
  * ¿La sección actual quedó adentro del desplegable?

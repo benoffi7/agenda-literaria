@@ -41,6 +41,14 @@ export const RUTA_DE_LA_VIDRIERA = '/vidriera.json';
 /** La forma reservada: la de la compacta en el teléfono, la de la ancha arriba del corte. */
 export const CLASE_RESERVA = 'block w-full aspect-[4/3] sm:aspect-[4/1]';
 
+/**
+ * **La pieza propia es baja también en el teléfono** — B-2243. Con la forma de
+ * la reserva (4:3) el «¿Tu espacio acá?» ocupaba ~280 px de una pantalla de
+ * celular para una invitación de dos renglones. Va 4:1 en todos los anchos, con
+ * un alto mínimo para que el texto entre en 360 px.
+ */
+export const CLASE_PIEZA_PROPIA = 'block w-full min-h-24 aspect-[4/1] py-3';
+
 let vidriera: Promise<BannerPublico[]> | null = null;
 
 /** Una sola bajada por página, la compartan cuantas ranuras haya. */
@@ -123,7 +131,7 @@ export const nodoPropio = (): HTMLElement => {
     {
       href: PIEZA_PROPIA.href,
       class:
-        `${CLASE_RESERVA} flex flex-col items-center justify-center gap-2 ` +
+        `${CLASE_PIEZA_PROPIA} flex flex-col items-center justify-center gap-1 sm:gap-2 ` +
         `border border-dashed border-borde px-4 text-center ${foco}`,
     },
     [titulo, texto],

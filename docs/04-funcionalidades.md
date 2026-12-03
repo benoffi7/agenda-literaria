@@ -1852,6 +1852,13 @@ su barrio. Los puntos salen de las proyecciones públicas en `src/lib/mapaPublic
 (salida 35 de `07-seguridad.md`). Es también un lugar de publicidad, solo para
 anunciantes sin ficha en Espacios (D-1279).
 
+Desde B-2243: con cinco puntos o menos el mapa es más bajo (35 % de la pantalla en vez
+de 60 %); si el barrio elegido no tiene ningún punto, un aviso arriba del mapa lo dice;
+en la lista, el cuadradito lleno marca lo que está en el mapa (ya no dice «sin punto en
+el mapa» en cada fila), y el resultado de filtrar se anuncia a los lectores de
+pantalla. En el celular, «Leer cerca» está a la vista en la barra y la cartelera pasó
+a «Más» (en la PC el orden no cambia).
+
 ### Efemérides — el dato del día (B-959)
 
 «Hoy nació Cortázar»: sin lugar ni horario, y **no va al calendario público**.

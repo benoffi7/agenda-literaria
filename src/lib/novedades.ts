@@ -70,12 +70,10 @@ export const NOVEDADES: Novedad[] = [
     version: '1.11.0',
     titulo: 'Un menú en todas las pantallas, y «Para revisar»',
     detalle:
-      'Arriba de todo hay un menú en seis grupos: Para revisar, Agenda (actividades, calendario ' +
-      'y efemérides), Espacios (una pantalla con una pestaña por sección), Difusión (correo ' +
-      'semanal y publicidad), Estadísticas y Cuenta (opciones, vista, formato de hora, salir). ' +
-      'Se ve en todas las pantallas, y «+ Nueva actividad» y «Ayuda» están siempre a mano. ' +
-      '«Para revisar» junta con un solo número todo lo que espera una decisión: propuestas, ' +
-      'fichas de Espacios que llegaron del sitio, opciones nuevas y banners que vencen.',
+      'Arriba hay un menú en seis grupos —Para revisar, Agenda, Espacios (con una pestaña por ' +
+      'sección), Difusión, Estadísticas y Cuenta— que se ve en todas las pantallas. «Para ' +
+      'revisar» suma en un número las propuestas, las fichas de Espacios que llegaron del ' +
+      'sitio, las opciones nuevas y los banners que vencen.',
     donde: 'Arriba de todo, en cualquier pantalla del panel.',
   },
   {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Campo, claseInput } from '@/components/campos/Campo';
 import { conProvincia, subdivisionDe } from '@/lib/geografia.mjs';
 import { claseBotonPrimario, claseBotonSecundario, claseEnlace, claseRotulo } from '@/components/sitio/estilos';
@@ -92,8 +92,24 @@ export function SumarEmprendimiento({
   ciudadesOfrecidas,
   rubrosOfrecidos,
 }: Props) {
-  // El logo ya subido: el `storagePath` que devolvió la callable y el nombre del archivo.
-  const [logo, setLogo] = useState<{ path: string; nombre: string } | null>(null);
+  /*
+   * El logo ya subido: el `storagePath` que devolvió la callable, el nombre del
+   * archivo y —B-2243— una miniatura local para que se vea qué se subió.
+   */
+  const [logo, setLogo] = useState<{ path: string; nombre: string; vista: string } | null>(
+    null,
+  );
+  // B-2242 — al subir, el campo de archivo desaparece: el foco va a «Quitar».
+  const quitarLogo = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (logo) quitarLogo.current?.focus();
+  }, [logo]);
+  useEffect(
+    () => () => {
+      if (logo) URL.revokeObjectURL(logo.vista);
+    },
+    [logo],
+  );
   const [subiendoLogo, setSubiendoLogo] = useState(false);
   const [falloLogo, setFalloLogo] = useState<string | null>(null);
 
@@ -105,10 +121,15 @@ export function SumarEmprendimiento({
       // `import()`: App Check y Storage entran al elegir el archivo, no al abrir la página.
       const { subirImagenDePropuesta } = await import('@/lib/enviar-propuesta');
       const path = await subirImagenDePropuesta(archivo);
-      setLogo({ path, nombre: archivo.name });
-    } catch (e: unknown) {
+      setLogo({ path, nombre: archivo.name, vista: URL.createObjectURL(archivo) });
+    } catch {
+      /*
+       * B-2243 — sin el error técnico crudo («storage/unauthorized…»): lo que
+       * la persona puede hacer es probar con otro archivo o mandar sin logo.
+       */
       setFalloLogo(
-        e instanceof Error ? `No se pudo subir el logo: ${e.message}` : 'No se pudo subir el logo.',
+        'No pudimos subir ese logo. Probá con un JPG o un PNG de menos de 3 MB, o mandá la ' +
+          'ficha sin logo: lo podés sumar después por mail.',
       );
     } finally {
       setSubiendoLogo(false);
@@ -133,9 +154,9 @@ export function SumarEmprendimiento({
 
   if (alta.listo) {
     return (
-      <Gracias titulo="Gracias, la recibimos">
+      <Gracias titulo="Gracias, lo recibimos">
         <p className="body-lectura mt-3 max-w-[65ch] text-super">
-          La vamos a mirar y, si entra en la guía, la publicamos nosotros. Si falta algún dato te
+          Lo vamos a mirar y, si entra en Espacios, lo publicamos nosotros. Si falta algún dato te
           escribimos por donde nos dijiste.
         </p>
         <p className="body-lectura mt-3 max-w-[65ch] text-super">
@@ -161,15 +182,15 @@ export function SumarEmprendimiento({
           maxLength={TOPE_NOMBRE_EMPRENDIMIENTO}
           value={form.nombre}
           onChange={(e) => set('nombre', e.target.value)}
-          placeholder="Emprendimiento Del Otro Lado"
+          placeholder="Señaladores La Hoja"
         />
       </Campo>
 
       <Campo
-        label="Qué tiene, qué la hace distinta"
+        label="Qué hacés, y qué lo hace distinto"
         htmlFor="lib-pub-descripcion"
         error={errorDe('descripcion')}
-        ayuda="Si hay mesa de novedades, si hace club de lectura, si es de usados."
+        ayuda="Qué hacés y con qué: si es a mano, si es por encargo, si hacés envíos."
       >
         <textarea
           id="lib-pub-descripcion"
@@ -339,7 +360,7 @@ export function SumarEmprendimiento({
             <input
               id="lib-pub-instagram"
               className={claseInput}
-              placeholder="@casabrandon o el link del perfil"
+              placeholder="@tuemprendimiento o el link del perfil"
               value={form.instagram}
               onChange={(e) => set('instagram', e.target.value)}
             />
@@ -411,12 +432,24 @@ export function SumarEmprendimiento({
           )}
           {subiendoLogo && <p className="body-sm text-super">Subiendo…</p>}
           {logo && (
-            <p className="body-sm text-super">
-              Subiste «{logo.nombre}».{' '}
-              <button type="button" className={claseBotonSecundario} onClick={() => setLogo(null)}>
-                Quitar
-              </button>
-            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <img
+                src={logo.vista}
+                alt={`El logo que subiste: ${logo.nombre}`}
+                className="h-16 w-16 border border-borde object-contain"
+              />
+              <p className="body-sm text-super">
+                Subiste «{logo.nombre}».{' '}
+                <button
+                  ref={quitarLogo}
+                  type="button"
+                  className={claseBotonSecundario}
+                  onClick={() => setLogo(null)}
+                >
+                  Quitar
+                </button>
+              </p>
+            </div>
           )}
         </div>
       </Campo>
