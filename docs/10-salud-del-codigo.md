@@ -218,6 +218,14 @@ archivos de código contra ~48 antes**, más la documentación —unos 25 si no 
 mapa—. El costo que queda es el que tiene que quedar: la proyección, la regla y el
 formulario de cada entidad.
 
+**Medido con ferias (B-2230, 2026-12-03): 31 archivos existentes y 16 nuevos de
+código**, sin docs ni tests. Los diez de más contra la estimación no son el
+registro: son lo que ferias tiene y los otros no —la retención que la saltea
+(`retencion-trigger.js`), la siembra (`package.json`), el gate del build con su
+canasta (`semilla.mjs`, `barrido.mjs`, `08-directorios.mjs`), `rutaSumar: null` en
+el sitemap y en el cierre de `/guia`, y «Datos que faltan» en la pantalla que abre
+cada ficha (`PantallaDelPanel.tsx`)—.
+
 ## 1. Los números
 
 ### 1.1 Tamaño

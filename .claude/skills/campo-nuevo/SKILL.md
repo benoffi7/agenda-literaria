@@ -18,7 +18,7 @@ se usa.
 Escribilas y **confirmalas con el usuario** antes de tocar código. Son las que
 no se pueden deshacer después.
 
-1. **¿Es público?** Resolvé las **treinta y seis** salidas, una por una:
+1. **¿Es público?** Resolvé las **treinta y siete** salidas, una por una:
 
    | # | Salida | Quién la produce |
    |---|---|---|
@@ -58,6 +58,7 @@ no se pueden deshacer después.
    | 34 | El directorio de emprendimientos `/emprendimientos.json` + `/guia/emprendimientos` (B-2229) — es otra colección: un campo de la actividad **no** llega; un campo de `/emprendimientos` sale solo si se agrega a la whitelist | `src/lib/emprendimientoPublico.ts`, `src/lib/contenidoDelSitio.ts` |
    | 35 | El mapa «Leer cerca» `/leer-cerca` (B-2232) — lee las proyecciones de los directorios y de la actividad: un campo nuevo **no** llega salvo que `puntosDelMapa` lo lea; la sede y su `geo` de una actividad sí salen acá | `src/lib/mapaPublico.ts` |
    | 36 | `/vidriera.json` y los banners (B-2231) — proyecta `/campanas`, no una actividad: un campo de la actividad **no** llega; uno de una campaña o de un banner sale solo si se agrega a la whitelist de `bannersDeCampana` | `src/lib/publicidad/vidrieraPublica.ts`, `src/lib/contenidoDelSitio.ts` (`vidrieraDelSitio`) |
+   | 37 | Las ferias de libros `/ferias.json` + `/guia/ferias` (B-2230) — es otra colección: un campo de la actividad **no** llega; un campo de `/ferias` o de un puesto sale solo si se agrega a la whitelist (`feriaPublica` / `puestoPublico`). El WhatsApp de un puesto sale solo con su casilla, como `wa.me` | `src/lib/feriaPublica.ts`, `src/lib/contenidoDelSitio.ts` |
 
    "No decidí" no es una opción: el default de agregarlo al `pick` es publicar
    (§5.1). El mapa autoritativo, con el motivo de cada celda, está en

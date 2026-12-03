@@ -1797,6 +1797,33 @@ libros».
 - `/emprendimientos.json` es su índice propio, como los otros cuatro; el trigger
   `rebuildPorEmprendimientos` rehace el sitio y escribe la marca de B-905.
 
+### Ferias de libros — el sexto directorio de la Guía (B-2230)
+
+Los paseos de libros de plazas y parques, con sus puestos. Pestaña «Ferias» en
+Espacios, la lista genérica de `DirectorioPanel` y un formulario propio
+(`FeriaFormulario`) que **gestiona los puestos adentro** con `PuestosEditor` (sobre
+`FilasEditor`, el chasis del editor de encuentros): agregar, duplicar y sacar, cada
+fila con su id `pst_<uuid>`. En `/guia` va en «Espacios para comprar libros».
+
+- **Las carga solo el equipo.** No hay `/guia/ferias/sumar`, ni bandeja de
+  propuestas, ni `create` anónimo: `rutaSumar` es `null` en el registro y el cierre de
+  `/guia` no la ofrece. Al crear, «Guardar sin publicar» o «Publicar».
+- **El horario de dos temporadas.** La ficha imprime las dos con su rango y marca
+  «Ahora» en la que toca: el build con su fecha, y un `<script>` chico la recalcula en
+  el navegador con `temporadaVigente` (`lib/temporadaDeFeria.ts`, hora argentina).
+- **Cada puesto**: nombre, quién atiende (sale como «Atiende: …»), horario,
+  Instagram, WhatsApp **oculto salvo la casilla** («Es del puesto y se puede
+  publicar»), y «Está en Espacios» para enlazarlo a una librería o un emprendimiento
+  publicado (la lista sale de `fichasParaPuestos`).
+- `/ferias.json` es su índice (filtros por la geografía; la búsqueda encuentra
+  también los nombres de los puestos), la ficha emite un `Place` con los puestos como
+  `containsPlace`, y el trigger `rebuildPorFerias` rehace el sitio. **Va al mapa «Leer
+  cerca»** siempre que tenga punto (una plaza es espacio público) y, sin punto, a
+  «Datos que faltan».
+- **La siembra**: `scripts/sembrar-ferias.mjs` escribe las ocho ferias del GCBA de
+  `scripts/datos/ferias-gcba.json`, publicadas, sin coordenadas ni puestos.
+  Idempotente por slug.
+
 ### Datos que faltan — la bandeja de huecos (B-2233)
 
 Pantalla del panel («Datos que faltan» desde el listado, solo el admin) que junta

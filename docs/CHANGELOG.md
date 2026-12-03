@@ -2,6 +2,19 @@
 
 ## Sin publicar
 
+- **Espacios suma su sexta sección: las ferias de libros, con sus puestos** (B-2230).
+  Los paseos de libros de plazas y parques —Plaza Italia (la Plazoleta Santa Fe),
+  Parque Rivadavia, Parque Centenario y las otras cinco de la Ciudad— en
+  `/guia/ferias/`, con su ficha: dónde queda, qué días abre, el horario de
+  otoño-invierno y el de primavera-verano (el sitio marca «Ahora» en el que toca, en
+  hora argentina) y sus puestos, cada uno con quién lo atiende, su horario, su
+  Instagram y, si la casilla está marcada, un botón de WhatsApp. Un puesto que ya es
+  una librería o un emprendimiento de Espacios enlaza a su ficha. Las carga solo el
+  equipo, desde Espacios → «Ferias»: no hay formulario en el sitio. Van al mapa «Leer
+  cerca» y, sin punto, a «Datos que faltan». Las ocho del GCBA se siembran con
+  `npm run ferias:sembrar:prod -- --aplicar`. La Feria del Libro no va acá: es una
+  actividad. D-1295.
+
 - **Agente `baqueano`** (pedido del dueño, para gastar menos): contesta en pocas
   líneas y con la fuente qué se decidió sobre algo, dónde vive y qué patrón usar.
 

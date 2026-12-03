@@ -14499,6 +14499,42 @@ test con reloj falso.
   inicio, así que no hay máximo, y cada día de más publica antes una campaña que
   todavía no salió.
 - **Solo avisarlo en el formulario**: el panel ya lo dice, y avisar no lo arregla.
+## D-1295 · Las ferias de libros: un directorio que carga solo el equipo, con los puestos embebidos y dos temporadas
+
+**B-2230, 2026-11-30 (decisiones del dueño) y 2026-12-03 (implementación).** Una
+feria de libros permanente (Plaza Italia, Parque Rivadavia) es un lugar con días y
+puestos, no un evento con fecha.
+
+**Qué se decidió:**
+
+- **Un sexto directorio de la Guía**, con el registro de B-2241 (`DIRECTORIOS`), y
+  `rutaSumar: null`: **no tiene formulario público**. Lo carga solo el equipo, la
+  regla solo deja escribir y leer a un admin, y no hay `contactoDeQuienCargo`. La
+  Feria del Libro va como actividad.
+- **Los puestos embebidos en la feria**, como las sesiones de una actividad (§2.2),
+  con id `pst_<uuid>` generado en el cliente (trampa 2). La regla acota la lista; el
+  schema y la proyección miran cada uno (B-842).
+- **Quién atiende sale público**, como «Atiende: …»: es su rol en la feria, como el
+  nombre de un tallerista, y el dueño lo pidió como dato del puesto. **No** entra al
+  índice de búsqueda ni al JSON-LD.
+- **El WhatsApp de un puesto no sale salvo una casilla** («Es del puesto y se puede
+  publicar», apagada por defecto): lo carga el equipo sobre el número de otra
+  persona. Con la casilla sale como `wa.me`, nunca como número suelto (§5.1).
+- **Dos temporadas: otoño-invierno del 21 de marzo al 20 de septiembre** (los
+  equinoccios), primavera-verano el resto. El sitio imprime las dos y marca la
+  vigente; como es estático, el navegador la recalcula con la misma función, en hora
+  argentina (trampa 1).
+- **Un puesto se enlaza a su ficha de librería o emprendimiento guardando el slug**
+  (congelado al publicar, trampa 10), y el build lo enlaza solo si esa ficha está
+  publicada — el mismo trato que `ofrecidaPor` de una suscripción.
+- **La retención de la Guía no recorre las ferias** (`COLECCIONES_SOLO_DEL_PANEL`):
+  sin dato de un tercero no hay nada que vencer, y una feria sin publicar es un
+  borrador del equipo.
+
+**Qué se descartó:** una colección aparte para los puestos (se editan con su feria y
+se publican con ella: la misma razón por la que las sesiones no son documentos),
+un horario estructurado para `openingHours` (es texto libre por temporada; un
+formato inventado es peor que ninguno, B-982) y publicar el WhatsApp por defecto.
 
 ## D-1293 · `/leer-cerca` le pide los tiles a OpenStreetMap al cargar: excepción aceptada a D-254 y D-340, solo en esa ruta
 

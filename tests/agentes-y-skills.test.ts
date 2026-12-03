@@ -345,6 +345,8 @@ describe('la cuenta de salidas públicas no puede divergir — B-216', () => {
      * ficha de la Guía. Se agregan con colchón, como siempre.
      */
     31: 'treinta y una', 32: 'treinta y dos', 33: 'treinta y tres', 34: 'treinta y cuatro', 35: 'treinta y cinco', 36: 'treinta y seis',
+    // B-2230 — las ferias de libros, la 37; con un colchón más.
+    37: 'treinta y siete', 38: 'treinta y ocho',
   };
 
   /**

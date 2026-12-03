@@ -1522,6 +1522,31 @@ El resto —ciclo de vida, contactos públicos, `contactoDeQuienCargo` interno,
 galería, slug congelado, retención a los 30 días— es el de los otros cuatro.
 **Las editoriales no van acá.**
 
+## `/ferias/{id}` — el sexto directorio (B-2230)
+
+Los **paseos de libros permanentes** de plazas y parques (Plaza Italia, Parque
+Rivadavia, Parque Centenario). No son eventos con fecha —la Feria del Libro se
+carga como actividad— sino lugares con días y horario, como una librería. El
+detalle de cada campo está en `src/types/feria.ts`; lo propio respecto de los otros
+cinco:
+
+| Campo | Qué es |
+|---|---|
+| `direccion` | la ubicación en la plaza o el parque, texto libre («Av. Santa Fe entre Uriarte y Thames»). Obligatoria |
+| `dias` | los días que abre, texto libre («Todos los días») o `null` |
+| `horario` | `{ otonoInvierno, primaveraVerano }`, texto libre o `null` cada uno. Otoño-invierno va **del 21 de marzo al 20 de septiembre**; el sitio marca el que corresponde a la fecha, en hora argentina (D-1295) |
+| `puestos` | **embebidos**, como las sesiones de una actividad (§2.2): `[{ id, nombre, instagram, horario, atiende, whatsapp, whatsappPublico, ficha }]`. `id` es `pst_<uuid>`, generado en el cliente al crear la fila y **nunca por índice** (trampa 2). Hasta 100 |
+| `puestos[].atiende` | el nombre de quien atiende. **Público**: sale como «Atiende: …» (D-1295) |
+| `puestos[].whatsapp` / `whatsappPublico` | el número, solo dígitos, y la casilla «es del puesto y se puede publicar», **apagada por defecto**. Sin la casilla el número es interno; con ella sale como `wa.me` |
+| `puestos[].ficha` | `{ directorio: 'librerias' \| 'emprendimientos', slug }` o `null`: el puesto **es** esa ficha de Espacios. El build lo enlaza solo si está publicada |
+| `origen` | siempre `'panel'`: **no hay formulario público** ni `contactoDeQuienCargo` |
+
+El ciclo de vida es el de `lib/directorios.ts`: `pendiente` hace de borrador
+(«sin publicar») y una feria nace publicada o sin publicar. **La retención no la
+recorre** (`COLECCIONES_SOLO_DEL_PANEL`): no hay dato de un tercero que vencer. La
+regla acota cuántos puestos hay pero no los mira uno por uno (B-842): eso lo hacen el
+schema al guardar y la proyección al publicar.
+
 ## `/efemerides/{id}` — el dato del día (B-959)
 
 «Hoy nació Cortázar», «se publicó *Rayuela*»: **sin lugar ni horario**. No es una

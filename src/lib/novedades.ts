@@ -65,6 +65,18 @@ export interface Novedad {
  */
 export const NOVEDADES: Novedad[] = [
   {
+    id: 'ferias-de-libros',
+    fecha: '2026-12-03',
+    version: '1.11.0',
+    titulo: 'Espacios suma las ferias de libros, con sus puestos',
+    detalle:
+      'Las ferias de plazas y parques —Plaza Italia, Parque Rivadavia, Parque Centenario— tienen ' +
+      'su sección. Cada una lleva los días, el horario de otoño-invierno y el de primavera-verano ' +
+      '(el sitio muestra el que toca), y sus puestos con quién atiende. El WhatsApp de un puesto ' +
+      'no se publica salvo que marques que se puede.',
+    donde: 'Espacios → pestaña «Ferias».',
+  },
+  {
     id: 'datos-que-faltan-zona',
     fecha: '2026-12-03',
     version: '1.11.0',

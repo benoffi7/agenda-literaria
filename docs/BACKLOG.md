@@ -41,6 +41,13 @@ proyecto · **P2** mejora real · **P3** cuando sobre tiempo.
 
 ## Pendiente de acción manual del dueño
 
+- **B-2230** — sembrar las ocho ferias de libros del GCBA en producción. Desde la
+  raíz del repo, con las credenciales de producción: primero
+  `npm run ferias:sembrar:prod` (solo informa qué va a escribir) y, si está bien,
+  `npm run ferias:sembrar:prod -- --aplicar`. Quedan **publicadas**, sin coordenadas
+  ni puestos: después, en Espacios → «Ferias», pegar el punto de cada una desde Google
+  Maps (aparecen en «Datos que faltan») y cargar sus puestos. Es idempotente: correrlo
+  dos veces no duplica nada.
 - **B-2221** — corregir en el panel la fecha de fin del encuentro del 25/09 de
   **Tertulias Fanzineras**: dice el año **4050**. En el calendario público es un
   evento de dos mil años. Desde B-2221 el formulario no deja guardarla así, así que
@@ -178,81 +185,9 @@ vigilado), B-1235 (una conversión real o bajarlo a P2). Los vencidos del roadma
 (resumen a organizadores, se cumplieron los tres meses) y 4.5 (correo automático).
 El CHANGELOG no corta versión desde 1.9.0.
 
-> **Cinco pedidos del dueño del 2026-11-30, B-2229 a B-2233.** Cuatro ya están hechos
-> y viven en `BACKLOG-cerrados.md` (B-2229, B-2231, B-2232, B-2233). **Queda B-2230**
-> (ferias con puestos), que repite el molde de B-2229.
-
-### B-2230 · Ferias de libros (paseos permanentes) con sus puestos: un sexto directorio de la Guía · P2 — pedido del dueño (2026-11-30)
-
-«Algo parecido a las librerías pero que sea la feria de libros: son puestos en la
-feria.» El caso es **la feria de Plaza Italia**: un **paseo de libros permanente**,
-un lugar físico con puestos fijos —como los de Parque Centenario y Parque
-Rivadavia—, **no un evento con fecha**. Corrección del dueño del 2026-11-30: la
-primera versión de este ítem la trataba como actividad, y no lo es.
-
-**Lo decidido con el dueño:**
-- **La feria:** nombre, ubicación y **los días que atiende**. **La carga el
-  equipo**, desde el panel: no hay formulario público para sumar una feria.
-- **Cada puesto:** nombre, Instagram, horario, **el nombre de quien atiende** (el
-  librero o la librera) y, en algunos, **WhatsApp**.
-- **Un puesto que ya es una librería o un emprendimiento de la Guía se enlaza a su
-  ficha** en vez de repetir los datos.
-- **Solo ferias fijas, sin vigencia** (2026-11-30): días y horarios en que están
-  abiertas, y sus puestos. **La Feria del Libro no entra acá**: es eventual y se
-  carga como **actividad**, como cualquier otro evento con fecha.
-- **El horario lleva dos temporadas**, otoño-invierno y primavera-verano, y el
-  sitio muestra el que corresponde a la fecha (2026-11-30). Como el sitio es
-  estático, lo decide el navegador, o se imprimen los dos.
-- **En el panel se gestiona cada feria con cada uno de sus puestos**: la ficha de
-  la feria tiene la lista de puestos para agregar, editar y sacar, como el editor
-  de sesiones de una actividad.
-- **Los puestos también los carga el equipo** (decidido el 2026-11-30): **no hay
-  formulario público** ni para las ferias ni para los puestos. Todo entra desde el
-  panel, así que no hay bandeja de propuestas ni `create` anónimo en la regla.
-
-**Es un sexto directorio de la Guía, no una actividad.** Una feria es a un paseo
-de libros lo que una librería es a un local: un lugar con dirección y días de
-atención. Repite el molde de los directorios (M-10, `lib/directorios.ts`: listado,
-ficha), **sin** `/guia/ferias/sumar` y sin bandeja: lo carga el equipo y nace
-publicado o en borrador. Lo nuevo: **los puestos van
-embebidos en la ficha de la feria**, como las sesiones en una actividad (§2.2)
-—son de esa feria y se editan con ella—, cada uno con su `id` generado al
-crearse, nunca por índice (trampa 2). **Los días que atiende son un horario semanal, como el de una librería**,
-no sesiones: no hay eventos de Calendar. **Una plaza es espacio público**, así que
-su punto en el mapa sale siempre (B-2232).
-
-**El librero y el WhatsApp son datos de una persona.** Si los carga el equipo,
-nada garantiza que esa persona esté de acuerdo, como con la casa de B-833. Por
-eso:
-- **El nombre de quien atiende sale público**, como el de un tallerista: es su
-  rol en la feria.
-- **El WhatsApp no sale si no se marca que es del puesto y se puede publicar**
-  (una casilla, apagada por defecto). Si se publica, sale como link `wa.me` y no como número suelto
-  (§5.1: un WhatsApp personal queda expuesto a bots). Pasa por el
-  `auditor-privacidad`.
-
-**Las ferias para sembrar** — las ocho de la página de la Ciudad
-(<https://buenosaires.gob.ar/gcaba_historico/ferias-de-libros>, leída el
-2026-11-30; la página no dice cuándo se actualizó ni cuántos puestos tiene cada
-una). **La de Plaza Italia es la «Plazoleta Santa Fe».** Todas son CABA, así que
-llevan barrio y no ciudad (D-710). Horarios: otoño-invierno / primavera-verano.
-
-| Nombre en la página | Ubicación | Barrio | Días | Horario |
-|---|---|---|---|---|
-| Plazoleta Tango | Av. Leandro N. Alem y Juan Domingo Perón | San Nicolás | lun. a sáb. | 10–18 / 10–19 |
-| Plaza Lavalle | Lavalle y Talcahuano | San Nicolás | lun. a vie. | 10–18 |
-| Plaza Houssay | Av. Córdoba y Junín | Recoleta | lun. a sáb. | 10–18 / 10–19 |
-| Parque Patricios | Av. Caseros y Monteagudo | Parque Patricios | todos los días | 10–18 / 10–20 |
-| Parque Rivadavia | Av. Rivadavia y Beauchef | Caballito | todos los días | 10–18 / 10–20 |
-| Plazoleta Primera Junta | Av. Rivadavia y Del Barco Centenera | Caballito | lun. a sáb. | 10–18 / 10–20 |
-| Parque Centenario | Franklin y Leopoldo Marechal | Caballito | todos los días | 10–18 / 10–20 |
-| Plazoleta Santa Fe (Plaza Italia) | Av. Santa Fe entre Uriarte y Thames | Palermo | todos los días | 10–18 / 10–21 |
-
-**El horario de la Guía hoy es uno solo**: el de las ferias necesita las dos
-temporadas (decidido arriba). La misma página lista, en
-Rosario y Doblas, una feria de filatelia y otra de antigüedades: **no son de
-libros y quedan afuera**. Las coordenadas de las ocho se pegan desde Google Maps
-(D-46) al cargarlas.
+> **Cinco pedidos del dueño del 2026-11-30, B-2229 a B-2233.** Los cinco están hechos
+> y viven en `BACKLOG-cerrados.md`; de B-2230 (ferias) queda la siembra en producción,
+> arriba en «Pendiente de acción manual del dueño».
 
 ### B-2203 · El panel relee la colección entera de `/actividades` cada vez que se vuelve al listado · P2 — 🟡 entre vistas resuelto (2026-10-19), falta la vuelta del formulario
 

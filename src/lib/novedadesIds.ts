@@ -11,6 +11,7 @@
 
 /** Lo más nuevo arriba, igual que `NOVEDADES`. */
 export const NOVEDADES_IDS: readonly string[] = [
+  'ferias-de-libros',
   'datos-que-faltan-zona',
   'menu-del-panel',
   'panel-a-todo-el-ancho',
