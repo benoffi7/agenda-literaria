@@ -378,6 +378,11 @@ export const VALORES_NO_TEXTO: Record<string, string> = {
   'material.items[].publico':
     '§5.2 — booleano, y el eje del caso: del item público sobrevive la URL y del privado no. ' +
     'Los dos valores están en el fixture y el barrido los afirma por sus centinelas de texto.',
+  'difusion.noArrobarOrganizador':
+    'B-2176 / D-1297 — booleano interno, en `false` para que el pie del texto para redes ' +
+    'arrobe al organizador y el barrido de la salida 5 lo vea. Como todo `difusion`, no sale ' +
+    'a ninguna salida pública: lo afirma el chequeo de claves de la proyección.',
+  'difusion.noArrobarTallerista': 'B-2176 — ídem `difusion.noArrobarOrganizador`.',
   'opcion.fijo':
     'B-212 — booleano de gestión: no sale, y lo afirma el chequeo de claves de la proyección.',
   'opcion.aprobada': 'ídem `fijo`.',
@@ -715,6 +720,11 @@ export const actividadCentinela = (over: Partial<Actividad> = {}): Actividad => 
   difusion: {
     arrobar: [CENTINELA['difusion.arrobar']],
     notas: CENTINELA['difusion.notas'],
+    // B-2176 — en `false`: con las casillas prendidas el texto para redes perdería
+    // los centinelas de `organizador.instagram` y `tallerista.instagram`, que el
+    // barrido de la salida 5 exige. El caso prendido lo prueba `textoRedes.test.ts`.
+    noArrobarOrganizador: false,
+    noArrobarTallerista: false,
   },
   estado: 'publicado',
   /*

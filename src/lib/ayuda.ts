@@ -2693,6 +2693,13 @@ export const CAPITULOS: CapituloAyuda[] = [
       },
       {
         texto:
+          'El texto para publicar suma solo, al final, la cuenta de Instagram del organizador y la ' +
+          'del tallerista. Si en esta actividad no querés etiquetar a alguno, tildá «No arrobar al ' +
+          'organizador» o «No arrobar al tallerista». Lo que escribas en «Arrobar al publicar» sale ' +
+          'igual.',
+      },
+      {
+        texto:
           'Las notas internas son para vos y para la otra persona que carga: «confirmar con la ' +
           'librería», «pedir fotos», «el año pasado vinieron doce».',
       },

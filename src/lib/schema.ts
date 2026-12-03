@@ -539,6 +539,9 @@ export const actividadFormSchema = z
     difusion: z.object({
       arrobar: z.array(texto).default([]),
       notas: opcional,
+      // B-2176 — las dos casillas «No arrobar…»: sin regla, solo la forma.
+      noArrobarOrganizador: z.boolean().default(false),
+      noArrobarTallerista: z.boolean().default(false),
     }),
 
     estado: z.enum(ESTADOS),

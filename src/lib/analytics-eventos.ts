@@ -473,6 +473,8 @@ export const CAMPOS_VALIDABLES: ReadonlySet<string> = new Set([
   'difusion',
   'difusion.arrobar',
   'difusion.arrobar.N',
+  'difusion.noArrobarOrganizador',
+  'difusion.noArrobarTallerista',
   'difusion.notas',
   'esCiclo',
   'estado',

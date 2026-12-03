@@ -390,6 +390,10 @@ export const formADocumento = (
     difusion: {
       arrobar: f.difusion.arrobar.map(limpiar).filter(Boolean),
       notas: limpiar(f.difusion.notas),
+      // B-2176 — se escriben siempre, `false` incluido: el documento dice «sí
+      // se arroba» en vez de «no sé».
+      noArrobarOrganizador: f.difusion.noArrobarOrganizador ?? false,
+      noArrobarTallerista: f.difusion.noArrobarTallerista ?? false,
     },
 
     estado: f.estado,
@@ -507,7 +511,14 @@ export const documentoAForm = (a: Actividad): ActividadForm => ({
         items: a.material.items.map((i, n) => (i.id ? i : { ...i, id: idItemMaterialMigrado(n) })),
       }
     : { tiene: false, items: [] },
-  difusion: a.difusion ?? { arrobar: [], notas: '' },
+  // B-2176 (D-26) — un documento anterior a las casillas se lee con las dos
+  // apagadas: el pie del texto para redes arroba a las dos cuentas, como antes.
+  difusion: {
+    arrobar: a.difusion?.arrobar ?? [],
+    notas: a.difusion?.notas ?? '',
+    noArrobarOrganizador: a.difusion?.noArrobarOrganizador ?? false,
+    noArrobarTallerista: a.difusion?.noArrobarTallerista ?? false,
+  },
   estado: a.estado,
   tags: a.tags ?? [],
   // D-26 — `[]` para el documento anterior al campo: «no se declaró nada», que

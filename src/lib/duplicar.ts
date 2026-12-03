@@ -380,7 +380,11 @@ export const CASILLAS_COPIA: readonly CasillaCopia[] = [
     label: 'La difusión: notas internas y cuentas a arrobar',
     ayuda:
       'Nace apagada: es trabajo interno de la otra edición y no se ve sin abrir el acordeón.',
-    aplica: (o) => conTexto(o.difusion.notas) || o.difusion.arrobar.length > 0,
+    aplica: (o) =>
+      conTexto(o.difusion.notas) ||
+      o.difusion.arrobar.length > 0 ||
+      !!o.difusion.noArrobarOrganizador ||
+      !!o.difusion.noArrobarTallerista,
   },
   {
     clave: 'imagenesPropias',
@@ -554,8 +558,9 @@ export const duplicarActividadForm = (
       // items, el schema pide "agregá al menos un material o destildá la casilla".
       : { tiene: false, items: [] },
     difusion: copiar.difusion
-      ? { arrobar: [...origen.difusion.arrobar], notas: origen.difusion.notas }
-      : { arrobar: [], notas: '' },
+      ? // B-2176 — las casillas «No arrobar…» viajan con la difusión: son de la misma mitad.
+        { ...origen.difusion, arrobar: [...origen.difusion.arrobar] }
+      : { arrobar: [], notas: '', noArrobarOrganizador: false, noArrobarTallerista: false },
     tags: copiar.tags ? [...origen.tags] : [],
     incluye: copiar.incluye ? [...origen.incluye] : [],
 

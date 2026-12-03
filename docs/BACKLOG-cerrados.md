@@ -23927,6 +23927,23 @@ tiene arreglo en el repo:
   va a perder — **B-813**.
 - **No se emite nunca**: `validFrom` en `offers`, 24 — **B-812**.
 
+### B-2176 · «Algunos etiquetados menos»: averiguar qué pidió la publicadora · P3 — ✅ hecho (2026-12-03)
+
+En el mismo mensaje que pidió B-2175 (2026-09-29) agregó «y algunos etiquetados
+menos», sin más. Revisado: **nada del panel exige etiquetar ni arrobar a nadie**
+para guardar o publicar (el schema no tiene ninguna regla sobre `tags` ni sobre
+`difusion.arrobar`). Lo que sí pasa solo es que el texto para redes suma al pie,
+además de «Arrobar al publicar», **la cuenta de Instagram del organizador y la del
+tallerista** (`handlesDe` en `src/lib/textoRedes.ts`), y hoy no hay forma de
+sacarlas del posteo sin borrar el campo. Si el pedido es ése —no arrobar a una
+cuenta que no contesta—, es decisión de producto. Se cierra preguntándole qué
+quiso decir.
+
+**Resuelto (2026-12-03, D-1297).** El dueño contestó «sí». En «Difusión» hay dos
+casillas, «No arrobar al organizador» y «No arrobar al tallerista»
+(`difusion.noArrobarOrganizador` / `noArrobarTallerista`, internas), que `handlesDe`
+respeta. Default apagado: los documentos viejos se leen como antes.
+
 ## Pendiente de acción manual del dueño
 
 ### B-836a · App Check: registrado y cableado, **falta publicar, verificar y exigir** — ✅ hecho (cerrado el 2026-09-23) · P1

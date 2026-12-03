@@ -378,7 +378,12 @@ describe('duplicar una actividad — el resto del contenido', () => {
      * revise, porque viven en un acordeón cerrado. Su chequeo propio está en el
      * describe de B-199, con las dos direcciones.
      */
-    expect(copia.difusion).toEqual({ arrobar: [], notas: '' });
+    expect(copia.difusion).toEqual({
+      arrobar: [],
+      notas: '',
+      noArrobarOrganizador: false,
+      noArrobarTallerista: false,
+    });
     expect(copia.organizador).toEqual(o.organizador);
     expect(copia.tallerista).toEqual(o.tallerista);
     // DEC-1 — la copia hereda el libro: duplicar una presentación es la misma
@@ -510,6 +515,8 @@ describe('duplicar — qué se copia se elige (B-199)', () => {
     expect(duplicarActividadForm(o, { ahora: AHORA }).difusion).toEqual({
       arrobar: [],
       notas: '',
+      noArrobarOrganizador: false,
+      noArrobarTallerista: false,
     });
     // Y tildarla sí la trae: la casilla tiene que servir para las dos cosas.
     const conDifusion = duplicarActividadForm(o, { ahora: AHORA, copiar: { difusion: true } });

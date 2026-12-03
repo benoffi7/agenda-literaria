@@ -191,7 +191,7 @@ export const formVacio = (): ActividadForm => ({
   inscripcion: { requiere: false, via: null, destino: '', cupo: null, cierra: '', completo: false },
   arancel: { tipo: '', notas: '', monto: null },
   material: { tiene: false, items: [] },
-  difusion: { arrobar: [], notas: '' },
+  difusion: { arrobar: [], notas: '', noArrobarOrganizador: false, noArrobarTallerista: false },
   estado: 'borrador',
   tags: [],
   incluye: [],

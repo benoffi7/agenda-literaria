@@ -1692,6 +1692,18 @@ las dos. Cada entrada dice, para el evento de Calendar, el texto para redes y la
 ficha pública, si el campo sale ahí y con qué forma saneada, o por qué no. Una fila
 nueva pone el test en rojo hasta que se decida para cada salida.
 
+### `difusion.noArrobarOrganizador` / `difusion.noArrobarTallerista` (B-2176, D-1297)
+
+Dos booleanos **internos**, dentro de `difusion`, que sacan del pie del texto para
+redes la cuenta de `organizador.instagram` o la de `tallerista.instagram` en **esa**
+actividad. No son campos de Instagram (no guardan un handle) y por eso no están en
+la tabla. Lo escrito a mano en `difusion.arrobar` sale igual: es un pedido
+explícito. `formADocumento` los escribe siempre, `false` incluido; un documento
+anterior se lee sin ellos y `documentoAForm` los completa con `false`, que es el
+comportamiento de antes (D-26). Como todo `difusion`, no salen a ninguna salida
+pública; la placa para Instagram no arroba a nadie, así que no la tocan. Duplicar
+los copia con la casilla «La difusión».
+
 Fuera de la tabla, porque no son campos del modelo: el Instagram **del sitio**
 (`src/lib/contactoDelSitio.ts`, una constante) y el tapado de `@handle` de los
 reportes (`HANDLE` en `functions/reportes.js`), que es un redactor con su

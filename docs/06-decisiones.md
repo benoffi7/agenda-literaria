@@ -14593,3 +14593,26 @@ lo recomendado:
 **Descartado:** `'unsafe-inline'` en `script-src` (la CSP no frenaría la inyección,
 que es para lo que existe); la CSP de Astro por `<meta>` (no admite `Report-Only` ni
 `frame-ancestors`).
+
+## D-1297 · Dos casillas internas para no arrobar al organizador o al tallerista en el texto para redes
+
+**B-2176, 2026-12-03.** La publicadora pidió «algunos etiquetados menos»; el dueño
+contestó que sí a poder sacar, en una actividad puntual, la cuenta del organizador o
+del tallerista del texto para redes.
+
+- **Dos booleanos dentro de `difusion`** (`noArrobarOrganizador`,
+  `noArrobarTallerista`), no un campo nuevo de primer nivel: `difusion` ya es interno
+  por definición (§3.2, §5.1) y ninguna proyección lo lee, así que el campo nace
+  privado sin tocar ninguna whitelist.
+- **Default apagado, y el documento viejo se lee igual** (D-26): sin el campo, el pie
+  arroba a las dos cuentas como antes. No hay migración.
+- **Sacan solo la cuenta derivada.** Lo escrito a mano en «Arrobar al publicar» sale
+  aunque sea la misma cuenta: es un pedido explícito y la casilla dice «no arrobar al
+  organizador», no «no arrobar a esta cuenta nunca».
+- **La placa para Instagram no cambia**: no arroba a nadie (D-1278).
+- **Duplicar las copia con la casilla «La difusión»**, que sigue naciendo apagada.
+
+**Descartado:** una lista de «cuentas a no arrobar» (más general, pero es un segundo
+campo de handles a normalizar para un caso que hoy son dos cuentas conocidas);
+borrar el Instagram del organizador o del tallerista (rompe la ficha pública y el
+evento de Calendar, que sí lo muestran).

@@ -8,6 +8,13 @@
   usamos. El panel pesa casi lo mismo (unos 9 KB más comprimido, contando lo que
   carga a demanda).
 
+- **Sacar una cuenta del texto para redes** (B-2176, D-1297). En «Difusión» del
+  formulario de actividad hay dos casillas nuevas, «No arrobar al organizador» y «No
+  arrobar al tallerista»: en esa actividad, la cuenta de Instagram correspondiente deja
+  de salir al pie del texto para publicar. Lo cargado en «Arrobar al publicar» sale
+  igual. Nacen apagadas, así que las actividades de antes no cambian. Son internas como
+  todo «Difusión»: no salen al sitio ni al calendario.
+
 - **Una política de seguridad de contenido, por ahora en modo observación** (B-2245).
   El sitio y el panel declaran de qué lugares pueden cargar scripts, imágenes y
   conexiones; el navegador todavía no bloquea nada, solo anota en la consola lo que

@@ -36,6 +36,7 @@
  * | `online.url` | **NUNCA**, ni con `urlPublica: true` | trampa 5. El desvío de D-15 vale para el `events.json` y para el evento —donde el dueño tildó una casilla que dice qué hace— y **no** se extiende a un posteo: el link de la reunión se manda al inscribirse |
  * | `difusion.notas` | **no** | notas internas, §3.2 |
  * | `difusion.arrobar` | **sí** | es su lugar y su razón de existir: el campo existe para este texto |
+ * | `difusion.noArrobarOrganizador` / `noArrobarTallerista` | **no** (el valor) | son casillas: deciden si la cuenta del organizador o del tallerista entra al pie (B-2176, D-1297), y ellas mismas no se escriben |
  * | `inscripcion.destino` | **sí**, tal cual salvo por DM | es el canal de inscripción y ya sale al `events.json` y al evento (§5.2, D-127). Con `via: 'dm'` pasa por `arrobaInstagram` (B-1540, ver `destinoLegible`); lo que no se reconoce sale como se escribió. La advertencia del §5.1 sobre el WhatsApp personal la da la ayuda del campo, no este módulo |
  * | `inscripcion.completo` | **sí** | D-127: cambia lo que hay que anunciar, y el canal **no** se esconde al lado del cartel |
  * | `libro` | **sí** | D-126: en una presentación es el dato central, del orden del título |
@@ -311,8 +312,13 @@ const handlesDe = (actividad: ActividadParaRedes): string[] => {
   const tallerista = actividad.tallerista;
   const candidatos = [
     ...(actividad.difusion?.arrobar ?? []),
-    arrobaInstagram(actividad.organizador?.instagram),
-    tallerista?.nombre?.trim() ? arrobaInstagram(tallerista.instagram) : '',
+    // B-2176 (D-1297) — las casillas de «Difusión» sacan del pie la cuenta del
+    // organizador o la del tallerista en esta actividad. Lo escrito a mano en
+    // «Arrobar al publicar» sale igual: es un pedido explícito.
+    actividad.difusion?.noArrobarOrganizador ? '' : arrobaInstagram(actividad.organizador?.instagram),
+    tallerista?.nombre?.trim() && !actividad.difusion?.noArrobarTallerista
+      ? arrobaInstagram(tallerista.instagram)
+      : '',
   ]
     .map((h) => h.trim())
     .filter(Boolean);

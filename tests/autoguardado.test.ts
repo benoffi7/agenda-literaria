@@ -858,6 +858,11 @@ describe('la versión del formato y la forma del formulario no derivan por separ
         'descripcion',
         'destacado',
         'difusion.arrobar',
+        // B-2176 — dos booleanos aditivos: un borrador viejo se completa con
+        // `false` desde `formVacio()`, que es el comportamiento de antes. La
+        // versión no subió.
+        'difusion.noArrobarOrganizador',
+        'difusion.noArrobarTallerista',
         'difusion.notas',
         'esCiclo',
         'estado',

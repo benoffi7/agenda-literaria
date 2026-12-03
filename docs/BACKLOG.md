@@ -35,12 +35,7 @@ proyecto · **P2** mejora real · **P3** cuando sobre tiempo.
 
 ## Decisiones pendientes del usuario
 
-- **B-2176 — ¿Querés poder sacar, en una actividad puntual, la cuenta del organizador
-  o del tallerista del texto para redes?** Hoy el pie del posteo suma siempre esas dos
-  cuentas además de «Arrobar al publicar», y la publicadora pidió «algunos etiquetados
-  menos» (2026-09-29). **Recomendación: no tocar nada** hasta que ella lo vuelva a
-  pedir con un caso concreto; se puede borrar la línea del texto antes de pegarlo.
-  Si no hay respuesta al **2027-01-31**, B-2176 se descarta.
+(Ninguna abierta.)
 
 Las ya resueltas, con sus tablas
 (DEC-1 a DEC-15, B-28, B-29, B-102, B-124), están en
@@ -319,18 +314,6 @@ B-2173 (antes el formulario no mostraba el barrio fuera de CABA y no había qué
 cierra cuando el aviso deje de marcarla.
 
 ## P3 — cuando sobre tiempo
-
-### B-2176 · «Algunos etiquetados menos»: averiguar qué pidió la publicadora · P3 — pregunta escrita en «Decisiones pendientes» (2026-12-03); se descarta el 2027-01-31 sin respuesta
-
-En el mismo mensaje que pidió B-2175 (2026-09-29) agregó «y algunos etiquetados
-menos», sin más. Revisado: **nada del panel exige etiquetar ni arrobar a nadie**
-para guardar o publicar (el schema no tiene ninguna regla sobre `tags` ni sobre
-`difusion.arrobar`). Lo que sí pasa solo es que el texto para redes suma al pie,
-además de «Arrobar al publicar», **la cuenta de Instagram del organizador y la del
-tallerista** (`handlesDe` en `src/lib/textoRedes.ts`), y hoy no hay forma de
-sacarlas del posteo sin borrar el campo. Si el pedido es ése —no arrobar a una
-cuenta que no contesta—, es decisión de producto. Se cierra preguntándole qué
-quiso decir.
 
 ## Vigilado — sin trabajo hasta que se cumpla su condición
 

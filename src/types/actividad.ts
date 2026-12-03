@@ -449,6 +449,15 @@ export interface Difusion {
   /** Handles a etiquetar al publicar en redes. */
   arrobar: string[];
   notas: string;
+  /**
+   * B-2176 (D-1297) — no sumar la cuenta de Instagram del organizador al pie del
+   * texto para redes de **esta** actividad. Interno como todo `difusion` (§5.1):
+   * no sale a ninguna salida pública. Opcional para los documentos anteriores al
+   * campo, que se leen como `false` = el comportamiento de antes (D-26).
+   */
+  noArrobarOrganizador?: boolean;
+  /** B-2176 — ídem, para la cuenta del tallerista o autor invitado. */
+  noArrobarTallerista?: boolean;
 }
 
 export interface Actividad {

@@ -733,6 +733,63 @@ describe('el pie de handles (B-95: el campo que no se usaba para nada)', () => {
     expect(salida).not.toMatch(/\n\n$/);
     expect(salida.endsWith('Se inscribe hasta el martes 1 de septiembre · 12:00')).toBe(true);
   });
+
+  /**
+   * B-2176 / D-1297 — las casillas «No arrobar al organizador / al tallerista»
+   * de la sección Difusión. Sacan **solo** esa cuenta del pie; lo escrito a mano
+   * en «Arrobar al publicar» sale igual, porque es un pedido explícito.
+   */
+  describe('las casillas «No arrobar…» (B-2176)', () => {
+    // «Arrobar al publicar» con una cuenta que no es ninguna de las dos, para que
+    // la del organizador no se deduplique contra ella.
+    const conCasillas = (organizador: boolean, tallerista: boolean): ActividadParaRedes =>
+      act({
+        difusion: {
+          arrobar: ['editorialdelamona'],
+          notas: '',
+          noArrobarOrganizador: organizador,
+          noArrobarTallerista: tallerista,
+        },
+      });
+
+    it('apagadas, el pie es el de siempre', () => {
+      expect(pie(conCasillas(false, false))).toBe('@editorialdelamona @casabrandon @mmoreno');
+    });
+
+    it('sin el campo (documento viejo), el pie es el de siempre (D-26)', () => {
+      const viejo = act({ difusion: { arrobar: ['editorialdelamona'], notas: '' } });
+      expect(pie(viejo)).toBe('@editorialdelamona @casabrandon @mmoreno');
+    });
+
+    it('«No arrobar al organizador» saca solo su cuenta', () => {
+      expect(pie(conCasillas(true, false))).toBe('@editorialdelamona @mmoreno');
+    });
+
+    it('«No arrobar al tallerista» saca solo su cuenta', () => {
+      expect(pie(conCasillas(false, true))).toBe('@editorialdelamona @casabrandon');
+    });
+
+    it('las dos prendidas dejan solo lo de «Arrobar al publicar»', () => {
+      expect(pie(conCasillas(true, true))).toBe('@editorialdelamona');
+    });
+
+    it('lo escrito a mano en «Arrobar al publicar» sale aunque sea la misma cuenta', () => {
+      const a = act({
+        difusion: {
+          arrobar: ['@mmoreno'],
+          notas: '',
+          noArrobarOrganizador: true,
+          noArrobarTallerista: true,
+        },
+      });
+      expect(pie(a)).toBe('@mmoreno');
+    });
+
+    it('las casillas no se escriben en el texto (§5.1)', () => {
+      const salida = texto(conCasillas(true, true));
+      expect(salida).not.toMatch(/noArrobar|No arrobar/);
+    });
+  });
 });
 
 // ─────────────────────────────────────────────────────────────────

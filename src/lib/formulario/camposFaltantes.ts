@@ -236,6 +236,8 @@ export const CAMPOS: Readonly<Record<string, CampoUI>> = {
   difusion: { etiqueta: 'Difusión', seccion: 'difusion' },
   'difusion.arrobar': { etiqueta: 'Arrobar al publicar', seccion: 'difusion' },
   'difusion.arrobar.N': { etiqueta: 'Arrobar al publicar', seccion: 'difusion' },
+  'difusion.noArrobarOrganizador': { etiqueta: 'No arrobar al organizador', seccion: 'difusion' },
+  'difusion.noArrobarTallerista': { etiqueta: 'No arrobar al tallerista', seccion: 'difusion' },
   'difusion.notas': { etiqueta: 'Notas internas', seccion: 'difusion' },
 };
 

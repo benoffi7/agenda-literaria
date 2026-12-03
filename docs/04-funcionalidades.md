@@ -386,6 +386,11 @@ sola en el momento de escribirla** y no había forma de cargar un segundo handle
 escrita distinto —`@CasaBrandon`, `casabrandon`— no entra dos veces, aunque se
 guarda tal como se escribió: ver D-116 para por qué esto no es `TagsInput`.
 
+Debajo, **«En el texto para redes»** tiene dos casillas (B-2176, D-1297): «No
+arrobar al organizador» y «No arrobar al tallerista» (ésta solo si hay
+tallerista). Sacan esa cuenta del pie del texto para publicar en esta actividad;
+lo cargado en «Arrobar al publicar» sale igual. Nacen apagadas.
+
 **Comportamientos no obvios:**
 
 - El **slug** se deriva del título y queda **bloqueado** una vez publicada la

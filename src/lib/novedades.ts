@@ -65,6 +65,16 @@ export interface Novedad {
  */
 export const NOVEDADES: Novedad[] = [
   {
+    id: 'no-arrobar-en-redes',
+    fecha: '2026-12-03',
+    titulo: 'Podés sacar del texto para redes la cuenta del organizador o del tallerista',
+    detalle:
+      'El texto para publicar etiqueta solo al organizador y al tallerista. Si en una actividad ' +
+      'no querés arrobar a alguno, tildá la casilla y su cuenta deja de salir al final del texto. ' +
+      'Lo que cargues en «Arrobar al publicar» sale igual.',
+    donde: 'Formulario de la actividad → Difusión → «En el texto para redes».',
+  },
+  {
     id: 'ferias-de-libros',
     fecha: '2026-12-03',
     version: '1.11.0',
