@@ -136,17 +136,6 @@ barre (`propuestas/` no lo recorre `limpiarImagenesHuerfanas`).
 
 ## P2 — mejoras reales
 
-### B-2241 · Antes de ferias: un registro único de directorios y el router del panel por tabla · P2 — revisión de arquitectura (2026-12-03)
-
-Sumar emprendimientos tocó **67 archivos** (`307a3eb5`); ferias hoy serían 55–60.
-**36 archivos** enumeran los directorios a mano. Propuesta, en orden: (1) derivar
-`IdDirectorio` y todas las listas (rol, sitemap, mapa, analítica, etiquetas) de
-`DIRECTORIOS`, con un test que compare las de `functions/` y `firebase.json`; (2) un
-`REGISTRO_DE_VISTAS` del panel que reemplace el ternario de contexto de ayuda, los
-botones repetidos y las ramas de `PantallaDelPanel`; (3) lector, endpoint JSON y
-buscador genéricos de directorio (no formularios ni fichas). Con eso ferias baja a
-~25 archivos. Junto con B-2237, antes de B-2230.
-
 ### B-2242 · Accesibilidad: doce hallazgos WCAG 2.2 AA · P2 — revisión de accesibilidad (2026-12-03)
 
 Serios: el gráfico de visitas no anuncia nada con teclado (el `role="status"` está

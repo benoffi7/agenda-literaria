@@ -14400,3 +14400,32 @@ sección de la doc, o a mirar el código.
 despliega dejaría de ser el que se lee) y borrar la prosa (es el registro de por qué
 cada cláusula existe, y varias tienen su mutación probada escrita ahí).
 
+## D-1290 · Un registro de directorios y una tabla de pantallas; formularios y proyecciones siguen por entidad
+
+**B-2241, 2026-12-03, revisión de arquitectura.** Sumar emprendimientos tocó 67
+archivos y 36 enumeraban los directorios a mano; ferias (B-2230) iba a repetirlo.
+
+**Qué se decidió:**
+
+- **`DIRECTORIOS` (`lib/directorios.ts`) es la fuente de todo lo que es lista de
+  directorios**: `IdDirectorio` y `FichaDeDirectorio` se derivan de sus filas (que
+  ganan `ficha`, `tituloCorto` y `fichaNueva`), y también la analítica, las
+  colecciones de un anunciante, el conteo de `/guia` y la lectura del build.
+- **Lo que no puede importarlo se compara por test**, no se genera:
+  `functions/` (D-20), `firebase.json` y los scripts `.mjs` siguen con su lista y
+  `tests/registro-de-directorios.test.ts` exige que coincida.
+- **`REGISTRO_DE_VISTAS` (`lib/registroDeVistas.ts`) es la tabla de pantallas del
+  panel**, pura (viaja en el chunk del login por `rolDelPanel.ts`). Una fila dice
+  título, capítulo de ayuda, si tiene formulario, si usa todo el ancho, si tiene
+  link por hash, si la ve el publicador y su entrada de menú. `vista.ts` declara
+  `VISTA_Y_REGISTRO_COINCIDEN`, que no compila si el tipo `Vista` y el registro se
+  separan.
+- **Una lectura, un índice JSON y un buscador genéricos**, parametrizados por
+  entidad.
+
+**Qué no se generalizó, a propósito:** los formularios del panel, las fichas
+públicas y, sobre todo, **las proyecciones**: `toPublic` por entidad es la
+whitelist, y un genérico invierte el default (§ 1.2 del inventario). Tampoco el
+trigger de rebuild de `functions/`: son cinco bloques cortos y su nombre es el de
+la Function desplegada.
+

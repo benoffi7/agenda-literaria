@@ -18946,6 +18946,23 @@ Antes de entregarle el primer reporte pago a un anunciante:
   (incluida la búsqueda `?q=`) y Cloud Run la loguea con la IP. Cambiar a
   `fetch(…, { keepalive: true, referrerPolicy: 'no-referrer', credentials: 'omit' })`.
 
+### B-2241 · Antes de ferias: un registro único de directorios y el router del panel por tabla · P2 — revisión de arquitectura (2026-12-03) — ✅ hecho (2026-12-03)
+
+> ✅ **Hecho** (D-1290): `DIRECTORIOS` es la fuente de `IdDirectorio` y de las listas;
+> `REGISTRO_DE_VISTAS` es la tabla del panel; lectura, `/<id>.json` y buscador son
+> genéricos. Lo que no importa el registro lo compara
+> `tests/registro-de-directorios.test.ts`. Un sexto directorio toca 21 archivos
+> existentes en vez de 33 (`docs/10-salud-del-codigo.md` § 0.1).
+
+Sumar emprendimientos tocó **67 archivos** (`307a3eb5`); ferias hoy serían 55–60.
+**36 archivos** enumeran los directorios a mano. Propuesta, en orden: (1) derivar
+`IdDirectorio` y todas las listas (rol, sitemap, mapa, analítica, etiquetas) de
+`DIRECTORIOS`, con un test que compare las de `functions/` y `firebase.json`; (2) un
+`REGISTRO_DE_VISTAS` del panel que reemplace el ternario de contexto de ayuda, los
+botones repetidos y las ramas de `PantallaDelPanel`; (3) lector, endpoint JSON y
+buscador genéricos de directorio (no formularios ni fichas). Con eso ferias baja a
+~25 archivos. Junto con B-2237, antes de B-2230.
+
 ## P3 — cuando sobre tiempo
 
 ### B-1132 · Un `rejects.toThrow()` pelado en un test de reglas sigue sin red, y es más débil que lo que B-1130 sacó — ✅ hecho (2026-09-21) · P3 — del `auditor-trampas` sobre el cierre de B-1130 (2026-09-18)

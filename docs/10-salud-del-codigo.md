@@ -173,6 +173,51 @@ baja es la primera vez que el §0 lo ve desde afuera.
 
 ---
 
+## 0.1 Cuánto cuesta un directorio nuevo de Espacios — B-2241 (2026-12-03)
+
+La revisión de arquitectura del 2026-12-03 midió que **sumar emprendimientos tocó
+67 archivos** (`307a3eb5`) y que **36 archivos enumeraban los directorios a mano**.
+B-2241 los bajó con tres piezas, antes de ferias (B-2230):
+
+1. **`DIRECTORIOS` es la fuente** (`src/lib/directorios.ts`): `IdDirectorio`,
+   `FichaDeDirectorio`, la analítica (`<id>-abrir`, `<ficha>-guardar`), las
+   colecciones de un anunciante y el conteo de `/guia` se derivan de ahí. Lo que no
+   puede importarlo —`functions/`, `firebase.json`, `scripts/resumen-de-la-bandeja.mjs`—
+   lo compara `tests/registro-de-directorios.test.ts` y queda en rojo nombrando el
+   archivo.
+2. **`REGISTRO_DE_VISTAS`** (`src/lib/registroDeVistas.ts`): una fila por pantalla
+   del panel (título, ayuda, formulario, ancho, link, rol, menú). Permisos, aviso de
+   salida, ancho, links por hash, capítulo de ayuda y menú se leen de ahí; las dos
+   pantallas de cada directorio se derivan de `DIRECTORIOS`. Las cinco bandejas se
+   montan desde una rama del router (`PANELES_DE_DIRECTORIO`).
+3. **Lectura, índice y buscador genéricos**: `fichasPublicadas` en
+   `contenidoDelSitio.ts` (el `where`, el `.select()` y el descarte del slug raro
+   escritos una vez), `src/pages/[directorio].json.ts` (una página para los cinco
+   índices) y `BuscadorDeDirectorio.tsx` (cada buscador es una configuración de ~50
+   líneas). **No** se generalizaron formularios, fichas ni proyecciones: la
+   whitelist por entidad es la seguridad (§ 1.2 del inventario).
+
+**Los archivos existentes que un sexto directorio tiene que tocar**, contados sobre
+el árbol (sin docs, que van igual):
+
+| | Antes de B-2241 | Después |
+|---|---:|---:|
+| Registro, rutas, lectura y view-model (`directorios.ts`, `rutasPublicas.ts`, `contenidoDelSitio.ts`, `contenidoDeLaGuia.ts`) | 4 | 4 |
+| Panel: chasis, router, vistas, diferidas, rol, salida, ancho, links, analítica | 9 | 2 (`diferidas.tsx`, la línea de `vista.ts`) |
+| Publicidad (colecciones de un anunciante y su texto) | 2 | 0 |
+| Ayuda y novedades (`ayuda.ts`, `novedades.ts`, `novedadesIds.ts`) | 3 | 3 |
+| Sitemap y mapa (`sitemap.ts`, `mapaPublico.ts`, `MapaLeerCerca.tsx`, `leer-cerca.astro`, `datosFaltantes.ts`, `DatosFaltantesPanel.tsx`) — solo si va al mapa | 6 | 6 |
+| Lo que no importa el registro (`firestore.rules`, tres de `functions/`, `firebase.json`, el script de la bandeja) | 6 | 6 |
+| Tests que enumeraban pantallas (`titulo-de-la-vista`, `salida-del-panel`, `rol-del-panel`) | 3 | 0 |
+| **Existentes** | **33** | **21** |
+| Nuevos: índice JSON y cuerpo del buscador | 2 (uno de ~250 líneas) | 1 (la configuración, ~50 líneas) |
+
+Con los ~12 archivos propios de la entidad (tipo, schema, proyección, capa del
+panel, formulario, bandeja, fila, dos páginas y sus tests), **ferias queda en ~34
+archivos de código contra ~48 antes**, más la documentación —unos 25 si no va al
+mapa—. El costo que queda es el que tiene que quedar: la proyección, la regla y el
+formulario de cada entidad.
+
 ## 1. Los números
 
 ### 1.1 Tamaño
