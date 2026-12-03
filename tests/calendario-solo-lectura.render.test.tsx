@@ -18,7 +18,7 @@
  * ajena lleve la marca y la de una propia no**, que es el contraste entero, y que
  * un ciclo de varios encuentros no repita la pregunta mal en alguna de sus filas.
  */
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tsDe } from './fixtures/tiempo';
 import type { ActividadConId } from '@/types/actividad';
@@ -217,5 +217,30 @@ describe('lo que ya pasó se apaga sin opacity — B-1750', () => {
     expect(apagada(celda(16))).toBe(false);
     expect(celda(16).classList.contains('bg-white')).toBe(true);
     expect(celdas.some(conOpacidad)).toBe(false);
+  });
+});
+
+/**
+ * **«+N más» lleva al día** — lo reportó el dueño (2026-12-03): la celda cambiaba a
+ * la agenda y la dejaba arriba de todo, lejos del día que se tocó.
+ */
+describe('«+N más» en la grilla del mes', () => {
+  it('cambia a la agenda y la lleva hasta ese día', async () => {
+    const delDia = (n: number) =>
+      acto({ id: `d${n}`, titulo: `Taller ${n}`, slug: `taller-${n}` });
+    vi.mocked(listarActividades).mockResolvedValue([1, 2, 3, 4].map(delDia));
+    const visto: string[] = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element) {
+      visto.push(this.id);
+    };
+    try {
+      render(<CalendarioActividades onEditar={vi.fn()} version={0} rol="admin" uid={UID_PROPIO} ciudad="" />);
+      const mas = (await screen.findAllByRole('button', { name: /\+1 más/ }))[0];
+      fireEvent.click(mas);
+      await vi.waitFor(() => expect(visto).toContain('agenda-dia-2026-09-20'));
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
   });
 });

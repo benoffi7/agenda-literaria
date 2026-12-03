@@ -2,6 +2,9 @@
 
 ## Sin publicar
 
+- **«+N más» del calendario lleva al día**: antes cambiaba a la agenda y la dejaba
+  arriba de todo (lo reportó el dueño).
+
 - **El panel por tabla** (B-2241, segunda parte, interno): `REGISTRO_DE_VISTAS`
   (`src/lib/registroDeVistas.ts`) tiene una fila por pantalla —título, capítulo de
   ayuda, si tiene formulario, si usa todo el ancho, si tiene link, quién la ve y su

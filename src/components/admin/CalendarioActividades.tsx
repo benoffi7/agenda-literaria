@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   claseBotonChip,
   claseBotonChipActivo,
@@ -312,6 +312,23 @@ export function CalendarioActividades({ onEditar, version, rol, uid, ciudad = ''
   );
   const [mesElegido, setMesElegido] = useState<string | null>(null);
   const [modo, setModo] = useState<'mes' | 'agenda'>('mes');
+  /*
+   * El día al que llevar la agenda cuando se toca «+N más» en la grilla. Antes
+   * solo cambiaba de vista y quedaba arriba de todo, lejos del día (lo reportó el
+   * dueño, 2026-12-03). Se resuelve en un efecto porque el día recién existe en
+   * el DOM después de que la agenda se pinta.
+   */
+  const [diaAMostrar, setDiaAMostrar] = useState<string | null>(null);
+  useEffect(() => {
+    if (modo !== 'agenda' || !diaAMostrar) return;
+    const el = document.getElementById(`agenda-dia-${diaAMostrar}`);
+    if (el) {
+      const quieto = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' });
+      el.focus({ preventScroll: true });
+    }
+    setDiaAMostrar(null);
+  }, [modo, diaAMostrar]);
   const [grupo, setGrupo] = useState<GrupoPublicacion | null>(null);
 
   // El reloj se captura una vez: si cada render preguntara la hora, "ya pasó"
@@ -387,7 +404,9 @@ export function CalendarioActividades({ onEditar, version, rol, uid, ciudad = ''
       {dias.map(({ dia, encuentros: delDia, cierres: cierresDelDia }) => (
         <div key={dia} className="flex flex-col gap-1.5">
           <h3
-            className={`text-sm font-medium ${
+            id={`agenda-dia-${dia}`}
+            tabIndex={-1}
+            className={`scroll-mt-4 text-sm font-medium outline-none ${
               dia === hoy ? 'text-acento' : dia < hoy ? 'text-tinta/65' : 'text-tinta/70'
             }`}
           >
@@ -751,7 +770,10 @@ export function CalendarioActividades({ onEditar, version, rol, uid, ciudad = ''
                       {sobran > 0 && (
                         <button
                           type="button"
-                          onClick={() => setModo('agenda')}
+                          onClick={() => {
+                            setDiaAMostrar(dia);
+                            setModo('agenda');
+                          }}
                           className={claseEnlaceCelda}
                         >
                           +{sobran} más
