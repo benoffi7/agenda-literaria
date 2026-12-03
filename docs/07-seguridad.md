@@ -3964,3 +3964,371 @@ de que alguien la propuso—, y borrar es para el alta de spam y para el
 pedido de una persona. **No hay subcolección `/versiones` acá**, así que
 un borrado no se recupera: es lo mismo que el `delete` del admin en
 `/actividades`, que sí la tiene, con una red menos.
+
+### `/suscripciones/{id}`
+
+#### SUSCRIPCIONES LITERARIAS — B-832, PRD 3
+
+*Antes de* `function oferenteValido(o) {`
+
+**SUSCRIPCIONES LITERARIAS — B-832, PRD 3**
+
+`docs/prd/03-suscripciones-literarias.md` § 3. Es el **segundo de los tres
+directorios** y el que más campos internos y públicos mezcla en el mismo
+documento (§ 8 del PRD), así que es donde más importa que la lectura esté
+cerrada: **una regla no proyecta** (D-128).
+
+El ciclo de vida —tres estados, el grafo, qué escribe la máquina— vive en
+`src/lib/directorios.ts` (B-834) y los campos en
+`src/types/suscripcion-literaria.ts`. Acá vive lo único que no se puede
+saltear: **la autorización y la forma**.
+
+**La colección no lleva `/guia/`**
+
+El documento es `/suscripciones/{id}` y la página se sirve en
+`/guia/suscripciones/{slug}`.
+
+**Las dos clases de contacto, y acá son cinco campos**
+
+`instagram`, `whatsapp`, `mail` y `linkDeSuscripcion` son **públicos y ése
+es el punto** —la ficha existe para que la gente se suscriba—, y
+`contactoDeQuienCargo` es **interno**, como el `contacto` de una propuesta.
+
+**Lo propio de esta colección, que las otras dos no tienen**
+
+1. **Un link a la página de cobro de un tercero** (§ 7). Su esquema se
+   acota acá y **solo `https:`**, al revés que la `web` de una librería
+   que acepta `http`: mandar a alguien a pagar por un canal sin cifrar es
+   otra cosa que mandarlo a leer. Es el criterio de aceptación 7, y B-817
+   dejó anotado por qué la validación no puede vivir solo al cargar.
+2. **Un precio con su fecha de carga pegada** (DEC-12, B-837). La regla no
+   solo acota su forma: exige que la fecha **no se pueda mentir** —se
+   estampa con `request.time` al cargarlo y al cambiarlo, y no se mueve si
+   el número no se movió—. Sin esa cláusula, el panel podría publicar «$X ·
+   cargado hoy» sobre un número de hace cuatro meses, que es exactamente la
+   afirmación que DEC-12 existe para no hacer.
+
+**Lo que estas reglas NO pueden hacer, dicho y no supuesto**
+
+**No iteran una lista** (B-842), así que de `imagenes`, `incluye`, `extras`
+y `alcance` se acota la cantidad y el tipo, nunca la forma de cada
+elemento: un `curl` puede mandar doce strings arbitrarios en `incluye`. Lo
+que lo hace aceptable es lo mismo que allá —**nada de una suscripción llega
+a una salida pública sin que un admin la publique**— más que la proyección
+**descarta** todo elemento que no sea un slug (`slugify(v) === v`), que es
+donde el proyecto ya decidió que se sanea.
+
+**Y no verifican que los slugs existan** en `/opciones/*`: eso pediría seis
+`get()` por evaluación, facturados. Lo que se acota es su **forma**, y el
+criterio 12 del PRD —«un anónimo no puede agregar ninguno»— lo sostiene
+`/opciones/*`, cuyo `write` sigue en `esAdmin()`.
+
+#### Quién la ofrece. `libreriaSlug` apunta a `/guia/librerias/{slug}` — un segmento de una…
+
+*Antes de* `return o.keys().hasOnly(['nombre', 'tipo', 'instagram', 'libreriaSlug'])`
+
+Quién la ofrece. `libreriaSlug` apunta a `/guia/librerias/{slug}` — un
+segmento de una URL del propio sitio— así que se acota con el mismo
+alfabeto de slug; que esa librería **exista y esté publicada** no se
+puede saber desde una regla, y lo confirma el build antes de linkear.
+
+#### Los cuatro campos de adentro pueden ser `null` con `manda` en `true` —«no lo dice» es una…
+
+*Antes de* `return e.keys().hasOnly(['manda', 'cuantos', 'tematica', 'editoriales', 'sorpres`
+
+Los cuatro campos de adentro **pueden ser `null` con `manda` en `true`**
+—«no lo dice» es una respuesta legítima (§ 4.2: `no-dice` existe a
+propósito)—, así que la regla no cruza el flag con el dato. Ese cruce lo
+hace el schema del formulario, que es donde hay alguien mirando la
+pantalla, y la proyección lo **impone** al publicar: con `manda` en
+`false` los cuatro salen vacíos pase lo que pase en el documento.
+
+Que la regla no lo exija es una decisión y no un olvido: obligarla a
+cruzarlos convertiría un documento viejo —uno que dejó de mandar libros y
+conservó su temática— en un documento **inguardable**, o sea que no se
+podría ni corregir desde el panel.
+
+#### El precio con su fecha — DEC-12 / B-837
+
+*Antes de* `return p == null || (`
+
+**El precio con su fecha** — DEC-12 / B-837. La forma es la de
+`DatoConFecha<T>`: `{ valor, cargadoEn }`, y no los tres campos sueltos,
+porque es el mecanismo compartido que el § 6 del PRD manda usar.
+
+`monto` es **entero**: los centavos no existen en este circuito y un
+decimal en la ficha se lee como un error de software. `porPeriodo` es un
+slug de `/opciones/periodicidad` y **no se asume igual a
+`periodicidad`**: una caja trimestral puede publicar su precio por mes.
+
+Que `cargadoEn` sea **la hora del servidor** lo exigen el `create` y el
+`update` de abajo, cada uno con su cláusula: acá solo se acota el tipo.
+
+#### El contacto de quien cargó la ficha
+
+*Antes de* `return c == null || (`
+
+El contacto de quien cargó la ficha: **interno, no sale nunca**.
+`null` es legítimo —una ficha cargada por un admin no tiene a quién
+repreguntarle—, y el obligatorio del formulario público vive en
+`suscripcionPublicaFormSchema`: una regla no sabe si del otro lado hay
+una persona completando un formulario.
+
+#### ¿El slug de esta ficha ya no se puede tocar? Trampa 10 del §13
+
+*Antes de* `function slugDeSuscripcionCongelado(previo) {`
+
+¿El slug de esta ficha ya no se puede tocar? **Trampa 10 del §13.**
+
+Idéntica a `slugDeLibreriaCongelado` y con el mismo razonamiento: se
+congela **al publicar**, la pregunta de verdad es «¿estuvo publicada alguna
+vez?» (B-285), y la marca ausente se contesta con el estado. Y como
+allá, `slugBloqueado` (`lib/directorios.ts`) suma la marca y el estado con
+el mismo `||` desde D-911: las dos mitades contestan lo mismo.
+
+#### La forma de una suscripción
+
+*Antes de* `function formaDeSuscripcion() {`
+
+La forma de una suscripción: lo que tiene que valer en **toda** escritura,
+create y update. Lo que solo vale al crearse está en `suscripcionValida()`.
+
+#### `publicadaAlgunaVez` va en `hasOnly` y no en `hasAll`, por lo mismo que en `/librerias`
+
+*Antes de* `return d.keys().hasOnly(obligatorios.concat(['publicadaAlgunaVez']))`
+
+`publicadaAlgunaVez` va en `hasOnly` y **no** en `hasAll`, por lo mismo
+que en `/librerias`: es un campo opcional que escribe un trigger con el
+Admin SDK, así que hoy está ausente en todos los documentos, y sin él en
+`hasOnly` el día que el trigger lo escriba **toda edición del panel se
+rompería** (`request.resource.data` es el documento resultante, no el
+diff). Que un cliente no lo pueda **mover** lo garantizan el `create` y el
+`update`, cada uno con su cláusula.
+
+Los ocho campos que pueden ser `null` están igual en `hasAll`: se leen con
+`.get(clave, null)`, así que ausente y `null` serían indistinguibles y la
+presencia hay que declararla.
+
+#### El slug es la URL pública, así que su alfabeto es el de `slugify`
+
+*Antes de* `&& d.slug is string && d.slug.size() <= 120`
+
+El slug **es** la URL pública, así que su alfabeto es el de `slugify`.
+Sin `size() >= 1`: el `+` del patrón ya exige al menos un carácter, y
+una cláusula que no puede fallar es peor que ninguna (la misma poda que
+se le hizo a `/librerias`).
+
+#### Las tres listas de slugs
+
+*Antes de* `&& d.incluye is list && d.incluye.size() <= 12`
+
+Las tres listas de slugs. **La regla no las itera** (B-842): acota la
+cantidad y el tipo, y la forma de cada elemento la impone la proyección
+descartando lo que no sea un slug. Los topes son los del modelo.
+
+#### ⚠️ El link de cobro de un tercero, y `https:` sin excepción — § 7 y criterio 7
+
+*Antes de* `&& (d.get('linkDeSuscripcion', null) == null`
+
+⚠️ **El link de cobro de un tercero, y `https:` sin excepción** — § 7 y
+criterio 7. Un `javascript:` en un `href` de una página indexada es un
+XSS, y un `http://` es mandar a pagar por un canal sin cifrar. Sin esta
+cláusula la defensa la pondría el consumidor, que es justo lo que B-817
+dejó anotado como agujero.
+
+#### Los tres estados son los de `ESTADOS_DIRECTORIO` (`lib/directorios.ts`), atados por el…
+
+*Antes de* `&& d.estado in ['pendiente', 'publicado', 'rechazado']`
+
+Los tres estados son los de `ESTADOS_DIRECTORIO` (`lib/directorios.ts`),
+atados por el test. Y `origen` **no** lleva su `in [...]`, por lo mismo
+que en `/librerias`: sería letra muerta — el vocabulario lo fuerza la
+cláusula de coherencia del `create` y la inmutabilidad del `update`.
+
+#### El estado inicial lo fuerza la REGLA y no el cliente
+
+*Antes de* `&& (d.estado == 'pendiente'`
+
+**El estado inicial lo fuerza la REGLA y no el cliente.** Sin esto, un
+`curl` publica su propia suscripción —con su link de cobro— y la bandeja no sirve para nada
+(§1 del `prd/README.md`).
+
+**B-983 · desde el panel, un admin puede nacer publicado**
+
+El argumento de arriba es **sobre el anónimo**. Para `origen == 'panel'`
+—que la cláusula de más abajo ata a `esAdmin()`— no hay tercero que
+revisar: quien carga **es** el revisor, y el paso por la bandeja era
+ceremonia. Lo reportó el dueño: «no se sube automáticamente, lo tengo
+que validar después de cargar».
+
+**No da poder nuevo**: un admin ya podía publicar desde la bandeja con
+un `update`. Lo único que saca es el paso intermedio.
+
+`pendiente` sigue siendo alcanzable desde el panel a propósito: los
+estados del directorio no tienen `borrador`, así que es lo que permite
+guardar una ficha a medio cargar sin que salga al sitio. De ahí los dos
+botones del formulario.
+
+#### DEC-12 — el precio nace con la hora del servidor
+
+*Antes de* `&& (d.get('precio', null) == null || d.precio.cargadoEn == request.time)`
+
+**DEC-12 — el precio nace con la hora del servidor.** Sin esta
+cláusula, quien crea la ficha elige qué fecha se publica al lado del
+número, y la frase «cargado el …» deja de significar nada. Es lo mismo
+que `creadoEn` con `request.time`, aplicado al único dato del proyecto
+que envejece a la vista.
+
+#### `!esAdmin()` y no `request.auth == null`, por lo mismo que en `/librerias` y `/propuestas`
+
+*Antes de* `&& ((d.origen == 'formulario-publico' && !esAdmin())`
+
+**`!esAdmin()` y no `request.auth == null`**, por lo mismo que en
+`/librerias` y `/propuestas`: crear una cuenta está al alcance de
+cualquiera con la API key pública, y el dueño —que es admin— tiene que
+poder usar su propio formulario público. **Desde el 2026-09-15 las dos
+ramas son alcanzables** —`/guia/suscripciones/sumar` existe— y cada una
+tiene su caso: un anónimo no puede decir que su ficha vino del panel, y
+un admin no puede hacer pasar su carga por una que llegó de afuera.
+
+#### Una ficha que llega de afuera nace SIN fotos — decisión del dueño, 2026-09-15
+
+*Antes de* `&& (d.origen == 'panel' || d.imagenes.size() == 0)`
+
+**Una ficha que llega de afuera nace SIN fotos** — decisión del dueño,
+2026-09-15. El argumento entero está en `libreriaValida()`: sin bytes,
+abrir esta puerta no arrastra `storage.rules`, ni la callable de B-896,
+ni el objeto huérfano, ni un `imagenValida()` por entidad que hoy no
+existe (B-907). Las fotos las pone el admin desde el panel.
+
+#### Lo que un admin sí puede cambiarle a una suscripción ya creada
+
+*Antes de* `function suscripcionActualizable() {`
+
+Lo que un admin **sí** puede cambiarle a una suscripción ya creada.
+
+Mismas cuatro cláusulas que `libreriaActualizable()` —la historia, la marca
+de la trampa 10, el slug congelado, la arista que le falta al grafo y la
+firma de la revisión— más **una que es propia de esta colección**: la fecha
+del precio.
+
+#### Publicar de un saque lo que ya se había descartado
+
+*Antes de* `&& (previo.get('estado', '') != 'rechazado' || d.estado != 'publicado')`
+
+**Publicar de un saque lo que ya se había descartado.** Es la única
+arista que le falta al grafo de `TRANSICIONES` (`lib/directorios.ts`):
+publicar directo desde `rechazado` mete al sitio una ficha **sin que
+nadie la haya vuelto a leer**, que es lo que la bandeja existe para
+impedir. Va acá y no solo en el panel porque que la UI esconda un botón
+no impide nada a quien abra la consola de Firebase con su sesión.
+
+#### ⚠️ DEC-12 — la fecha del precio no se puede mentir, y tiene dos mitades que son la misma…
+
+*Antes de* `&& (d.get('precio', null) == null`
+
+⚠️ **DEC-12 — la fecha del precio no se puede mentir, y tiene dos
+mitades que son la misma decisión.**
+
+- Si el **valor** cambió (otro monto, u otro período), `cargadoEn` tiene
+  que ser `request.time`: el número nuevo se fecha hoy, con el reloj del
+  servidor, no con el del navegador.
+- Si el valor **no** cambió, la fecha puede quedarse **exactamente donde
+  estaba** —corregir un typo de la descripción no mueve el precio, que
+  es lo que hace el panel— **o** volver a ser `request.time`, que es
+  «lo revisé hoy y sigue siendo éste». Lo segundo es deliberado y es la
+  respuesta al aviso de los 60 días (`pideRevision`): sin esa puerta, un
+  precio que sigue vigente solo podría dejar de pedir revisión
+  cambiándole el número, o sea mintiendo. Y sigue sin poder mentir la
+  fecha: es la hora del servidor o nada.
+
+Lo que NO se puede, que es lo que esta cláusula defiende: escribir una
+fecha **elegida**. Sin ella la frase «$18.000 por mes · cargado el 24 de
+septiembre» se fabrica desde el cliente, y entonces el mecanismo entero
+de B-837 no afirma nada. Es la única cláusula de todo el archivo que
+defiende una **afirmación** del sitio y no un dato privado.
+
+#### Y si la revisión se toca, se firma con el uid propio y con la hora del servidor
+
+*Antes de* `&& (!d.diff(previo).affectedKeys().hasAny(['revision'])`
+
+**Y si la revisión se toca, se firma con el uid propio y con la hora del
+servidor.** Condicionada a que `revision` esté en el diff: una edición
+de contenido que no mueve el estado no tiene por qué reescribir la firma
+de quien la revisó.
+
+#### `get` y `list` se deciden por separado, y los dos dan `esAdmin()`
+
+*Antes de* `allow get: if esAdmin();`
+
+**`get` y `list` se deciden por separado, y los dos dan `esAdmin()`**
+
+Los mismos tres motivos que en `/librerias`, y acá el primero pesa más:
+
+**`get`: porque una regla no proyecta** (D-128). Es todo-o-nada por
+documento, así que un `get` abierto a «las publicadas» entregaría el
+documento **entero** —el `contactoDeQuienCargo`, el motivo del rechazo, el
+`storagePath` de cada imagen **y el `precio` crudo con su fecha**— en vez
+de la vista que la proyección decide. Ese último es propio de esta
+colección: la ficha publica una frase y nunca un número, y un `get`
+abierto devolvería el número (§ 6 del PRD).
+
+**`list`: porque `read` incluye `list`** (trampa 13). Un `list` abierto
+entrega el directorio entero de una sentada —las pendientes, las
+descartadas y todos los contactos internos—, que es la cosecha más barata
+que existe.
+
+**Y la trampa 7**: ninguno se condiciona por contenido. Un
+`resource.data.estado == 'publicado'` seguiría entregando el documento
+entero **y** obligaría a que toda query del panel trajera ese `where` o
+Firestore la rechazaría entera.
+
+**El `publicador` (B-888): nada, y es la misma decisión escrita**
+
+Las cinco cláusulas se quedan en `esAdmin()` con los tres argumentos de
+`/librerias`: no hay «lo suyo» que recortar (una suscripción no tiene
+`createdBy`), decidir qué entra al catálogo es una autoridad que ese rol
+no tiene, y el documento lleva el contacto de un tercero.
+
+#### ✅ LA TERCERA ESCRITURA ANÓNIMA DEL PROYECTO, Y ESTÁ ABIERTA (2026-09-15)
+
+*Antes de* `allow create: if suscripcionValida();`
+
+✅ **LA TERCERA ESCRITURA ANÓNIMA DEL PROYECTO, Y ESTÁ ABIERTA** (2026-09-15).
+
+Este comentario decía que el bloqueo era **B-872** —Storage en
+`UNENFORCED`— porque el formulario subía una foto. Se resolvió como en
+`/librerias`, y de la forma más barata: **la ficha que llega de afuera
+nace sin fotos** (ver la cláusula de `imagenes` en `suscripcionValida()`).
+Sin bytes, este camino no toca Storage y B-872 no lo alcanza.
+
+Lo que sostiene la puerta es lo mismo que en `/librerias` —App Check
+exigiendo en Firestore, `suscripcionValida()`, los topes de forma, el
+honeypot y la bandeja— **más una cosa propia de esta colección**: el
+formulario público carga un **precio**, y su `cargadoEn` lo estampa la
+regla con `request.time`. O sea que quien carga la ficha **no elige** qué
+fecha se publica al lado del número, que es la mitad de DEC-12 que el
+cliente no puede sostener.
+
+**Y el link de cobro es el riesgo propio de este PRD (§ 7).** Sigue
+acotado a `^https?://` por `formaDeSuscripcion()`, y sigue sin salir al
+sitio hasta que un admin publique la ficha — que es lo que hace que abrir
+el `create` no sea abrir la publicación.
+
+**Los testigos**: `tests/suscripciones.integracion.test.ts` (el control
+positivo y las negaciones) y `'suscripciones'` en `COLECCIONES_ABIERTAS`
+de `tests/escritura-anonima.integracion.test.ts`.
+
+#### Borrar sí, con el mismo argumento que en `/librerias`
+
+*Antes de* `allow delete: if esAdmin();`
+
+**Borrar sí**, con el mismo argumento que en `/librerias`: la Function de retención **ya existe**
+(`borrarFichasVencidas`, `functions/retencion-trigger.js`): recorre
+`COLECCIONES_DE_DIRECTORIO`, que se deriva de
+`CAMPOS_PUBLICOS_POR_DIRECTORIO`, así que esta colección entró sola. Borra
+la rechazada a los 30 días del rechazo y la que nadie tocó a los 30 días
+de su última señal de vida. El borrado manual sigue haciendo falta porque
+es **inmediato**: es lo único que honra un «borrame» hoy y no dentro de
+treinta días. El camino normal sigue siendo `rechazado`. **No hay
+subcolección `/versiones` acá**, así que un borrado no se recupera.
