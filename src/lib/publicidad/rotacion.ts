@@ -55,13 +55,26 @@ export const esHttps = (s: unknown): s is string =>
  * host haría de píxel: ese servidor recibiría la IP y el navegador de quien mira
  * la página (lo pidió el `auditor-privacidad`). El panel sube siempre ahí
  * (`subir-imagen.ts`); esto frena una URL cargada a mano por otra vía.
+ *
+ * **Y del bucket de este proyecto, no de cualquiera de Google** (B-2244): los dos
+ * hosts sirven los buckets de todo el mundo, así que mirar solo el host dejaba
+ * pasar `/v0/b/<bucket-ajeno>/…`, que es un píxel igual de bueno. Se exige el
+ * nombre del bucket en el lugar del path donde cada host lo pone.
  */
-const HOSTS_DEL_BUCKET = ['firebasestorage.googleapis.com', 'storage.googleapis.com'];
+const BUCKET: string =
+  import.meta.env.PUBLIC_FIREBASE_STORAGE_BUCKET ?? 'agenda-literaria.firebasestorage.app';
+
+const PREFIJO_DEL_BUCKET: Record<string, string> = {
+  'firebasestorage.googleapis.com': `/v0/b/${BUCKET}/`,
+  'storage.googleapis.com': `/${BUCKET}/`,
+};
 
 export const esImagenDelBucket = (s: unknown): s is string => {
   if (!esHttps(s)) return false;
   try {
-    return HOSTS_DEL_BUCKET.includes(new URL(s).hostname);
+    const u = new URL(s);
+    const prefijo = PREFIJO_DEL_BUCKET[u.hostname];
+    return !!prefijo && u.pathname.startsWith(prefijo);
   } catch {
     return false;
   }

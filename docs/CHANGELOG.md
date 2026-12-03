@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+- **Huecos chicos de publicidad, mapa y panel** (B-2244): la pieza de un banner
+  tiene que venir del bucket del proyecto, no de cualquier bucket de Google
+  (`esImagenDelBucket` mira el nombre del bucket además del host).
+
 - **Los formularios del panel también te llevan al primer error**: los de Espacios,
   efemérides y campañas de publicidad nombran lo que falta y bajan hasta el primer
   campo marcado, como ya hacían el de actividades y los formularios públicos.

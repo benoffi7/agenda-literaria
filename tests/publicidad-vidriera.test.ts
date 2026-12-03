@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { sinComentarios } from '../scripts/sin-comentarios.mjs';
 import { construirVidriera, CAMPOS_DE_LA_VIDRIERA, DIAS_PROGRAMADOS } from '@/lib/publicidad/vidrieraPublica';
-import { bannersDeLaVidriera, elegirBanner, elegirPorPeso } from '@/lib/publicidad/rotacion';
+import { bannersDeLaVidriera, elegirBanner, elegirPorPeso, esImagenDelBucket } from '@/lib/publicidad/rotacion';
 import { finDelDia, inicioDelDia } from '@/lib/publicidad/modelo';
 import { campanaAmeritaRebuild, CAMPOS_DE_LA_VIDRIERA as CAMPOS_DE_LA_FUNCTION } from '../functions/publicidad.js';
 import type { Campana, Creatividad } from '@/types/publicidad';
@@ -29,8 +29,8 @@ const banner = (over: Partial<Creatividad> = {}): Creatividad => ({
   hasta: finDelDia('2026-12-31')!,
   peso: 5,
   pausada: false,
-  ancha: { url: 'https://firebasestorage.googleapis.com/v0/b/x/o/a.jpg', storagePath: 'imagenes/img_CENTINELA_PATH.jpg', ancho: 2400, alto: 600 },
-  compacta: { url: 'https://firebasestorage.googleapis.com/v0/b/x/o/b.jpg', storagePath: 'imagenes/img_CENTINELA_PATH2.jpg', ancho: 1200, alto: 900 },
+  ancha: { url: 'https://firebasestorage.googleapis.com/v0/b/agenda-literaria.firebasestorage.app/o/a.jpg', storagePath: 'imagenes/img_CENTINELA_PATH.jpg', ancho: 2400, alto: 600 },
+  compacta: { url: 'https://firebasestorage.googleapis.com/v0/b/agenda-literaria.firebasestorage.app/o/b.jpg', storagePath: 'imagenes/img_CENTINELA_PATH2.jpg', ancho: 1200, alto: 900 },
   link: 'https://libreria.example/promo',
   alt: 'Diez por ciento en diciembre',
   utm: true,
@@ -129,6 +129,28 @@ describe('la proyección es una whitelist', () => {
       banner({ ancha: { url: 'https://tercero.example/p.gif', storagePath: '', ancho: 2400, alto: 600 } }),
     ];
     expect(construirVidriera([campana({ creatividades: rotos })], DIA_10).banners).toEqual([]);
+  });
+
+  it('la pieza tiene que ser del bucket del proyecto, no de cualquiera de Google — B-2244', () => {
+    const B = 'agenda-literaria.firebasestorage.app';
+    // El positivo: las dos formas en que Google sirve el bucket propio.
+    expect(esImagenDelBucket(`https://firebasestorage.googleapis.com/v0/b/${B}/o/a.jpg?alt=media`)).toBe(true);
+    expect(esImagenDelBucket(`https://storage.googleapis.com/${B}/imagenes/a.jpg`)).toBe(true);
+    // Los mismos hosts con un bucket ajeno hacen de píxel igual que un tercero.
+    for (const ajena of [
+      'https://firebasestorage.googleapis.com/v0/b/otro-proyecto.appspot.com/o/p.gif',
+      'https://storage.googleapis.com/otro-bucket/p.gif',
+      `https://firebasestorage.googleapis.com/v0/b/${B}-falso/o/p.gif`,
+      `https://storage.googleapis.com/${B}.falso/p.gif`,
+      `https://firebasestorage.googleapis.com/${B}/o/p.gif`,
+      `https://tercero.example/v0/b/${B}/o/p.gif`,
+    ]) {
+      expect(esImagenDelBucket(ajena), ajena).toBe(false);
+    }
+    const ajena = banner({
+      ancha: { url: 'https://firebasestorage.googleapis.com/v0/b/otro/o/p.gif', storagePath: '', ancho: 2400, alto: 600 },
+    });
+    expect(construirVidriera([campana({ creatividades: [ajena] })], DIA_10).banners).toEqual([]);
   });
 });
 
