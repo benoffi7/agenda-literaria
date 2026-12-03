@@ -9,7 +9,9 @@
   sin que el panel lo dijera. «← Volver» desde «Datos que faltan» o «Propuestas» lleva a
   «Para revisar» si se llegó desde ahí, no al listado de actividades. `/anunciar` nombra
   todos los lugares donde sale un banner —la lista sale del catálogo de lugares
-  activos—, no solo la portada, los barrios y las ciudades.
+  activos—, no solo la portada, los barrios y las ciudades. El `auditor-privacidad`
+  se despierta también con el contador de la vidriera, su medición, las páginas y la
+  escritura de emprendimientos, `/leer-cerca` y la limpieza de imágenes (interno).
 
 - **Los formularios del panel también te llevan al primer error**: los de Espacios,
   efemérides y campañas de publicidad nombran lo que falta y bajan hasta el primer

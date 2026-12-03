@@ -541,10 +541,19 @@ nueva o una puerta nueva se agrega acá**, una ruta por línea. Vivía en el
 - `src/lib/publicidad/datos.ts`
 - `src/lib/publicidad/slots.ts`
 - `functions/publicidad.js`
+- `functions/contador-de-vidriera.js`
+- `functions/contador-de-vidriera-trigger.js`
+- `src/lib/publicidad/medicion.ts`
 - `src/components/publico/MapaLeerCerca.tsx`
+- `src/pages/leer-cerca.astro`
 - `src/components/publico/SumarEmprendimiento.tsx`
 - `src/components/publico/BuscadorDeEmprendimientos.tsx`
 - `src/components/publico/FichaDeEmprendimientoFila.tsx`
+- `src/pages/guia/emprendimientos/index.astro`
+- `src/pages/guia/emprendimientos/[slug].astro`
+- `src/pages/guia/emprendimientos/sumar.astro`
+- `src/lib/emprendimientos.ts`
+- `src/lib/emprendimiento-schema.ts`
 - `src/pages/guia/bibliotecas/index.astro`
 - `src/pages/guia/bibliotecas/[slug].astro`
 - `src/pages/guia/bibliotecas/sumar.astro`
@@ -564,6 +573,7 @@ nueva o una puerta nueva se agrega acá**, una ruta por línea. Vivía en el
 - `functions/retencion-flyers-firestore.js`
 - `functions/retencion-fichas.js`
 - `functions/retencion-fichas-firestore.js`
+- `functions/limpieza-imagenes.js`
 - `functions/propuestas.js`
 - `functions/propuestas-trigger.js`
 - `functions/flyer-de-propuesta.js`
