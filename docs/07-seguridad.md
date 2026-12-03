@@ -4786,3 +4786,370 @@ es **inmediato**: es lo único que honra un «borrame» hoy y no dentro de
 treinta días. Acá hay una razón más: una ficha descartada puede conservar la
 dirección de una casa. El camino normal sigue siendo `rechazado`. **No hay
 subcolección `/versiones` acá**, así que un borrado no se recupera.
+
+### `/bibliotecas/{id}`
+
+#### BIBLIOTECAS — B-960
+
+*Antes de* `function geoDeBibliotecaValida(g) {`
+
+**BIBLIOTECAS — B-960**
+
+El **cuarto** directorio de la Guía, y el primero que no tuvo PRD propio:
+el pedido del dueño fue «lo mismo de librerías pero con bibliotecas», y lo
+único que no era copiar-y-pegar era la decisión de producto. La contestó el
+2026-09-17 y está escrita en `src/types/biblioteca.ts`: **son dos fichas**,
+una como lugar y otra como biblioteca.
+
+El ciclo de vida —tres estados, el grafo, qué escribe la máquina— vive en
+`src/lib/directorios.ts` (B-834) y los campos en `src/types/biblioteca.ts`.
+Acá vive lo único que no se puede saltear: **la autorización y la forma**.
+
+**La colección no lleva `/guia/`**
+
+El documento es `/bibliotecas/{id}` y la página se sirve en
+`/guia/bibliotecas/{slug}`: `/guia/` es navegación y SEO, no modelo.
+
+**Los cuatro campos que no tiene ninguna de las otras tres**
+
+`tipo` (slug de `/opciones/tipo-biblioteca`), `horarioDeSala`, `catalogo` y
+`asociarse`. Los tres primeros son cotas de forma como cualquier otra; el
+cuarto es el que tiene algo que decir, y lo dice `asociarseValido()`.
+
+Los topes salen de `src/types/biblioteca.ts` y los ata
+`tests/bibliotecas.test.ts`, que lee este archivo y compara.
+
+#### Mismo rango y mismas dos ausencias deliberadas que `geoDeLibreriaValida`
+
+*Antes de* `return g == null || (`
+
+Mismo rango y mismas dos ausencias deliberadas que
+`geoDeLibreriaValida`: sin `hasAll` —la clave ausente la agarra el
+`.get(clave, 999.0)`, cuyo default está fuera de los dos rangos a
+propósito— y sin `is number`, porque un valor de otro tipo no se puede
+comparar con `>=` y lo rechaza igual el rango.
+
+Una cláusula que no puede fallar en una regla de seguridad es peor que
+ninguna: se lee como load-bearing y el que venga la va a cuidar en vez de
+mirar la que sí frena.
+
+#### El contacto de quien cargó la ficha
+
+*Antes de* `return c == null || (`
+
+El contacto de quien cargó la ficha: **interno, no sale nunca**.
+
+`null` es legítimo —una ficha cargada por un admin no tiene a quién
+repreguntarle—, y por eso el obligatorio del formulario público vive en
+`bibliotecaPublicaFormSchema` y no acá: una regla no sabe si del otro
+lado hay una persona completando un formulario.
+
+Sin `hasAll`: las dos claves son obligatorias y las exigen sus propias
+cotas (`via in [...]` falla con `''`, y `valor.size() >= 3` también).
+
+#### Si hace falta asociarse, y cuánto sale — B-960, con `DatoConFecha` (B-837 / DEC-12)…
+
+*Antes de* `return a.keys().hasOnly(['haceFalta', 'costo'])`
+
+**Si hace falta asociarse, y cuánto sale** — B-960, con `DatoConFecha`
+(B-837 / DEC-12) adentro.
+
+Tres cosas, y la tercera es la única que no es forma:
+
+ 1. La forma del par: `{ haceFalta, costo }`, con `costo` en la forma de
+    `DatoConFecha<string>` (`{ valor, cargadoEn }`) o `null`.
+ 2. El costo es **texto** y no un número, al revés que el precio de una
+    suscripción: el carnet casi nunca es un número solo («$3.000 por
+    año, gratis para jubilados»), y como el § 2 de `datoConFecha.ts`
+    prohíbe filtrar u ordenar por un dato que envejece, el entero no
+    compraba nada.
+ 3. **Y un costo colgado de un «no hace falta» se rechaza acá**, no solo
+    en el schema. Es la contradicción que la ficha publicaría al lado
+    —«no hace falta asociarse · $3.000 por año»— y el schema lo frena
+    para quien mira la pantalla; esto lo frena para el `curl`. La
+    proyección tiene además su propia guarda, porque un documento
+    anterior o escrito por un script puede tenerlo igual.
+
+Que `cargadoEn` sea **la hora del servidor** lo exigen el `create` y el
+`update` de abajo, cada uno con su cláusula: acá solo se acota el tipo.
+
+#### ¿El slug de esta biblioteca ya no se puede tocar? — trampa 10
+
+*Antes de* `function slugDeBibliotecaCongelado(previo) {`
+
+¿El slug de esta biblioteca ya no se puede tocar? — trampa 10.
+
+Misma forma que `slugDeLibreriaCongelado`: la marca y el estado se suman
+con un `||`, igual que en `slugBloqueado` (`lib/directorios.ts`) desde
+D-911, así que las dos mitades contestan lo mismo. Falla cerrada.
+
+#### La forma de una biblioteca
+
+*Antes de* `function formaDeBiblioteca() {`
+
+La forma de una biblioteca: lo que tiene que valer en **toda** escritura,
+create y update. Lo que solo vale al crearse está en `bibliotecaValida()`.
+
+#### `publicadaAlgunaVez` está en `hasOnly` y no en `hasAll`
+
+*Antes de* `return d.keys().hasOnly(obligatorios.concat(['publicadaAlgunaVez']))`
+
+`publicadaAlgunaVez` está en `hasOnly` y **no** en `hasAll`: es un campo
+opcional que escribiría un trigger con el Admin SDK, así que hoy está
+ausente en todos los documentos. Sin él en `hasOnly`, el día que el
+trigger lo escriba **toda edición del panel se rompería** —
+`request.resource.data` es el documento resultante, no el diff—. Que un
+cliente no lo pueda **mover** lo garantizan el `create` y el `update`.
+
+Los campos que pueden ser `null` están igual en `hasAll`: se leen con
+`.get(clave, null)`, así que ausente y `null` serían indistinguibles y la
+presencia hay que declararla.
+
+**Esta colección nace con `hasAll` completo y sin deuda de migración**,
+que es la diferencia con librerías: allá `horarios` y `provincia`
+entraron después y las fichas anteriores quedaron rechazadas hasta
+reeditarse. Acá no hay fichas anteriores.
+
+#### El slug es la URL pública, así que su alfabeto es el de `slugify`
+
+*Antes de* `&& d.slug is string && d.slug.size() <= 120`
+
+El slug **es** la URL pública, así que su alfabeto es el de `slugify`:
+el mismo `RE_SLUG` que el schema, atado por el test. Sin `size() >= 1`
+porque el `+` del patrón ya exige un carácter — la misma poda que en
+librerías, decidida por mutación.
+
+#### El tipo es un slug de `/opciones/tipo-biblioteca` y admite `''`
+
+*Antes de* `&& d.tipo is string && d.tipo.size() <= 80`
+
+El tipo es un slug de `/opciones/tipo-biblioteca` y **admite `''`**: es
+opcional, con el mismo criterio que el horario de B-982 —una ficha sin
+el tipo cargado sigue diciendo dónde queda y qué presta—. Con `''` no
+se le puede pedir el `matches`, de ahí la disyunción.
+
+#### Los dos horarios, texto libre de hasta 200
+
+*Antes de* `&& (d.get('horarios', null) == null`
+
+Los dos horarios, texto libre de hasta 200. El tope tiene que estar acá
+y no solo en el schema: el schema es del formulario y esto es lo que
+aguanta un `curl`. Que los dos digan lo mismo lo ata
+`tests/bibliotecas.test.ts`.
+
+#### El catálogo con esquema `http`/`https` obligatorio, igual que `web` y por el mismo motivo
+
+*Antes de* `&& (d.get('catalogo', null) == null`
+
+El catálogo con esquema `http`/`https` obligatorio, igual que `web` y
+por el mismo motivo: sin esto, un `javascript:…` guardado se apoya en
+que el saneador de la ficha esté puesto, y la defensa la estaría
+poniendo el consumidor.
+
+#### `barrio` y `ciudad` admiten `''` porque la cascada pide una de las dos según la provincia
+
+*Antes de* `&& d.ciudad is string && d.ciudad.size() <= 80`
+
+`barrio` y `ciudad` admiten `''` porque la cascada pide **una** de las
+dos según la provincia: en CABA el barrio y afuera la ciudad. Exigir
+las dos haría inguardable media taxonomía.
+
+#### Los tres contactos públicos que terminan en un `href` de una página indexada, con su…
+
+*Antes de* `&& (d.get('instagram', null) == null`
+
+Los tres contactos públicos que terminan en un `href` de una página
+**indexada**, con su forma acotada acá y no solo en el schema: el
+handle con el alfabeto real de Instagram, el WhatsApp solo con dígitos
+—de él sale un `wa.me/<digitos>`— y la web con esquema obligatorio.
+
+#### Los tres estados son los de `ESTADOS_DIRECTORIO` (`lib/directorios.ts`), atados por el…
+
+*Antes de* `&& d.estado in ['pendiente', 'publicado', 'rechazado']`
+
+Los tres estados son los de `ESTADOS_DIRECTORIO` (`lib/directorios.ts`),
+atados por el test. **Y `origen` NO lleva su `in [...]`**, por lo mismo
+que en librerías: en el `create` el vocabulario lo fuerza la cláusula de
+coherencia de `bibliotecaValida()` y en el `update` lo fuerza
+`d.origen == previo.origen`. Un `in` acá no podría fallar nunca.
+
+#### El estado inicial lo fuerza la REGLA y no el cliente
+
+*Antes de* `&& (d.estado == 'pendiente'`
+
+**El estado inicial lo fuerza la REGLA y no el cliente.** Sin esto, un
+`curl` publica su propia biblioteca y la bandeja no sirve para nada.
+
+Desde el panel un admin puede nacer publicado (B-983): no hay tercero
+que revisar, quien carga **es** el revisor, y no da poder nuevo —ya
+podía publicar desde la bandeja con un `update`—. `pendiente` sigue
+siendo alcanzable desde el panel a propósito: los estados del directorio
+no tienen `borrador`, así que es lo que permite guardar una ficha a
+medio cargar sin que salga al sitio.
+
+#### `revision` entera en null
+
+*Antes de* `&& d.revision.get('porUid', 'x') == null`
+
+`revision` entera en null: nadie nace revisado. Con `.get(clave, 'x')`
+—un centinela que **no es `null`**— la clave ausente tampoco pasa.
+
+#### DEC-12 — el costo nace con la hora del servidor
+
+*Antes de* `&& (d.asociarse.costo == null || d.asociarse.costo.cargadoEn == request.time)`
+
+**DEC-12 — el costo nace con la hora del servidor.** Sin esta cláusula,
+quien carga elige qué fecha se publica al lado del número, que es
+exactamente lo que la fecha existe para impedir.
+
+#### `!esAdmin()` y no `request.auth == null`
+
+*Antes de* `&& ((d.origen == 'formulario-publico' && !esAdmin())`
+
+**`!esAdmin()` y no `request.auth == null`**: crear una cuenta está al
+alcance de cualquiera con la API key pública, y el dueño —que es admin y
+tiene sesión en el mismo origen— tiene que poder usar su propio
+formulario público. La cláusula sostiene las dos mitades: un anónimo no
+puede decir que su ficha vino del panel, y un admin no puede hacer pasar
+su carga por una que llegó de afuera.
+
+#### Una ficha que llega de afuera nace SIN fotos — la misma decisión del dueño del 2026-09-15…
+
+*Antes de* `&& (d.origen == 'panel' || d.imagenes.size() == 0)`
+
+**Una ficha que llega de afuera nace SIN fotos** — la misma decisión del
+dueño del 2026-09-15 que rige para las otras tres, y por el mismo
+motivo: es lo que hace que esta puerta sea chica y verificable. Con
+imágenes, abrir el `create` anónimo arrastra un `imagenValida()` por
+entidad (B-907), un prefijo propio en `storage.rules`, generalizar la
+callable de B-896 y la limpieza del objeto que se sube y nunca llega a
+un documento.
+
+Las fotos las pone el admin desde el panel, que es donde vive el editor
+de galería y donde hay alguien mirando.
+
+#### Lo que un admin sí puede cambiarle a una biblioteca ya creada
+
+*Antes de* `function bibliotecaActualizable() {`
+
+Lo que un admin **sí** puede cambiarle a una biblioteca ya creada.
+
+Al revés que una propuesta, acá el contenido se edita: una propuesta es *lo
+que alguien pidió* y queda como prueba de eso; una ficha de directorio **es
+la entrada del catálogo**, y completarla y corregirla es exactamente el
+trabajo de la bandeja.
+
+#### Publicar de un saque lo que ya se había descartado
+
+*Antes de* `&& (previo.get('estado', '') != 'rechazado' || d.estado != 'publicado')`
+
+**Publicar de un saque lo que ya se había descartado.** Es la única
+arista que le falta al grafo de `TRANSICIONES` (`lib/directorios.ts`):
+publicar directo desde `rechazado` mete al sitio una ficha **sin que
+nadie la haya vuelto a leer**, que es lo que la bandeja existe para
+impedir. Va acá y no solo en el panel porque que la UI esconda un botón
+no impide nada a quien abra la consola de Firebase con su sesión.
+
+#### ⚠️ DEC-12 — la fecha del costo no se puede mentir, y tiene dos formas legales y ninguna…
+
+*Antes de* `&& (d.asociarse.costo == null`
+
+⚠️ **DEC-12 — la fecha del costo no se puede mentir, y tiene dos formas
+legales y ninguna más:**
+
+  - **es la hora del servidor**, o sea que el costo se acaba de cargar
+    o de cambiar;
+  - **o es exactamente la que estaba, con el mismo valor** — corregir un
+    typo de la descripción no mueve la fecha del costo, que es la otra
+    mitad de la decisión.
+
+Sin la segunda cláusula, un cliente podría dejar la fecha vieja con un
+valor nuevo (publicar un número de hoy con cara de viejo) o la fecha
+nueva con el valor viejo (refrescar un dato que nadie miró).
+
+#### Y si la revisión se toca, se firma con el uid propio y con la hora del servidor
+
+*Antes de* `&& (!d.diff(previo).affectedKeys().hasAny(['revision'])`
+
+**Y si la revisión se toca, se firma con el uid propio y con la hora del
+servidor.** Nadie firma a nombre de otro y nadie antedata.
+
+Condicionada a que `revision` esté en el diff: una edición de contenido
+que no mueve el estado no tiene por qué reescribir la firma de quien la
+revisó, y exigirlo obligaría a refirmar en cada corrección de un typo.
+
+#### `get` y `list` se deciden por separado, y los dos dan `esAdmin()`
+
+*Antes de* `allow get: if esAdmin();`
+
+**`get` y `list` se deciden por separado, y los dos dan `esAdmin()`**
+
+**`get`: porque una regla no proyecta** (D-128). Es todo-o-nada por
+documento: un `get` abierto a «las publicadas» entregaría el documento
+**entero** —`contactoDeQuienCargo`, el motivo del rechazo, el
+`storagePath` de cada imagen— y no la vista que la proyección decide. Y
+no hace falta abrirlo: el sitio es estático y hace **cero** lecturas de
+Firestore (§2.5) — lee el `bibliotecas.json` que produce el build con el
+Admin SDK.
+
+**`list`: porque `read` incluye `list`** (trampa 13). Un `list` abierto
+entrega **el directorio entero de una sentada** —las pendientes, las
+descartadas, y todos los contactos internos cargados hasta hoy—, que es
+la cosecha más barata que existe.
+
+**Y la trampa 7**, que es por qué ninguno se condiciona por contenido: la
+forma «abrilo solo para las publicadas» sigue entregando el documento
+entero **y** obliga a que toda query traiga el `where` correspondiente o
+Firestore la rechace **entera**. Con las dos cláusulas en `esAdmin()` no
+hay condición sobre `resource.data`, así que ninguna query del panel puede
+fallar por eso.
+
+**Y el `publicador` (B-888): nada**, con el mismo argumento escrito en
+`/librerias` — no hay «lo suyo» (una biblioteca no tiene `createdBy`, es
+la ficha de un tercero), decidir qué entra al catálogo es autoridad que
+ese rol no tiene, y el documento lleva el contacto de un tercero.
+
+#### La quinta escritura anónima del proyecto, y la más barata de abrir de todas
+
+*Antes de* `allow create: if bibliotecaValida();`
+
+**La quinta escritura anónima del proyecto**, y la más barata de abrir de
+todas: nace sin fotos, así que no toca Storage ni de lejos (el
+acoplamiento con B-872 que las otras tuvieron que romper acá no existe).
+
+Lo que sostiene la puerta, en orden de lo que frena más:
+
+  1. **App Check exigiendo en Firestore** (B-836a paso 6): es lo único que
+     frena al script que no pasa por la página.
+  2. **`bibliotecaValida()`**, que fuerza el `estado` inicial, la
+     `revision` en null, `creadoEn == request.time`, la hora del servidor
+     en el costo, la coherencia de `origen` y la galería vacía.
+  3. Los topes de forma de `formaDeBiblioteca()`, atados a
+     `types/biblioteca.ts` por `tests/bibliotecas.test.ts`.
+  4. **El honeypot y el tiempo mínimo de tipeo**, que están en el
+     componente y frenan lo automático y torpe.
+  5. **La bandeja**: a un humano insistente no lo frena nadie; lo frena que
+     alguien mire y descarte.
+
+Y lo que **no** cambia: el `update` y el `delete` siguen en `esAdmin()`, y
+nada sale al sitio sin que un admin lo publique.
+
+**Los testigos**: `tests/bibliotecas.integracion.test.ts` tiene el control
+positivo y las negaciones, y `'bibliotecas'` está en
+`COLECCIONES_ABIERTAS` de `tests/escritura-anonima.integracion.test.ts`,
+que es lo que hace que abrir una puerta sea un diff visible y no un efecto
+colateral.
+
+#### Borrar sí, con el mismo argumento que en las otras tres
+
+*Antes de* `allow delete: if esAdmin();`
+
+**Borrar sí**, con el mismo argumento que en las otras tres: la Function de retención **ya existe**
+(`borrarFichasVencidas`, `functions/retencion-trigger.js`): recorre
+`COLECCIONES_DE_DIRECTORIO`, que se deriva de
+`CAMPOS_PUBLICOS_POR_DIRECTORIO`, así que esta colección entró sola. Borra
+la rechazada a los 30 días del rechazo y la que nadie tocó a los 30 días
+de su última señal de vida. El borrado manual sigue haciendo falta porque
+es **inmediato**: es lo único que honra un «borrame» hoy y no dentro de
+treinta días. El camino normal sigue siendo `rechazado`. **No hay
+subcolección `/versiones` acá**, así que un borrado no se recupera.
