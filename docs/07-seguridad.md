@@ -3482,3 +3482,485 @@ una puerta sea un diff visible y no un efecto colateral.
 Un admin sigue pudiendo crear una propuesta a mano (`origen: 'panel'`),
 que es un camino del PRD y no un andamio: sirve para cargar lo que llega
 por DM.
+
+### `/librerias/{id}`
+
+#### LIBRERÍAS — B-831, PRD 2
+
+*Antes de* `function esProvinciaValida(p) {`
+
+**LIBRERÍAS — B-831, PRD 2**
+
+`docs/prd/02-librerias.md` § 3. Es el **primero de los tres directorios**
+y el que valida el motor compartido (`src/lib/directorios.ts`, B-834): el
+ciclo de vida —tres estados, el grafo de transiciones, qué escribe la
+máquina— vive allá y los campos viven en `src/types/libreria.ts`. Acá vive
+lo único que no se puede saltear: **la autorización y la forma**.
+
+**La colección no lleva `/guia/`**
+
+El documento es `/librerias/{id}` y la página se sirve en
+`/guia/librerias/{slug}`: `/guia/` es navegación y SEO, no modelo
+(`prd/README.md`).
+
+**Dos clases de contacto en el mismo documento**
+
+`instagram`, `whatsapp`, `web` y `mail` son **públicos y ése es el punto**
+—la ficha existe para que la gente le escriba a la librería—, y
+`contactoDeQuienCargo` es **interno**, como el `contacto` de una propuesta
+(§ 8 del PRD, §5.1 del `CLAUDE.md`). Que convivan es justo la condición
+donde una proyección por spread filtra un campo, y por eso la lectura de
+esta colección está cerrada: **una regla no proyecta** (D-128).
+
+La forma se valida acá y no solo en el schema de zod por lo mismo que
+`propuestaValida()`: del otro lado va a haber un anónimo, así que **el
+schema se saltea con un `curl` y esto no**. Los números son los de
+`src/types/libreria.ts` y los ata `tests/librerias.test.ts`, que lee este
+archivo.
+
+**Lo que estas reglas NO pueden hacer, dicho y no supuesto**
+
+**No iteran una lista** (B-842), así que de `imagenes` se acota la cantidad
+y el tipo, nunca la forma de cada fila: un `curl` puede mandar cuatro mapas
+arbitrarios. Lo que lo hace aceptable es lo mismo que allá — **nada de una
+librería llega a una salida pública sin que un admin la publique**, y la
+URL de cada imagen la tiene que sanear la proyección (`urlSegura` /
+`imagenesPublicables`), que es donde el proyecto ya decidió que se sanea.
+
+**Y no verifican que el barrio exista** en `/opciones/barrio`: eso pediría
+un `get()` desde la regla, facturado en cada evaluación (el mismo descarte
+que `reservaValida()` hace con `actividadId`). Lo que sí se acota es su
+**forma** de slug, y el criterio de aceptación 5 del PRD —«un anónimo no
+puede crear un barrio nuevo»— lo sostiene `/opciones/*`, cuyo `write` sigue
+en `esAdmin()`. El daño máximo de un slug inventado es una ficha cuyo
+barrio no resuelve etiqueta, visible en la bandeja antes de publicarse.
+
+**Las 24 provincias, más los alias de CABA** — B-972.
+
+Es la única de las tres piezas de la geografía con un conjunto cerrado, y
+por eso la única que las reglas pueden verificar de verdad: el barrio y la
+ciudad son vocabulario abierto, y comprobarlos pediría un `get()` a
+`/opciones/*` facturado en cada evaluación (mismo descarte que arriba).
+Acá no hace falta ninguna lectura: la lista no cambia.
+
+**Está duplicada a propósito y tiene red.** Las reglas son un runtime
+aparte que no puede importar `functions/geografia.js` (D-20), así que la
+lista se copia; `tests/geografia.test.ts` la compara contra `PROVINCIAS` y
+`ALIAS_DE_CABA` y falla si divergen. Sin esa red, agregar una provincia al
+módulo dejaría una regla que la rechaza y una ficha inguardable.
+
+#### Mismo rango que `sedeSchema` (`lib/schema.ts`)
+
+*Antes de* `return g == null || (`
+
+Mismo rango que `sedeSchema` (`lib/schema.ts`): una latitud de 200 no
+existe, y un lat/lng invertido pone la librería del otro lado del mundo
+— en un `GeoCoordinates` de JSON-LD, o sea en Google.
+
+**Sin `hasAll` y sin `is number`, y las dos ausencias son deliberadas.**
+El primer borrador tenía las dos y **la mutación las delató**: sacarlas
+dejaba la suite entera en verde.
+
+ - `hasAll`: la clave ausente la agarra el `.get(clave, 999.0)`, cuyo
+   default está fuera de los dos rangos a propósito.
+ - `is number`: un valor de otro tipo —`'-34.6'`, `true`, `null`— no se
+   puede comparar con `>=`, así que lo rechaza igual el rango de abajo.
+   Es **exactamente** el caso del `is string` que se borró de
+   `usuarioValido()` y de `reservaValida()`, y por el mismo motivo.
+
+Una cláusula que no puede fallar en una regla de seguridad es peor que
+ninguna: se lee como load-bearing y el que venga la va a cuidar en vez
+de mirar la que sí frena. Los casos están en
+`tests/librerias.integracion.test.ts` («una geo rota»).
+
+#### El contacto de quien cargó la ficha
+
+*Antes de* `return c == null || (`
+
+El contacto de quien cargó la ficha: **interno, no sale nunca**.
+
+`null` es legítimo —una ficha cargada por un admin no tiene a quién
+repreguntarle—, y por eso el obligatorio del formulario público vive en
+`libreriaPublicaFormSchema` y no acá: una regla no sabe si del otro lado
+hay una persona completando un formulario.
+
+Sin `hasAll`, por el mismo motivo que el `contacto` de una propuesta:
+las dos claves son obligatorias y las exigen sus propias cotas
+(`via in [...]` falla con `''`, y `valor.size() >= 3` también).
+
+#### ¿El slug de esta ficha ya no se puede tocar? Trampa 10 del §13
+
+*Antes de* `function slugDeLibreriaCongelado(previo) {`
+
+¿El slug de esta ficha ya no se puede tocar? **Trampa 10 del §13.**
+
+Una dirección publicada está en Instagram, en un mail y en el índice de
+Google: cambiarla es un 404 sin aviso y el SEO perdido. Se congela **al
+publicar** y no al crear, porque corregirle el slug al nombre que llegó mal
+escrito es justo el trabajo de la bandeja.
+
+La pregunta de verdad es «¿estuvo publicada **alguna vez**?» (B-285): una
+ficha que se publicó y se despublicó volvió a `pendiente`, y mirar solo el
+estado actual le devolvería el slug editable — o sea la puerta de atrás del
+mismo candado. Por eso se mira primero la marca `publicadaAlgunaVez`, que
+**escribe el servidor desde B-905** (los triggers de rebuild de
+directorio) y cuya ausencia se contesta con el estado.
+
+`slugBloqueado` (`lib/directorios.ts`) suma la marca y el estado con el
+mismo `||` desde D-911, así que las dos mitades contestan lo mismo: una
+ficha `publicado` con la marca todavía en `false` —la ventana entre la
+publicación y el write-back— queda congelada acá y allá. Falla cerrada.
+
+#### La forma de una librería
+
+*Antes de* `function formaDeLibreria() {`
+
+La forma de una librería: lo que tiene que valer en **toda** escritura,
+create y update. Lo que solo vale al crearse está en `libreriaValida()`.
+
+#### B-982 — el horario de atención, texto libre
+
+*Antes de* `'horarios',`
+
+B-982 — el horario de atención, texto libre. Entra a
+`hasAll` igual que `provincia` en B-967 y por el mismo
+motivo: el formulario lo escribe en cada guardado
+—`null` si está vacío—, así que no hay documento nuevo
+sin la clave. Las siete fichas anteriores se migran al
+reeditarse; hasta entonces la regla las rechazaría en
+un `update`, que es el trato que ya recibieron
+`searchText` y `provincia`.
+
+#### B-967 — los tres de la geografía, los tres slugs de taxonomía
+
+*Antes de* `'provincia', 'barrio',`
+
+B-967 — los tres de la geografía, los tres slugs de
+taxonomía. `provincia` es nueva y entra a `hasAll`: la
+escribe el formulario en cada guardado, así que no hay
+documento nuevo sin ella. Las fichas anteriores se
+migran al reeditarse — hasta entonces la regla las
+rechazaría en un `update`, que es el mismo trato que
+recibió `searchText` cuando entró.
+
+#### `publicadaAlgunaVez` está en `hasOnly` y no en `hasAll`
+
+*Antes de* `return d.keys().hasOnly(obligatorios.concat(['publicadaAlgunaVez']))`
+
+`publicadaAlgunaVez` está en `hasOnly` y **no** en `hasAll`: es un campo
+opcional que escribe un trigger con el Admin SDK, así que hoy está
+ausente en todos los documentos. Sin él en `hasOnly`, el día que el
+trigger lo escriba **toda edición del panel se rompería** —
+`request.resource.data` es el documento resultante, no el diff, así que
+el campo viajaría en cada `update`. Que un cliente no lo pueda **mover**
+lo garantizan el `create` y el `update` de abajo, cada uno con su
+cláusula.
+
+Los siete campos que pueden ser `null` (descripcion, geo, instagram,
+whatsapp, web, mail, contactoDeQuienCargo) están igual en `hasAll`: se
+leen con `.get(clave, null)`, así que ausente y `null` serían
+indistinguibles y la presencia hay que declararla. Es la misma asimetría
+que `propuestaValida()` documenta para sus cinco mapas anidados.
+
+#### El slug es la URL pública, así que su alfabeto es el de `slugify`
+
+*Antes de* `&& d.slug is string && d.slug.size() <= 120`
+
+El slug **es** la URL pública, así que su alfabeto es el de `slugify`:
+el mismo `RE_SLUG` que el schema, atado por el test.
+
+**Sin `size() >= 1`, y la mutación es la que lo decidió**: el `+` del
+patrón ya exige al menos un carácter, así que el piso no podía fallar.
+Vale igual para `barrio` (mismo patrón) y para `web` (`^https?://.*`
+son ocho caracteres como mínimo), y **no** para `ciudad`, que no tiene
+`matches` — por eso ésa sí lo lleva. Es la misma poda que se les hizo a
+`usuarioValido()` y a `reservaValida()`.
+
+#### B-982 — `null` o texto de hasta 200
+
+*Antes de* `&& (d.get('horarios', null) == null`
+
+B-982 — `null` o texto de hasta 200. El tope tiene que estar acá y no
+solo en el schema: el schema es del formulario y esto es lo que aguanta
+un `curl`. 200 es `TOPE_HORARIOS_LIBRERIA`, y que los dos digan lo mismo
+lo ata `tests/librerias.test.ts`.
+
+#### B-967 — `ciudad` pasó a ser slug de taxonomía y gana el mismo `matches` que el barrio…
+
+*Antes de* `&& d.ciudad is string && d.ciudad.size() <= 80`
+
+B-967 — `ciudad` pasó a ser **slug de taxonomía** y gana el mismo
+`matches` que el barrio, con el mismo motivo: con otro alfabeto, el hub
+de ciudad no cruza las dos cosas. Por eso también **pierde el
+`size() >= 1`**: el `+` del patrón ya exige un carácter, que es la poda
+que el comentario de arriba explica.
+
+`barrio` y `ciudad` admiten `''` porque la cascada pide **una** de las
+dos según la provincia: en CABA el barrio y afuera la ciudad. Exigir
+las dos haría inguardable media taxonomía.
+
+#### Los tres contactos públicos que terminan en un `href` de una página indexada, con su…
+
+*Antes de* `&& (d.get('instagram', null) == null`
+
+Los tres contactos públicos que terminan en un `href` de una página
+**indexada**, con su forma acotada acá y no solo en el schema:
+
+ - el handle de Instagram, con el alfabeto real de Instagram — una
+   barra adentro arma una URL a otra cuenta (es lo que ya cuida
+   `handleInstagram`);
+ - el WhatsApp **solo con dígitos**, porque de él sale un
+   `wa.me/<digitos>` y un formato libre publica un link roto;
+ - la web con esquema `http`/`https` obligatorio: sin esto, un
+   `javascript:…` guardado se apoya en que el saneador de la ficha
+   esté puesto, y la defensa la estaría poniendo el consumidor.
+
+#### Los tres estados son los de `ESTADOS_DIRECTORIO` (`lib/directorios.ts`), atados por el…
+
+*Antes de* `&& d.estado in ['pendiente', 'publicado', 'rechazado']`
+
+Los tres estados son los de `ESTADOS_DIRECTORIO` (`lib/directorios.ts`),
+atados por el test: dos vocabularios del mismo ciclo de vida se separan
+sin que nada falle (clase de B-88).
+
+**Y `origen` NO lleva su `in [...]`, aunque lo pida la simetría**: la
+mutación lo delató como letra muerta. En el `create` el vocabulario lo
+fuerza la cláusula de coherencia de `libreriaValida()` —que exige uno de
+los dos valores exactos según quién escriba—, y en el `update` lo fuerza
+`d.origen == previo.origen`. Un `in` acá no podría fallar nunca.
+
+#### El estado inicial lo fuerza la REGLA y no el cliente
+
+*Antes de* `&& (d.estado == 'pendiente'`
+
+**El estado inicial lo fuerza la REGLA y no el cliente.** Sin esto, un
+`curl` publica su propia librería y la bandeja no sirve para nada
+(§1 del `prd/README.md`).
+
+**B-983 · desde el panel, un admin puede nacer publicado**
+
+El argumento de arriba es **sobre el anónimo**. Para `origen == 'panel'`
+—que la cláusula de más abajo ata a `esAdmin()`— no hay tercero que
+revisar: quien carga **es** el revisor, y el paso por la bandeja era
+ceremonia. Lo reportó el dueño: «no se sube automáticamente, lo tengo
+que validar después de cargar».
+
+**No da poder nuevo**: un admin ya podía publicar desde la bandeja con
+un `update`. Lo único que saca es el paso intermedio.
+
+`pendiente` sigue siendo alcanzable desde el panel a propósito: los
+estados del directorio no tienen `borrador`, así que es lo que permite
+guardar una ficha a medio cargar sin que salga al sitio. De ahí los dos
+botones del formulario.
+
+#### Y `revision` entera en null
+
+*Antes de* `&& d.revision.get('porUid', 'x') == null`
+
+Y `revision` entera en null: nadie nace revisado. Con `.get(clave,
+'x')` —un centinela que **no es `null`**— la clave ausente tampoco
+pasa, así que acá no hace falta declarar la presencia aparte. Es el
+mismo idiom que `propuestaValida()`.
+
+#### `!esAdmin()` y no `request.auth == null`, por lo mismo que `propuestaValida()`
+
+*Antes de* `&& ((d.origen == 'formulario-publico' && !esAdmin())`
+
+**`!esAdmin()` y no `request.auth == null`**, por lo mismo que
+`propuestaValida()`: crear una cuenta está al alcance de cualquiera con
+la API key pública, y el dueño —que es admin y tiene sesión en el mismo
+origen— tiene que poder usar su propio formulario público.
+
+**Desde el 2026-09-15 las dos ramas son alcanzables**, que es todo el
+cambio: `/guia/librerias/sumar` existe y el `allow create` de abajo ya
+no exige `esAdmin()`. La cláusula sigue sosteniendo las dos mitades —un
+anónimo no puede decir que su ficha vino del panel, y un admin no puede
+hacer pasar su carga por una que llegó de afuera— y ahora las dos
+tienen su caso.
+
+#### Una ficha que llega de afuera nace SIN fotos — decisión del dueño, 2026-09-15, al abrir…
+
+*Antes de* `&& (d.origen == 'panel' || d.imagenes.size() == 0)`
+
+**Una ficha que llega de afuera nace SIN fotos** — decisión del dueño,
+2026-09-15, al abrir los tres formularios públicos.
+
+No es una limitación de producto disfrazada de seguridad: es lo que
+hace que esta puerta sea chica y verificable. Con imágenes, abrir el
+`create` anónimo arrastra cuatro cosas más —un `imagenValida()` por
+entidad (hoy `formaDe{X}` solo acota `is list` y el **tope**, no la
+forma de cada elemento: lo que llega al sitio lo acota la proyección,
+`lib/imagenesDeFicha.ts`, desde B-907), un prefijo propio en
+`storage.rules`, generalizar la callable de B-896 a tres destinos, y la
+limpieza del objeto que se sube y nunca llega a un documento—. Cada una
+es una superficie nueva contra la que hay que escribir mutaciones.
+
+Las fotos las pone el admin desde el panel, que es donde vive el editor
+de galería y donde hay alguien mirando. Queda anotado como B-924.
+
+**`size() == 0` y no `== []`**: la comparación de listas existe, pero el
+tamaño es lo que la mutación puede tocar sin que el resto del `hasOnly`
+se queje, así que es la cláusula que se puede verificar sola.
+
+#### Lo que un admin sí puede cambiarle a una librería ya creada
+
+*Antes de* `function libreriaActualizable() {`
+
+Lo que un admin **sí** puede cambiarle a una librería ya creada.
+
+**Al revés que una propuesta**, acá el contenido se edita, y no es una
+inconsistencia: una propuesta es *lo que alguien pidió* y queda como prueba
+de eso; una ficha de directorio **es la entrada del catálogo**, y
+completarla y corregirla es exactamente el trabajo de la bandeja (§ 5 del
+PRD, y `contenidoEditable` de `lib/directorios.ts`).
+
+Lo que no se puede, y cada cosa es una cláusula:
+
+#### Publicar de un saque lo que ya se había descartado
+
+*Antes de* `&& (previo.get('estado', '') != 'rechazado' || d.estado != 'publicado')`
+
+**Publicar de un saque lo que ya se había descartado.** Es la única
+arista que le falta al grafo de `TRANSICIONES` (`lib/directorios.ts`),
+y es toda la razón por la que ese grafo existe: publicar directo desde
+`rechazado` mete al sitio una ficha **sin que nadie la haya vuelto a
+leer**, que es lo que la bandeja existe para impedir. Reabrir
+(`→ pendiente`) y publicar desde ahí son dos clicks y un estado en el
+medio donde la ficha se mira de nuevo.
+
+Va acá y no solo en el panel por el motivo de siempre: que la UI
+esconda un botón no impide nada a quien abra la consola de Firebase con
+su propia sesión.
+
+#### Y si la revisión se toca, se firma con el uid propio y con la hora del servidor
+
+*Antes de* `&& (!d.diff(previo).affectedKeys().hasAny(['revision'])`
+
+**Y si la revisión se toca, se firma con el uid propio y con la hora
+del servidor.** Igual que `revisionValida()` en `/propuestas` y que
+`reportadoPor.uid` en `/reportes`: nadie firma a nombre de otro, y
+nadie antedata.
+
+Condicionada a que `revision` esté en el diff, y eso es deliberado: una
+edición de contenido que no mueve el estado no tiene por qué reescribir
+la firma de quien la revisó, y exigirlo obligaría a refirmar en cada
+corrección de un typo.
+
+#### `get` y `list` se deciden por separado, y los dos dan `esAdmin()`
+
+*Antes de* `allow get: if esAdmin();`
+
+**`get` y `list` se deciden por separado, y los dos dan `esAdmin()`**
+
+Dar la misma respuesta no los vuelve la misma decisión, y escribirlos
+juntos esconde que los motivos son distintos.
+
+**`get`: porque una regla no proyecta** (D-128). Es todo-o-nada por
+documento: un `get` abierto a «las publicadas» entregaría el documento
+**entero** —`contactoDeQuienCargo`, el motivo del rechazo, el
+`storagePath` de cada imagen— y no la vista que `toPublic` decide. Es
+exactamente la puerta que D-128 cerró en `/actividades`, y acá el
+documento tiene adentro el dato personal de un tercero. Y no hace falta
+abrirlo: el sitio es estático y hace **cero** lecturas de Firestore
+(§2.5) — lee el `librerias.json` que produce el build con el Admin SDK.
+
+**`list`: porque `read` incluye `list`** (trampa 13, la misma que en
+Storage). Un `list` abierto no entrega un documento: entrega **el
+directorio entero de una sentada** —las pendientes, las descartadas, y
+todos los contactos internos cargados hasta hoy—, que es la cosecha más
+barata que existe. Un id impredecible no protege nada si te dan la lista.
+
+**Y la trampa 7, que es el motivo por el que ninguno de los dos se
+condiciona por contenido.** La forma «abrilo solo para las publicadas»
+sería `resource.data.estado == 'publicado'`, y eso hace dos cosas: sigue
+entregando el documento entero (lo de arriba) **y** obliga a que toda
+query traiga el `where` correspondiente o Firestore la rechace **entera**,
+no recortada. Con las dos cláusulas en `esAdmin()` no hay condición sobre
+`resource.data`, así que ninguna query del panel puede fallar por eso.
+
+**Y el `publicador` (B-888): **nada, y es una decisión escrita****
+
+Las cinco cláusulas de esta colección se quedan en `esAdmin()`, con el
+mismo argumento con el que `/propuestas` se lo cierra, que acá vale
+doble:
+
+ 1. **No hay «lo suyo».** El rol contesta «¿de quién es este documento?»
+    y una librería no tiene `createdBy`: es la ficha de un tercero. Sin
+    esa pregunta, el rol no tiene nada que recortar.
+ 2. **Decidir qué entra al catálogo es la autoridad que este rol no
+    tiene.** Sus propias actividades salen sin revisión; las fichas de
+    terceros no son suyas.
+ 3. **Y el documento lleva el contacto de un tercero**, igual que una
+    propuesta.
+
+Si algún día el dueño quiere que un publicador cargue librerías, el
+camino no es abrir esto: es que la ficha tenga `createdBy` y que la rama
+acotada se escriba como la de `/actividades`. Mientras tanto está cerrado
+**acá** y no en la UI, que es lo único que vale.
+
+#### ✅ LA SEGUNDA ESCRITURA ANÓNIMA DEL PROYECTO, Y ESTÁ ABIERTA (2026-09-15)
+
+*Antes de* `allow create: if libreriaValida();`
+
+✅ **LA SEGUNDA ESCRITURA ANÓNIMA DEL PROYECTO, Y ESTÁ ABIERTA** (2026-09-15).
+
+El `create` público de `/guia/librerias/sumar` es el punto del PRD y
+ahora funciona. Lo que lo bloqueaba está resuelto y **no era lo que este
+comentario decía**: culpaba a **B-872** —Storage sigue en `UNENFORCED` y
+exigir App Check ahí se llevaría puestas las lecturas públicas de
+imágenes— porque el formulario subía una foto.
+
+**Ese acoplamiento ya lo había roto B-896** para `/proponer`: la subida
+no tiene por qué pasar por `storage.rules`. Y acá se rompió de la forma
+más barata todavía: **la ficha que llega de afuera nace sin fotos**
+(decisión del dueño, ver la cláusula de `imagenes` en `libreriaValida()`).
+Sin bytes, no hay nada de Storage en este camino y B-872 no lo toca ni de
+lejos.
+
+Lo que sostiene la puerta, en orden de lo que frena más:
+
+  1. **App Check exigiendo en Firestore** (B-836a paso 6, ya estaba): es
+     lo único que frena al script que no pasa por la página.
+  2. **`libreriaValida()`**, que fuerza el `estado` inicial, la `revision`
+     en null, `creadoEn == request.time`, la coherencia de `origen` y la
+     galería vacía. Es lo que un `curl` no se puede saltear.
+  3. Los topes de forma de `formaDeLibreria()`, atados a
+     `types/libreria.ts` por `tests/librerias.test.ts`.
+  4. **El honeypot y el tiempo mínimo de tipeo**, que están en el
+     componente y frenan lo automático y torpe.
+  5. **La bandeja**: a un humano insistente no lo frena nadie: lo frena
+     que alguien mire y descarte.
+
+Y lo que **no** cambió, que es lo que hace que abrir esto no sea abrir la
+publicación anónima: el `estado` inicial lo fuerza esta regla, el `update`
+y el `delete` siguen en `esAdmin()`, y nada sale al sitio sin que un admin
+lo publique.
+
+**Los testigos**: `tests/librerias.integracion.test.ts` tiene el control
+positivo («un anónimo crea la ficha que el formulario manda») y las
+negaciones que siguen valiendo —no puede nacer publicada, ni revisada, ni
+con `origen: 'panel'`, ni con fotos—. Y `'librerias'` está en
+`COLECCIONES_ABIERTAS` de `tests/escritura-anonima.integracion.test.ts`,
+que es lo que hace que abrir una puerta sea un diff visible y no un efecto
+colateral.
+
+#### Borrar sí, y es una decisión
+
+*Antes de* `allow delete: if esAdmin();`
+
+**Borrar sí, y es una decisión.** Al revés que `/propuestas`, donde el
+`delete` está en `false` porque la borra la Function de retención
+(DEC-13): acá la Function de retención **ya existe**
+(`borrarFichasVencidas`, `functions/retencion-trigger.js`): recorre
+`COLECCIONES_DE_DIRECTORIO`, que se deriva de
+`CAMPOS_PUBLICOS_POR_DIRECTORIO`, así que esta colección entró sola. Borra
+la rechazada a los 30 días del rechazo y la que nadie tocó a los 30 días
+de su última señal de vida. El borrado manual sigue haciendo falta porque
+es **inmediato**: es lo único que honra un «borrame» hoy y no dentro de
+treinta días.
+
+El camino normal sigue siendo `rechazado` —la ficha queda como registro
+de que alguien la propuso—, y borrar es para el alta de spam y para el
+pedido de una persona. **No hay subcolección `/versiones` acá**, así que
+un borrado no se recupera: es lo mismo que el `delete` del admin en
+`/actividades`, que sí la tiene, con una red menos.
