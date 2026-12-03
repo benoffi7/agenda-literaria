@@ -697,3 +697,64 @@ console.log(
     `${MARCADOR} que prueba el scan de Tailwind (B-600)`,
 );
 BARRIDO
+
+# ── 6 · Cada <script> inline del HTML tiene su hash en la CSP — B-2245 ──────
+# La CSP de `firebase.json` va en Report-Only y no lleva 'unsafe-inline': un
+# script inline sin su hash es un reporte en la consola hoy y un script frenado
+# el día que se pase a enforce. Los JSON-LD no se ejecutan y la CSP no los mira.
+DIR_A_BARRER="$DIR" RAIZ_DEL_REPO="$RAIZ" node --input-type=module - <<'CSP' || exit 1
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const DIR = process.env.DIR_A_BARRER;
+const reglas = JSON.parse(readFileSync(join(process.env.RAIZ_DEL_REPO, 'firebase.json'), 'utf8')).hosting.headers;
+const politica = reglas
+  .flatMap((r) => r.headers)
+  .find((h) => h.key === 'Content-Security-Policy-Report-Only')?.value;
+if (!politica) {
+  console.log('::error::firebase.json no tiene la Content-Security-Policy-Report-Only (B-2245)');
+  process.exit(1);
+}
+const scriptSrc = (
+  politica
+    .split(';')
+    .map((d) => d.trim())
+    .find((d) => d.startsWith('script-src ')) ?? ''
+).split(/\s+/);
+
+const html = [];
+const bajo = (dir) => {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const r = join(dir, e.name);
+    if (e.isDirectory()) bajo(r);
+    else if (e.name.endsWith('.html')) html.push(r);
+  }
+};
+bajo(DIR);
+
+const faltan = new Map();
+let inline = 0;
+for (const f of html) {
+  const texto = readFileSync(f, 'utf8');
+  for (const m of texto.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
+    const [, attrs, cuerpo] = m;
+    if (/\bsrc=/.test(attrs)) continue;
+    const tipo = /\btype="([^"]+)"/.exec(attrs)?.[1] ?? '';
+    if (tipo && !/^(module|text\/javascript)$/.test(tipo)) continue;
+    inline += 1;
+    const hash = `'sha256-${createHash('sha256').update(cuerpo).digest('base64')}'`;
+    if (!scriptSrc.includes(hash) && !faltan.has(hash)) {
+      faltan.set(hash, `${f.slice(DIR.length + 1)}: ${cuerpo.slice(0, 60)}…`);
+    }
+  }
+}
+if (faltan.size > 0) {
+  console.log('::error::hay <script> inline sin su hash en la CSP de firebase.json (B-2245)');
+  for (const [h, donde] of faltan) console.log(`  ${h} — ${donde}`);
+  console.log('  Si es de Astro (hidratación de islas), agregá el hash a script-src y al test');
+  console.log('  tests/cabeceras-de-seguridad.test.ts; si es un <script> propio, que no se inlinee.');
+  process.exit(1);
+}
+console.log(`${DIR}/: los ${inline} <script> inline del HTML tienen su hash en la CSP (B-2245)`);
+CSP

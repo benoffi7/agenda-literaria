@@ -327,7 +327,8 @@ describe('la canónica del HTML la pone el layout, una sola vez', () => {
     const hosting = fuente('firebase.json');
     expect(hosting).not.toContain('cleanUrls');
     expect(hosting).not.toContain('trailingSlash');
-    expect(fuente('astro.config.mjs')).not.toContain('build:');
+    // El `build` de Astro (dos espacios); el `vite.build` de B-2245 no toca el formato.
+    expect(fuente('astro.config.mjs')).not.toMatch(/^ {2}build:/m);
     // Control positivo: se está leyendo el archivo que se cree.
     expect(hosting).toContain('"hosting"');
   });

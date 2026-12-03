@@ -2,6 +2,14 @@
 
 ## Sin publicar
 
+- **Una política de seguridad de contenido, por ahora en modo observación** (B-2245).
+  El sitio y el panel declaran de qué lugares pueden cargar scripts, imágenes y
+  conexiones; el navegador todavía no bloquea nada, solo anota en la consola lo que
+  bloquearía. Después de unos días sin avisos se pasa a obligatoria. Además se
+  actualizaron las dependencias con arreglos de seguridad (`npm audit fix`), y quedó
+  escrito que el aviso de «no pudimos verificar tu navegador» se puede mandar a mano
+  —a lo sumo un mail por hora de ruido— y qué hacer si pasa.
+
 - **El logo de un emprendimiento tiene que ser una subida de verdad** (B-2245). El
   formulario público de emprendimientos podía nombrar como logo cualquier imagen ya
   subida a las propuestas —el flyer que mandó otra persona, por ejemplo— si sabía su

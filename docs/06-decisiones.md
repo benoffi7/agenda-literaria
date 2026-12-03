@@ -14567,3 +14567,29 @@ botón. Tampoco se autoalojan los tiles: es un servidor de tiles propio para un
 pedido de un solo dueño.
 
 La fila 35 de `docs/07-seguridad.md` apunta acá.
+
+## D-1296 · La CSP de contenido va en Report-Only, sin endpoint de reportes, y las alertas falsificables se aceptan
+
+**B-2245, 2026-12-03 (pen-test).** Tres decisiones del endurecimiento, tomadas por
+lo recomendado:
+
+- **CSP en `Content-Security-Policy-Report-Only`, sin `report-uri`.** Los reportes
+  se miran en la consola del navegador. Un endpoint propio sería otra entrada anónima
+  que recibe URLs de páginas visitadas; uno de terceros saca un dato de navegación del
+  proyecto. Se pasa a `enforce` después de mirar la consola del sitio y del panel unos
+  días (B-2247, vigilado).
+- **`script-src` con hashes y sin `'unsafe-inline'`.** Astro inlinea siempre cinco
+  scripts de hidratación (texto fijo de su runtime); los propios dejan de inlinearse
+  (`assetsInlineLimit` en `astro.config.mjs`) para no sumar un hash por componente.
+  `style-src` sí lleva `'unsafe-inline'` (atributos `style`, Leaflet), e `img-src`
+  lleva `https:` entero porque las imágenes `externa` de una actividad son de
+  cualquier host. La tabla está en `docs/07-seguridad.md` § «Las cabeceras de
+  seguridad de Hosting».
+- **El aviso de «verificación del navegador» se puede falsificar y se acepta.** Lo
+  peor es un mail por hora de ruido; un umbral sostenido escondería el caso real (una
+  persona, un aviso). Si aparece ruido, el paso de consola está escrito
+  (`docs/08-operacion.md`) y vigilado en B-2248.
+
+**Descartado:** `'unsafe-inline'` en `script-src` (la CSP no frenaría la inyección,
+que es para lo que existe); la CSP de Astro por `<meta>` (no admite `Report-Only` ni
+`frame-ancestors`).

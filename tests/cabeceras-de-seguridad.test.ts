@@ -4,7 +4,10 @@
  * Hasta acá `firebase.json` solo declaraba `Cache-Control`: cualquier sitio podía
  * enmarcar `/proponer`, los `/guia/*\/sumar` o `/admin` en un iframe.
  */
-import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 type Regla = { source?: string; regex?: string; headers: { key: string; value: string }[] };
@@ -35,5 +38,102 @@ describe('las cabeceras de seguridad — B-2196', () => {
     for (const ruta of ['/__/auth/iframe', '/__/auth/handler', '/__/firebase/init.js'])
       expect(r.test(ruta), ruta).toBe(false);
     expect(seguridad!.regex).not.toMatch(/\(\?[=!<]/);
+  });
+});
+
+/**
+ * **La CSP de contenido, en `Report-Only`** — B-2245.
+ *
+ * No bloquea nada: el navegador anota en la consola lo que una política de verdad
+ * habría frenado. Esto ata la política a lo que el sitio carga, para que el día
+ * que se pase a `enforce` (acción del dueño, BACKLOG) no rompa nada que ya estaba.
+ */
+describe('la CSP en Report-Only — B-2245', () => {
+  const politica = valor('Content-Security-Policy-Report-Only') ?? '';
+  const directivas = new Map(
+    politica
+      .split(';')
+      .map((d) => d.trim().split(/\s+/))
+      .filter((d) => d[0])
+      .map(([nombre, ...fuentes]) => [nombre, fuentes] as const),
+  );
+  const fuentes = (d: string) => directivas.get(d) ?? [];
+
+  it('existe, parte de `self` y no abre la puerta a eval ni a scripts inline', () => {
+    expect(fuentes('default-src')).toEqual(["'self'"]);
+    expect(politica).not.toContain('unsafe-eval');
+    expect(fuentes('script-src')).toContain("'self'");
+    expect(fuentes('script-src')).not.toContain("'unsafe-inline'");
+    // Un comodín en `script-src` es una CSP que no frena nada.
+    for (const f of fuentes('script-src')) expect(f, f).not.toMatch(/^(https?:|\*|data:|blob:)$/);
+    expect(fuentes('object-src')).toEqual(["'none'"]);
+    expect(fuentes('base-uri')).toEqual(["'self'"]);
+  });
+
+  it('frame-ancestors sigue en la CSP que se aplica (en Report-Only no vale)', () => {
+    expect(valor('Content-Security-Policy')).toBe("frame-ancestors 'none'");
+    expect(directivas.has('frame-ancestors')).toBe(false);
+  });
+
+  it('lleva el hash de cada script de hidratación que Astro inlinea', async () => {
+    /*
+     * Astro inlinea siempre el runtime de `<astro-island>` y el de cada
+     * directiva `client:*` que se usa. Son texto fijo de `node_modules/astro`,
+     * así que un upgrade que los cambie pone esto en rojo antes del deploy. Los
+     * `<script>` propios no se inlinean (`assetsInlineLimit` de astro.config); el
+     * HTML construido lo barre `scripts/verificar-bundle.sh`.
+     */
+    const sha = (t: string) => `'sha256-${createHash('sha256').update(t).digest('base64')}'`;
+    // Desde Astro 7.4 viven en `@astrojs/runtime`; antes, adentro de `astro`.
+    const dondeViven = ['node_modules/@astrojs/runtime/dist/internal', 'node_modules/astro/dist/runtime'];
+    const texto = async (ruta: string) => {
+      const base = dondeViven.find((d) => existsSync(`${d}/${ruta}`));
+      expect(base, `no encuentro ${ruta} de Astro: ¿se mudó otra vez?`).toBeDefined();
+      return (await import(pathToFileURL(`${base}/${ruta}`).href)).default as string;
+    };
+    const usados = new Set<string>();
+    const bajo = (dir: string) => {
+      for (const e of readdirSync(dir, { withFileTypes: true })) {
+        const r = join(dir, e.name);
+        if (e.isDirectory()) bajo(r);
+        else if (/\.(astro|tsx?|mdx?)$/.test(e.name))
+          for (const m of readFileSync(r, 'utf8').matchAll(/client:(load|idle|visible|only|media)\b/g))
+            usados.add(m[1]);
+      }
+    };
+    bajo('src');
+    expect(usados.size).toBeGreaterThan(0);
+    expect(fuentes('script-src')).toContain(sha(await texto('server/astro-island.prebuilt.js')));
+    for (const d of usados)
+      expect(fuentes('script-src'), `client:${d}`).toContain(sha(await texto(`client/${d}.prebuilt.js`)));
+  });
+
+  it('nombra los terceros que el código de verdad usa', () => {
+    const codigo = (ruta: string) => readFileSync(ruta, 'utf8');
+    // GA4 del sitio (medicionSitio) y del panel.
+    expect(codigo('src/lib/medicionSitio.ts')).toContain('https://www.googletagmanager.com');
+    expect(fuentes('script-src')).toContain('https://www.googletagmanager.com');
+    expect(fuentes('connect-src')).toContain('https://*.google-analytics.com');
+    // App Check con reCAPTCHA Enterprise.
+    expect(codigo('src/lib/appcheck.ts')).toContain('ReCaptchaEnterpriseProvider');
+    expect(fuentes('script-src')).toContain('https://www.google.com/recaptcha/');
+    expect(fuentes('frame-src')).toContain('https://www.google.com/recaptcha/');
+    expect(fuentes('connect-src')).toContain('https://content-firebaseappcheck.googleapis.com');
+    // Leer cerca: Nominatim por fetch y los mosaicos de OSM como imagen.
+    const mapa = codigo('src/components/publico/MapaLeerCerca.tsx');
+    expect(mapa).toContain('https://nominatim.openstreetmap.org');
+    expect(fuentes('connect-src')).toContain('https://nominatim.openstreetmap.org');
+    expect(mapa).toContain('https://tile.openstreetmap.org');
+    // `https:` y no una lista: las imágenes `externa` de una actividad son de cualquier host.
+    expect(fuentes('img-src')).toContain('https:');
+    // Firebase: Firestore, Storage, Auth y las callables de la región del proyecto.
+    for (const h of ['firestore', 'firebasestorage', 'identitytoolkit', 'securetoken'])
+      expect(fuentes('connect-src'), h).toContain(`https://${h}.googleapis.com`);
+    const region = /REGION = '([^']+)'/.exec(codigo('functions/despliegue.js'))![1];
+    const proyecto = JSON.parse(codigo('.firebaserc')).projects.default;
+    expect(fuentes('connect-src')).toContain(`https://${region}-${proyecto}.cloudfunctions.net`);
+    // El login del panel: el iframe del authDomain.
+    const authDomain = /PUBLIC_FIREBASE_AUTH_DOMAIN=(\S+)/.exec(codigo('.env.production'))![1];
+    expect(fuentes('frame-src')).toContain(`https://${authDomain}`);
   });
 });

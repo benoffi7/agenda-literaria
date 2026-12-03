@@ -102,9 +102,21 @@ describe('el gate atrapa un comentario de plantilla emitido al HTML — B-261', 
       'index.html':
         '<!DOCTYPE html><html lang="es"><head><title>Agenda</title>' +
         '<style>/* la grilla del listado */ main{display:grid}</style></head>' +
-        '<body><h1>Agenda</h1><script>/* el filtro en memoria */ const f=1;</script></body></html>',
+        // `ld+json` desde B-2245: un `<script>` inline ejecutable sin su hash en la
+        // CSP es rojo por otro motivo (el caso de abajo).
+        '<body><h1>Agenda</h1><script type="application/ld+json">/* los datos */ {}</script></body></html>',
     });
     expect(estado, salida).toBe(0);
+  });
+
+  it('un `<script>` inline sin su hash en la CSP lo pone en rojo, con el hash — B-2245', () => {
+    const { estado, salida } = correrGate({
+      'index.html': paginaLimpia('Agenda').replace('<body>', '<body><script>const f=1;</script>'),
+    });
+    expect(estado).not.toBe(0);
+    expect(salida).toContain('hay <script> inline sin su hash en la CSP');
+    expect(salida).toContain('index.html');
+    expect(salida).toMatch(/'sha256-[A-Za-z0-9+/=]+'/);
   });
 
   it('un comentario HTML de verdad tampoco: es otra cosa', () => {

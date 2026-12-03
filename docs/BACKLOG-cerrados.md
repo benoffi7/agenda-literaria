@@ -19227,6 +19227,17 @@ mira las promesas sobre medición, no sobre publicidad).
 
 ---
 
+### B-2245 · Endurecimiento: CSP, CSV, logo atado a su subida y dependencias · P3 — pen-test (2026-12-03) — ✅ hecho (2026-12-03)
+
+El CSV cita `\r` (con B-2239). **CSP en `Report-Only`** en `firebase.json` con hashes
+de los runtimes de Astro y sin `unsafe-inline` en `script-src` (D-1296); la ata
+`tests/cabeceras-de-seguridad.test.ts` y el barrido de `verificar-bundle.sh`. El paso a
+`enforce` queda en B-2247. **El logo atado a su subida:** la callable registra cada
+objeto en `/subidasDePropuesta` y la regla de `emprendimientos` exige que exista al
+crear; el barrido de flyers lo limpia a las 72 horas. **`npm audit fix`** en la raíz y
+en `functions/`; lo que queda está en `docs/07-seguridad.md` § «Las dependencias». **Las
+alertas falsificables** se aceptan (D-1296); el umbral queda vigilado en B-2248.
+
 ## P3 — cuando sobre tiempo
 
 ### B-1132 · Un `rejects.toThrow()` pelado en un test de reglas sigue sin red, y es más débil que lo que B-1130 sacó — ✅ hecho (2026-09-21) · P3 — del `auditor-trampas` sobre el cierre de B-1130 (2026-09-18)

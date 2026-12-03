@@ -3459,6 +3459,24 @@ gcloud run services add-iam-policy-binding reportarverificaciondelnavegador \
   --member=allUsers --role=roles/run.invoker
 ```
 
+### Si llega un aviso que nadie del panel reconoce (B-2245, D-1296)
+
+El endpoint no exige App Check —es justo lo que falta cuando avisa—, así que
+cualquiera con la URL puede mandar un aviso válido. Lo peor es un mail por hora. Si
+pasa (un aviso que nadie del panel tuvo en pantalla, o varios seguidos), **acción
+del dueño en la consola de GCP**, no en el repo —la política vive allá—:
+
+1. Logging → Log-based metrics → crear una métrica de contador
+   `verificacion_del_navegador` con el filtro
+   `jsonPayload.alerta="verificacion-del-navegador"`.
+2. En la política `Agenda LEH — algo necesita atención`, cambiar el filtro a
+   `jsonPayload.alerta:* AND NOT jsonPayload.alerta="verificacion-del-navegador"`.
+3. Una política nueva sobre la métrica: **3 o más en 30 minutos**, con el mismo
+   canal de mail.
+
+Mientras no pase, queda como está: el caso real es una persona y un aviso, y un
+umbral lo escondería.
+
 ## Alerta de rebuild agotado (B-21)
 
 El único log del proyecto que amerita despertar a alguien. Cuando el

@@ -48,6 +48,9 @@ Las ya resueltas, con sus tablas
 
 ## Pendiente de acción manual del dueño
 
+- **B-2247** — mirar unos días la consola del navegador (F12 → Consola) en el sitio y
+  en el panel: si aparece «[Report Only] Refused to …», avisar qué dice. Sin avisos, la
+  CSP se pasa a obligatoria.
 - **B-2230** — ~~sembrar las ocho ferias~~ ✅ sembradas el 2026-12-03 (8 escritas).
   Queda: en Espacios → «Ferias», pegar el punto de cada una desde Google Maps
   (aparecen en «Datos que faltan») y cargar sus puestos.
@@ -88,17 +91,6 @@ Las ya resueltas, con sus tablas
 ## P1 — bloquean el objetivo del proyecto
 
 ## P2 — mejoras reales
-
-### B-2245 · Endurecimiento: CSP, CSV, logo atado a su subida y dependencias · P3 — pen-test (2026-12-03)
-
-> 🟡 El CSV ya cita `\r` (2026-12-03, junto con B-2239). Falta lo demás.
-
-CSP en modo report-only (`script-src 'self'` + hashes, `img-src` bucket y OSM,
-`connect-src` Firebase/GA/Nominatim); el CSV de reportes no cita `\r`
-(`reporte.ts:113`); `logoPropuesto` puede nombrar cualquier objeto de `propuestas/`
-(atarlo a un registro de la callable); `npm audit fix` en `functions/`
-(`body-parser`); alertas de «verificación del navegador» falsificables (aceptar o
-pedir umbral sostenido).
 
 ### B-2208 · Dependencias mayores atrasadas · P2 — 🟡 casi todo hecho (2026-10-20), faltan firebase 13 y TypeScript 7
 
@@ -326,6 +318,24 @@ cuenta que no contesta—, es decisión de producto. Se cierra preguntándole qu
 quiso decir.
 
 ## Vigilado — sin trabajo hasta que se cumpla su condición
+
+### B-2247 · Pasar la CSP de `Report-Only` a `enforce` · P3 — vigilado (2026-12-03)
+
+La CSP de B-2245 (D-1296) no bloquea nada todavía. **Condición:** que el dueño mire la
+consola del navegador (F12 → Consola) unos días, en el sitio —una actividad, Leer
+cerca, `/proponer`, un formulario de `/guia/*/sumar`— y en el panel —login, guardar,
+subir una imagen—, y no aparezca ningún «[Report Only] Refused to …». Entonces, en
+`firebase.json`, sumar los valores de `Content-Security-Policy-Report-Only` a la
+`Content-Security-Policy` que ya existe (que hoy solo lleva `frame-ancestors 'none'`) y
+borrar la de `Report-Only`. Si aparece algún aviso, se agrega ese host a la directiva y
+al test antes de pasarla.
+
+### B-2248 · Umbral sostenido para la alerta de «verificación del navegador» · P3 — vigilado (2026-12-03)
+
+El aviso se puede mandar a mano sin App Check y se acepta (D-1296): como mucho un mail
+por hora. **Condición:** que llegue uno que nadie del panel reconozca. Entonces, el
+paso de consola de `docs/08-operacion.md` § «Si llega un aviso que nadie del panel
+reconoce» (la política vive en GCP, no en el repo).
 
 ### B-1235 · La imagen de una propuesta no queda en la actividad al promoverla · P2 — vigilado (2026-12-03): se cierra con la próxima conversión de una propuesta con foto
 

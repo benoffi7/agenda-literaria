@@ -63,6 +63,15 @@ export default defineConfig({
   integrations: [react()],
   vite: {
     plugins: [tailwindcss()],
+    build: {
+      /*
+       * B-2245: ningún `<script>` de un componente se inlinea en el HTML, aunque
+       * sea chico. Así la CSP (`firebase.json`) no necesita un hash por script
+       * propio: solo los de la hidratación de islas, que Astro inlinea siempre.
+       * `undefined` deja el default (4 KB) para CSS e imágenes.
+       */
+      assetsInlineLimit: (ruta) => (ruta.endsWith('.js') ? false : undefined),
+    },
     resolve: {
       alias: {
         /*

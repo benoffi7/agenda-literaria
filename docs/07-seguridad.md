@@ -1882,6 +1882,17 @@ mail, ni IP, ni user agent—, y la fija un `toEqual` en
 `tests/verificacion-del-navegador-reporte.test.ts`. Un campo nuevo en ese log es
 materia de este documento.
 
+**Y se puede falsificar, y se acepta** (B-2245, D-1296). Sin App Check no hay forma
+de saber que el aviso viene del panel: cualquiera con la URL puede mandar un motivo
+válido con un `Origin` inventado. Lo que consigue es **ruido**: a lo sumo un mail por
+hora (la política de GCP), sin texto propio adentro y con `maxInstances: 1` y el tope
+por minuto acotando el log. Lo que no se hace es exigir un umbral sostenido en la
+alerta **hoy**: con dos o tres personas cargando, el caso real es *un* aviso, y un
+umbral lo escondería. Si llega un mail que nadie del panel reconoce, el paso está en
+`docs/08-operacion.md` § «Un navegador del panel sin verificar»: sacar este valor de
+la alerta de todas las `alerta` y pasarlo a una política propia con umbral (vigilado
+en el BACKLOG).
+
 **Y eso está fijado, no supuesto.** `tests/escritura-anonima.integracion.test.ts`
 (B-836) afirma la propiedad contra el emulador: ni un anónimo ni alguien logueado
 **sin** el claim puede crear, actualizar ni borrar nada, en ninguna de las
@@ -2043,9 +2054,44 @@ formularios `/guia/*/sumar` o `/admin` para hacer clic por encima.
   rompería el login del panel. Hosting no aplica cabeceras propias a las rutas
   reservadas —medido el 2026-10-19: `/__/auth/iframe` responde con su propio
   `max-age=1800`—, pero la regex lo excluye igual. Es RE2, sin lookahead.
-- **No hay CSP de contenido todavía.** GA y reCAPTCHA obligan a enumerar dominios,
-  y una CSP en `Report-Only` sin dónde recibir los reportes no mide nada. Lo fija
-  `tests/cabeceras-de-seguridad.test.ts`.
+- **La CSP de contenido va en `Report-Only`** (B-2245, D-1296). Está en la misma
+  regla, como `Content-Security-Policy-Report-Only`: no bloquea nada, y lo que una
+  política de verdad habría frenado aparece en la **consola del navegador**
+  («[Report Only] Refused to …»). Sin `report-uri`: un endpoint propio sería otra
+  entrada anónima que recibe URLs de páginas visitadas, y uno de terceros, un dato
+  de navegación que sale del proyecto. Pasarla a `enforce` es una acción del
+  dueño, después de mirar la consola unos días (BACKLOG, «Vigilado»).
+
+  | Directiva | Qué permite y por qué |
+  |---|---|
+  | `default-src 'self'` | el piso |
+  | `script-src` | `'self'`, **los hashes de los cinco scripts que Astro inlinea siempre** (el runtime de `<astro-island>` y las directivas `client:load/idle/only/visible`), GA4 (`www.googletagmanager.com`), reCAPTCHA Enterprise de App Check (`www.google.com/recaptcha/`, `www.gstatic.com/recaptcha/`) y `apis.google.com` (el `signInWithPopup` del panel). **Sin `'unsafe-inline'` ni `'unsafe-eval'`**: los `<script>` propios no se inlinean (`assetsInlineLimit` en `astro.config.mjs`) y los JSON-LD son datos, que la CSP no mira |
+  | `style-src 'self' 'unsafe-inline'` | los `style="…"` del HTML y los `<style>` de las islas y de Leaflet. El riesgo de estilos inline es chico y hashearlos no es posible para atributos |
+  | `img-src 'self' data: blob: https:` | `https:` y no una lista: una imagen `externa` de una actividad (§3.1) puede venir de cualquier host, además del bucket y los mosaicos de OSM |
+  | `connect-src` | Firestore, Storage, Auth (`identitytoolkit`, `securetoken`), Installations y la config de Analytics, App Check (`content-firebaseappcheck`), las callables (`southamerica-east1-agenda-literaria.cloudfunctions.net`), `www.google.com` (reCAPTCHA), GA4 (`*.google-analytics.com`, `*.analytics.google.com`, `*.googletagmanager.com`) y Nominatim. `/senal` es `'self'` |
+  | `frame-src` | el iframe de reCAPTCHA y el de Auth en el `authDomain` (`agenda-literaria.firebaseapp.com`) |
+  | `object-src 'none'`, `base-uri 'self'`, `form-action 'self' https://*.list-manage.com` | sin plugins, sin `<base>` ajeno; los formularios van al sitio o al alta de Mailchimp |
+
+  `frame-ancestors 'none'` **sigue en la CSP que se aplica**: en `Report-Only` esa
+  directiva no vale. Dos redes: `tests/cabeceras-de-seguridad.test.ts` (que exista,
+  sin `unsafe-eval` ni comodines en `script-src`, con el hash de cada runtime de
+  Astro calculado desde `node_modules` —un upgrade que lo cambie pone rojo el test—
+  y con cada tercero que el código usa) y `scripts/verificar-bundle.sh` (cada
+  `<script>` inline del `dist/` tiene su hash en la política).
+
+## Las dependencias: `npm audit` (B-2245)
+
+El 2026-12-03 se corrió `npm audit fix` **sin `--force`** en la raíz y en
+`functions/`. Subieron, entre otros, `body-parser`, `websocket-driver`, `ws`,
+`cross-spawn` y `fast-xml-parser`; en la raíz arrastró Astro 7.3 → 7.4 (cambió el
+hash de un runtime inline, que la red de la CSP marcó). Lo que quedó y por qué no
+es explotable acá:
+
+| Qué queda | Dónde | Por qué no importa acá |
+|---|---|---|
+| `@grpc/grpc-js` (alta) vía `firebase` | el SDK web | el navegador usa WebChannel, no gRPC: ese camino solo corre en Node, en los tests y en el build contra el emulador. El arreglo que propone npm es **bajar** `firebase` de mayor |
+| `tar`, `glob`, `minimatch`, `uuid`, `@opentelemetry/core`, `archiver` | `firebase-tools` (CLI de deploy y emuladores) | procesan archivos del repo en la máquina del dueño o en CI, nunca entrada de terceros. npm propone `firebase-tools@13`, dos mayores atrás |
+| `glob`, `minimatch`, `rimraf`, `gaxios` (moderadas) | `functions/`, adentro de `@google-cloud/firestore-api` → `google-gax` | `rimraf` se usa para limpiar temporales del propio paquete, sin rutas que vengan de un pedido. Se va cuando `firebase-admin` suba su dependencia |
 
 ## `firebase-admin` nunca al cliente
 
