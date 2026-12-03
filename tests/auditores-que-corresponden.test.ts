@@ -237,6 +237,9 @@ describe('las reglas y el que corre siempre', () => {
     expect(declarados('documentacion')).toEqual([]);
   });
 
+  /** Agentes de `.claude/agents/` que no auditan cambios. */
+  const NO_AUDITORES = ['baqueano.md'];
+
   it('los auditores del script son exactamente los que existen en `.claude/agents/`', () => {
     /*
      * Las dos direcciones. Un auditor nuevo que no entre al script queda fuera
@@ -246,6 +249,9 @@ describe('las reglas y el que corre siempre', () => {
      */
     const enDisco = readdirSync(fileURLToPath(new URL('.claude/agents', raiz)))
       .filter((f) => f.endsWith('.md'))
+      // Los que no son auditores no se disparan por cambio: el `baqueano`
+      // contesta preguntas a pedido (2026-12-03).
+      .filter((f) => !NO_AUDITORES.includes(f))
       .map((f) => `.claude/agents/${f}`)
       .sort();
     expect(enDisco.length).toBeGreaterThanOrEqual(3);

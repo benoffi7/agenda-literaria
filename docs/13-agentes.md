@@ -36,6 +36,7 @@ que lo mire — y ahí es donde este proyecto se lastima.
 | 🔒 | `auditor-privacidad` | agente (solo lectura) | Que nada privado llegue a las treinta y seis salidas públicas |
 | 🪤 | `auditor-trampas` | agente (solo lectura) | Las trampas del §13 y los fallos que dejan el build en verde |
 | 📚 | `auditor-documentacion` | agente (solo lectura) | Que la doc acompañe al cambio, y que no afirme cosas que dejaron de ser ciertas |
+| 🧭 | `baqueano` | agente (solo lectura, modelo chico) | Contestar rápido y barato dónde está algo o qué se decidió, con la fuente — antes de explorar a mano o de preguntarle al dueño |
 | ✅ | `cerrar-cambio` | skill | El procedimiento de cierre — doc, CHANGELOG, ayuda, novedades, backlog |
 | 🧩 | `campo-nuevo` | skill | Agregar un campo al modelo de punta a punta |
 | 🐞 | `al-backlog` | skill | Anotar un bug o una idea en el backlog, priorizado y con formato |

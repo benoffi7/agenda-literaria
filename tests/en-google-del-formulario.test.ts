@@ -163,7 +163,9 @@ describe('la barra y el tablero dicen lo mismo (D-88)', () => {
    * avisa» tiene que ser «el tablero no la cuenta». La foto se compara contra
    * `conFlyer`, que es la misma pregunta (`faltaElFlyer`).
    */
-  const AHORA = new Date('2026-09-24T12:00:00-03:00');
+  // Antes del encuentro del fixture (2026-09-03): desde el 2026-12-03 el tablero
+  // cuenta solo lo que viene, así que una actividad ya pasada no entraría.
+  const AHORA = new Date('2026-09-01T12:00:00-03:00');
 
   const casos: [string, ActividadForm][] = [
     ['completa', formularioLleno()],

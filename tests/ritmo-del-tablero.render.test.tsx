@@ -200,9 +200,10 @@ describe('sin números inventados (D-272)', () => {
   });
 
   it('sin nada en la ventana no hay una grilla de ceros: se dice que no hay', async () => {
-    // Una actividad cargada con un solo encuentro en agosto: el tablero tiene
-    // catálogo, y el ritmo no tiene nada que mostrar.
-    await montar([acto('a', ['2026-08-10T22:00:00Z'])]);
+    // Una actividad sin encuentros cargados todavía: el tablero tiene catálogo
+    // (desde el 2026-12-03 solo cuenta lo que viene, y lo que no tiene fechas
+    // todavía no pasó), y el ritmo no tiene nada que mostrar.
+    await montar([acto('a', [])]);
     expect(screen.getByRole('heading', { name: 'Cuándo pasan las cosas' })).not.toBeNull();
     expect(screen.queryByRole('table')).toBeNull();
     expect(screen.getByText(/no hay mapa que mostrar/)).not.toBeNull();

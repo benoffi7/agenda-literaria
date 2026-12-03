@@ -2,6 +2,9 @@
 
 ## Sin publicar
 
+- **Agente `baqueano`** (pedido del dueño, para gastar menos): contesta en pocas
+  líneas y con la fuente qué se decidió sobre algo, dónde vive y qué patrón usar.
+
 - **«Estado del catálogo» cuenta solo lo que viene** (pedido del dueño): los avisos de
   qué arreglar, los porcentajes y los repartos dejan afuera las actividades que ya
   pasaron.
