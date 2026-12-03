@@ -2,6 +2,9 @@
 
 ## Sin publicar
 
+- **El encabezado del panel ya no se corta**: el título y el mail van en su línea y los
+  botones (Calendario, Opciones, Estadísticas…) bajan y ocupan las líneas que necesiten.
+
 - **«Datos que faltan» en el panel** (B-2233): las fichas publicadas sin punto en el
   mapa o sin foto, juntas, con un toque para completar cada una y volver a la lista.
 

@@ -473,7 +473,7 @@ export function AdminApp() {
       <AvisoVersionNueva {...estadoVersion} />
       <AvisoVerificacion estado={verificacion} />
       <header className="mb-6 flex flex-wrap items-center gap-3 border-b border-borde pb-4">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 basis-full">
           <h1 className="font-serif text-xl font-semibold">
             {tituloDeLaVista(vista)}
           </h1>
