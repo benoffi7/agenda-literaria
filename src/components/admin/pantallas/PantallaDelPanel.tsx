@@ -230,6 +230,8 @@ export function PantallaDelPanel({
                 return setVista({ tipo: 'lugar', ficha: fila.ficha });
               case 'emprendimiento':
                 return setVista({ tipo: 'emprendimiento', ficha: fila.ficha });
+              case 'feria':
+                return setVista({ tipo: 'feria', ficha: fila.ficha });
               case 'actividad':
                 return setVista({ tipo: 'editar', actividad: fila.ficha });
             }

@@ -41,6 +41,7 @@ const POCOS_PUNTOS = 5;
 
 const COLOR_DEL_TIPO: Record<TipoDePunto, string> = {
   libreria: '#b4472f',
+  feria: '#a3762a',
   biblioteca: '#2f5d8a',
   emprendimiento: '#8a5a2f',
   lugar: '#4f7a3a',

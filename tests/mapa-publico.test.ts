@@ -51,6 +51,11 @@ describe('puntosDelMapa — B-2232', () => {
     expect(p.zonaLabel).toBe('Rosario');
   });
 
+  it('una feria de libros entra siempre, con su ficha — B-2230: una plaza es espacio público', () => {
+    const [p] = puntosDelMapa(entrada({ ferias: [ficha({ slug: 'plaza-italia', nombre: 'Plaza Italia', geo: GEO })] }));
+    expect(p).toMatchObject({ tipo: 'feria', href: '/guia/ferias/plaza-italia/', geo: GEO, zonaLabel: 'Palermo' });
+  });
+
   it('un emprendimiento sin local no entra', () => {
     expect(puntosDelMapa(entrada({ emprendimientos: [ficha({ direccion: null })] }))).toEqual([]);
   });

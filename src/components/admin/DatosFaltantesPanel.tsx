@@ -43,14 +43,15 @@ export function DatosFaltantesPanel({ onAbrir }: Props) {
     let vivo = true;
     void (async () => {
       try {
-        const [librerias, bibliotecas, lugares, emprendimientos, actividades] = await Promise.all([
+        const [librerias, bibliotecas, lugares, emprendimientos, ferias, actividades] = await Promise.all([
           publicadas<Leidas['librerias'][number]>('librerias'),
           publicadas<Leidas['bibliotecas'][number]>('bibliotecas'),
           publicadas<Leidas['lugares'][number]>('lugares'),
           publicadas<Leidas['emprendimientos'][number]>('emprendimientos'),
+          publicadas<NonNullable<Leidas['ferias']>[number]>('ferias'),
           publicadas<Leidas['actividades'][number]>('actividades'),
         ]);
-        if (vivo) setLeidas({ librerias, bibliotecas, lugares, emprendimientos, actividades });
+        if (vivo) setLeidas({ librerias, bibliotecas, lugares, emprendimientos, ferias, actividades });
       } catch (e: unknown) {
         if (vivo) setFallo(textoDeFallo(e, { respaldo: 'No se pudieron leer las fichas' }));
       }

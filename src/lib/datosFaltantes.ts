@@ -14,7 +14,8 @@
  *    solo si publica la dirección (`direccionPublica`, la casa de alguien no va
  *    al mapa, § 6 del PRD 4); un emprendimiento solo si tiene local; y una
  *    actividad solo si es **presencial y próxima** — lo que el mapa va a mostrar
- *    — y por cada sede con dirección.
+ *    — y por cada sede con dirección. Una feria (B-2230), siempre: una plaza es
+ *    espacio público.
  *  - **Una foto**: las cinco de la Guía menos suscripciones, que no tienen lugar
  *    ni foto de frente. Las actividades no entran: el flyer es otra
  *    conversación.
@@ -31,6 +32,7 @@
 import type { ActividadConId, Sede, TimestampLike } from '@/types/actividad';
 import type { BibliotecaConId } from '@/types/biblioteca';
 import type { EmprendimientoConId } from '@/types/emprendimiento';
+import type { FeriaConId } from '@/types/feria';
 import type { LibreriaConId } from '@/types/libreria';
 import type { LugarConId } from '@/types/lugar';
 
@@ -55,6 +57,7 @@ export type FilaFaltante =
       detalle: string;
       faltan: Hueco[];
     }
+  | { seccion: 'feria'; ficha: FeriaConId; nombre: string; detalle: string; faltan: Hueco[] }
   | { seccion: 'actividad'; ficha: ActividadConId; nombre: string; detalle: string; faltan: Hueco[] };
 
 export type SeccionConHuecos = FilaFaltante['seccion'];
@@ -64,6 +67,7 @@ export const NOMBRE_DE_LA_SECCION: Record<SeccionConHuecos, string> = {
   biblioteca: 'Biblioteca',
   lugar: 'Lugar',
   emprendimiento: 'Emprendimiento',
+  feria: 'Feria de libros',
   actividad: 'Actividad',
 };
 
@@ -72,6 +76,8 @@ export interface Leidas {
   bibliotecas: readonly BibliotecaConId[];
   lugares: readonly LugarConId[];
   emprendimientos: readonly EmprendimientoConId[];
+  /** B-2230 — opcional: los que leían antes de las ferias no cambian. */
+  ferias?: readonly FeriaConId[];
   actividades: readonly ActividadConId[];
 }
 
@@ -188,6 +194,13 @@ export const datosFaltantes = (l: Leidas, ahora = Date.now()): FilaFaltante[] =>
         faltan,
       });
   }
+  for (const f of l.ferias ?? []) {
+    if (f.estado !== 'publicado') continue;
+    // Una plaza es espacio público: el punto se pide siempre.
+    const faltan = huecos(sinGeo(f.geo), sinFoto(f.imagenes));
+    if (faltan.length)
+      filas.push({ seccion: 'feria', ficha: f, nombre: f.nombre, detalle: detalleDe(f.direccion, f.barrio), faltan });
+  }
   for (const a of l.actividades) {
     const sinPunto = sedesSinPunto(a, ahora);
     const sinBarrio = sedesSinZona(a, ahora);
@@ -202,7 +215,14 @@ export const datosFaltantes = (l: Leidas, ahora = Date.now()): FilaFaltante[] =>
       });
   }
 
-  const orden: SeccionConHuecos[] = ['libreria', 'biblioteca', 'lugar', 'emprendimiento', 'actividad'];
+  const orden: SeccionConHuecos[] = [
+    'libreria',
+    'biblioteca',
+    'lugar',
+    'emprendimiento',
+    'feria',
+    'actividad',
+  ];
   return filas.sort(
     (x, y) =>
       orden.indexOf(x.seccion) - orden.indexOf(y.seccion) ||

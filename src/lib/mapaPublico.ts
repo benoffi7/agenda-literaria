@@ -24,6 +24,7 @@
 import type { ActividadPublica } from '@/lib/toPublic';
 import type { BibliotecaPublica } from '@/lib/bibliotecaPublica';
 import type { EmprendimientoPublico } from '@/lib/emprendimientoPublico';
+import type { FeriaPublica } from '@/lib/feriaPublica';
 import type { LibreriaPublica } from '@/lib/libreriaPublica';
 import type { LugarPublico } from '@/lib/lugarPublico';
 import type { MapaDeEtiquetas } from '@/lib/listadoPublico';
@@ -31,12 +32,14 @@ import {
   rutaDeBiblioteca,
   rutaDeDetalle,
   rutaDeEmprendimiento,
+  rutaDeFeria,
   rutaDeLibreria,
   rutaDeLugar,
 } from '@/lib/rutasPublicas';
 
 export const TIPOS_DE_PUNTO = [
   'libreria',
+  'feria',
   'biblioteca',
   'emprendimiento',
   'lugar',
@@ -47,6 +50,7 @@ export type TipoDePunto = (typeof TIPOS_DE_PUNTO)[number];
 /** El nombre de cada tipo en los filtros, en plural. */
 export const NOMBRE_DEL_TIPO: Record<TipoDePunto, string> = {
   libreria: 'Librerías',
+  feria: 'Ferias de libros',
   biblioteca: 'Bibliotecas',
   emprendimiento: 'Emprendimientos',
   lugar: 'Lugares',
@@ -56,6 +60,7 @@ export const NOMBRE_DEL_TIPO: Record<TipoDePunto, string> = {
 /** Y en singular, para el rótulo de cada fila. */
 export const NOMBRE_DEL_TIPO_UNO: Record<TipoDePunto, string> = {
   libreria: 'Librería',
+  feria: 'Feria de libros',
   biblioteca: 'Biblioteca',
   emprendimiento: 'Emprendimiento',
   lugar: 'Lugar',
@@ -87,6 +92,8 @@ export interface EntradaDelMapa {
   bibliotecas: readonly BibliotecaPublica[];
   lugares: readonly LugarPublico[];
   emprendimientos: readonly EmprendimientoPublico[];
+  /** B-2230 — opcional para que los consumidores anteriores no cambien. */
+  ferias?: readonly FeriaPublica[];
   actividades: readonly ActividadPublica[];
   etiquetas: MapaDeEtiquetas;
   ahora?: number;
@@ -108,6 +115,7 @@ export const puntosDelMapa = ({
   bibliotecas,
   lugares,
   emprendimientos,
+  ferias = [],
   actividades,
   etiquetas,
   ahora = Date.now(),
@@ -130,6 +138,22 @@ export const puntosDelMapa = ({
       detalle: l.direccion,
       ...zonaDe(l.barrio, l.ciudad),
       geo: geoValida(l.geo),
+    });
+  }
+  /*
+   * B-2230 — una feria es una plaza o un parque: espacio público, así que su
+   * punto sale siempre que esté cargado. Los puestos no son puntos: están en la
+   * ficha de la feria.
+   */
+  for (const f of ferias) {
+    puntos.push({
+      id: `feria:${f.slug}`,
+      tipo: 'feria',
+      nombre: f.nombre,
+      href: rutaDeFeria(f.slug),
+      detalle: f.direccion,
+      ...zonaDe(f.barrio, f.ciudad),
+      geo: geoValida(f.geo),
     });
   }
   for (const b of bibliotecas) {

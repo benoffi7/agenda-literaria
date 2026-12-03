@@ -63,6 +63,13 @@ describe('datosFaltantes — B-2233', () => {
     expect(publico[0].faltan).toEqual(['geo']);
   });
 
+  it('una feria publicada sin punto lo pide siempre — B-2230', () => {
+    const filas = datosFaltantes({ ...vacias(), ferias: [ficha({ imagenes: FOTO })] }, AHORA);
+    expect(filas).toHaveLength(1);
+    expect(filas[0]).toMatchObject({ seccion: 'feria', faltan: ['geo'] });
+    expect(datosFaltantes({ ...vacias(), ferias: [ficha({ estado: 'pendiente' })] }, AHORA)).toEqual([]);
+  });
+
   it('un emprendimiento sin local no pide punto', () => {
     const filas = datosFaltantes(
       { ...vacias(), emprendimientos: [ficha({ direccion: null, imagenes: FOTO })] },
