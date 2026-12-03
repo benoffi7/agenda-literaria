@@ -14,7 +14,10 @@
  *  2. baja `/vidriera.json` **una vez por página** y elige con `rotacion.ts`;
  *  3. pinta el banner —`<picture>` con las dos piezas, `loading="lazy"`, el link
  *     con `rel="sponsored noopener"`— o, sin banner, la pieza propia «¿Tu
- *     espacio acá?» (home) o nada (los hubs: la ranura se esconde).
+ *     espacio acá?» (home) o nada (los hubs: la ranura se esconde);
+ *  4. desde la tajada 3, avisa al contador (`medicion.ts`) cuando el banner se
+ *     vio —la mitad, un segundo— y cuando se tocó, una vez por página. El link
+ *     sigue siendo directo: el aviso va por `sendBeacon` y no lo demora.
  *
  * **Todo con `createElement` y `textContent`, nunca `innerHTML`**: el alt y los
  * links vienen de un JSON que, aunque lo escriba el build, lo cargó una persona
@@ -22,6 +25,7 @@
  */
 import { claseMarcoDeBanner, foco } from '@/components/sitio/estilos';
 import { CORTE_DE_BANNER } from '@/lib/bannerDeCiudad';
+import { mandarSenal, observarVista } from '@/lib/publicidad/medicion';
 import { PIEZA_PROPIA } from '@/lib/publicidad/piezaPropia';
 import {
   bannersDeLaVidriera,
@@ -143,6 +147,7 @@ export const montarRanura = (
   { ahora = () => new Date(), azar = Math.random } = {},
 ): (() => void) => {
   let vivo = true;
+  let dejarDeMirar = () => {};
   const slot = el.dataset.vidriera;
   if (!esIdDeSlot(slot)) return () => {};
   if (!el.firstChild) el.appendChild(nodoReserva());
@@ -158,8 +163,18 @@ export const montarRanura = (
     });
     if (elegido) {
       yaSalieron.add(elegido.id);
-      el.replaceChildren(nodoDeBanner(elegido, slot));
+      const nodo = nodoDeBanner(elegido, slot);
+      el.replaceChildren(nodo);
       el.dataset.mostrando = elegido.id;
+      const enlace = nodo.querySelector('a');
+      if (enlace) {
+        dejarDeMirar = observarVista(enlace, () => mandarSenal('v', elegido.id, slot));
+        enlace.addEventListener('click', () => mandarSenal('c', elegido.id, slot));
+        // El botón del medio abre la pestaña con `auxclick` (el criterio de B-1501).
+        enlace.addEventListener('auxclick', (e) => {
+          if (e.button === 1) mandarSenal('c', elegido.id, slot);
+        });
+      }
     } else if (slotPorId(slot)?.vacio === 'propio') {
       el.replaceChildren(nodoPropio());
     } else {
@@ -170,6 +185,7 @@ export const montarRanura = (
 
   return () => {
     vivo = false;
+    dejarDeMirar();
     const id = el.dataset.mostrando;
     if (id) yaSalieron.delete(id);
   };

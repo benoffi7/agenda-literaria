@@ -91,3 +91,6 @@ export { verificarFrescuraDelSitio } from './frescura-trigger.js';
 // dueño por la política de GCP de B-871. Sin `enforceAppCheck`, porque lo que
 // reporta es justamente que no hay token (D-1225).
 export { reportarVerificacionDelNavegador } from './verificacion-del-navegador-trigger.js';
+// B-2231 — la segunda `onRequest`: el contador de los banners, detrás del
+// rewrite `/senal` de Hosting. Sin cookies ni IP ni user-agent guardados (D-1279).
+export { contarVidriera } from './contador-de-vidriera-trigger.js';

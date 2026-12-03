@@ -837,6 +837,29 @@ Y tres cosas más que hacen que no filtre nada de más:
   un WebP con GPS es una URL pública con las coordenadas de una casa particular.
   Vuelven recién con una zona de subida privada — **B-322**.
 
+## El contador de los banners no es una salida, pero recibe del público (B-2231)
+
+`contarVidriera` (`functions/contador-de-vidriera.js`) es la segunda `onRequest`
+abierta del proyecto, y la primera que **escribe** algo que manda un anónimo:
+los contadores de `/publicidadMetricas`. Lo que la hace aceptable:
+
+- **Qué se guarda:** por día argentino y banner, `{ dia, bannerId, campanaId,
+  impresiones: {lugar: n}, clicks: {lugar: n} }`. **Ni IP, ni user-agent, ni la
+  página, ni la hora, ni cookie**: el user-agent se lee para descartar bots y no
+  se escribe. `tests/publicidad-contador.test.ts` exige que cada documento tenga
+  esas cinco claves y nada más.
+- **Qué se acepta:** `POST` del `Origin` del sitio (`ORIGENES_PERMITIDOS`, la
+  misma lista de la verificación del navegador), un cuerpo de hasta 160 bytes con
+  exactamente `{t, b, s}`, y un banner vigente en ese lugar. Lo demás es 4xx o un
+  204 que no cuenta.
+- **Qué no impide:** que alguien infle los números mandando beacons a mano. Lo
+  acota el tope por minuto por instancia y `maxInstances: 2`; por eso los números
+  se presentan como **mínimos estimados** y nunca como exactos.
+- **Del lado del navegador** (`src/lib/publicidad/medicion.ts`): una vista es la
+  mitad del banner a la vista durante un segundo; una vista y un clic por banner y
+  por página, marcados en `sessionStorage` (en memoria si no hay). El link es
+  directo: el aviso va por `sendBeacon` y no hay redirección.
+
 ## La vista previa del panel no es una tercera salida
 
 La vista previa del evento (B-12) muestra el evento armado por

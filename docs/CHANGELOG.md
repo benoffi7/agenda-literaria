@@ -2,6 +2,11 @@
 
 ## Sin publicar
 
+- **El sitio cuenta cuántas veces se ve y se toca cada banner** (B-2231, tercera
+  tajada). Una vista cuenta cuando la mitad del banner estuvo a la vista un segundo,
+  una vez por página; los clics, uno por página. Sin cookies y sin guardar nada de
+  quien mira. Los números son mínimos: lo que frena un bloqueador no se cuenta.
+
 - **Los banners salen en el sitio** (B-2231, segunda tajada). Lo que se carga en
   «Publicidad» aparece en el listado de la home (después de la sexta actividad) y en
   las páginas de cada barrio y ciudad, con el recorte que se elija. Vence solo a la
