@@ -729,10 +729,11 @@ export function AdminApp() {
                   ? 'emprendimientos'
                 : vista.tipo === 'efemerides' || vista.tipo === 'efemeride'
                   ? 'efemerides'
-                  : vista.tipo === 'taxonomias' ||
-                      vista.tipo === 'estadisticas' ||
-                      vista.tipo === 'faltantes' ||
-                      vista.tipo === 'publicidad'
+                : vista.tipo === 'faltantes'
+                  ? 'faltantes'
+                : vista.tipo === 'publicidad'
+                  ? 'publicidad'
+                  : vista.tipo === 'taxonomias' || vista.tipo === 'estadisticas'
                     ? 'lista'
                     : 'formulario'
           }

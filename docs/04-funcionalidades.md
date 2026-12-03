@@ -23,7 +23,7 @@ no ofrecer lo que va a ser rechazado:
 |---|---|
 | Listado y vista calendario | Lo suyo **más lo de su ciudad**. **No es un filtro**: son **dos** consultas —`where('createdBy','==',uid)` y `where('ciudades','array-contains',ciudad)`— unidas en memoria, porque la regla es una disyunción y una query que no la satisface entera se rechaza completa (trampa 7); la pantalla quedaría rota, no acotada |
 | Una actividad de su ciudad que cargó otra cuenta | **Se mira y no se toca.** La fila dice «Solo lectura», el botón dice «Ver» en vez de «Editar» y no tiene menú de acciones; el formulario se abre con todos los campos apagados y sin los botones de guardar. Es lo que la regla permite: `read` sí, `update` y `delete` no |
-| Opciones de los desplegables, estado del catálogo, propuestas, reportar algo, historial de una actividad, y los cuatro directorios de la Guía (librerías, suscripciones, lugares, bibliotecas) | No aparecen. Las cinco pantallas que sí ve están escritas una por una en `PERMISOS`: listado, calendario, y el formulario en sus tres formas |
+| Opciones de los desplegables, estado del catálogo, propuestas, reportar algo, historial de una actividad, las cinco secciones de Espacios (librerías, suscripciones, lugares, bibliotecas, emprendimientos), datos que faltan y publicidad | No aparecen. Las cinco pantallas que sí ve están escritas una por una en `PERMISOS`: listado, calendario, y el formulario en sus tres formas |
 | «Otro…» en los desplegables de taxonomía | No aparece: crear una etiqueta cambia lo que ve todo el sitio, y `/opciones/*` es de admin. Elegir de la lista sí |
 | Subir la imagen de su actividad | Sí. Lo único que no puede es **pisar** un objeto que ya existe, ni borrar ni enumerar el prefijo |
 | La dirección web única | La verifica igual, contra el índice `/slugs` (D-660): un `get` por id en vez del barrido del catálogo |
@@ -842,6 +842,13 @@ reporte salir). El mecanismo y el triaje completo están en
 [`02-infraestructura.md`](02-infraestructura.md) § «Qué pasa si se cae».
 
 ### Ayuda y novedades del panel
+
+**Cada pantalla del panel tiene su link** (`/admin#estadisticas`,
+`/admin#estadisticas/sitio-publico`, `#publicidad`, `#faltantes`…): la barra de
+direcciones cambia al moverse y se copia de ahí. Quien lo abre entra a esa sección
+después de iniciar sesión, si su rol la puede ver; si no, cae en el listado. Los
+formularios no tienen link. La lista de pantallas y la lectura del hash viven en
+`src/lib/enlaceDelPanel.ts`.
 
 Botón **"Ayuda"** en el encabezado, visible en todas las pantallas. Abre una
 capa —no una vista del router (D-61)— con dos pestañas: **Guía** y
@@ -1795,6 +1802,19 @@ alternativo obligatorio, la UTM del sitio y las dos piezas. Las piezas suben por
 `subir-imagen.ts` (sin EXIF) y se rechazan si no tienen la forma de 2400×600 o
 1200×900; la **vista previa** muestra cada una en computadora y teléfono con el
 mismo marco que el sitio.
+
+### Leer cerca — el mapa del sitio público (B-2232)
+
+`/leer-cerca` (pestaña «Leer cerca» del encabezado, en el sitemap) muestra
+librerías, bibliotecas, lugares, emprendimientos con local y las actividades
+presenciales que todavía no pasaron, con filtros por tipo y por barrio o ciudad. Lo
+que tiene coordenadas va al mapa (Leaflet + tiles de OpenStreetMap, cargados solo en
+esta ruta); todo aparece en la lista de abajo, agrupado por zona. Elegir un barrio
+lleva el mapa hasta ahí aunque no tenga puntos (le pregunta a Nominatim dónde queda).
+Una ficha sin barrio ni ciudad no aparece, y un lugar que es una casa sale solo por
+su barrio. Los puntos salen de las proyecciones públicas en `src/lib/mapaPublico.ts`
+(salida 35 de `07-seguridad.md`). Es también un lugar de publicidad, solo para
+anunciantes sin ficha en Espacios (D-1279).
 
 ### Efemérides — el dato del día (B-959)
 

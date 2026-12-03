@@ -2,6 +2,11 @@
 
 ## Sin publicar
 
+- **La documentación al día** con lo hecho del 2026-11-30 al 2026-12-03: capítulos de
+  ayuda de «Datos que faltan» y «Publicidad», la novedad del ancho completo, el mapa y
+  los links por sección en `04-funcionalidades.md`, el roadmap (publicidad hecha, P1s
+  cerrados) y B-377 cerrado por B-2231.
+
 - **Todos los lugares de publicidad prendidos** (B-2231, pedido del dueño): además de
   la home y los barrios y ciudades, ahora se pueden vender las páginas de cada tipo de
   actividad, `/gratis`, `/online`, las efemérides, la portada de Espacios y el mapa

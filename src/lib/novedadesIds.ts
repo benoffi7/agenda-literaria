@@ -11,6 +11,7 @@
 
 /** Lo más nuevo arriba, igual que `NOVEDADES`. */
 export const NOVEDADES_IDS: readonly string[] = [
+  'panel-a-todo-el-ancho',
   'link-por-seccion',
   'ocupacion-de-publicidad',
   'reporte-de-publicidad',

@@ -37,8 +37,10 @@ sitio público —que es la razón de ser del proyecto— **está publicado en
 flyers, las páginas de mes, el archivo de lo que pasó y las tres páginas de texto;
 y desde **B-109** tiene `canonical`, Open Graph, `sitemap.xml` y `robots.txt`, así
 que se puede indexar. Los hubs (**B-108**) y el marcado de navegación
-(**B-107**) se cerraron el 2026-09-02. Lo que queda del sitio son las cinco
-imágenes de Open Graph (**B-291**).
+(**B-107**) se cerraron el 2026-09-02. **Al 2026-12-03** tiene además la Guía
+«Espacios» con cinco secciones, el mapa «Leer cerca» (`/leer-cerca`), las
+efemérides y publicidad propia (B-2231); el panel suma «Datos que faltan»,
+«Publicidad», el gráfico de visitas y un link por sección.
 
 | Paso (§10 del `CLAUDE.md`) | Estado |
 |---|---|

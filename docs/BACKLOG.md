@@ -136,12 +136,9 @@ barre (`propuestas/` no lo recorre `limpiarImagenesHuerfanas`).
 
 ## P2 — mejoras reales
 
-> **Cinco pedidos del dueño del 2026-11-30, B-2229 a B-2233.** Salieron de la misma
-> charla y se cruzan: el mapa (B-2232) muestra lo que cargan los otros, y la
-> bandeja de datos faltantes (B-2233) es lo que hace que no salga vacío. **Orden
-> sugerido:** B-2229 (repite el molde de la Guía, es lo más barato) → B-2233 → B-2232
-> → B-2231 → B-2230. **B-2230 sube si se quiere en el mapa desde el principio**:
-> repite el molde de B-2229.
+> **Cinco pedidos del dueño del 2026-11-30, B-2229 a B-2233.** Cuatro ya están hechos
+> y viven en `BACKLOG-cerrados.md` (B-2229, B-2231, B-2232, B-2233). **Queda B-2230**
+> (ferias con puestos), que repite el molde de B-2229.
 
 ### B-2230 · Ferias de libros (paseos permanentes) con sus puestos: un sexto directorio de la Guía · P2 — pedido del dueño (2026-11-30)
 
@@ -402,14 +399,14 @@ El §12 de `16-analitica-del-sitio.md` tiene el detalle completo de cada uno.
 
 | Ítem | Qué es | Estado |
 |---|---|---|
-| **B-370** | El ítem paraguas y el documento de arquitectura | ✅ el tablero (con pestañas, B-500/B-501), el banner, el tag, los eventos, B-480, **y desde el 2026-09-03 B-373 y B-374** (`bcba7c6`: la Function diaria que lee GA4 y Search Console). Quedan en futuro B-377 y B-379. *Corregido el 2026-10-06: esta fila decía que faltaban B-373 y B-374 un mes después de construidos* |
+| **B-370** | El ítem paraguas y el documento de arquitectura | ✅ el tablero (con pestañas, B-500/B-501), el banner, el tag, los eventos, B-480, **y desde el 2026-09-03 B-373 y B-374** (`bcba7c6`: la Function diaria que lee GA4 y Search Console). Queda en futuro B-379 (B-377 se hizo como B-2231, 2026-12-03). *Corregido el 2026-10-06: esta fila decía que faltaban B-373 y B-374 un mes después de construidos* |
 | **B-371** | **Decisión del dueño:** aceptar el costo de JavaScript en la página de detalle, que hoy tiene cero | ✅ resuelto — **aceptado** (D-251), con el número medido en el §6bis del documento |
 | **B-372** | Instalar el tag de GA4 en las páginas públicas — la mitad vendible entera | ✅ hecho (2026-09-03) — código, enganche en `Base.astro` y **B-480 resuelto** en la consola. En el camino se encontró y corrigió un `preconnect` a `googletagmanager.com` sin condicionar al consentimiento (D-254), con un test que lee el `dist/` y frena cualquier tercero previo al consentimiento; B-481 anota lo que ese hallazgo dejó pendiente |
 | **B-373** | Search Console: conectar el dominio y leerlo | ✅ **conectado el 2026-09-03 por el dueño, y leído al panel el mismo día** (`bcba7c6`, `traerAnaliticaDelSitio`: «¿Google nos encuentra?» en la pestaña «El sitio público») |
 | **B-374** | La Function que lee la Data API de GA4 para el resumen del panel | ✅ hecho el 2026-09-03 (`bcba7c6`); con un mes de datos ya alimenta la 3.2 y la 3.3 del roadmap (2026-10-06) |
 | **B-375** | Los eventos propios: el clic en inscripción y el filtro que deja cero | ✅ construidos (`clic_inscripcion`, `filtro_sin_resultados`) y **ya miden**, con B-372/B-480 cerrados |
 | **B-376** | **Decisión del dueño:** el aviso de privacidad y el consentimiento, entre las tres opciones del §7 | ✅ resuelto — **C3** (D-250), banner construido en `src/components/sitio/AvisoDeCookies.astro` |
-| **B-377** | El inventario publicitario: una salida pública nueva. Anotado, no resuelto | 🔵 futuro |
+| **B-377** | El inventario publicitario: una salida pública nueva | ✅ hecho (2026-12-03) — absorbido por **B-2231** (D-1279): `/vidriera.json`, salida 36 de `07-seguridad.md` |
 | **B-378** | El tablero del catálogo es una foto y no una serie | ✅ hecho (2026-09-28) — la **guarda**: `/fotosDelCatalogo/{AAAA-MM}` con los conteos de `estadoDelCatalogo`, la saca el panel de un admin la primera vez que carga el catálogo en el mes (`src/lib/fotoDelCatalogo.ts`, `03-modelo-de-datos.md`). Dibujar la serie es **B-2164** |
 | **B-379** | El tablero agrupa en el navegador; con miles de actividades conviene un agregado | 🔵 futuro |
 | **B-480** | — ✅ hecho (2026-09-03). El dueño apagó en la consola de GA4 (flujo `G-9CFMHSSGRC`, Enhanced Measurement) **«Búsquedas en el sitio»** y **«Clics salientes»**, y —al configurarlo— dos cosas más que aparecieron: **desactivó los `page_view` basados en el historial de navegación** (el buscador reescribe la URL con `replaceState` en cada filtro, así que sin esto cada toque contaba una vista con el texto de `q` en la URL), y en **Ocultar datos** activó el borrado de la clave de consulta **`q`** —el parámetro donde viaja el texto del buscador—, que es la red durable: GA4 lo borra al recibirlo pase por donde pase. Con esto B-372 queda cerrado. | ✅ hecho (2026-09-03) |

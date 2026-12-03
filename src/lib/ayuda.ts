@@ -1272,10 +1272,72 @@ export const CAPITULOS: CapituloAyuda[] = [
       {
         texto:
           'Un emprendimiento también puede llegar solo, desde el formulario público de «Sumar un ' +
-          'emprendimiento» que está en Espacios. Entra a la bandeja esperando decisión, sin ' +
-          'ninguna foto, y se borra solo a los 30 días si nadie lo publica, igual que en las ' +
-          'otras secciones.',
+          'emprendimiento» que está en Espacios. Entra a la bandeja esperando decisión, y se ' +
+          'borra solo a los 30 días si nadie lo publica, igual que en las otras secciones. Si ' +
+          'mandó su logo, al abrirlo aparece «Logo que mandaron»: «Usar como foto» lo pasa a ' +
+          'las fotos de la ficha.',
         cuidado: true,
+      },
+    ],
+  },
+  {
+    id: 'datos-que-faltan',
+    titulo: 'Datos que faltan',
+    paraQue:
+      'Ver juntas las fichas ya publicadas a las que les falta el punto en el mapa o una foto, ' +
+      'y completarlas una por una.',
+    puntos: [
+      {
+        texto:
+          'Se abre con el botón «Datos que faltan» del listado. Arriba elegís qué mirar: «Punto ' +
+          'en el mapa» o «Foto», con cuántas faltan de cada una.',
+      },
+      {
+        texto:
+          'Tocás una fila, se abre su formulario, completás y al guardar volvés a la lista. El ' +
+          'punto se copia de Google Maps: clic derecho sobre el lugar y las coordenadas.',
+      },
+      {
+        texto:
+          'Solo pide lo que se va a mostrar: un lugar que es una casa o un emprendimiento sin ' +
+          'local no piden punto, y las actividades cuentan solo si son presenciales y tienen ' +
+          'encuentros por venir. Es lo que llena el mapa «Leer cerca».',
+      },
+    ],
+  },
+  {
+    id: 'publicidad',
+    titulo: 'La publicidad',
+    paraQue:
+      'Cargar anunciantes y sus campañas —venta, canje o cortesía— con los banners que salen ' +
+      'en el sitio, ver qué lugar está libre cada semana y armar el reporte de cada anunciante.',
+    puntos: [
+      {
+        texto:
+          'Se abre con el botón «Publicidad» del listado y tiene cuatro pestañas: Campañas, ' +
+          'Ocupación, Anunciantes y Reportes. El número del botón cuenta los banners que vencen ' +
+          'en los próximos 7 días.',
+      },
+      {
+        texto:
+          'Una campaña sale en el sitio cuando está «Activa» y tiene al menos un banner. Cada ' +
+          'banner lleva dos imágenes (2400×600 y 1200×900), el link y el texto alternativo.',
+      },
+      {
+        texto:
+          'Un banner vence solo a la medianoche del último día. Pausarlo o editarlo se ve en el ' +
+          'sitio a los pocos minutos.',
+        cuidado: true,
+      },
+      {
+        texto:
+          'El mapa «Leer cerca» solo se ofrece a anunciantes sin ficha en Espacios: un banner de ' +
+          'una librería quedaría arriba de los puntos de las otras.',
+      },
+      {
+        texto:
+          'Las vistas y los clics son mínimos: lo que frena un bloqueador de anuncios no se ' +
+          'cuenta. El reporte se baja en CSV o se imprime como PDF para mandárselo al anunciante.',
       },
     ],
   },
@@ -2840,6 +2902,9 @@ export const CAPITULO_POR_CONTEXTO = {
   // B-959 — las efemérides. Tampoco son una actividad: abrir la ayuda en el
   // flujo de carga sería mandar a leer lo que no se está mirando.
   efemerides: 'efemerides',
+  // 2026-12-03 — las dos pantallas nuevas tienen su capítulo.
+  faltantes: 'datos-que-faltan',
+  publicidad: 'publicidad',
 } as const;
 
 export type ContextoAyuda = keyof typeof CAPITULO_POR_CONTEXTO;

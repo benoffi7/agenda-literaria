@@ -31,8 +31,9 @@ tamaño. Hoy existen:
 - **El sitio**: listado con búsqueda y filtros, la página de cada actividad, la
   cartelera de afiches, las páginas por mes, por tipo, por barrio y por ciudad, lo
   gratis, lo online, el archivo de lo que ya pasó, «mis favoritos» sin cuenta, la
-  Guía con cuatro directorios (librerías, suscripciones literarias, lugares y
-  bibliotecas), el formulario público para proponer una actividad, la suscripción
+  Guía «Espacios» con cinco secciones (librerías, suscripciones literarias, lugares,
+  bibliotecas y emprendimientos), el mapa «Leer cerca», banners de publicidad
+  propios, el formulario público para proponer una actividad, la suscripción
   al calendario, el alta al correo y la página para anunciantes.
 - **El panel**: carga con dos formas de formulario, duplicar, editor de encuentros
   y de «opciones para sumarse», vista de calendario, autoguardado, historial con
@@ -686,12 +687,16 @@ publica mal.
 
 ### 6.2 · Terminar los P1 en curso antes de abrir frentes nuevos — **Ahora**
 
-El dueño ya fijó ese orden (B-959). Siguen abiertos: la imagen de una propuesta que
-no queda al promoverla (B-1235, falta una conversión real), el «no hay internet»
-que en realidad es App Check (B-930) y B-874. Nada de este roadmap debería pasarles
-por encima.
+El dueño ya fijó ese orden (B-959). **Al 2026-12-03 queda uno solo:** la imagen de
+una propuesta que no queda al promoverla (B-1235, falta una conversión real). B-930 y
+B-874 están cerrados.
 
-### 6.3 · Publicidad vendida y servida por nosotros (B-377) — **Más adelante** · M · 🟨 Decisión
+### 6.3 · Publicidad vendida y servida por nosotros (B-377) — ✅ **Hecho (2026-12-03, B-2231, D-1279)** · M
+
+> **Hecha completa:** anunciantes, campañas (venta, canje, cortesía), banners en todos
+> los lugares posibles, contador propio sin cookies, reportes y ocupación. La pregunta
+> «¿nosotros o una red?» se contestó: nosotros. Lo de abajo queda como el razonamiento
+> original.
 
 - **Qué gana:** ingresos sin romper la promesa del sitio. Ya existe `/anunciar`
   (solo un mail) y el banner de ciudad, que **no** es publicidad por decisión
@@ -764,7 +769,7 @@ las novedades del panel ya existen como mecanismo.
 | 4.5 | Correo automático desde un feed | Newsletter | M | Más adelante | 🟨 ¿Solo o a mano? → a mano |
 | 4.6 | Correo por ciudad | Newsletter | M | Más adelante | 🟨 ¿Segmentar? → todavía no |
 | 5.6 | Frescura ve ediciones (B-886) | Datos | S–M | ✅ Hecho (2026-09-24) | — |
-| 6.3 | Publicidad propia (B-377) | Otros | M | Más adelante | 🟨 ¿Nosotros o una red? → nosotros |
+| 6.3 | Publicidad propia (B-377) | Otros | M | ✅ Hecho (2026-12-03, B-2231) | — nosotros, D-1279 |
 | 6.4 | Datos abiertos | Otros | S | Más adelante | — |
 
 ## Las decisiones del dueño, juntas

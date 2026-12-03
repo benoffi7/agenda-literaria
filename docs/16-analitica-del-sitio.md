@@ -1538,6 +1538,10 @@ síntoma con el que nació B-798.
 
 ## 10 · Lo que el propósito comercial abre y nadie nombró
 
+> **Resuelto el 2026-12-03 (B-2231, D-1279):** la publicidad es propia —sin red, sin
+> scripts de afuera—, con su contador sin cookies (`/senal`) y `/vidriera.json` como
+> salida 36 de `07-seguridad.md`. Lo de abajo queda como el planteo original.
+
 **Vender publicidad significa poner un anuncio en el sitio.** Eso es una **salida
 pública nueva**, y hoy el sitio no tiene **un solo script de afuera** — verificado
 en el §1. No se resuelve acá; se anota, porque va a llegar, y llega con una
@@ -1588,7 +1592,7 @@ semana sin el tag es una semana de historia que no se recupera**.
 | **B-374** | La Function que lee la Data API de GA4 para el resumen vendible del panel | ✅ **construida** (2026-09-03): `traerAnaliticaDelSitio`, diaria, escribe `sistema/analitica-sitio`, y el panel la lee con estado vacío honesto por situación ([§9.3bis](#93bis--cómo-quedó-construido-b-374-y-b-373)). Lo que un agente no podía hacer —habilitar la Data API, el rol **Lector** para `calendar-sync@` y `GA4_PROPERTY_ID`— lo hizo el dueño el 2026-09-07 y quedó verificado con una corrida forzada del job (B-790, [§9.4](#94--los-pasos-de-consola-del-dueño)). Falta **un mes de datos**, que es lo que la pantalla dice mientras no lo haya |
 | **B-375** | Los **eventos propios** de la mitad de mejora: el clic en el botón de inscripción y el filtro que deja cero | ✅ construidos **y ya miden**, con B-372 y B-480 cerrados |
 | **B-376** | El **aviso de privacidad** y el consentimiento — decisión del dueño entre C1, C2 y C3 | ✅ resuelto — **C3** (D-250), banner construido |
-| **B-377** | El **inventario publicitario**: una salida pública nueva. Anotado, no resuelto | 🔵 futuro |
+| **B-377** | El **inventario publicitario**: una salida pública nueva | ✅ hecho (2026-12-03) como **B-2231** (D-1279) |
 | **B-378** | El tablero del catálogo es una foto y no una serie: guardar la foto para ver la tendencia | ✅ hecho (2026-09-28) — se guarda en `/fotosDelCatalogo/{AAAA-MM}`, la saca el panel de un admin. Dibujar la serie es **B-2164** |
 | **B-2236** | Las visitas del sitio en el tiempo: gráfico de líneas por día, semana o mes, con todo el histórico | ✅ hecho (2026-12-03) — `sistema/analitica-serie` y «Las visitas en el tiempo» en la pestaña del sitio; ver §9.3bis |
 | **B-379** | El tablero agrupa en el navegador; con miles de actividades conviene un agregado | 🔵 futuro |

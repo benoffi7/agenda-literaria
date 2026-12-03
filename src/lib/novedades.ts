@@ -65,6 +65,17 @@ export interface Novedad {
  */
 export const NOVEDADES: Novedad[] = [
   {
+    id: 'panel-a-todo-el-ancho',
+    fecha: '2026-12-03',
+    version: '1.11.0',
+    titulo: 'En la computadora, el panel usa todo el ancho',
+    detalle:
+      'En vista «PC», todas las pantallas del panel se estiran al ancho de la pantalla en vez ' +
+      'de quedar en una columna angosta, y los botones de arriba bajan a otra línea cuando no ' +
+      'entran. En vista «Celular» no cambia nada.',
+    donde: 'Todo el panel, en vista PC.',
+  },
+  {
     id: 'link-por-seccion',
     fecha: '2026-12-03',
     version: '1.11.0',
