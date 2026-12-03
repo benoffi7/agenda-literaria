@@ -2,6 +2,11 @@
 
 ## Sin publicar
 
+- **Ocho revisiones del 2026-12-03** (documentación, privacidad, trampas, pen-test,
+  arquitectura, accesibilidad, UX y roadmap) anotadas en el BACKLOG como B-2237 a
+  B-2246. Ninguna encontró algo crítico; dos P1: el tamaño de `firestore.rules` y el
+  aviso de cookies frente al contador de banners.
+
 - **La documentación al día** con lo hecho del 2026-11-30 al 2026-12-03: capítulos de
   ayuda de «Datos que faltan» y «Publicidad», la novedad del ancho completo, el mapa y
   los links por sección en `04-funcionalidades.md`, el roadmap (publicidad hecha, P1s

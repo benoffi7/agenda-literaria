@@ -41,6 +41,13 @@ proyecto · **P2** mejora real · **P3** cuando sobre tiempo.
 
 ## Pendiente de acción manual del dueño
 
+- **B-2240** — **verificar en la consola de Firebase que App Check esté exigiendo
+  («Enforced») en Firestore.** Los formularios públicos de Espacios y de propuestas
+  escriben sin login, y las reglas no tienen tope de cantidad: App Check en
+  enforcement es la única capa que frena a un script que cree miles de fichas
+  (pen-test del 2026-12-03, M-2). App Check → Firestore → estado, y que las
+  solicitudes no verificadas estén cerca de cero.
+
 - **B-2221** — corregir en el panel la fecha de fin del encuentro del 25/09 de
   **Tertulias Fanzineras**: dice el año **4050**. En el calendario público es un
   evento de dos mil años. Desde B-2221 el formulario no deja guardarla así, así que
@@ -66,6 +73,26 @@ proyecto · **P2** mejora real · **P3** cuando sobre tiempo.
 ## P0 — rompe algo o pierde datos
 
 ## P1 — bloquean el objetivo del proyecto
+
+### B-2237 · `firestore.rules` pesa 207 KB y el límite de Firestore es 256 KB · P1 — revisión de arquitectura (2026-12-03)
+
+Creció de 146 KB a 207 KB entre septiembre y hoy; **cada directorio de Espacios suma
+25–30 KB**, casi todo comentario (2.516 de 3.623 líneas; sin comentarios serían
+49 KB). Con ferias (B-2230) y dos ítems más **se pasa el límite y el deploy de
+reglas falla**. Arreglo: un test de presupuesto que falle arriba de ~220 KB y bajar
+la prosa larga de las reglas a `docs/07-seguridad.md`, dejando una línea con el
+porqué y la referencia D/B. Antes hay que ajustar los ~49 tests que leen el texto
+de las reglas. **Bloquea B-2230.**
+
+### B-2238 · El aviso de cookies dice «no se instala ninguna medición» y el contador de banners mide igual · P1 — auditor-privacidad (2026-12-03)
+
+`AvisoDeCookies.astro:70-71` promete que no hay medición hasta elegir, pero
+`ranura.ts` manda la señal del banner (y marca `sessionStorage`) sin mirar el
+consentimiento, también a quien eligió «Rechazar». Es la clase de B-848: una
+promesa que una función nueva volvió falsa. Arreglo recomendado: reescribir el
+aviso («No se instala Google Analytics hasta que elijas. Los banners cuentan
+vistas y clics, sin cookies ni datos tuyos») y dejar escrito en una D que el
+contador queda exento; con test que ate la frase al código de `medicion.ts`.
 
 ### B-1235 · La imagen de una propuesta no queda en la actividad al promoverla · P1 — 🟡 arreglado y verificado por partes, falta una conversión real (2026-09-24)
 
@@ -135,6 +162,112 @@ sale, lo que queda es una actividad sin flyer y un original huérfano que nadie
 barre (`propuestas/` no lo recorre `limpiarImagenesHuerfanas`).
 
 ## P2 — mejoras reales
+
+### B-2239 · El contador de publicidad: inflado, pérdidas y fallas silenciosas · P2 — pen-test, arquitectura y auditor-trampas (2026-12-03)
+
+Antes de entregarle el primer reporte pago a un anunciante:
+- **Inflado** (pen-test M-1): `Origin` y `User-Agent` se falsifican desde un script
+  y los ids están en `/vidriera.json`; ~2.400 señales por minuto pasan, y un clic no
+  exige impresión (CTR > 100 %). El tope es global por instancia, así que llenarlo
+  también tapa las señales legítimas de otro. Arreglo: tope por IP en memoria (un
+  `Map` con TTL de un minuto, nunca a disco) y la cota clics ≤ impresiones por
+  banner, lugar y día en el reporte.
+- **Pérdida de sumas** (arquitectura #7): `contador-de-vidriera.js:262-277` vacía lo
+  pendiente antes de que la escritura confirme y solo escribe con el pedido
+  siguiente. Escribir con temporizador y vaciar después de confirmar.
+- **Reintento** (auditor-trampas #4): si `leerCampanas` falla, cada beacon vuelve a
+  leer `/campanas` y todo se descarta con 204. En el `catch`, reintentar cada 30 s.
+- **Orden del deploy** (auditor-trampas #3): Hosting y Functions deployan en
+  paralelo; si falla el de Functions, `/senal` apunta a nada y el reporte sale en
+  cero sin error. `needs: functions` en el job de Hosting cuando cambia `functions/`,
+  o un POST de humo post-deploy.
+- **Referer** (auditor-privacidad #2): el beacon viaja con la URL de la página
+  (incluida la búsqueda `?q=`) y Cloud Run la loguea con la IP. Cambiar a
+  `fetch(…, { keepalive: true, referrerPolicy: 'no-referrer', credentials: 'omit' })`.
+
+### B-2240 · Verificar que App Check exija en Firestore · P2 — pen-test (2026-12-03), acción del dueño
+
+Es el paso de consola anotado arriba en «Pendiente de acción manual del dueño»: sin
+App Check en «Enforced», las escrituras anónimas de los formularios públicos no
+tienen tope. Si estuviera apagado, sumar además un trigger que cuente altas por hora
+y avise.
+
+### B-2241 · Antes de ferias: un registro único de directorios y el router del panel por tabla · P2 — revisión de arquitectura (2026-12-03)
+
+Sumar emprendimientos tocó **67 archivos** (`307a3eb5`); ferias hoy serían 55–60.
+**36 archivos** enumeran los directorios a mano. Propuesta, en orden: (1) derivar
+`IdDirectorio` y todas las listas (rol, sitemap, mapa, analítica, etiquetas) de
+`DIRECTORIOS`, con un test que compare las de `functions/` y `firebase.json`; (2) un
+`REGISTRO_DE_VISTAS` del panel que reemplace el ternario de contexto de ayuda, los
+botones repetidos y las ramas de `PantallaDelPanel`; (3) lector, endpoint JSON y
+buscador genéricos de directorio (no formularios ni fichas). Con eso ferias baja a
+~25 archivos. Junto con B-2237, antes de B-2230.
+
+### B-2242 · Accesibilidad: doce hallazgos WCAG 2.2 AA · P2 — revisión de accesibilidad (2026-12-03)
+
+Serios: el gráfico de visitas no anuncia nada con teclado (el `role="status"` está
+adentro de un `role="img"`); anillos de foco `ring-acento/40` a 1,97:1
+(`VisitasEnElTiempo`, `EstadisticasPanel`, `Reparto`) y un test de foco que solo mira
+`claseInput`; las pestañas de Publicidad tienen `role="tab"` sin el patrón;
+`Campo.tsx` no asocia ayuda ni error (`aria-describedby`/`aria-invalid`) y los
+formularios públicos no llevan el foco al primer error; el foco se pierde al subir el
+logo; el mapa no anuncia el resultado al filtrar. Menores: mapa (reduced-motion,
+nombre de la región, «Ver más» sin contexto, controles de Leaflet en inglés, tipo
+solo por color), banners sin aviso de pestaña nueva, panel sin `<nav>`/`<main>`,
+foco perdido al cambiar de vista, `document.title` fijo, grilla de ocupación sin
+`th`, saltos de encabezado en Reportes, botones de «Vista previa» de 16 px.
+
+### B-2243 · UX del panel: menú en todas las pantallas, bandeja «Para revisar» y aviso de guardado · P2 — revisión de UX (2026-12-03)
+
+Los 10 problemas, del más importante: (1) el menú solo existe en el listado — ~15
+botones grises sin orden; (2) las fichas de Espacios que llegan del público no
+avisan (sin contador); (3) guardar no confirma nada ni dice que el sitio tarda
+minutos; (4) los formularios públicos dicen «están marcadas abajo» con el mensaje
+abajo de todo; (5) «Sumá tu emprendimiento» tiene textos copiados de librerías y
+muestra el error técnico crudo del logo; (6) el recuadro «¿Tu espacio acá?» ocupa
+~280 px en el celular; (7) el mapa casi vacío ocupa 60 % de la pantalla y cada fila
+dice «sin punto en el mapa»; (8) en el celular «Leer cerca» quedó en «Más»;
+(9) la segmentación de campañas se tipea en slugs; (10) el panel no dice «Espacios»
+y la ayuda tiene jerga («rebuild», «slug»). Propuesta de menú en seis grupos: Para
+revisar · Agenda · Espacios (una pantalla con pestañas) · Difusión (correo y
+publicidad) · Estadísticas · Cuenta.
+
+### B-2244 · Huecos chicos de publicidad, mapa y panel · P2 — auditorías del 2026-12-03
+
+- **Vidriera a 30 días** (auditor-trampas #1): un banner programado a más de 30 días
+  no entra al JSON hasta que otro cambio dispare un build. Subir `DIAS_PROGRAMADOS`
+  al máximo que deja el panel, o avisarlo en el formulario.
+- **Mapa sin zona** (auditor-trampas #2): una ficha con `geo` y sin barrio ni ciudad
+  desaparece del mapa y «Datos que faltan» no la muestra. Sumar el hueco `zona`.
+- **Hash del panel** (auditor-trampas #5): cancelar el aviso de salida deja la barra
+  con otra sección; un link a una pantalla que el rol no ve deja el hash puesto.
+- **`esImagenDelBucket`** (auditor-privacidad #4): acepta cualquier bucket de Google;
+  exigir el del proyecto.
+- **`/anunciar` desactualizado** (auditor-privacidad #6): nombra solo home, barrios y
+  ciudades; derivar la lista de los lugares activos.
+- **Disparadores del auditor-privacidad** (#3): faltan el contador, `medicion.ts`, las
+  páginas de emprendimientos, `leer-cerca.astro`, `emprendimientos.ts`,
+  `emprendimiento-schema.ts` y `limpieza-imagenes.js`.
+- **`/leer-cerca` pide tiles a un tercero al cargar** (auditor-privacidad #5): escribir
+  la D que acepta la excepción, o cargar el mapa con un botón.
+
+### B-2245 · Endurecimiento: CSP, CSV, logo atado a su subida y dependencias · P3 — pen-test (2026-12-03)
+
+CSP en modo report-only (`script-src 'self'` + hashes, `img-src` bucket y OSM,
+`connect-src` Firebase/GA/Nominatim); el CSV de reportes no cita `\r`
+(`reporte.ts:113`); `logoPropuesto` puede nombrar cualquier objeto de `propuestas/`
+(atarlo a un registro de la callable); `npm audit fix` en `functions/`
+(`body-parser`); alertas de «verificación del navegador» falsificables (aceptar o
+pedir umbral sostenido).
+
+### B-2246 · Limpieza del roadmap y del backlog · P2 — revisión de roadmap (2026-12-03)
+
+Reescribir `docs/17-roadmap.md` como documento de tres horizontes (ahora / próximo /
+después) y archivar el de septiembre. Cerrar o decidir lo trabado: B-731 (mail de
+Search Console, más de dos meses), B-2176 (sin pregunta hecha), B-2203 (pasar a
+vigilado), B-1235 (una conversión real o bajarlo a P2). Los vencidos del roadmap: 3.9
+(resumen a organizadores, se cumplieron los tres meses) y 4.5 (correo automático).
+El CHANGELOG no corta versión desde 1.9.0.
 
 > **Cinco pedidos del dueño del 2026-11-30, B-2229 a B-2233.** Cuatro ya están hechos
 > y viven en `BACKLOG-cerrados.md` (B-2229, B-2231, B-2232, B-2233). **Queda B-2230**
