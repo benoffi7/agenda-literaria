@@ -2,6 +2,11 @@
 
 ## Sin publicar
 
+- **TypeScript pasa a la versión 6** (B-2208). Es una herramienta de desarrollo y no
+  llega al sitio ni al panel. La 7 —el compilador nuevo— queda en espera: todavía no
+  la soporta el chequeo de las páginas de Astro. El `tsconfig.json` dejó `baseUrl`,
+  que la 6 da por obsoleto.
+
 - **El SDK de Firebase del navegador pasa a la versión 13** (B-2208). Es el que usan
   el panel —el login con Google, el guardado, las imágenes— y los formularios
   públicos. No cambia nada a la vista: la 13 rompió solo una parte del SDK que no

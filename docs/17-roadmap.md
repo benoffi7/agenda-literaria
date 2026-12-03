@@ -104,6 +104,10 @@ que el dato publicado esté limpio.
   (B-2208). TypeScript 7 sigue trabado por `@astrojs/check`.
 - **Métrica:** `npm audit` de la raíz sin altas; login y guardado confirmados.
 - **Depende de:** que la 13 tenga parches publicados.
+- **Estado (2026-12-03):** subido a la 13.4 (B-2208). Las cuatro altas **no** se
+  fueron: `@firebase/firestore` sigue fijando `@grpc/grpc-js` en la 1.9, que en el
+  navegador no se usa. Falta que el dueño confirme login y guardado. TypeScript
+  quedó en la 6, vigilado hasta que `@astrojs/check` acepte la 7.
 
 ### P4 · Juntar los organizadores dudosos · S (dueño + script)
 

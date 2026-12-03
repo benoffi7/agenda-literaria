@@ -90,89 +90,6 @@ Las ya resueltas, con sus tablas
 
 ## P2 — mejoras reales
 
-### B-2208 · Dependencias mayores atrasadas · P2 — 🟡 casi todo hecho (2026-12-03), falta TypeScript 7
-
-**La foto del 2026-10-19** (lo que sigue ya está casi todo hecho; ver abajo). Raíz: `firebase` 11→13, `vitest` 3→5, `@astrojs/react` 6→7, `zod` 3→4,
-`typescript` 5.9→7, `firebase-admin` 13→14; patches de `astro` (7.3.8) y `react`
-(19.3). `functions/`: `firebase-functions` 6→7, `googleapis` 144→186,
-`google-auth-library` 9→11. La raíz tiene `google-auth-library` en
-`dependencies` y solo la usa un script. Sin Dependabot. `npm audit fix` resuelve
-sin breaking `devalue`, `undici`, `http-cache-semantics`, `source-map-js` y
-`smol-toml`. La foto de `10-salud` §6.2 es del 2026-09-09. **Arreglo:** un ítem
-por salto, empezando por los patches y `firebase-functions` + `googleapis` contra
-el emulador.
-
-**Hecho (2026-10-19):** `npm update` dentro de los rangos (Astro 7.3.8, React y
-React DOM 19.3.1, `@astrojs/react` 6.0.6, Testing Library, `yaml`) y `npm audit
-fix` sin breaking en la raíz; `google-auth-library` pasó a `devDependencies`. En
-`functions/` ya se había hecho con B-2189 y B-2206 (una sola `google-auth-library`,
-la 11). Verificado con `tsc`, `astro check`, la suite y el gate de build. Quedan 4
-altas en la raíz, todas `@grpc/grpc-js` dentro de `firebase` 11: en el navegador
-Firestore no usa gRPC, así que no hay superficie, y se van con firebase 13.
-
-**`firebase-functions` 6→7, hecho (2026-10-20):** sin uso de la API v1 ni de
-`functions.config()`; tipos, las 22 Functions cargan y la suite con emuladores en
-verde.
-
-**`firebase-admin` 13→14, hecho (2026-10-20)** en la raíz y en `functions/`: el
-único cambio que pegó fue que el error de Auth ya no trae `errorInfo` —el código
-está en `code`—, y `set-admin-claim.mjs` lo leía de ahí. Suite con emuladores y
-gate en verde.
-
-**`firebase` 11→12.19, hecho (2026-10-20):** a la 12 y no a la 13, a propósito: la
-13.0.0 salió el 2026-10-07 y no tenía ningún parche, y es el SDK del login del
-panel. Suite con emuladores y gate en verde; el login lo confirma el dueño después
-del deploy. Las 4 altas de `@grpc/grpc-js` se van con la 13.
-
-**`@astrojs/react` 6→7.0.1, hecho (2026-10-20):** `~7.0.1` y no la 7.1.0, que tenía
-cinco días; `oxc-transform-react` es un par opcional. Build, suite con emuladores y
-gate en verde.
-
-**`vitest` 3→5, hecho (2026-10-20):** el único cambio que pegó fue que Vitest 4
-sacó `poolOptions`. Con la opción ignorada en silencio, los tests de integración
-corrían en paralelo sobre el mismo emulador y daban 95 rojos; ahora el proyecto
-`integracion` usa `maxWorkers: 1`. La suite con emuladores, la de Tokio y `tsc`
-pasan.
-
-**`zod` 3→4.6, hecho (2026-10-20):** tres cosas pegaron. El camino de un error
-puede traer símbolos, y `faltaParaPublicar` e `issuesDelDocumento` ahora los
-descartan. El valor fuera de la lista cambió de código (`invalid_enum_value` →
-`invalid_value`), y el historial lo traduce igual que antes. Y el test que recorre
-el schema leía los internos de zod 3. Los mensajes por defecto de zod siguen en
-inglés, como en la 3: los obligatorios tienen mensaje propio. Pesa ~11 KB gzip más
-(24 contra 13) en el panel y en los formularios públicos «Sumar…»; el listado y
-el detalle no lo cargan. La suite con emuladores y el gate dan verde.
-
-**`google-auth-library` 10→11 en la raíz, hecho (2026-10-20):** la usa solo
-`verificar-calendario.mjs`, y subirla destapó B-2222.
-
-**El login y el guardado con firebase 12.19, confirmados por el dueño
-(2026-10-20).** La misma edición dejó escrita en producción la huella de Calendar
-(`sincronizacion/calendar`) de la actividad: el sync de B-2218 anda de punta a
-punta contra el calendario real.
-
-**TypeScript 7, bloqueado:** `@astrojs/check` 0.9 acepta TypeScript 5 o 6, y sin
-él los `.astro` vuelven a quedar sin chequear (B-2198). Se retoma cuando Astro lo
-soporte.
-
-**`firebase` 12.19→13.4, hecho (2026-12-03):** la 13 ya tiene cuatro menores
-encima de la .0 (13.4.0 es del 2026-11-16). La mayor rompió solo AI Logic, que no
-usamos; de App Check, Firestore, Auth, Storage y Functions no cambió ninguna API
-que llamemos. Lo único a tener en cuenta es de la 13.4: Auth, App Check y
-Analytics cargan sus scripts externos con una política de Trusted Types llamada
-`firebase-js-sdk-policy`, y si algún día la CSP de B-2245 agrega la directiva
-`trusted-types` tiene que permitir ese nombre. `tsc`, `astro check`, el build
-contra el emulador y el gate del artefacto en verde. El panel pesa casi igual:
-140,3 KB gzip al abrir (antes 139,6) y 571,5 KB contando lo que carga a demanda
-(antes 562,3); `/proponer`, 102,8 al abrir (igual) y 295,6 con lo diferido (antes
-286,3); el listado no cambia. **Lo que no pasó:** las 4 altas de `@grpc/grpc-js`
-no se fueron, porque `@firebase/firestore` 4.20 sigue fijando `@grpc/grpc-js`
-`~1.9`; en el navegador Firestore no usa gRPC, así que siguen sin superficie, y
-forzar la 1.14 con un `overrides` sería cambiarle al SDK una dependencia que no
-probó. Se van cuando el SDK la suba.
-
-**Falta:** TypeScript 7, bloqueado por `@astrojs/check`.
-
 ### B-370 a B-379, B-480 y B-481 · La analítica del sitio público · P2 — todo hecho salvo B-379, futuro con condición (roadmap D5, 2026-12-03)
 
 **Los diez ítems que salieron de la arquitectura de la analítica
@@ -319,6 +236,103 @@ cierra cuando el aviso deje de marcarla.
 ## P3 — cuando sobre tiempo
 
 ## Vigilado — sin trabajo hasta que se cumpla su condición
+
+### B-2208 · Dependencias mayores atrasadas · P3 — vigilado (2026-12-03): todo hecho salvo TypeScript 7, que espera a `@astrojs/check`
+
+**La foto del 2026-10-19** (lo que sigue ya está casi todo hecho; ver abajo). Raíz: `firebase` 11→13, `vitest` 3→5, `@astrojs/react` 6→7, `zod` 3→4,
+`typescript` 5.9→7, `firebase-admin` 13→14; patches de `astro` (7.3.8) y `react`
+(19.3). `functions/`: `firebase-functions` 6→7, `googleapis` 144→186,
+`google-auth-library` 9→11. La raíz tiene `google-auth-library` en
+`dependencies` y solo la usa un script. Sin Dependabot. `npm audit fix` resuelve
+sin breaking `devalue`, `undici`, `http-cache-semantics`, `source-map-js` y
+`smol-toml`. La foto de `10-salud` §6.2 es del 2026-09-09. **Arreglo:** un ítem
+por salto, empezando por los patches y `firebase-functions` + `googleapis` contra
+el emulador.
+
+**Hecho (2026-10-19):** `npm update` dentro de los rangos (Astro 7.3.8, React y
+React DOM 19.3.1, `@astrojs/react` 6.0.6, Testing Library, `yaml`) y `npm audit
+fix` sin breaking en la raíz; `google-auth-library` pasó a `devDependencies`. En
+`functions/` ya se había hecho con B-2189 y B-2206 (una sola `google-auth-library`,
+la 11). Verificado con `tsc`, `astro check`, la suite y el gate de build. Quedan 4
+altas en la raíz, todas `@grpc/grpc-js` dentro de `firebase` 11: en el navegador
+Firestore no usa gRPC, así que no hay superficie, y se van con firebase 13.
+
+**`firebase-functions` 6→7, hecho (2026-10-20):** sin uso de la API v1 ni de
+`functions.config()`; tipos, las 22 Functions cargan y la suite con emuladores en
+verde.
+
+**`firebase-admin` 13→14, hecho (2026-10-20)** en la raíz y en `functions/`: el
+único cambio que pegó fue que el error de Auth ya no trae `errorInfo` —el código
+está en `code`—, y `set-admin-claim.mjs` lo leía de ahí. Suite con emuladores y
+gate en verde.
+
+**`firebase` 11→12.19, hecho (2026-10-20):** a la 12 y no a la 13, a propósito: la
+13.0.0 salió el 2026-10-07 y no tenía ningún parche, y es el SDK del login del
+panel. Suite con emuladores y gate en verde; el login lo confirma el dueño después
+del deploy. Las 4 altas de `@grpc/grpc-js` se van con la 13.
+
+**`@astrojs/react` 6→7.0.1, hecho (2026-10-20):** `~7.0.1` y no la 7.1.0, que tenía
+cinco días; `oxc-transform-react` es un par opcional. Build, suite con emuladores y
+gate en verde.
+
+**`vitest` 3→5, hecho (2026-10-20):** el único cambio que pegó fue que Vitest 4
+sacó `poolOptions`. Con la opción ignorada en silencio, los tests de integración
+corrían en paralelo sobre el mismo emulador y daban 95 rojos; ahora el proyecto
+`integracion` usa `maxWorkers: 1`. La suite con emuladores, la de Tokio y `tsc`
+pasan.
+
+**`zod` 3→4.6, hecho (2026-10-20):** tres cosas pegaron. El camino de un error
+puede traer símbolos, y `faltaParaPublicar` e `issuesDelDocumento` ahora los
+descartan. El valor fuera de la lista cambió de código (`invalid_enum_value` →
+`invalid_value`), y el historial lo traduce igual que antes. Y el test que recorre
+el schema leía los internos de zod 3. Los mensajes por defecto de zod siguen en
+inglés, como en la 3: los obligatorios tienen mensaje propio. Pesa ~11 KB gzip más
+(24 contra 13) en el panel y en los formularios públicos «Sumar…»; el listado y
+el detalle no lo cargan. La suite con emuladores y el gate dan verde.
+
+**`google-auth-library` 10→11 en la raíz, hecho (2026-10-20):** la usa solo
+`verificar-calendario.mjs`, y subirla destapó B-2222.
+
+**El login y el guardado con firebase 12.19, confirmados por el dueño
+(2026-10-20).** La misma edición dejó escrita en producción la huella de Calendar
+(`sincronizacion/calendar`) de la actividad: el sync de B-2218 anda de punta a
+punta contra el calendario real.
+
+**TypeScript 7, bloqueado:** `@astrojs/check` 0.9 acepta TypeScript 5 o 6, y sin
+él los `.astro` vuelven a quedar sin chequear (B-2198). Se retoma cuando Astro lo
+soporte.
+
+**`firebase` 12.19→13.4, hecho (2026-12-03):** la 13 ya tiene cuatro menores
+encima de la .0 (13.4.0 es del 2026-11-16). La mayor rompió solo AI Logic, que no
+usamos; de App Check, Firestore, Auth, Storage y Functions no cambió ninguna API
+que llamemos. Lo único a tener en cuenta es de la 13.4: Auth, App Check y
+Analytics cargan sus scripts externos con una política de Trusted Types llamada
+`firebase-js-sdk-policy`, y si algún día la CSP de B-2245 agrega la directiva
+`trusted-types` tiene que permitir ese nombre. `tsc`, `astro check`, el build
+contra el emulador y el gate del artefacto en verde. El panel pesa casi igual:
+140,3 KB gzip al abrir (antes 139,6) y 571,5 KB contando lo que carga a demanda
+(antes 562,3); `/proponer`, 102,8 al abrir (igual) y 295,6 con lo diferido (antes
+286,3); el listado no cambia. **Lo que no pasó:** las 4 altas de `@grpc/grpc-js`
+no se fueron, porque `@firebase/firestore` 4.20 sigue fijando `@grpc/grpc-js`
+`~1.9`; en el navegador Firestore no usa gRPC, así que siguen sin superficie, y
+forzar la 1.14 con un `overrides` sería cambiarle al SDK una dependencia que no
+probó. Se van cuando el SDK la suba.
+
+**TypeScript 5.9→6.0.3, hecho (2026-12-03), y la 7 a «Vigilado»:** la 7 es el
+compilador nativo y no trae la API de JavaScript de siempre —el paquete exporta
+solo la versión y una API `unstable/*`—, así que no puede andar nada que use
+TypeScript como biblioteca: `@astrojs/check` (su par sigue siendo `^5 || ^6`, en la
+0.9.12) y dos tests nuestros (`contraste-del-panel` y `sin-comentarios`, que parsean
+el código con `ts.createSourceFile`). No se forzó. Se subió a la última 6, que sí
+soportan todos; lo único que pegó fue `baseUrl`, que la 6 da por obsoleto (y la 7
+saca): se borró y los `paths` del `tsconfig.json` pasaron a `./…`. `tsc` (raíz y
+`functions/`), `astro check`, la suite con emuladores y el build en verde; el
+bundle no cambia, porque TypeScript no llega al navegador.
+
+**Condición para retomar TypeScript 7:** que `@astrojs/check` acepte `typescript`
+7 en su `peerDependencies` (`npm view @astrojs/check peerDependencies`). Ese día
+también hay que mover los dos tests a la API nueva o dejarlos sobre un `typescript`
+6 aparte.
 
 ### B-2247 · Pasar la CSP de `Report-Only` a `enforce` · P3 — vigilado (2026-12-03)
 
