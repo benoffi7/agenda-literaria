@@ -2910,7 +2910,9 @@ Las campañas que se cargan en el panel salen en el sitio por **`/vidriera.json`
 (nombre neutro, para que un bloqueador no lo tire por el nombre): lo arma el build
 con los banners de las campañas **activas**, sin pausar, que no vencieron y que
 empiezan dentro de los próximos 30 días (`lib/publicidad/vidrieraPublica.ts`, una
-whitelist). **Qué banner se ve lo decide el navegador** con el reloj de quien mira
+whitelist). Un banner programado para más adelante entra solo: la frescura
+(`verificarFrescuraDelSitio`, cada 30 minutos) rehace el sitio cuando un banner entra
+a esa ventana o vence (D-1292, B-2244). **Qué banner se ve lo decide el navegador** con el reloj de quien mira
 (`lib/publicidad/rotacion.ts`): por fecha —el día argentino entero, así que un
 banner vence a la medianoche aunque no haya rebuild—, por lugar, por el recorte de
 barrio o ciudad, y por peso, sin repetir en la página. Lo pinta un script vanilla

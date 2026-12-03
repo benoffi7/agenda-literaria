@@ -9,7 +9,9 @@
   qué arreglar, los porcentajes y los repartos dejan afuera las actividades que ya
   pasaron.
 
-- **Huecos chicos de publicidad, mapa y panel** (B-2244): la pieza de un banner
+- **Huecos chicos de publicidad, mapa y panel** (B-2244): un banner cargado para
+  dentro de más de 30 días ya no espera a que otro cambio rehaga el sitio: la
+  frescura lo rehace cuando entra a esa ventana o vence (D-1292). La pieza de un banner
   tiene que venir del bucket del proyecto, no de cualquier bucket de Google
   (`esImagenDelBucket` mira el nombre del bucket además del host). «Datos que faltan» suma
   el hueco **Barrio o ciudad**: una ficha sin zona desaparecía del mapa «Leer cerca»

@@ -16,7 +16,12 @@ import { sinComentarios } from '../scripts/sin-comentarios.mjs';
 import { construirVidriera, CAMPOS_DE_LA_VIDRIERA, DIAS_PROGRAMADOS } from '@/lib/publicidad/vidrieraPublica';
 import { bannersDeLaVidriera, elegirBanner, elegirPorPeso, esImagenDelBucket } from '@/lib/publicidad/rotacion';
 import { finDelDia, inicioDelDia } from '@/lib/publicidad/modelo';
-import { campanaAmeritaRebuild, CAMPOS_DE_LA_VIDRIERA as CAMPOS_DE_LA_FUNCTION } from '../functions/publicidad.js';
+import {
+  campanaAmeritaRebuild,
+  CAMPOS_DE_LA_VIDRIERA as CAMPOS_DE_LA_FUNCTION,
+  DIAS_PROGRAMADOS as DIAS_DE_LA_FUNCTION,
+  vidrieraPideRebuild,
+} from '../functions/publicidad.js';
 import type { Campana, Creatividad } from '@/types/publicidad';
 
 const raiz = (rel: string) => fileURLToPath(new URL(`../${rel}`, import.meta.url));
@@ -255,5 +260,73 @@ describe('el marcado del banner', () => {
     const firebase = JSON.parse(readFileSync(raiz('firebase.json'), 'utf8'));
     const regla = firebase.hosting.headers.find((h: { source?: string }) => h.source === '/vidriera.json');
     expect(regla?.headers).toContainEqual({ key: 'Cache-Control', value: 'no-cache' });
+  });
+});
+
+/**
+ * B-2244, D-1292 — un banner programado a más de 30 días no está en el JSON, y
+ * el sitio no se rehace solo. La frescura (cada 30 minutos) pregunta esto con el
+ * reloj de la corrida; acá el reloj es falso.
+ */
+describe('la vidriera se rehace cuando un banner entra a la ventana o vence — D-1292', () => {
+  const DIA = 86_400_000;
+  // Arranca el 1 de marzo: entra a la ventana de 30 días el 30 de enero.
+  const lejos = banner({ desde: inicioDelDia('2027-03-01')!, hasta: finDelDia('2027-03-31')! });
+  const entra = inicioDelDia('2027-03-01')!.getTime() - 30 * DIA;
+  const vence = finDelDia('2027-03-31')!.getTime();
+  const campanas = [campana({ creatividades: [lejos] })];
+  const despachado = (ms: number) => ({ pendiente: false, agotado: false, disparado: new Date(ms) });
+
+  it('la copia de functions/ dice los mismos días que el build', () => {
+    expect(DIAS_DE_LA_FUNCTION).toBe(DIAS_PROGRAMADOS);
+  });
+
+  it('el build de antes no lo trae, y el de después del cruce sí', () => {
+    expect(construirVidriera(campanas, new Date(entra - 1)).banners).toEqual([]);
+    expect(construirVidriera(campanas, new Date(entra + 1)).banners).toHaveLength(1);
+  });
+
+  it('pide el rebuild una vez cruzada la entrada, si el último despacho fue antes', () => {
+    const rebuild = despachado(entra - 10 * DIA);
+    expect(vidrieraPideRebuild({ campanas, rebuild, ahora: entra - 1 })).toBe(false);
+    expect(vidrieraPideRebuild({ campanas, rebuild, ahora: entra + 1 })).toBe(true);
+  });
+
+  it('y deja de pedirlo cuando sale el despacho siguiente: un build por cruce', () => {
+    expect(vidrieraPideRebuild({ campanas, rebuild: despachado(entra + 5 * 60_000), ahora: entra + 3_600_000 })).toBe(false);
+  });
+
+  it('el vencimiento también pide, para que el hub deje de reservar el lugar', () => {
+    const rebuild = despachado(vence - DIA);
+    expect(vidrieraPideRebuild({ campanas, rebuild, ahora: vence + 1 })).toBe(true);
+  });
+
+  it('no marca con un build pendiente ni con el rebuild agotado', () => {
+    const ahora = entra + 1;
+    const viejo = entra - DIA;
+    expect(vidrieraPideRebuild({ campanas, rebuild: { ...despachado(viejo), pendiente: true }, ahora })).toBe(false);
+    expect(vidrieraPideRebuild({ campanas, rebuild: { ...despachado(viejo), agotado: true }, ahora })).toBe(false);
+  });
+
+  it('lo que no está al aire no pide nada: campaña sin activar o banner pausado', () => {
+    const rebuild = despachado(entra - DIA);
+    const ahora = entra + 1;
+    expect(vidrieraPideRebuild({ campanas: [campana({ estado: 'reservada', creatividades: [lejos] })], rebuild, ahora })).toBe(false);
+    expect(
+      vidrieraPideRebuild({ campanas: [campana({ creatividades: [{ ...lejos, pausada: true }] })], rebuild, ahora }),
+    ).toBe(false);
+  });
+
+  it('lee las fechas como Timestamp de Firestore, que es como llegan a la Function', () => {
+    const ts = (d: Date) => ({ toMillis: () => d.getTime() });
+    const comoFirestore = [campana({ creatividades: [{ ...lejos, desde: ts(lejos.desde as Date), hasta: ts(lejos.hasta as Date) } as never] })];
+    expect(vidrieraPideRebuild({ campanas: comoFirestore, rebuild: despachado(entra - DIA), ahora: entra + 1 })).toBe(true);
+  });
+
+  it('la frescura la consulta y marca con su propio nombre, no con marcarRebuild', () => {
+    const src = sinComentarios(readFileSync(raiz('functions/frescura-trigger.js'), 'utf8'));
+    expect(src).toMatch(/vidrieraPideRebuild\(/);
+    expect(src).toMatch(/await vigilarVidriera\(db, ahora\)/);
+    expect(src).toMatch(/remarcarPorVidriera\(db\)/);
   });
 });

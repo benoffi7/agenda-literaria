@@ -57,7 +57,8 @@ import { OPCIONES_BASE } from './despliegue.js';
 import { crearIssue } from './github-issues.js';
 import { ERROR_DE_ENVIO_CORTADO, reportesAtascados } from './reportes.js';
 import { DOC_LATIDOS, latidosVencidos } from './latidos.js';
-import { remarcarPorFrescura } from './marca-de-rebuild.js';
+import { remarcarPorFrescura, remarcarPorVidriera } from './marca-de-rebuild.js';
+import { vidrieraPideRebuild } from './publicidad.js';
 import {
   compararFrescura,
   compararMarcas,
@@ -279,6 +280,29 @@ const vigilarLatidos = async (db, ahora) => {
   await ref.set({ avisado: Object.fromEntries(vencidos.map((n) => [n, ahora])) }, { merge: true });
 };
 
+/**
+ * B-2244, D-1292 — un banner programado a más de `DIAS_PROGRAMADOS` días no está
+ * en `/vidriera.json`, y el sitio no se rehace solo: sin esto llegaba su día y no
+ * salía. La decisión es `vidrieraPideRebuild` (`publicidad.js`); va acá y no en un
+ * schedule propio porque un job más de Scheduler se cobra (B-2212). De las
+ * campañas se piden solo los dos campos que deciden, y de `sistema/rebuild` los
+ * tres que dicen si ya hay un build en camino.
+ */
+const vigilarVidriera = async (db, ahora) => {
+  const [campanas, [snapRebuild]] = await Promise.all([
+    db.collection('campanas').where('estado', '==', 'activa').select('estado', 'creatividades').get(),
+    db.getAll(db.doc('sistema/rebuild'), { fieldMask: ['pendiente', 'agotado', 'disparado'] }),
+  ]);
+  const pide = vidrieraPideRebuild({
+    campanas: campanas.docs.map((d) => d.data()),
+    rebuild: snapRebuild.exists ? snapRebuild.data() : null,
+    ahora,
+  });
+  if (!pide) return;
+  logger.info('un banner entró a la vidriera o venció: se rehace el sitio (D-1292)');
+  await remarcarPorVidriera(db);
+};
+
 export const verificarFrescuraDelSitio = onSchedule(OPCIONES, async () => {
   const db = getFirestore();
   const ref = db.doc(DOC);
@@ -303,6 +327,15 @@ export const verificarFrescuraDelSitio = onSchedule(OPCIONES, async () => {
       alerta: 'barrido-sin-correr',
       error: e?.message,
     });
+  }
+
+  // B-2244 — y la vidriera que quedó vieja por el reloj. Mismo criterio.
+  try {
+    await vigilarVidriera(db, ahora);
+  } catch (e) {
+    // Sin `alerta`: la corrida siguiente vuelve a probar en media hora, y lo peor
+    // que pasa es que un banner salga con esa demora.
+    logger.warn('no se pudo revisar si la vidriera quedó vieja', { error: e?.message });
   }
 
   if (!SITIO_PUBLICO) {

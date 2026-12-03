@@ -14459,6 +14459,47 @@ público no avisaban.
 B-620) y contar «Datos que faltan» en cada apertura del panel (cientos de lecturas por
 sesión para un número que no urge).
 
+## D-1292 · La vidriera se rehace sola cuando un banner entra a los 30 días, desde la frescura y sin un schedule nuevo
+
+**B-2244, 2026-12-03, auditor-trampas.** `/vidriera.json` lleva lo vigente y lo
+programado a `DIAS_PROGRAMADOS` (30) días; el navegador prende y apaga cada banner
+por fecha (D-1279). Un banner cargado para dentro de más de 30 días no viajaba
+hasta que otro cambio disparara un build, y el sitio no tiene rebuild diario: si en
+esas semanas nadie tocaba nada, el banner llegaba su día y no salía.
+
+**Qué se decidió:** `verificarFrescuraDelSitio`, que ya corre cada 30 minutos,
+revisa **de paso** las campañas activas (`vigilarVidriera`, en su propio `try`,
+como destrabar reportes y los latidos) y marca el rebuild con
+`remarcarPorVidriera` cuando algún banner **entró a la ventana** (`desde − 30 días`)
+o **venció** (`hasta`) después del último despacho (`sistema/rebuild.disparado`).
+La decisión es pura (`vidrieraPideRebuild` en `functions/publicidad.js`) y tiene
+test con reloj falso.
+
+- **Contra el último despacho, no «una vez por día».** El build que sale después
+  del despacho lee Firestore más tarde, así que ya incluye todo lo que cruzó antes;
+  comparar contra `disparado` hace la marca idempotente sin guardar estado propio:
+  una vez que el build salió, el mismo cruce no vuelve a pedir nada.
+- **No marca si ya hay un build pendiente ni si el rebuild está agotado**: marcar
+  rearma los intentos (`CAMPOS_REARME`), y hacerlo cada media hora anularía el
+  tope de D-23 justo cuando GitHub está fallando.
+- **El vencimiento también**, aunque el navegador ya apaga el banner vencido: el
+  build es el que decide si un hub reserva el lugar, y sin rehacerlo la página
+  guarda el hueco de un banner que ya no está. Es a lo sumo un build por banner.
+- **`DIAS_PROGRAMADOS` se copia en `functions/`** (se despliega sola, D-20) y
+  `tests/publicidad-vidriera.test.ts` exige que las dos copias coincidan.
+
+**Qué se descartó:**
+
+- **Un `onSchedule` diario propio**, que era la recomendación del ítem. Es un job
+  más de Cloud Scheduler, y por encima de los tres gratis cada uno se cobra
+  (B-2212); por el mismo motivo destrabar reportes (B-2205) y los latidos (B-2220)
+  viven adentro de la frescura. Además, a la frescura cada 30 minutos el banner le
+  llega con menos de una hora de demora, y no al día siguiente.
+- **Subir `DIAS_PROGRAMADOS` al máximo**: el panel no pone tope a la fecha de
+  inicio, así que no hay máximo, y cada día de más publica antes una campaña que
+  todavía no salió.
+- **Solo avisarlo en el formulario**: el panel ya lo dice, y avisar no lo arregla.
+
 ## D-1293 · `/leer-cerca` le pide los tiles a OpenStreetMap al cargar: excepción aceptada a D-254 y D-340, solo en esa ruta
 
 **B-2244, 2026-12-03, auditor-privacidad #5.** D-254 sacó el `preconnect` a GA4 y

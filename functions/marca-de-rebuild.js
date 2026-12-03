@@ -82,3 +82,14 @@ export const marcarRebuild = async (
  * horas. A lo sumo un build extra por día y por divergencia distinta.
  */
 export const remarcarPorFrescura = (db) => marcarRebuild(db, 'frescura');
+
+/**
+ * B-2244, D-1292 — volver a pedir el build porque **un banner entró a la ventana
+ * de `/vidriera.json` o venció**, no porque algo cambió. Existe con nombre propio
+ * por el mismo motivo que `remarcarPorFrescura`: es un efecto **condicionado** a
+ * `vidrieraPideRebuild`, y `marcarRebuild` está en `EFECTOS_INCONDICIONALES`.
+ *
+ * Acotado por quien lo llama: `vidrieraPideRebuild` deja de pedir apenas sale el
+ * despacho siguiente, así que es a lo sumo un build por cruce.
+ */
+export const remarcarPorVidriera = (db) => marcarRebuild(db, 'vidriera');
