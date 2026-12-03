@@ -1,5 +1,5 @@
 /**
- * La lectura de `sistema/estado-del-catalogo` — B-379, D-1297. Solo el acceso;
+ * La lectura de `sistema/estado-del-catalogo` — B-379, D-1298. Solo el acceso;
  * la interpretación es `tableroGuardado.ts`.
  *
  * `sistema/*` es `read: if esAdmin()` y `write: if false` en `firestore.rules`:

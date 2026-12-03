@@ -149,7 +149,7 @@ export function EstadisticasPanel({ onEditar }: Props) {
 
   /**
    * El cálculo en el navegador: la colección entera y `tableroDelCatalogo`, la
-   * misma función que corre la Function (D-1297). Es el respaldo si no hay
+   * misma función que corre la Function (D-1298). Es el respaldo si no hay
    * documento, y lo que hace «Recalcular ahora».
    */
   const calcularAca = (cuando: Date) =>

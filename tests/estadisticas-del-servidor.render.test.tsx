@@ -1,5 +1,5 @@
 /**
- * B-379, D-1297 — el tablero con y sin el documento que calcula la Function.
+ * B-379, D-1298 — el tablero con y sin el documento que calcula la Function.
  *
  * Con documento vigente: **una lectura** —no se lee la colección—, dice
  * «Calculado hace N minutos», y un aviso abre su actividad leyéndola por id. Sin

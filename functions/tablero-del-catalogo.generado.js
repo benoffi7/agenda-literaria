@@ -1,5 +1,5 @@
 // GENERADO por `npm run generar:tablero` desde src/lib/tableroDelCatalogo.ts — no editar a mano.
-// B-379, D-1297. Lo ata tests/tablero-del-catalogo.test.ts.
+// B-379, D-1298. Lo ata tests/tablero-del-catalogo.test.ts.
 // @ts-nocheck — el tipado vive en el .ts de origen.
 
 

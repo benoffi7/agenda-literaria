@@ -1,6 +1,6 @@
 /**
  * Empaqueta `src/lib/tableroDelCatalogo.ts` en `functions/tablero-del-catalogo.generado.js`
- * — B-379, D-1297.
+ * — B-379, D-1298.
  *
  * `functions/` se despliega con su propio `package.json` y no puede importar
  * `src/` (D-20). El cálculo del tablero depende de una docena de módulos de
@@ -22,7 +22,7 @@ export const SALIDA = 'functions/tablero-del-catalogo.generado.js';
 
 const CABECERA =
   '// GENERADO por `npm run generar:tablero` desde src/lib/tableroDelCatalogo.ts — no editar a mano.\n' +
-  '// B-379, D-1297. Lo ata tests/tablero-del-catalogo.test.ts.\n' +
+  '// B-379, D-1298. Lo ata tests/tablero-del-catalogo.test.ts.\n' +
   '// @ts-nocheck — el tipado vive en el .ts de origen.\n';
 
 /** El bundle, como texto. No escribe nada: el test lo usa para comparar. */

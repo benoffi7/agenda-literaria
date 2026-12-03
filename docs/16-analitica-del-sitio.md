@@ -1136,8 +1136,13 @@ retirado a propósito.
   guarda** (B-378): el panel de un admin la saca sola, la primera vez que carga
   el catálogo en el mes, en `/fotosDelCatalogo/{AAAA-MM}`. Con una sola foto no
   hay tendencia que mostrar; dibujarla cuando haya tres es **B-2164**.
-- **No calcula del lado del servidor.** Agrupa 46 documentos en el navegador, que
-  es instantáneo. Con unos miles conviene un agregado → **B-379**.
+- **Desde el 2026-12-03 calcula del lado del servidor** (B-379, D-1298). La
+  Function de frescura guarda el tablero en `sistema/estado-del-catalogo` y el
+  panel lee **un** documento en vez de la colección entera; dice «Calculado hace
+  N minutos» y ofrece «Recalcular ahora». Si el documento no está o es viejo,
+  calcula en el navegador como antes. El cálculo es uno solo:
+  `src/lib/tableroDelCatalogo.ts`, empaquetado para la Function
+  (`npm run generar:tablero`).
 - **Sí manda un evento**, y uno solo: `funcion_usada` con
   `funcion: estadisticas-abrir` y, como `valor`, cuántas actividades tenía el
   catálogo. Contesta la única pregunta que decide si vale construir la mitad que
@@ -1598,7 +1603,7 @@ semana sin el tag es una semana de historia que no se recupera**.
 | **B-377** | El **inventario publicitario**: una salida pública nueva | ✅ hecho (2026-12-03) como **B-2231** (D-1279) |
 | **B-378** | El tablero del catálogo es una foto y no una serie: guardar la foto para ver la tendencia | ✅ hecho (2026-09-28) — se guarda en `/fotosDelCatalogo/{AAAA-MM}`, la saca el panel de un admin. Dibujar la serie es **B-2164** |
 | **B-2236** | Las visitas del sitio en el tiempo: gráfico de líneas por día, semana o mes, con todo el histórico | ✅ hecho (2026-12-03) — `sistema/analitica-serie` y «Las visitas en el tiempo» en la pestaña del sitio; ver §9.3bis |
-| **B-379** | El tablero agrupa en el navegador; con miles de actividades conviene un agregado | 🔵 futuro |
+| **B-379** | El tablero agrupa en el navegador; con miles de actividades conviene un agregado | ✅ hecho (2026-12-03) — `sistema/estado-del-catalogo`, D-1298 |
 | **B-480** | **Era bloqueante para B-372:** apagar «Búsquedas en el sitio» y «Clics salientes» (Enhanced Measurement) en la consola de GA4 — ningún código de este repo los tapa (D-253, §7.4) | ✅ **hecho (2026-09-03)**, y con dos apagados más que aparecieron al configurarlo: los `page_view` por historial de navegación —el buscador reescribe la URL en cada filtro— y el borrado de la clave de consulta `q` en «Ocultar datos», que es la red durable |
 | **B-481** | Las tipografías (`fonts.googleapis.com`/`fonts.gstatic.com`) eran una conexión a un tercero en el load, la misma clase que D-254 sacó para GA4 — autoalojarlas la elimina | ✅ **hecho (2026-09-03)** — servidas desde `/fuentes/`, **cero terceros** en el load y un pedido menos, con los números en [§7.4ter](#74ter--las-tipografías-autoalojadas-b-481). D-340 |
 | **B-500** | El aviso «ya-paso»: reencuadrado (D-270) y después sacado del todo (D-273), porque la lista crece sin techo y no pide acción para casi nada | ✅ hecho (2026-09-03) |

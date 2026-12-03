@@ -2,7 +2,7 @@ import { instanteDeTimestamp } from '@/lib/sesiones';
 import { VERSION_DEL_TABLERO, type TableroDelCatalogo } from '@/lib/tableroDelCatalogo';
 
 /**
- * Cómo el panel interpreta `sistema/estado-del-catalogo` — B-379, D-1297.
+ * Cómo el panel interpreta `sistema/estado-del-catalogo` — B-379, D-1298.
  *
  * Puro, como `resumenDelSitio.ts`: la lectura de Firestore vive en
  * `tableroDelServidor.ts`, y lo que hay que testear —cuándo el documento sirve y

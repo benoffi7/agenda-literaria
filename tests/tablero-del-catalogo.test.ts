@@ -1,5 +1,5 @@
 /**
- * B-379, D-1297 — el tablero «Estado del catálogo» calculado en el servidor.
+ * B-379, D-1298 — el tablero «Estado del catálogo» calculado en el servidor.
  *
  * Cuatro promesas:
  *

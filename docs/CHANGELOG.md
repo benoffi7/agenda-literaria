@@ -20,6 +20,14 @@
   igual. Nacen apagadas, así que las actividades de antes no cambian. Son internas como
   todo «Difusión»: no salen al sitio ni al calendario.
 
+- **Estadísticas abre al toque, aunque el catálogo tenga miles de actividades**
+  (B-379, D-1298). El tablero «Estado del catálogo» ya no lee todas las
+  actividades cada vez que se abre: lo calcula el servidor cada media hora si hubo
+  cambios (y una vez por día igual) y el panel lee un solo documento. Arriba dice
+  «Calculado hace N minutos», avisa si hubo cambios después y tiene «Recalcular
+  ahora» para verlo al instante. Si el cálculo del servidor todavía no está, el
+  panel lo hace como antes.
+
 - **Una política de seguridad de contenido, por ahora en modo observación** (B-2245).
   El sitio y el panel declaran de qué lugares pueden cargar scripts, imágenes y
   conexiones; el navegador todavía no bloquea nada, solo anota en la consola lo que

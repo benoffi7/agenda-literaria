@@ -3955,7 +3955,10 @@ genera costo de base de datos.
   barridos en una función de mantenimiento ahorraría ~USD 0,30/mes; por eso no se
   sumó un schedule para destrabar reportes (B-2205) y va dentro de la frescura.
 - **Lecturas de Firestore: cerca de las 50.000 gratis por día.** La frescura lee
-  una por publicada en cada corrida: ~25.000/día. `limpiarImagenesHuerfanas` lee
+  una por publicada en cada corrida: ~25.000/día. Desde B-379 (D-1298) la
+  misma corrida lee además `/actividades` entera cuando el tablero del catálogo
+  quedó viejo —una vez por día, más una por cada media hora con ediciones—, y a
+  cambio abrir Estadísticas pasa de una lectura por actividad a una sola. `limpiarImagenesHuerfanas` lee
   las actividades y sus versiones una vez por día, cada build ~550, y cada vuelta
   al listado del panel otras ~550 (B-2203). Pasarse cuesta USD 0,06 cada 100.000:
   centavos. Si un día molesta, lo primero es que la frescura compare `generadoEn`

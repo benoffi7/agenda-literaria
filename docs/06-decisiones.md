@@ -14619,3 +14619,52 @@ del tallerista del texto para redes.
 campo de handles a normalizar para un caso que hoy son dos cuentas conocidas);
 borrar el Instagram del organizador o del tallerista (rompe la ficha pública y el
 evento de Calendar, que sí lo muestran).
+
+## D-1298 · El tablero del catálogo lo calcula la Function de frescura con el código del panel empaquetado, y el panel lo lee de un documento
+
+**B-379, 2026-12-03 (roadmap D5).** Antes el panel leía `/actividades` entera cada vez
+que se abría Estadísticas y agrupaba en el navegador: con miles de actividades,
+miles de lecturas y una pantalla lenta. Tomado lo recomendado:
+
+- **Un documento, `sistema/estado-del-catalogo`**, con todo lo que dibuja la
+  pestaña «El catálogo» (`estado`, `sedes`, `ritmo`) y los `titulos` por slug que
+  usa «El sitio público». Las listas de avisos llevan solo `id` y `titulo`, para
+  abrir cada actividad (el panel la lee por id al tocarla). Sin regla nueva: ya
+  vale `sistema/*` → lectura admin, escritura `false`.
+- **Lo recalcula `verificarFrescuraDelSitio`**, que ya corre cada 30 minutos: sin
+  un job de Scheduler más (D-1292). Recalcula si hay una **marca** posterior al
+  último cálculo, si cambió el día en Buenos Aires (el tablero cuenta solo lo
+  actual o futuro, decisión del dueño del 2026-12-03) o si cambió la versión. La
+  marca (`marcadoEn`) la escribe `syncCalendar` dentro del mismo
+  `if (pideRebuild(...))` que la del rebuild: el write-back de `calendarEventId`
+  no cuenta como cambio (trampa 3). El cálculo guarda `calculadoSobre` = la marca
+  que leyó antes de leer la colección, así que una edición durante el cálculo no
+  se pierde (la carrera de B-85).
+- **Una sola implementación del cálculo, empaquetada.** `functions/` no puede
+  importar `src/` (D-20), y el cálculo depende de una docena de módulos del panel.
+  En vez de copiarlo a mano, `npm run generar:tablero` empaqueta
+  `src/lib/tableroDelCatalogo.ts` con esbuild en
+  `functions/tablero-del-catalogo.generado.js` (commiteado: el deploy no lo
+  regenera), y `tests/tablero-del-catalogo.test.ts` vuelve a empaquetar y compara
+  byte a byte. `esbuild` pasa a ser `devDependency` explícita (antes llegaba solo
+  por Vite).
+- **El panel nunca depende del documento.** Si no existe (antes de la primera
+  corrida después del deploy), es de otra versión, es más viejo que 26 horas o
+  vino sin tablero (no entraba en 1 MiB, ~8.000 actividades), calcula en el
+  navegador como antes. Con documento muestra «Calculado hace N minutos», avisa si
+  hubo cambios después y ofrece «Recalcular ahora» (lee la colección, como antes).
+- **La foto mensual (`fotoDelCatalogo.ts`) queda igual**: la saca el listado del
+  panel, que ya tiene la colección en memoria por su cuenta; moverla no ahorra
+  nada.
+
+**Costo, dicho:** abrir Estadísticas pasa de N lecturas a **una**. Del lado del
+servidor, cada recálculo cuesta N: uno por día sin ediciones, y uno por cada media
+hora con ediciones. Con 550 actividades son entre ~550 y unas pocas miles de
+lecturas por día, chico al lado de las ~25.000 que ya lee la frescura.
+
+**Descartado:** recalcular en cada `onDocumentWritten` (N lecturas por edición,
+sin debounce); una Function nueva programada (otro job que se cobra); copiar el
+cálculo a mano en `functions/` (dos «¿ya pasó?», la clase de B-88); calcularlo en
+el build de Astro (el build corre solo cuando cambia algo publicado, y los
+borradores también cuentan en el tablero); un contador incremental (cada aviso
+depende del reloj, no solo de la escritura).

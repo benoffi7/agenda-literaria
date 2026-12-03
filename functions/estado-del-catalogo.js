@@ -1,5 +1,5 @@
 /**
- * **El tablero «Estado del catálogo» calculado en el servidor** — B-379, D-1297.
+ * **El tablero «Estado del catálogo» calculado en el servidor** — B-379, D-1298.
  *
  * Antes el panel leía `/actividades` entera cada vez que se abría Estadísticas y
  * agrupaba en el navegador: con miles de actividades son miles de lecturas y una

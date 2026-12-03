@@ -126,7 +126,7 @@ que el dato publicado esté limpio.
 | D2 | **Un correo por ciudad** (ex 4.6) | que Mar del Plata no reciba Palermo | haya **dos ciudades con semana propia** de actividades | M |
 | D3 | **Datos abiertos** (ex 6.4): una página con licencia para el `events.json` | que medios y bibliotecas citen la agenda | **alguien pida reusar** los datos, o el formato quede quieto seis meses | S |
 | D4 | **Que los organizadores carguen con cuenta propia** | menos trabajo de carga del equipo | un organizador mande **cuatro o más propuestas por mes** (sale de A1/P1) | M |
-| D5 | **El tablero agrega en el servidor** (B-379) | que no agrupe miles en el navegador | el catálogo pase las **3.000 actividades** o el tablero tarde en abrir | M |
+| D5 | **El tablero agrega en el servidor** (B-379) | que no agrupe miles en el navegador | el catálogo pase las **3.000 actividades** o el tablero tarde en abrir | M — ✅ hecho (2026-12-03, adelantado: D-1298) |
 | D6 | **Imágenes por dominio propio y App Check en Storage** (B-222, B-846) | egreso y portabilidad; cerrar la URL portadora de los flyers privados | el egreso de Storage **aparezca en la factura** o la bandeja tenga volumen | L |
 
 ## Lo que no se hace

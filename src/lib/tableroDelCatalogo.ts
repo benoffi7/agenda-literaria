@@ -5,7 +5,7 @@ import { resumenDeSedes, type ResumenDeSedes } from '@/lib/sedesRepetidas';
 import type { ActividadConId } from '@/types/actividad';
 
 /**
- * **Todo lo que la pestaña «El catálogo» dibuja, en una sola función** — B-379, D-1297.
+ * **Todo lo que la pestaña «El catálogo» dibuja, en una sola función** — B-379, D-1298.
  *
  * Es el cálculo que antes hacía `EstadisticasPanel` en tres `useMemo` sueltos, y
  * se juntó acá porque ahora lo corren **dos** lados:

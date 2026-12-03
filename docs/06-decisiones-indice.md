@@ -351,6 +351,7 @@ cambio.
 - [D-1293](06-decisiones.md#d-1293--leer-cerca-le-pide-los-tiles-a-openstreetmap-al-cargar-excepción-aceptada-a-d-254-y-d-340-solo-en-esa-ruta) · `/leer-cerca` le pide los tiles a OpenStreetMap al cargar: excepción aceptada a D-254 y D-340, solo en esa ruta
 - [D-1296](06-decisiones.md#d-1296--la-csp-de-contenido-va-en-report-only-sin-endpoint-de-reportes-y-las-alertas-falsificables-se-aceptan) · La CSP de contenido va en Report-Only, sin endpoint de reportes, y las alertas falsificables se aceptan
 - [D-1297](06-decisiones.md#d-1297--dos-casillas-internas-para-no-arrobar-al-organizador-o-al-tallerista-en-el-texto-para-redes) · Dos casillas internas para no arrobar al organizador o al tallerista en el texto para redes
+- [D-1298](06-decisiones.md#d-1298--el-tablero-del-catálogo-lo-calcula-la-function-de-frescura-con-el-código-del-panel-empaquetado-y-el-panel-lo-lee-de-un-documento) · El tablero del catálogo lo calcula la Function de frescura con el código del panel empaquetado, y el panel lo lee de un documento
 
 ## Otras secciones del registro
 
