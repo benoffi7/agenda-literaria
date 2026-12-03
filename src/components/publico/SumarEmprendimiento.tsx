@@ -99,10 +99,23 @@ export function SumarEmprendimiento({
   const [logo, setLogo] = useState<{ path: string; nombre: string; vista: string } | null>(
     null,
   );
-  // B-2242 — al subir, el campo de archivo desaparece: el foco va a «Quitar».
+  /*
+   * B-2242 — el foco no se pierde ni al subir ni al quitar. Al subir, el campo de
+   * archivo se oculta y el foco va a «Quitar»; al quitar, vuelve al campo. El
+   * `<input>` **no se desmonta**: oculto sigue siendo el mismo nodo, así que al
+   * volver no hay que buscarlo, y su valor se limpia para que elegir de nuevo el
+   * mismo archivo dispare el cambio.
+   */
   const quitarLogo = useRef<HTMLButtonElement>(null);
+  const inputLogo = useRef<HTMLInputElement>(null);
+  const huboLogo = useRef(false);
   useEffect(() => {
     if (logo) quitarLogo.current?.focus();
+    else if (huboLogo.current) {
+      if (inputLogo.current) inputLogo.current.value = '';
+      inputLogo.current?.focus();
+    }
+    huboLogo.current = logo !== null;
   }, [logo]);
   useEffect(
     () => () => {
@@ -114,7 +127,8 @@ export function SumarEmprendimiento({
   const [falloLogo, setFalloLogo] = useState<string | null>(null);
 
   const alElegirLogo = async (archivo: File | undefined) => {
-    if (!archivo) return;
+    // Sin `disabled` mientras sube (B-2242): deshabilitar el campo enfocado tira el foco.
+    if (!archivo || subiendoLogo) return;
     setSubiendoLogo(true);
     setFalloLogo(null);
     try {
@@ -420,17 +434,20 @@ export function SumarEmprendimiento({
         ayuda="Opcional. Un JPG o un PNG de hasta 3 MB."
       >
         <div className="flex flex-col gap-2">
-          {!logo && (
-            <input
-              id="emp-pub-logo"
-              type="file"
-              accept="image/jpeg,image/png"
-              className={claseInput}
-              disabled={subiendoLogo}
-              onChange={(e) => void alElegirLogo(e.target.files?.[0])}
-            />
-          )}
-          {subiendoLogo && <p className="body-sm text-super">Subiendo…</p>}
+          <input
+            ref={inputLogo}
+            id="emp-pub-logo"
+            type="file"
+            accept="image/jpeg,image/png"
+            className={claseInput}
+            hidden={logo !== null}
+            aria-disabled={subiendoLogo || undefined}
+            onChange={(e) => void alElegirLogo(e.target.files?.[0])}
+          />
+          {/* B-2242 — «Subiendo…» y «Subiste…» se anuncian: el foco está en otro lado. */}
+          <p aria-live="polite" className="body-sm text-super empty:hidden">
+            {subiendoLogo ? 'Subiendo…' : logo ? `Subiste «${logo.nombre}».` : ''}
+          </p>
           {logo && (
             <div className="flex flex-wrap items-center gap-3">
               <img
@@ -438,17 +455,14 @@ export function SumarEmprendimiento({
                 alt={`El logo que subiste: ${logo.nombre}`}
                 className="h-16 w-16 border border-borde object-contain"
               />
-              <p className="body-sm text-super">
-                Subiste «{logo.nombre}».{' '}
-                <button
-                  ref={quitarLogo}
-                  type="button"
-                  className={claseBotonSecundario}
-                  onClick={() => setLogo(null)}
-                >
-                  Quitar
-                </button>
-              </p>
+              <button
+                ref={quitarLogo}
+                type="button"
+                className={claseBotonSecundario}
+                onClick={() => setLogo(null)}
+              >
+                Quitar
+              </button>
             </div>
           )}
         </div>

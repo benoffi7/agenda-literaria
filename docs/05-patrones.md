@@ -858,6 +858,13 @@ error; con `comoGrupo` lo lleva el `role="group"`. **El error de un campo no es 
 `publico/primerError.ts`, que nombra los campos y lleva el foco al primero. No
 pongas un id `-ayuda` o `-error` propio con el mismo prefijo que un `htmlFor`.
 
+**Una subida de archivo no mueve el foco al vacío** (B-2242). El campo no se
+deshabilita mientras sube —`disabled` sobre el control enfocado tira el foco al
+`body`—: la función ignora un segundo archivo y el campo lleva `aria-disabled`. Si
+el campo se oculta al terminar (el logo de `SumarEmprendimiento`), se oculta con
+`hidden` y **no se desmonta**, el foco va a «Quitar», y al quitar vuelve al mismo
+campo. «Subiendo…» y lo que quedó cargado van en un `aria-live="polite"`.
+
 > Los dos comparten **una sola hoja de fuentes** (`Base.astro`), así que bajar una
 > familia solo para el panel se lo cobra a las cinco páginas públicas. Es el motivo
 > por el que el serif del panel es una face del sistema y no una webfont.

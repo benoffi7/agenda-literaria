@@ -339,7 +339,9 @@ function EditorDeBanner({ banner: c, anunciante, errores, onCambio, onDuplicar, 
     c.slots.some((s) => slotPorId(s)?.segmento === eje);
 
   const subir = async (tipo: TipoDePieza, archivo: File | undefined) => {
-    if (!archivo) return;
+    // B-2242 — una subida a la vez, pero sin `disabled`: deshabilitar el campo que
+    // tiene el foco lo tira al `body` y quien usa teclado tiene que volver a buscarlo.
+    if (!archivo || subiendo !== null) return;
     setSubiendo(tipo);
     setFalloSubida(null);
     try {
@@ -457,14 +459,16 @@ function EditorDeBanner({ banner: c, anunciante, errores, onCambio, onDuplicar, 
             label={tipo === 'ancha' ? 'Imagen para computadora (2400×600)' : 'Imagen para teléfono (1200×900)'}
             ayuda="JPG o PNG. Se le sacan los datos ocultos al subirla.">
             <input id={`${c.id}-${tipo}`} type="file" accept="image/jpeg,image/png"
-              disabled={subiendo !== null}
+              aria-disabled={subiendo !== null || undefined}
               onChange={(e) => void subir(tipo, e.target.files?.[0])} />
-            {subiendo === tipo && <p className="text-xs text-tinta/65">Subiendo…</p>}
-            {c[tipo] && (
-              <p className="text-xs text-tinta/65">
-                Cargada: {c[tipo]!.ancho}×{c[tipo]!.alto}
-              </p>
-            )}
+            {/* B-2242 — se anuncia: quien usa lector no ve aparecer el texto. */}
+            <p aria-live="polite" className="text-xs text-tinta/65 empty:hidden">
+              {subiendo === tipo
+                ? 'Subiendo…'
+                : c[tipo]
+                  ? `Cargada: ${c[tipo]!.ancho}×${c[tipo]!.alto}`
+                  : ''}
+            </p>
           </Campo>
         ))}
       </div>
@@ -474,12 +478,13 @@ function EditorDeBanner({ banner: c, anunciante, errores, onCambio, onDuplicar, 
 
       {(c.ancha || c.compacta) && (
         <div className="flex flex-col gap-2">
-          <div className="flex gap-2 text-xs">
-            Vista previa:
+          {/* B-2242 — un grupo con nombre, y botones con el blanco táctil de 44px. */}
+          <div role="group" aria-label="Vista previa" className="flex items-center gap-2 text-xs">
+            <span aria-hidden="true">Vista previa:</span>
             {(['escritorio', 'telefono'] as const).map((v) => (
               <button key={v} type="button" aria-pressed={vista === v}
                 onClick={() => setVista(v)}
-                className={`rounded px-2 ${vista === v ? 'bg-tinta text-white' : 'border border-borde'}`}>
+                className={`min-h-touch rounded px-3 ${vista === v ? 'bg-tinta text-white' : 'border border-borde'}`}>
                 {v === 'escritorio' ? 'Computadora' : 'Teléfono'}
               </button>
             ))}

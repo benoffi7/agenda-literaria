@@ -10,6 +10,9 @@
   de Estadísticas y Espacios, y comparten el mismo componente. En todos los formularios,
   al entrar a un campo el lector de pantalla lee su ayuda o su error y sabe si está
   mal cargado; los errores ya no interrumpen uno por campo: se anuncia un solo resumen.
+  Al subir el logo de un emprendimiento o la imagen de un banner, el foco no se pierde
+  (ni al quitar el logo) y «Subiendo…» / «Subiste…» se anuncian. Los botones de «Vista
+  previa» de un banner tienen el tamaño táctil y forman un grupo con nombre.
 
 - **Espacios suma su sexta sección: las ferias de libros, con sus puestos** (B-2230).
   Los paseos de libros de plazas y parques —Plaza Italia (la Plazoleta Santa Fe),
