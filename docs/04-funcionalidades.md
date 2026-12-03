@@ -64,7 +64,10 @@ nuevas de los desplegables y banners que vencen en 7 días—, con su número y 
 para resolverla. El número del menú las suma. **Las fichas se cuentan con
 `getCountFromServer`** (una consulta de conteo por directorio, al abrir el panel y al
 cambiar de pantalla), no bajando las colecciones. «Datos que faltan» va abajo y sin
-número: contarlo obliga a leer todas las fichas publicadas, y se hace al abrirla.
+número: contarlo obliga a leer todas las fichas publicadas, y se hace al abrirla. Desde
+«Datos que faltan» y «Propuestas», **«← Volver» lleva a «Para revisar»** si se llegó
+desde ahí (`pantallaDeVolver` en `src/lib/registroDeVistas.ts`, B-2244); con un link
+directo vuelve al listado.
 
 **El aviso de guardado**: al guardar una actividad, una ficha o una efeméride aparece
 abajo, por ocho segundos, «Guardado. Sale en el sitio en unos minutos», con «Ver en el

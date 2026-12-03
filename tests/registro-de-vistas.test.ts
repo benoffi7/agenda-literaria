@@ -7,6 +7,7 @@ import {
   REGISTRO_DE_VISTAS,
   TIPOS_DE_VISTA,
   contextoDeAyuda,
+  pantallaDeVolver,
   tiposDeVistaQue,
 } from '@/lib/registroDeVistas';
 import { VISTAS_CON_FORMULARIO } from '@/lib/salida-del-panel';
@@ -86,5 +87,24 @@ describe('el registro reemplaza las listas sueltas', () => {
       const menu = REGISTRO_DE_VISTAS[t].menu;
       if (menu) expect(grupos.has(menu.grupo), `${t} → ${menu.grupo}`).toBe(true);
     }
+  });
+});
+
+describe('«← Volver» desde una pantalla sin formulario — B-2244', () => {
+  it('desde «Datos que faltan» y «Propuestas» vuelve a «Para revisar» si se vino de ahí', () => {
+    expect(pantallaDeVolver('faltantes', 'revisar')).toBe('revisar');
+    expect(pantallaDeVolver('propuestas', 'revisar')).toBe('revisar');
+  });
+
+  it('con un link directo, o viniendo de otra pantalla, vuelve al listado como antes', () => {
+    expect(pantallaDeVolver('faltantes', null)).toBe('lista');
+    expect(pantallaDeVolver('faltantes', 'calendario')).toBe('lista');
+    expect(pantallaDeVolver('calendario', 'revisar')).toBe('lista');
+  });
+
+  it('el chasis lo usa con la pantalla sin formulario anterior', () => {
+    const app = sinComentarios(fuente('src/components/admin/AdminApp.tsx'));
+    expect(app).toMatch(/pantallaDeVolver\(vista\.tipo, recorrido\.current\.previa\)/);
+    expect(app).toMatch(/if \(tieneFormulario\(vista\.tipo\)\) return;/);
   });
 });

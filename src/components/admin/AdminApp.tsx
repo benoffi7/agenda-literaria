@@ -85,7 +85,7 @@ import {
   type Vista,
 } from '@/components/admin/pantallas/vista';
 import type { User } from 'firebase/auth';
-import { contextoDeAyuda } from '@/lib/registroDeVistas';
+import { contextoDeAyuda, pantallaDeVolver } from '@/lib/registroDeVistas';
 import { MenuDelPanel } from '@/components/admin/MenuDelPanel';
 import { NOMBRE } from '@/lib/identidad';
 
@@ -352,7 +352,26 @@ export function AdminApp() {
    * el mes que se estaba mirando — justo lo que `volverA` existe para evitar.
    */
   const destinoDeVolver = (): Vista =>
-    tieneFormulario(vista.tipo) ? { tipo: volverA } : { tipo: 'lista' };
+    tieneFormulario(vista.tipo)
+      ? { tipo: volverA }
+      : ({ tipo: pantallaDeVolver(vista.tipo, recorrido.current.previa) } as Vista);
+
+  /**
+   * B-2244 — de qué pantalla sin formulario se llegó a la actual, para que
+   * «Volver» desde «Datos que faltan» o «Propuestas» lleve a «Para revisar» si
+   * se vino de ahí (`pantallaDeVolver`). Los formularios no cuentan: ir a una
+   * ficha y volver a la bandeja no cambia de dónde se había llegado a ella. Es
+   * un ref y no estado porque nada se dibuja con esto; se lee al tocar el botón.
+   */
+  const recorrido = useRef<{ actual: string | null; previa: string | null }>({
+    actual: null,
+    previa: null,
+  });
+  useEffect(() => {
+    if (tieneFormulario(vista.tipo)) return;
+    const r = recorrido.current;
+    if (r.actual !== vista.tipo) recorrido.current = { actual: vista.tipo, previa: r.actual };
+  }, [vista.tipo]);
 
   /**
    * B-203 — el fin de sesión que no pasa por el botón «Salir».

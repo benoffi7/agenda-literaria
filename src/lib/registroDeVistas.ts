@@ -259,6 +259,24 @@ export const grupoDeLaVista = (tipo: string): GrupoDelMenu | null => {
 };
 
 /**
+ * **A dónde lleva «← Volver» desde una pantalla sin formulario** — B-2244.
+ *
+ * Al listado de actividades, salvo que la pantalla viva adentro de otra
+ * (`dentroDe`) **y se haya llegado desde esa**: «Datos que faltan» y
+ * «Propuestas» se abren desde «Para revisar», y volver al listado ahí era
+ * perder el lugar. Un link directo a `/admin#faltantes` no vino de ningún lado
+ * y vuelve al listado, como antes.
+ *
+ * `vieneDe` es la pantalla sin formulario que estaba abierta antes de ésta —
+ * los formularios del medio no cuentan: abrir una ficha desde «Datos que
+ * faltan» y volver no cambia de dónde se llegó a la bandeja—.
+ */
+export const pantallaDeVolver = (tipo: string, vieneDe: string | null): TipoDeVista => {
+  const padre = definicionDeVista(tipo)?.dentroDe;
+  return padre && vieneDe === padre && esTipoDeVista(vieneDe) ? vieneDe : 'lista';
+};
+
+/**
  * Las pantallas que van en las pestañas de Espacios: las bandejas de cada
  * directorio, en el orden del registro (B-2243).
  */
