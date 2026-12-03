@@ -126,7 +126,7 @@ describe('la lectura de la base pide solo lo que usa', () => {
 
   it('ningún centinela de lo privado llega al archivo, aunque se lo pasen (§5.1)', () => {
     const C = 'CENTINELA_PRIVADO';
-    const a = {
+    const a: Record<string, any> = {
       ...act('p', 'Casa', ['2026-11-01']),
       difusion: { arrobar: [`@${C}`], notas: C },
       online: { url: `https://zoom.us/${C}` },

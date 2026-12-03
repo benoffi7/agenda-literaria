@@ -118,8 +118,8 @@ export const vistasGuardadas = (analitica) => {
  *
  * @param {{
  *   actividades: any[],
- *   opcionesOrganizador: any[],
- *   analitica: any,
+ *   opcionesOrganizador?: any[],
+ *   analitica?: any,
  *   ahora: Date,
  *   tope?: number,
  * }} entrada
