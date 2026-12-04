@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+- **«Mi perfil»: las preguntas del diseño, respondidas** (B-2249, D-1299). El perfil
+  se guarda en el servidor con el primer «Guardar»; la página es `/mi-perfil`; el
+  mail de contacto de la política de privacidad es agendaleh@gmail.com; no se
+  contrata Identity Platform; y ningún perfil se borra por falta de uso. Solo
+  documentación: el sitio no cambió.
+
 - **La alerta de «verificación del navegador» avisa solo si el problema se sostiene**
   (B-2248): 3 o más avisos en 15 minutos, en una política propia; la alerta general
   ya no la incluye. Configurado en Google Cloud el 2026-12-04.

@@ -14717,9 +14717,8 @@ Lo que el PRD decide para poder construirlo, y que no se revisa sin motivo:
 - **Nadie lee un perfil ajeno, tampoco el admin**: la regla no tiene `esAdmin()`.
   El equipo ve totales con piso de 5 en `sistema/perfiles`.
 - **La cuenta anónima nace con el primer gesto que guarda, no con la visita**, y
-  el SDK se importa dinámico en ese momento. El disparador queda en una
-  constante, porque la variante «recién al pasar al teléfono o crear cuenta» es
-  pregunta abierta.
+  el SDK se importa dinámico en ese momento. La variante «recién al pasar al
+  teléfono o crear cuenta» la descartó el dueño el 2026-12-04.
 - **El sitio público usa una app de Firebase con nombre propio**, para que su
   sesión no se pise con la del panel en el mismo origen.
 - **El traspaso al teléfono** es un código de un solo uso, de 10 minutos,
@@ -14739,3 +14738,17 @@ largas para un documento que pesa menos de 60 KB); que el admin pueda leer
 perfiles «para dar soporte» (no hay forma de verificar quién pide); el `user_id`
 de GA4; emitir códigos de traspaso desde una cuenta con mail (un QR robado daría
 acceso a una cuenta permanente).
+
+**Las cinco preguntas del § 16 del PRD, respondidas por el dueño el 2026-12-04:**
+
+1. **El perfil nace en el servidor con el primer «Guardar»**, no al pasar al
+   teléfono.
+2. **El mail de contacto de `/privacidad` es `agendaleh@gmail.com`.** Siguen
+   abiertos el nombre del responsable y si se inscribe la base ante la autoridad
+   de protección de datos personales.
+3. **No se pasa a Identity Platform.**
+4. **La página es `/mi-perfil`.**
+5. **Ningún perfil se borra por abandono**, tenga cuenta o no. Se descartó el
+   borrado a los 30 días (vacíos) y a los 180 (con contenido); solo se limpian
+   los usuarios anónimos de Auth sin documento y los códigos de traspaso
+   vencidos. `/privacidad` dice «dura hasta que lo borres».

@@ -124,8 +124,8 @@ Corto, en segunda persona, sin la palabra «anónimo» en la interfaz (se dice
 > de la agenda no tiene una pantalla para mirar perfiles. Vemos totales: cuántos
 > perfiles hay y cuántas veces se guardó cada actividad.
 >
-> **Cuánto dura.** Un perfil sin cuenta que no se abre en seis meses se borra
-> solo. Uno con cuenta dura hasta que lo borres.
+> **Cuánto dura.** Hasta que lo borres. No borramos perfiles por falta de uso,
+> tengan cuenta o no.
 >
 > **Cómo lo borrás o te lo llevás.** Desde Mi perfil → «Tus datos»: «Descargar
 > todo» y «Borrar mi perfil». Borrar es inmediato y no se puede deshacer.
@@ -133,8 +133,8 @@ Corto, en segunda persona, sin la palabra «anónimo» en la interfaz (se dice
 > **La medición es otra cosa.** Google Analytics se usa solo si lo aceptás y no
 > sabe nada de tu perfil: no le mandamos tu identificador ni tu mail.
 
-La política nombra además a **un responsable y un mail de contacto** (pregunta
-abierta 2), a Google como proveedor (Firebase), y qué pasa con el correo semanal
+La política nombra además a **un responsable y el mail de contacto,
+`agendaleh@gmail.com`** (§16, pregunta 2), a Google como proveedor (Firebase), y qué pasa con el correo semanal
 (Mailchimp, lista aparte, sin relación con el perfil).
 
 ## 5 · Cuentas
@@ -149,8 +149,8 @@ Tres motivos, y cualquiera alcanza:
   no tiene que cambiar y la frase «sin cuenta» sigue siendo cierta para la
   mayoría de las visitas.
 - **Costo.** Una cuenta por visitante son miles de usuarios abandonados por mes,
-  un token de App Check por cada uno (que es lo único que se cobra, §9) y un
-  barrido que crece sin techo.
+  un token de App Check por cada uno (que es lo único que se cobra, §9) y
+  documentos que, como no se borran por abandono (§8), se acumulan sin techo.
 - **Peso.** Auth y Firestore se importan **dinámico** en ese momento o al abrir
   `/mi-perfil`. La home y las fichas no cargan un byte del SDK (§10).
 
@@ -158,13 +158,10 @@ En ese primer gesto la respuesta aparece **en el lugar** (`aria-live`, sin toast
 ni modal): «Guardado en tu perfil de este dispositivo. Queda en nuestro
 servidor, sin tu nombre ni tu mail. [Qué guardamos]». Se muestra una vez.
 
-> **Variante conservadora, evaluada y dejada como pregunta abierta 1.** Que nada
-> suba al servidor hasta que la persona pida «pasar al teléfono» o «crear
-> cuenta»: mientras tanto todo sigue en `localStorage` como hoy. Es compatible
-> con el login anónimo (el anónimo nace en ese momento) y **es el mismo código**:
-> lo único que cambia es qué gesto dispara `asegurarPerfil()`. Este PRD diseña la
-> decisión del dueño —el primer guardado— y deja el disparador en **una
-> constante**, para que cambiar de variante sea una línea y no una reescritura.
+> **Variante conservadora, evaluada y descartada por el dueño el 2026-12-04**
+> (§16, pregunta 1). Era que nada subiera al servidor hasta que la persona
+> pidiera «pasar al teléfono» o «crear cuenta». **El perfil nace con el primer
+> «Guardar».** El disparador sigue en una constante, porque no cuesta nada.
 
 ### 5.2 · Sesión separada de la del panel
 
@@ -259,7 +256,7 @@ lo vea.
 | Riesgo | Qué se hace |
 |---|---|
 | **Mail ajeno o mal tipeado** | `sendEmailVerification` al crear. Sin verificar se puede guardar y usar el perfil; **no** recibe ningún mail que no sea de la cuenta, y el perfil lo dice («Confirmá tu mail para no perder el acceso»). Una cuenta con mail sin verificar a los 30 días vuelve a tratarse como abandonable (§8) |
-| **Contraseña débil** | mínimo **10 caracteres**, sin reglas de composición (longitud antes que símbolos). Se valida en el cliente y —si la consola lo permite— con la política de contraseñas de Firebase Auth, que es la que no se puede saltear con un `curl` (pregunta abierta 3). Se rechazan las obvias: el propio mail, «agendaleh», una lista corta de las más usadas |
+| **Contraseña débil** | mínimo **10 caracteres**, sin reglas de composición (longitud antes que símbolos). Se valida en el cliente y —si la consola lo permite— con la política de contraseñas de Firebase Auth, que es la que no se puede saltear con un `curl` (sin Identity Platform, §16 pregunta 3: la que dé Firebase Auth tal como está). Se rechazan las obvias: el propio mail, «agendaleh», una lista corta de las más usadas |
 | **Enumeración de mails** | activar la **protección contra enumeración** de Firebase Auth. Los mensajes son neutros: «Si ese mail tiene cuenta, te mandamos un enlace», nunca «ese mail no existe» |
 | **Fuerza bruta** | el límite propio de Firebase Auth por cuenta y por IP (`too-many-requests`), que no se configura pero existe. La pantalla lo traduce: «Demasiados intentos. Probá en unos minutos o recuperá tu contraseña» |
 | **Recuperación** | `sendPasswordResetEmail`, con la plantilla **en castellano** y el remitente del proyecto. El enlace vence (lo fija Firebase). Cambiar la contraseña cierra las otras sesiones |
@@ -353,7 +350,7 @@ export interface Perfil {
   visitaAnteriorEn: Timestamp | null;   // contra ésta se calculan las novedades
 
   // ── meta ──────────────────────────────────────────────────────────────────
-  conCuenta: boolean;               // false = «este dispositivo». Lo usa el barrido
+  conCuenta: boolean;               // false = «este dispositivo»
   traspasos: number;
   ultimoTraspasoEn: Timestamp | null;
   creadoEn: Timestamp;
@@ -441,7 +438,6 @@ colección.
   calculadoEn: Timestamp,
   total: number, conCuenta: number, sinCuenta: number,
   conAlgoGuardado: number, conVoy: number, conPreferencias: number,
-  borradosPorAbandono: number,        // del último barrido
   guardadosPorSlug: Record<string, number>,   // solo los que tienen 5 o más
   seguidoresPorSlug: Record<string, number>,  // ídem
 }
@@ -450,28 +446,28 @@ colección.
 **Piso de 5**: un conteo de 1 o 2 sobre una actividad chica de un barrio chico
 describe a alguien. Por debajo del piso el número no se escribe.
 
-## 8 · Limpieza de perfiles abandonados
+## 8 · No se borran perfiles por abandono
 
-Una Function programada diaria, **`barrerPerfilesAbandonados`**, con su latido en
-`sistema/latidos` como los demás barridos (B-2220):
+**Decidido por el dueño el 2026-12-04** (§16, pregunta 5): un perfil no se borra
+por falta de uso, tenga cuenta o no. Lo borra la persona, desde «Tus datos». El
+diseño anterior borraba a los 30 días los vacíos y a los 180 los que tenían algo;
+quedó descartado.
+
+Lo único que se limpia **no es un perfil**. Una Function programada diaria,
+**`barrerAnonimosSinPerfil`**, con su latido en `sistema/latidos` como los demás
+barridos (B-2220):
 
 | Qué | Cuándo se borra | Qué se borra |
 |---|---|---|
-| Perfil **sin cuenta** y **vacío** (sin guardados, seguidos ni preferencias) | 30 días sin visita | documento + usuario de Auth |
-| Perfil **sin cuenta** con contenido | **180 días** sin visita | documento + usuario de Auth |
-| Cuenta con mail **sin verificar** | 30 días desde el alta, y pasa a tratarse como «sin cuenta» | — |
-| Perfil **con cuenta** | nunca por abandono | — |
 | Usuario anónimo de Auth **sin documento** (se creó y falló la primera escritura) | 7 días | usuario de Auth |
-| Códigos de traspaso | al vencer | documento |
+| Códigos de traspaso (tajada 4) | al vencer | documento |
 
-Corta por tiempo y por lote, como los otros barridos, y es idempotente. A los
-150 días de inactividad el perfil avisa **en la propia pantalla** si la persona
-vuelve («Los perfiles sin cuenta que no se abren en seis meses se borran»); no
-hay a quién mandarle un mail, y esa es justamente la gracia de no pedirlo.
+Corta por tiempo y por lote, como los otros barridos, y es idempotente.
 
-Firebase tiene borrado automático de anónimos a los 30 días, pero **solo con
-Identity Platform** y con un plazo que no se elige: no reemplaza a este barrido
-(pregunta abierta 3).
+**Lo que cuesta:** los perfiles huérfanos —Safari borra la sesión a los 7 días
+sin visita (§15)— y los de abuso quedan en Firestore. Pesan menos de 60 KB y
+`sistema/perfiles` los cuenta; si algún día el volumen lo pide, se revisa con
+números, no antes.
 
 ## 9 · Cuotas y costo
 
@@ -497,8 +493,7 @@ por día).
   Dos palancas: subir la vida del token de App Check (de 1 hora a 1 día o más) y
   que el SDK no se cargue fuera de `/mi-perfil` o de un gesto de guardado.
 - **El abuso**: un script que crea perfiles anónimos en loop. Lo frenan App Check
-  exigido en Firestore, el tope de 1 MiB por documento, el barrido de vacíos a 30
-  días y el budget alert de USD 5/mes, que **hay que revisar al salir la tajada
+  exigido en Firestore, el tope de 1 MiB por documento y el budget alert de USD 5/mes, que **hay que revisar al salir la tajada
   1** (§14).
 
 ## 10 · El sitio estático no cambia
@@ -696,7 +691,7 @@ La base, y la única que cambia promesas. **No sale sin sus textos.**
   `/mis-favoritos` redirige.
 - Migración del `localStorage` (§6).
 - `/privacidad`, los cuatro textos de §4, el pie, y los tres casos nuevos del test.
-- «Descargar todo» y «Borrar mi perfil»; `barrerPerfilesAbandonados`;
+- «Descargar todo» y «Borrar mi perfil»; `barrerAnonimosSinPerfil` (§8);
   `sistema/perfiles`.
 
 Criterios de aceptación:
@@ -776,7 +771,7 @@ son parte del perfil base y **no salen sin un consentimiento propio**.
 | Cuándo | Qué |
 |---|---|
 | Antes de la tajada 1 | Activar el proveedor **Anónimo** en Firebase Auth. Revisar el **budget alert** y la vida del token de App Check |
-| Antes de la tajada 1 | Definir **responsable y mail de contacto** de `/privacidad` (pregunta abierta 2) |
+| Antes de la tajada 1 | Mail de contacto de `/privacidad`: **`agendaleh@gmail.com`** (decidido). Falta el **nombre del responsable** y si se inscribe la base (§16, pregunta 2) |
 | Antes de la tajada 4 | Darle a la cuenta de servicio de las Functions el permiso para **firmar custom tokens** (`iam.serviceAccountTokenCreator` sobre sí misma) |
 | Antes de la tajada 5 | Activar **Mail/contraseña**, la **protección contra enumeración**, las plantillas en castellano y —si se quiere remitente propio— los registros DNS del dominio |
 
@@ -795,22 +790,19 @@ custodia sea lo más chica posible, pero no la hace cero.
 | **El QR como puerta de entrada** | baja | alto | §5.3: un uso, 10 minutos, aprobación en el emisor, solo perfiles sin cuenta |
 | **Mail y contraseña trae soporte** que hoy no existe («no me llega el mail», «me olvidé») | alta | medio (horas del dueño) | recuperación autogestionada, sin soporte por perfil (§11), y la métrica de carga como freno |
 | **Los mails de verificación caen en spam** con el remitente por defecto | media | medio | remitente con dominio propio antes de la tajada 5 |
-| **Abuso: creación masiva de perfiles** | media | bajo-medio (costo) | App Check, topes, barrido de vacíos a 30 días, budget alert |
+| **Abuso: creación masiva de perfiles** | media | bajo-medio (costo) | App Check, topes, budget alert. Sin borrado por abandono (§8), los perfiles basura quedan: se miden en `sistema/perfiles` |
 | **Peso del SDK** degrada las páginas que posicionan | media | alto (el SEO es requisito) | import dinámico, Firestore Lite, chequeo de bundle como gate |
-| **Safari borra el almacenamiento** a los 7 días sin visita y con él la sesión anónima: el perfil queda huérfano en el servidor | alta en iOS | medio | es **el** argumento para invitar a crear cuenta o pasar al teléfono; la invitación lo dice. El huérfano lo limpia el barrido |
+| **Safari borra el almacenamiento** a los 7 días sin visita y con él la sesión anónima: el perfil queda huérfano en el servidor | alta en iOS | medio | es **el** argumento para invitar a crear cuenta o pasar al teléfono; la invitación lo dice. El huérfano queda en el servidor: no se borra por abandono (§8) |
 | **Dos sesiones en el mismo origen** (panel y público) se pisan | media si no se hace nada | alto | app con nombre propio (§5.2), con test |
-| **Menores**: hay talleres para adolescentes | baja | medio | el perfil no pide edad ni nombre; `/privacidad` dice que la cuenta con mail es para mayores de 13 (pregunta abierta 2) |
+| **Menores**: hay talleres para adolescentes | baja | medio | el perfil no pide edad ni nombre; `/privacidad` dice que la cuenta con mail es para mayores de 13 (§16, pregunta 2) |
 | **Se construye todo y nadie pasa del dispositivo** | media | medio (trabajo tirado en la tajada 5) | las tajadas están ordenadas para medir el escalón de identidad **antes** de construir mail y contraseña |
 
-## 16 · Preguntas abiertas para el dueño
+## 16 · Preguntas para el dueño — respondidas el 2026-12-04
 
-Pocas, y solo las que no se pueden decidir con criterio desde acá. Ninguna
-bloquea empezar la tajada 1, salvo la 2.
-
-| # | Pregunta | Recomendación |
+| # | Pregunta | Respuesta del dueño |
 |---|---|---|
-| 1 | **¿El perfil se crea en el servidor con el primer «Guardar», o recién cuando la persona pide «pasar al teléfono» o «crear cuenta»?** El PRD diseña lo primero, que es lo decidido. La segunda variante deja la promesa actual intacta para quien solo guarda en un dispositivo, baja el costo y los perfiles abandonados, y es el mismo código (cambia una constante) | **La segunda**, si el objetivo es que nada se pierda al cambiar de dispositivo. **La primera**, si además se quiere que lo guardado sobreviva a que el navegador borre sus datos y poder contar cuánto se guarda cada actividad desde el día uno |
-| 2 | **¿Quién figura como responsable de los datos en `/privacidad`, con qué mail de contacto, y se inscribe la base ante la autoridad de protección de datos personales?** Es lo único de este PRD que no se resuelve con código | Un mail del dominio del proyecto, no el personal. Y consultarlo con alguien que sepa de la ley antes de publicar la tajada 5, que es cuando se guarda un mail |
-| 3 | **¿Se pasa el proyecto a Identity Platform?** Da política de contraseñas del lado del servidor y borrado automático de anónimos; cambia el esquema de cobro de Auth (por usuario activo, con un nivel gratuito amplio) y no tiene vuelta atrás simple | **No para las tajadas 1 a 4.** Se decide al llegar a la 5, con el precio vigente a la vista |
-| 4 | **¿`/mi-perfil` o `/mi-agenda`?** La URL no se indexa, así que se puede cambiar después sin costo de SEO, pero queda en los favoritos de la gente | **`/mi-perfil`**: la agenda es una sección adentro, y «Mi agenda» como nombre de la página se confunde con la agenda del sitio |
-| 5 | **¿Seis meses de inactividad para borrar un perfil sin cuenta está bien?** | Sí. Menos borra a quien viene para la Feria del Libro una vez por año —y ese vuelve a empezar igual—; más es guardar por guardar |
+| 1 | ¿El perfil se crea en el servidor con el primer «Guardar», o recién al pedir «pasar al teléfono» o «crear cuenta»? | **Con el primer «Guardar»** (§5.1) |
+| 2 | ¿Quién figura como responsable de los datos en `/privacidad`, con qué mail, y se inscribe la base ante la autoridad de protección de datos personales? | Mail de contacto: **`agendaleh@gmail.com`**. **Siguen abiertos** el nombre del responsable y la inscripción: van antes de publicar la tajada 1 y conviene consultarlos con alguien que sepa de la ley antes de la 5 |
+| 3 | ¿Se pasa el proyecto a Identity Platform? | **No.** La política de contraseñas es la del cliente más la que dé Firebase Auth sin actualizar |
+| 4 | ¿`/mi-perfil` o `/mi-agenda`? | **`/mi-perfil`** |
+| 5 | ¿Seis meses de inactividad para borrar un perfil sin cuenta? | **No se borra.** Ningún perfil se borra por abandono (§8) |

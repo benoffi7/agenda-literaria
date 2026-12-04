@@ -89,9 +89,11 @@ diseño completo está en [`prd/07-perfil-de-usuario.md`](prd/07-perfil-de-usuar
   exportar; (2) preferencias, novedades y seguir; (3) Mi agenda; (4) pasar al
   teléfono; (5) Google y mail/contraseña; (6) recordatorios por mail y
   beneficios.
-- **Espera del dueño:** las cinco preguntas del § 16 del PRD —la que importa es
-  si el perfil sube al servidor con el primer guardado o recién al pasar al
-  teléfono— y las acciones de consola del § 14.
+- **Respondido el 2026-12-04** (§ 16 del PRD, D-1299): el perfil nace con el
+  primer «Guardar», contacto `agendaleh@gmail.com`, sin Identity Platform,
+  `/mi-perfil`, y ningún perfil se borra por abandono.
+- **Espera del dueño:** el nombre del responsable de los datos y si se inscribe
+  la base (antes de publicar la tajada 1), y las acciones de consola del § 14.
 
 ### B-2168 · Los links rotos eran inscripciones «por formulario» con un @usuario · P3 — quedan dos a mano
 
