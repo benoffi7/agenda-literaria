@@ -14744,8 +14744,9 @@ acceso a una cuenta permanente).
 1. **El perfil nace en el servidor con el primer «Guardar»**, no al pasar al
    teléfono.
 2. **El responsable que nombra `/privacidad` es Gonzalo Benoffi, con contacto
-   `agendaleh@gmail.com`.** Sigue abierto si se inscribe la base ante la
-   autoridad de protección de datos personales.
+   `agendaleh@gmail.com`.** La base **se inscribe** en el Registro Nacional de
+   Bases de Datos (Ley 25.326) antes de la tajada 5, que es cuando se guarda un
+   mail.
 3. **No se pasa a Identity Platform.**
 4. **La página es `/mi-perfil`.**
 5. **Ningún perfil se borra por abandono**, tenga cuenta o no. Se descartó el

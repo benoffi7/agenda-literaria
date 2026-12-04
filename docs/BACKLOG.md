@@ -95,8 +95,8 @@ diseño completo está en [`prd/07-perfil-de-usuario.md`](prd/07-perfil-de-usuar
 - **Responsable de los datos:** Gonzalo Benoffi. **Principio:** todo a favor de
   la persona —borrar la cuenta y exportar los datos, siempre a mano—. La
   tajada 5 suma entrar con un **link por mail, sin contraseña**.
-- **Espera del dueño:** si se inscribe la base (antes de la tajada 5) y las
-  acciones de consola del § 14.
+- **Espera del dueño:** las acciones de consola del § 14, entre ellas inscribir
+  la base en el registro de la Ley 25.326 antes de la tajada 5.
 
 ### B-2168 · Los links rotos eran inscripciones «por formulario» con un @usuario · P3 — quedan dos a mano
 
