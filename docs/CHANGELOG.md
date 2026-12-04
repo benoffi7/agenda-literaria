@@ -4,8 +4,9 @@
 
 - **«Mi perfil»: las preguntas del diseño, respondidas** (B-2249, D-1299). El perfil
   se guarda en el servidor con el primer «Guardar»; la página es `/mi-perfil`; el
-  mail de contacto de la política de privacidad es agendaleh@gmail.com; no se
-  contrata Identity Platform; y ningún perfil se borra por falta de uso. Solo
+  responsable de los datos es Gonzalo Benoffi, con contacto agendaleh@gmail.com; no se
+  contrata Identity Platform; ningún perfil se borra por falta de uso; y todo se
+  diseña a favor de la persona, con borrar la cuenta y exportar los datos a mano. Solo
   documentación: el sitio no cambió.
 
 - **La alerta de «verificación del navegador» avisa solo si el problema se sostiene**

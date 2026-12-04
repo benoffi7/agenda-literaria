@@ -92,8 +92,10 @@ diseño completo está en [`prd/07-perfil-de-usuario.md`](prd/07-perfil-de-usuar
 - **Respondido el 2026-12-04** (§ 16 del PRD, D-1299): el perfil nace con el
   primer «Guardar», contacto `agendaleh@gmail.com`, sin Identity Platform,
   `/mi-perfil`, y ningún perfil se borra por abandono.
-- **Espera del dueño:** el nombre del responsable de los datos y si se inscribe
-  la base (antes de publicar la tajada 1), y las acciones de consola del § 14.
+- **Responsable de los datos:** Gonzalo Benoffi. **Principio:** todo a favor de
+  la persona —borrar la cuenta y exportar los datos, siempre a mano—.
+- **Espera del dueño:** si se inscribe la base (antes de la tajada 5) y las
+  acciones de consola del § 14.
 
 ### B-2168 · Los links rotos eran inscripciones «por formulario» con un @usuario · P3 — quedan dos a mano
 

@@ -133,8 +133,8 @@ Corto, en segunda persona, sin la palabra «anónimo» en la interfaz (se dice
 > **La medición es otra cosa.** Google Analytics se usa solo si lo aceptás y no
 > sabe nada de tu perfil: no le mandamos tu identificador ni tu mail.
 
-La política nombra además a **un responsable y el mail de contacto,
-`agendaleh@gmail.com`** (§16, pregunta 2), a Google como proveedor (Firebase), y qué pasa con el correo semanal
+La política nombra además **al responsable, Gonzalo Benoffi, y el mail de
+contacto, `agendaleh@gmail.com`** (§16, pregunta 2), a Google como proveedor (Firebase), y qué pasa con el correo semanal
 (Mailchimp, lista aparte, sin relación con el perfil).
 
 ## 5 · Cuentas
@@ -597,6 +597,11 @@ persona en el servidor.
 
 ## 11 · Derechos de la persona, y qué ve el equipo
 
+**Principio del dueño (2026-12-04): todo es a favor de la persona.** Ante cualquier
+duda de diseño gana lo que le da más control a quien usa el perfil: borrar la
+cuenta y llevarse los datos están siempre a mano, sin pedirle nada a nadie, y
+valen igual con cuenta del dispositivo, con Google o con mail.
+
 | Derecho | Cómo |
 |---|---|
 | **Saber** qué se guarda | `/privacidad`, enlazada desde el pie, el aviso de cookies, el primer guardado y «Tus datos» |
@@ -771,7 +776,7 @@ son parte del perfil base y **no salen sin un consentimiento propio**.
 | Cuándo | Qué |
 |---|---|
 | Antes de la tajada 1 | Activar el proveedor **Anónimo** en Firebase Auth. Revisar el **budget alert** y la vida del token de App Check |
-| Antes de la tajada 1 | Mail de contacto de `/privacidad`: **`agendaleh@gmail.com`** (decidido). Falta el **nombre del responsable** y si se inscribe la base (§16, pregunta 2) |
+| Antes de la tajada 1 | Responsable de `/privacidad`: **Gonzalo Benoffi**, contacto **`agendaleh@gmail.com`** (decidido). Falta decidir si se inscribe la base (§16, pregunta 2) |
 | Antes de la tajada 4 | Darle a la cuenta de servicio de las Functions el permiso para **firmar custom tokens** (`iam.serviceAccountTokenCreator` sobre sí misma) |
 | Antes de la tajada 5 | Activar **Mail/contraseña**, la **protección contra enumeración**, las plantillas en castellano y —si se quiere remitente propio— los registros DNS del dominio |
 
@@ -802,7 +807,7 @@ custodia sea lo más chica posible, pero no la hace cero.
 | # | Pregunta | Respuesta del dueño |
 |---|---|---|
 | 1 | ¿El perfil se crea en el servidor con el primer «Guardar», o recién al pedir «pasar al teléfono» o «crear cuenta»? | **Con el primer «Guardar»** (§5.1) |
-| 2 | ¿Quién figura como responsable de los datos en `/privacidad`, con qué mail, y se inscribe la base ante la autoridad de protección de datos personales? | Mail de contacto: **`agendaleh@gmail.com`**. **Siguen abiertos** el nombre del responsable y la inscripción: van antes de publicar la tajada 1 y conviene consultarlos con alguien que sepa de la ley antes de la 5 |
+| 2 | ¿Quién figura como responsable de los datos en `/privacidad`, con qué mail, y se inscribe la base ante la autoridad de protección de datos personales? | Responsable: **Gonzalo Benoffi**. Contacto: **`agendaleh@gmail.com`**. **Sigue abierta** la inscripción de la base: conviene consultarla con alguien que sepa de la ley antes de la tajada 5 |
 | 3 | ¿Se pasa el proyecto a Identity Platform? | **No.** La política de contraseñas es la del cliente más la que dé Firebase Auth sin actualizar |
 | 4 | ¿`/mi-perfil` o `/mi-agenda`? | **`/mi-perfil`** |
 | 5 | ¿Seis meses de inactividad para borrar un perfil sin cuenta? | **No se borra.** Ningún perfil se borra por abandono (§8) |

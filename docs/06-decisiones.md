@@ -14743,12 +14743,16 @@ acceso a una cuenta permanente).
 
 1. **El perfil nace en el servidor con el primer «Guardar»**, no al pasar al
    teléfono.
-2. **El mail de contacto de `/privacidad` es `agendaleh@gmail.com`.** Siguen
-   abiertos el nombre del responsable y si se inscribe la base ante la autoridad
-   de protección de datos personales.
+2. **El responsable que nombra `/privacidad` es Gonzalo Benoffi, con contacto
+   `agendaleh@gmail.com`.** Sigue abierto si se inscribe la base ante la
+   autoridad de protección de datos personales.
 3. **No se pasa a Identity Platform.**
 4. **La página es `/mi-perfil`.**
 5. **Ningún perfil se borra por abandono**, tenga cuenta o no. Se descartó el
    borrado a los 30 días (vacíos) y a los 180 (con contenido); solo se limpian
    los usuarios anónimos de Auth sin documento y los códigos de traspaso
    vencidos. `/privacidad` dice «dura hasta que lo borres».
+
+**Principio, del dueño el mismo día: todo tiene que ser a favor de la persona.**
+Borrar la cuenta y exportar los datos son parte de la primera tajada y valen
+para los tres tipos de cuenta; el login con mail sigue en la tajada 5.
