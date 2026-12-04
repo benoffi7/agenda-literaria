@@ -3491,7 +3491,7 @@ Terraform ni deploy de políticas), y cambiarla es **acción del dueño**, con s
        {
          "displayName": "3 o más avisos en 15 minutos",
          "conditionThreshold": {
-           "filter": "metric.type=\"logging.googleapis.com/user/verificacion_del_navegador\"",
+           "filter": "metric.type=\"logging.googleapis.com/user/verificacion_del_navegador\" AND resource.type=\"cloud_run_revision\"",
            "aggregations": [
              { "alignmentPeriod": "900s", "perSeriesAligner": "ALIGN_SUM", "crossSeriesReducer": "REDUCE_SUM" }
            ],
@@ -3528,6 +3528,10 @@ Terraform ni deploy de políticas), y cambiarla es **acción del dueño**, con s
    ```
 
    En ese orden, para que no haya un rato sin ninguna de las dos.
+
+**Hecho el 2026-12-04** (las dos políticas quedaron activas). Monitoring **exige** la
+restricción de `resource.type` en el filtro, y los logs de las Functions v2 son
+`cloud_run_revision`: sin eso la política se rechaza.
 
 **Probarlo:** el `curl` de arriba tres veces seguidas tiene que dar **un** mail de la
 política nueva y ninguno de la vieja; una sola vez, ninguno.

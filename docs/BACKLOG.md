@@ -43,9 +43,6 @@ Las ya resueltas, con sus tablas
 
 ## Pendiente de acción manual del dueño
 
-- **B-2248** — crear la alerta con umbral de «verificación del navegador» (3 o más en
-  15 minutos) y sacarla de la alerta general: tres comandos y un cambio de filtro en
-  `docs/08-operacion.md` § «El umbral sostenido de este aviso», en ese orden.
 - **B-2230** — ~~sembrar las ocho ferias~~ ✅ sembradas el 2026-12-03 (8 escritas).
   Queda: en Espacios → «Ferias», pegar el punto de cada una desde Google Maps
   (aparecen en «Datos que faltan») y cargar sus puestos.

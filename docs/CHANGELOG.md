@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+- **La alerta de «verificación del navegador» avisa solo si el problema se sostiene**
+  (B-2248): 3 o más avisos en 15 minutos, en una política propia; la alerta general
+  ya no la incluye. Configurado en Google Cloud el 2026-12-04.
+
 - **La política de seguridad de contenido ya bloquea** (B-2247). Después de recorrer
   el sitio y el panel en producción sin un solo aviso, el navegador ahora frena
   cualquier script, conexión o marco que no venga de los lugares que el sitio usa de
