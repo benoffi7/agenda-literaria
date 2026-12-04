@@ -352,6 +352,7 @@ cambio.
 - [D-1296](06-decisiones.md#d-1296--la-csp-de-contenido-va-en-report-only-sin-endpoint-de-reportes-y-las-alertas-falsificables-se-aceptan) · La CSP de contenido va en Report-Only, sin endpoint de reportes, y las alertas falsificables se aceptan
 - [D-1297](06-decisiones.md#d-1297--dos-casillas-internas-para-no-arrobar-al-organizador-o-al-tallerista-en-el-texto-para-redes) · Dos casillas internas para no arrobar al organizador o al tallerista en el texto para redes
 - [D-1298](06-decisiones.md#d-1298--el-tablero-del-catálogo-lo-calcula-la-function-de-frescura-con-el-código-del-panel-empaquetado-y-el-panel-lo-lee-de-un-documento) · El tablero del catálogo lo calcula la Function de frescura con el código del panel empaquetado, y el panel lo lee de un documento
+- [D-1299](06-decisiones.md#d-1299--el-público-del-sitio-tiene-perfil-y-cuentas-y-d-630-queda-reemplazada) · El público del sitio tiene perfil y cuentas, y D-630 queda reemplazada
 
 ## Otras secciones del registro
 

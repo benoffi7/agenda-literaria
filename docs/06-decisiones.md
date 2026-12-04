@@ -10480,6 +10480,14 @@ anotado en el BACKLOG.
 
 ## D-630 · El «usuario» del sitio público es `localStorage` y nada más, y lo guardado nace con `tipo` y versión
 
+> **Reemplazada por D-1299 (2026-12-03).** El dueño decidió que el público tenga
+> perfil y cuentas, con lo guardado en Firestore. Lo que sigue queda como estaba
+> escrito: es el razonamiento de por qué en septiembre no había cuenta, y la
+> forma `{ v, tipo, slug }` que dejó lista es la que el perfil reusa sin
+> convertir nada. **Hasta que salga la tajada 1 del
+> [PRD 7](prd/07-perfil-de-usuario.md), el sitio sigue funcionando como dice
+> esta entrada.**
+
 Cierra la primera mitad de **B-848**, pedido del dueño el **2026-09-09**:
 «empezar a tener un usuario en el frente público (por ahora sin login ni nada)».
 
@@ -14679,3 +14687,55 @@ cálculo a mano en `functions/` (dos «¿ya pasó?», la clase de B-88); calcula
 el build de Astro (el build corre solo cuando cambia algo publicado, y los
 borradores también cuentan en el tablero); un contador incremental (cada aviso
 depende del reloj, no solo de la escritura).
+
+## D-1299 · El público del sitio tiene perfil y cuentas, y D-630 queda reemplazada
+
+**B-2249, decidido por el dueño el 2026-12-03.** Diseño completo en
+[`prd/07-perfil-de-usuario.md`](prd/07-perfil-de-usuario.md). **Reemplaza a
+D-630** («no hay cuenta, el sitio no guarda un dato de nadie») y cambia la
+promesa que sostenía B-102. Nada de esto está construido: hasta la tajada 1 del
+PRD, el sitio sigue como lo describe D-630.
+
+Lo que decidió el dueño:
+
+- **El perfil es la home de cada persona, en una página propia** (`/mi-perfil`).
+  La home pública no cambia.
+- **Adentro van** los favoritos de actividades **y de Espacios**, «Mi barrio y lo
+  que me gusta», «Novedades desde tu última visita» y «Mi agenda» con lo marcado
+  «voy», exportable a Google Calendar y `.ics`.
+- **Cuenta sin pedir nada por defecto** —login anónimo de Firebase—, y **pasar al
+  teléfono con un QR o un código** que entra con ese mismo usuario.
+- **Además, login con Google y con mail y contraseña**, vinculando la cuenta
+  anónima sin perder lo guardado. El mail y contraseña **se le recomendó no
+  hacerlo** (es el único camino que obliga a custodiar secretos y recuperación) y
+  el dueño decidió hacerlo igual.
+
+Lo que el PRD decide para poder construirlo, y que no se revisa sin motivo:
+
+- **`/perfiles/{uid}`, un documento por persona**, que guarda slugs y nunca
+  copias. No `/usuarios`, que ya es el directorio de las cuentas del equipo.
+- **Nadie lee un perfil ajeno, tampoco el admin**: la regla no tiene `esAdmin()`.
+  El equipo ve totales con piso de 5 en `sistema/perfiles`.
+- **La cuenta anónima nace con el primer gesto que guarda, no con la visita**, y
+  el SDK se importa dinámico en ese momento. El disparador queda en una
+  constante, porque la variante «recién al pasar al teléfono o crear cuenta» es
+  pregunta abierta.
+- **El sitio público usa una app de Firebase con nombre propio**, para que su
+  sesión no se pise con la del panel en el mismo origen.
+- **El traspaso al teléfono** es un código de un solo uso, de 10 minutos,
+  guardado como hash, emitido por una Function con custom token, **con
+  aprobación en el dispositivo que lo emitió** y **solo para perfiles sin
+  cuenta**.
+- **Lo que ya estaba en `localStorage` no se sube en silencio**: se pregunta una
+  vez, y «dejarlo solo acá» se respeta.
+- **La analítica no recibe el `uid` ni el mail**, ni nada derivado.
+- **Las promesas públicas cambian en la misma tajada que el código**: el texto de
+  `/mis-favoritos`, `/apoyar`, `/ayuda`, el pie, una página `/privacidad` nueva y
+  `tests/promesas-sobre-datos.test.ts`.
+
+**Descartado:** cambiar la home pública según quién entra (rompe el sitio
+estático y el SEO); una subcolección por guardado (más lecturas y reglas más
+largas para un documento que pesa menos de 60 KB); que el admin pueda leer
+perfiles «para dar soporte» (no hay forma de verificar quién pide); el `user_id`
+de GA4; emitir códigos de traspaso desde una cuenta con mail (un QR robado daría
+acceso a una cuenta permanente).

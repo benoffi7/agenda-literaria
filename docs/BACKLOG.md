@@ -74,6 +74,28 @@ Las ya resueltas, con sus tablas
 
 ## P2 — mejoras reales
 
+### B-2249 · «Mi perfil»: cuentas para el público, favoritos de Espacios, preferencias, novedades y agenda propia · P2 — PRD escrito (2026-12-04), sin construir
+
+**Pedido del dueño del 2026-12-03, con las decisiones tomadas (D-1299).** El
+diseño completo está en [`prd/07-perfil-de-usuario.md`](prd/07-perfil-de-usuario.md).
+
+- **Qué es:** una página propia de cada persona, `/mi-perfil`, con lo que guardó
+  (actividades y Espacios), sus barrios y gustos, las novedades desde su última
+  visita y su agenda de «voy», exportable. La home pública no cambia.
+- **Cuentas:** la del dispositivo sin pedir nada (login anónimo), pasar al
+  teléfono con QR o código, Google, y mail y contraseña.
+- **Reemplaza a D-630** y cambia la promesa de B-102: el sitio pasa a guardar
+  datos de sus lectores. Los textos públicos que cambian y la página
+  `/privacidad` van **en la primera tajada**, no después.
+- **Sale en seis tajadas**, cada una publicable sola: (1) perfil del dispositivo,
+  favoritos de Espacios, migración del `localStorage`, privacidad, borrar y
+  exportar; (2) preferencias, novedades y seguir; (3) Mi agenda; (4) pasar al
+  teléfono; (5) Google y mail/contraseña; (6) recordatorios por mail y
+  beneficios.
+- **Espera del dueño:** las cinco preguntas del § 16 del PRD —la que importa es
+  si el perfil sube al servidor con el primer guardado o recién al pasar al
+  teléfono— y las acciones de consola del § 14.
+
 ### B-2168 · Los links rotos eran inscripciones «por formulario» con un @usuario · P3 — quedan dos a mano
 
 B-2165 leyó los 14 links rotos del 2026-09-28 como webs de organizador mal cargadas.

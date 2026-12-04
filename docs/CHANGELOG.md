@@ -10,7 +10,13 @@
   alerta de «no pudimos verificar tu navegador» tiene escrito cómo pasar a avisar
   solo si se repite (3 en 15 minutos), para que el dueño lo active en Google Cloud
   (B-2248).
-
+- **PRD de «Mi perfil»** (B-2249, D-1299). Queda escrito, sin construir, el diseño
+  del perfil para el público: una página propia con lo guardado —actividades y
+  Espacios—, barrios y gustos, novedades desde la última visita y agenda propia
+  exportable, con cuenta del dispositivo, paso al teléfono por QR o código, Google,
+  y mail y contraseña. Reemplaza la decisión de no tener cuentas (D-630) y lista
+  qué textos públicos sobre datos van a cambiar. Solo documentación: el sitio no
+  cambió.
 - **TypeScript pasa a la versión 6** (B-2208). Es una herramienta de desarrollo y no
   llega al sitio ni al panel. La 7 —el compilador nuevo— queda en espera: todavía no
   la soporta el chequeo de las páginas de Astro. El `tsconfig.json` dejó `baseUrl`,
