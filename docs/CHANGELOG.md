@@ -6,7 +6,8 @@
   se guarda en el servidor con el primer «Guardar»; la página es `/mi-perfil`; el
   responsable de los datos es Gonzalo Benoffi, con contacto agendaleh@gmail.com; no se
   contrata Identity Platform; ningún perfil se borra por falta de uso; y todo se
-  diseña a favor de la persona, con borrar la cuenta y exportar los datos a mano. Solo
+  diseña a favor de la persona, con borrar la cuenta y exportar los datos a mano.
+  Se suma entrar con un link por mail, sin contraseña. Solo
   documentación: el sitio no cambió.
 
 - **La alerta de «verificación del navegador» avisa solo si el problema se sostiene**

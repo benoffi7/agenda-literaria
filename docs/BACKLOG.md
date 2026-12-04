@@ -93,7 +93,8 @@ diseño completo está en [`prd/07-perfil-de-usuario.md`](prd/07-perfil-de-usuar
   primer «Guardar», contacto `agendaleh@gmail.com`, sin Identity Platform,
   `/mi-perfil`, y ningún perfil se borra por abandono.
 - **Responsable de los datos:** Gonzalo Benoffi. **Principio:** todo a favor de
-  la persona —borrar la cuenta y exportar los datos, siempre a mano—.
+  la persona —borrar la cuenta y exportar los datos, siempre a mano—. La
+  tajada 5 suma entrar con un **link por mail, sin contraseña**.
 - **Espera del dueño:** si se inscribe la base (antes de la tajada 5) y las
   acciones de consola del § 14.
 

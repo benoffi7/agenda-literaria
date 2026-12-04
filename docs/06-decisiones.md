@@ -14755,4 +14755,6 @@ acceso a una cuenta permanente).
 
 **Principio, del dueño el mismo día: todo tiene que ser a favor de la persona.**
 Borrar la cuenta y exportar los datos son parte de la primera tajada y valen
-para los tres tipos de cuenta; el login con mail sigue en la tajada 5.
+para todos los tipos de cuenta. En la tajada 5 se suma **entrar con un link por
+mail, sin contraseña**, ofrecido primero; mail y contraseña queda como
+alternativa.

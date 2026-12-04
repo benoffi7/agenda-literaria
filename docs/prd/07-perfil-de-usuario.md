@@ -234,7 +234,7 @@ qué volver a entrar—.
 El perfil guarda `traspasos: number` y `ultimoTraspasoEn`, y `/mi-perfil` lo
 dice: «Este perfil está en 2 dispositivos».
 
-### 5.4 · Google, y mail y contraseña
+### 5.4 · Google, link por mail, y mail y contraseña
 
 Se ofrecen en un solo lugar, **«Tus datos»**, y **nunca en un modal**. Una
 invitación en línea aparece una sola vez, después del tercer guardado o del
@@ -247,6 +247,27 @@ anónimo. Si el mail o la cuenta de Google **ya tiene un perfil**
 (`credential-already-in-use`), la pantalla ofrece «Entrar y sumar lo de este
 dispositivo» y corre la fusión del §5.5.
 
+**Link por mail, sin contraseña** (pedido del dueño el 2026-12-04, D-1299). La
+persona escribe su mail y le llega un enlace que la deja adentro: no tiene que
+inventar ni recordar un secreto. Es el proveedor «Mail» de Firebase Auth en su
+modo de enlace (`sendSignInLinkToEmail` + `isSignInWithEmailLink`, y
+`EmailAuthProvider.credentialWithLink` para vincular el anónimo conservando el
+`uid`); **no pide Identity Platform**. Reglas:
+
+- **Es la opción que se ofrece primero** entre las de mail; la contraseña queda
+  como alternativa para quien la prefiera.
+- El mail usado en el enlace **queda verificado** por haberlo abierto.
+- El mail se guarda en `localStorage` solo mientras se espera el enlace. Si se
+  abre en otro dispositivo, la pantalla pide el mail de nuevo antes de entrar
+  (lo recomienda Firebase: evita que un enlace reenviado entre a otra sesión).
+- El enlace es de un solo uso y vence (lo fija Firebase). La URL de vuelta es
+  `/mi-perfil`, que **limpia los parámetros** apenas los lee, como con el código
+  de traspaso: GA4 nunca los ve.
+- Mensaje neutro, igual que la contraseña: «Si es tu mail, te llega un enlace en
+  unos minutos. Mirá también en spam».
+- Una cuenta puede tener las dos (enlace y contraseña); la persona entra con la
+  que quiera.
+
 De Google se guarda **el mail y nada más**: ni nombre ni foto se copian al
 perfil ni se muestran. El perfil no tiene nombre visible porque no hay nadie que
 lo vea.
@@ -255,7 +276,7 @@ lo vea.
 
 | Riesgo | Qué se hace |
 |---|---|
-| **Mail ajeno o mal tipeado** | `sendEmailVerification` al crear. Sin verificar se puede guardar y usar el perfil; **no** recibe ningún mail que no sea de la cuenta, y el perfil lo dice («Confirmá tu mail para no perder el acceso»). Una cuenta con mail sin verificar a los 30 días vuelve a tratarse como abandonable (§8) |
+| **Mail ajeno o mal tipeado** | `sendEmailVerification` al crear. Sin verificar se puede guardar y usar el perfil; **no** recibe ningún mail que no sea de la cuenta, y el perfil lo dice («Confirmá tu mail para no perder el acceso»). No se borra por eso: ningún perfil se borra por abandono (§8) |
 | **Contraseña débil** | mínimo **10 caracteres**, sin reglas de composición (longitud antes que símbolos). Se valida en el cliente y —si la consola lo permite— con la política de contraseñas de Firebase Auth, que es la que no se puede saltear con un `curl` (sin Identity Platform, §16 pregunta 3: la que dé Firebase Auth tal como está). Se rechazan las obvias: el propio mail, «agendaleh», una lista corta de las más usadas |
 | **Enumeración de mails** | activar la **protección contra enumeración** de Firebase Auth. Los mensajes son neutros: «Si ese mail tiene cuenta, te mandamos un enlace», nunca «ese mail no existe» |
 | **Fuerza bruta** | el límite propio de Firebase Auth por cuenta y por IP (`too-many-requests`), que no se configura pero existe. La pantalla lo traduce: «Demasiados intentos. Probá en unos minutos o recuperá tu contraseña» |
@@ -265,7 +286,7 @@ lo vea.
 | **App Check en Auth** | hoy **no se exige** en `identitytoolkit` (está en versión preliminar, B-836). No se cambia en este PRD: lo que protege el perfil son las reglas y App Check en Firestore y en las callables |
 
 Por qué se recomendó no hacerlo, para que conste y no para reabrirlo: es el
-único de los tres caminos que le pide a la persona inventar un secreto y al
+único camino que le pide a la persona inventar un secreto y al
 proyecto custodiar la recuperación, con mails transaccionales que hoy no existen.
 El dueño decidió hacerlo igual (D-1299) y la tabla de arriba es el costo.
 
@@ -754,8 +775,9 @@ intentos lo anulan; una cuenta permanente no puede emitir; `/traspasos` no se le
 desde ningún cliente). Más: el flujo completo se puede hacer sin cámara, y un
 teléfono con cosas propias las conserva después de traer el perfil.
 
-### Tajada 5 · Tu cuenta: Google, y mail y contraseña (M–L)
+### Tajada 5 · Tu cuenta: Google, link por mail, y mail y contraseña (M–L)
 
+- Link por mail sin contraseña (§5.4), ofrecido primero entre las de mail.
 - Vinculación, entrada desde un dispositivo nuevo, verificación, recuperación,
   cambio de mail y de contraseña, plantillas de mail en castellano.
 
@@ -764,7 +786,8 @@ existente desde un dispositivo con perfil propio **une** y lo muestra antes;
 una contraseña de 9 caracteres se rechaza; los mensajes no revelan si un mail
 tiene cuenta; el mail sin verificar no recibe nada que no sea de la cuenta;
 cerrar sesión limpia la copia local; una cuenta permanente no puede emitir un
-código de traspaso.
+código de traspaso; entrar con el link desde otro dispositivo pide el mail de
+nuevo, y el enlace no queda en la URL ni llega a GA4.
 
 ### Tajada 6 · Recordatorios y beneficios (M cada uno)
 
