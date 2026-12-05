@@ -2,6 +2,8 @@
 
 ## Sin publicar
 
+- **Tres arreglos menores de navegación** (B-2256): el Boletín recuerda los recordatorios ya armados al volver de un encuentro; con una actividad abierta, la barra muestra su link para copiarlo; y pegar el link de una actividad, o de otra pestaña de Estadísticas, con el panel ya abierto, la abre.
+
 - **Volver de un formulario deja la lista donde estaba** (B-2255): el listado, Estadísticas, las bandejas y el Boletín ya no vuelven arriba de todo al cancelar o guardar.
 
 - **«Datos que faltan» recuerda el hueco elegido** (B-2253): elegir «Foto», completar una ficha y volver ya no lleva de nuevo a «punto en el mapa».

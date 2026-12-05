@@ -118,6 +118,19 @@ export function EstadisticasPanel({ onEditar }: Props) {
     setPestaniaSola(p);
     escribirHash(hashDeVista('estadisticas', p === 'catalogo' ? '' : p) ?? '');
   };
+  /*
+   * B-2256 — un link a otra pestaña pegado con el tablero ya abierto: el chasis
+   * no cambia de pantalla (es la misma), así que la pestaña la lee esta.
+   */
+  useEffect(() => {
+    const alCambiar = () => {
+      const pedida = vistaDelHash(globalThis.location?.hash ?? '');
+      if (pedida?.tipo !== 'estadisticas') return;
+      setPestaniaSola(PESTANIAS.some((p) => p.id === pedida.sub) ? (pedida.sub as Pestania) : 'catalogo');
+    };
+    globalThis.addEventListener?.('hashchange', alCambiar);
+    return () => globalThis.removeEventListener?.('hashchange', alCambiar);
+  }, []);
   /**
    * El resumen del sitio (B-374/B-373). `null` = todavía no se pidió.
    *

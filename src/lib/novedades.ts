@@ -65,6 +65,14 @@ export interface Novedad {
  */
 export const NOVEDADES: Novedad[] = [
   {
+    id: 'link-de-la-actividad-en-la-barra',
+    fecha: '2026-12-05',
+    version: '1.11.0',
+    titulo: 'El link de la actividad abierta, en la barra',
+    detalle: 'Con una actividad abierta, la dirección del navegador es el link a esa actividad: copiala para mandársela a alguien. Y en el Boletín, los recordatorios que ya armaste siguen ahí cuando volvés de un encuentro.',
+    donde: 'Agenda → una actividad; Difusión → Boletín.',
+  },
+  {
     id: 'volver-al-mismo-lugar',
     fecha: '2026-12-05',
     version: '1.11.0',

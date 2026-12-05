@@ -896,7 +896,18 @@ formularios no tienen link, salvo **el de una actividad**
 `#actividad/<id>/2026-12-09`), que es como el calendario abre cada actividad en
 una **pestaña nueva** (B-2250). Si el link trae el día, «Volver» lleva al
 calendario parado en ese día; si la actividad no existe o la cuenta no la puede
-leer, se queda en el listado. La lista de pantallas y la lectura del hash viven en
+leer, se queda en el listado. Con una actividad abierta la barra muestra su link,
+y pegar el de otra con el panel abierto la abre, pasando por el aviso de cambios
+sin guardar; pegar el de otra pestaña de Estadísticas estando ahí, también
+(B-2256).
+
+**Volver deja donde se estaba** (barrido de navegación, 2026-12-05): al volver de
+un formulario la lista restaura su scroll (`useScrollDelPanel`, B-2255); los
+filtros de las bandejas de Espacios, el hueco de «Datos que faltan» y los textos
+de recordatorio ya armados del Boletín se recuerdan mientras dure la pestaña
+(`useEstadoRecordado`, B-2252, B-2253, B-2256); la pestaña de Publicidad sobrevive
+a abrir una campaña, que es su propia vista con aviso de salida (B-2251); y
+«Volver» desde una pantalla abierta en «Para revisar» vuelve ahí (B-2254). La lista de pantallas y la lectura del hash viven en
 `src/lib/enlaceDelPanel.ts`.
 
 El calendario recuerda **el mes, el modo (mes o agenda) y el día** que se estaba

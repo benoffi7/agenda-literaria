@@ -14,6 +14,7 @@ import { VISTAS_CON_FORMULARIO } from '@/lib/salida-del-panel';
 import { VISTAS_CON_ENLACE } from '@/lib/enlaceDelPanel';
 import { PERMISOS } from '@/lib/rolDelPanel';
 import { sinComentarios } from '../scripts/sin-comentarios.mjs';
+import { DESTINOS_DE_PARA_REVISAR } from '@/lib/paraRevisar';
 
 /**
  * **El registro de pantallas del panel** — B-2241. Una fila por pantalla, y
@@ -92,26 +93,26 @@ describe('el registro reemplaza las listas sueltas', () => {
 
 describe('«← Volver» desde una pantalla sin formulario — B-2244', () => {
   it('desde «Datos que faltan» y «Propuestas» vuelve a «Para revisar» si se vino de ahí', () => {
-    expect(pantallaDeVolver('faltantes', 'revisar')).toBe('revisar');
-    expect(pantallaDeVolver('propuestas', 'revisar')).toBe('revisar');
+    expect(pantallaDeVolver('faltantes', 'revisar', DESTINOS_DE_PARA_REVISAR)).toBe('revisar');
+    expect(pantallaDeVolver('propuestas', 'revisar', DESTINOS_DE_PARA_REVISAR)).toBe('revisar');
   });
 
   it('B-2254 — y desde toda pantalla a la que lleva «Para revisar»', () => {
     for (const t of ['librerias', 'taxonomias', 'publicidad']) {
-      expect(pantallaDeVolver(t, 'revisar'), t).toBe('revisar');
-      expect(pantallaDeVolver(t, null), t).toBe('lista');
+      expect(pantallaDeVolver(t, 'revisar', DESTINOS_DE_PARA_REVISAR), t).toBe('revisar');
+      expect(pantallaDeVolver(t, null, DESTINOS_DE_PARA_REVISAR), t).toBe('lista');
     }
   });
 
   it('con un link directo, o viniendo de otra pantalla, vuelve al listado como antes', () => {
-    expect(pantallaDeVolver('faltantes', null)).toBe('lista');
-    expect(pantallaDeVolver('faltantes', 'calendario')).toBe('lista');
-    expect(pantallaDeVolver('calendario', 'revisar')).toBe('lista');
+    expect(pantallaDeVolver('faltantes', null, DESTINOS_DE_PARA_REVISAR)).toBe('lista');
+    expect(pantallaDeVolver('faltantes', 'calendario', DESTINOS_DE_PARA_REVISAR)).toBe('lista');
+    expect(pantallaDeVolver('calendario', 'revisar', DESTINOS_DE_PARA_REVISAR)).toBe('lista');
   });
 
   it('el chasis lo usa con la pantalla sin formulario anterior', () => {
     const app = sinComentarios(fuente('src/components/admin/AdminApp.tsx'));
-    expect(app).toMatch(/pantallaDeVolver\(vista\.tipo, recorrido\.current\.previa\)/);
+    expect(app).toMatch(/pantallaDeVolver\(vista\.tipo, recorrido\.current\.previa, DESTINOS_DE_PARA_REVISAR\)/);
     expect(app).toMatch(/if \(tieneFormulario\(vista\.tipo\)\) return;/);
   });
 });

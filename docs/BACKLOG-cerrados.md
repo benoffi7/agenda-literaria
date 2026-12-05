@@ -24052,6 +24052,23 @@ casillas, «No arrobar al organizador» y «No arrobar al tallerista»
 (`difusion.noArrobarOrganizador` / `noArrobarTallerista`, internas), que `handlesDe`
 respeta. Default apagado: los documentos viejos se leen como antes.
 
+### B-2256 · Tres flecos de navegación del panel: el boletín, el hash del formulario y el link pegado · P3 — ✅ hecho (2026-12-05)
+
+Barrido de navegación (2026-12-05), verificados en el código:
+
+- **Boletín:** los textos de recordatorio ya armados se pierden al abrir un
+  encuentro y volver; `estado` es local por fila (`BoletinPanel.tsx:201`).
+- **La barra miente con un formulario abierto:** Estadísticas → Editar deja
+  `#estadisticas`; `hashDeVista` da `null` para formularios. Con `#actividad/<id>`
+  ya existente (B-2250), `editar` podría escribirlo y el link copiado sería el de
+  la actividad.
+- **Pegar `#actividad/<id>` en una pestaña ya abierta no hace nada:** el listener
+  de `hashchange` de `AdminApp.tsx` solo entiende `vistaDelHash`, y el link de
+  actividad se lee una vez al entrar. Cambiar solo la sub-pestaña
+  (`#estadisticas/x` estando en estadísticas) tampoco, por `pedida.tipo === vista.tipo`.
+
+**Hecho:** los tres. Boletín: el texto armado de cada recordatorio va por `useEstadoRecordado` (solo el texto listo, nunca un «cargando»). La barra: con `editar` abierto se escribe `hashDeActividad(id)`, salvo que ya diga esa actividad con su día. El link pegado: el `hashchange` de `AdminApp` entiende `#actividad/…` y sale por `salirDe`; Estadísticas escucha `hashchange` para su sub-pestaña. Red: `tests/enlace-del-panel.test.ts`, `tests/salida-del-panel.test.ts`.
+
 ## Pendiente de acción manual del dueño
 
 ### B-836a · App Check: registrado y cableado, **falta publicar, verificar y exigir** — ✅ hecho (cerrado el 2026-09-23) · P1

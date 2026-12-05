@@ -82,11 +82,12 @@ describe('todas las salidas del panel pasan por el aviso (B-35)', () => {
      *
      * B-2251 — el «Cancelar» de Publicidad (campaña y anunciante, una sola rama)
      * suma el noveno: hasta ahí su formulario era estado local y no avisaba.
+     * B-2256 — y el décimo es pegar el link de otra actividad en la barra.
      *
      * MUTACIÓN PROBADA: sacarle el `salirDe` al `onCancelar` de la bandeja de
      * la Guía deja este caso en rojo.
      */
-    expect([...ADMIN_APP.matchAll(/salirDe\(/g)]).toHaveLength(10); // 9 usos + la definición
+    expect([...ADMIN_APP.matchAll(/salirDe\(/g)]).toHaveLength(11); // 10 usos + la definición
   });
 
   it('la salida del formulario respeta a dónde volver', () => {

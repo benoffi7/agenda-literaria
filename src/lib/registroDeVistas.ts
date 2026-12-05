@@ -22,7 +22,6 @@
  */
 import { DIRECTORIOS, type FichaDeDirectorio, type IdDirectorio } from '@/lib/directorios';
 import type { ContextoAyuda } from '@/lib/ayuda';
-import { DESTINOS_DE_PARA_REVISAR } from '@/lib/paraRevisar';
 
 /**
  * **Los seis grupos del menú del panel** — B-2243, propuesta de la revisión de
@@ -280,11 +279,21 @@ export const grupoDeLaVista = (tipo: string): GrupoDelMenu | null => {
  * los formularios del medio no cuentan: abrir una ficha desde «Datos que
  * faltan» y volver no cambia de dónde se llegó a la bandeja—.
  */
-export const pantallaDeVolver = (tipo: string, vieneDe: string | null): TipoDeVista => {
+export const pantallaDeVolver = (
+  tipo: string,
+  vieneDe: string | null,
+  /**
+   * B-2254 — las pantallas a las que lleva «Para revisar»
+   * (`DESTINOS_DE_PARA_REVISAR`). Entra por parámetro y no por import:
+   * `paraRevisar.ts` ya importa los tipos de este archivo, y el ciclo lo frena
+   * `tests/salud-del-codigo.test.ts` (B-311).
+   */
+  destinosDeParaRevisar: ReadonlySet<string>,
+): TipoDeVista => {
   const padre = definicionDeVista(tipo)?.dentroDe;
   if (padre && vieneDe === padre && esTipoDeVista(vieneDe)) return vieneDe;
   // B-2254 — y toda pantalla a la que lleva «Para revisar», si se vino de ahí.
-  if (vieneDe === 'revisar' && DESTINOS_DE_PARA_REVISAR.has(tipo as TipoDeVista)) return 'revisar';
+  if (vieneDe === 'revisar' && destinosDeParaRevisar.has(tipo)) return 'revisar';
   return 'lista';
 };
 

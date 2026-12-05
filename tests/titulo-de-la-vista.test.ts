@@ -57,6 +57,10 @@ const CASOS: [Vista, string][] = [
   [{ tipo: 'efemerides' }, 'Efemérides'],
   [{ tipo: 'efemeride' }, 'Efeméride nueva'],
   [{ tipo: 'efemeride', efemeride: { titulo: 'Borges' } as never }, 'Borges'],
+  // B-2251 — el formulario de Publicidad, con y sin documento.
+  [{ tipo: 'anuncio', editando: { tipo: 'campana' } }, 'Campaña nueva'],
+  [{ tipo: 'anuncio', editando: { tipo: 'campana', campana: { nombre: 'Verano' } as never } }, 'Verano'],
+  [{ tipo: 'anuncio', editando: { tipo: 'anunciante' } }, 'Anunciante nuevo'],
   [{ tipo: 'faltantes' }, 'Datos que faltan'],
   [{ tipo: 'publicidad' }, 'Publicidad'],
   [{ tipo: 'revisar' }, 'Para revisar'],

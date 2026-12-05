@@ -56,4 +56,17 @@ describe('enlaceDelPanel', () => {
     }
     expect(vistaDelHash('#actividad/abc123')).toBeNull();
   });
+
+  it('B-2256 — con una actividad abierta la barra dice cuál, y pegar su link la abre', () => {
+    const app = readFileSync(new URL('../src/components/admin/AdminApp.tsx', import.meta.url), 'utf8');
+    expect(app).toMatch(/escribirHash\(hashDeActividad\(vista\.actividad\.id\)\)/);
+    // El listener de la barra entiende el link de actividad, y sale por el aviso.
+    expect(app).toMatch(/salirDe\(\(\) => abrirActividadDelHash\(actividadPedida, anteriorHash\)\)/);
+  });
+
+  it('B-2256 — Estadísticas cambia de pestaña si se pega el link de otra', () => {
+    const panel = readFileSync(new URL('../src/components/admin/EstadisticasPanel.tsx', import.meta.url), 'utf8');
+    expect(panel).toMatch(/addEventListener\?\.\('hashchange'/);
+  });
 });
+

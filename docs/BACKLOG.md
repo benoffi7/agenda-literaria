@@ -214,21 +214,6 @@ cierra cuando el aviso deje de marcarla.
 
 ## P3 — cuando sobre tiempo
 
-### B-2256 · Tres flecos de navegación del panel: el boletín, el hash del formulario y el link pegado · P3
-
-Barrido de navegación (2026-12-05), verificados en el código:
-
-- **Boletín:** los textos de recordatorio ya armados se pierden al abrir un
-  encuentro y volver; `estado` es local por fila (`BoletinPanel.tsx:201`).
-- **La barra miente con un formulario abierto:** Estadísticas → Editar deja
-  `#estadisticas`; `hashDeVista` da `null` para formularios. Con `#actividad/<id>`
-  ya existente (B-2250), `editar` podría escribirlo y el link copiado sería el de
-  la actividad.
-- **Pegar `#actividad/<id>` en una pestaña ya abierta no hace nada:** el listener
-  de `hashchange` de `AdminApp.tsx` solo entiende `vistaDelHash`, y el link de
-  actividad se lee una vez al entrar. Cambiar solo la sub-pestaña
-  (`#estadisticas/x` estando en estadísticas) tampoco, por `pedida.tipo === vista.tipo`.
-
 ## Vigilado — sin trabajo hasta que se cumpla su condición
 
 ### B-2208 · Dependencias mayores atrasadas · P3 — vigilado (2026-12-03): todo hecho salvo TypeScript 7, que espera a `@astrojs/check`

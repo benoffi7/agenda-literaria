@@ -69,7 +69,7 @@ import {
   POSICION_INICIAL_DEL_CALENDARIO,
   type PosicionDelCalendario,
 } from '@/components/admin/pantallas/vista';
-import { actividadDelHash, escribirHash, hashDeVista, vistaDelHash } from '@/lib/enlaceDelPanel';
+import { actividadDelHash, escribirHash, hashDeActividad, hashDeVista, vistaDelHash } from '@/lib/enlaceDelPanel';
 // Store de módulo, sin Firestore ni React context (mismo patrón que
 // `formulario-sucio.ts`): es lo que le permite a `campos-del-panel.tsx` decidir
 // si ofrece «Otro…» sin cablear un booleano por seis componentes.
@@ -79,6 +79,7 @@ import { fijarRolActivo } from '@/lib/rolActivo';
 // Firestore sigue entrando por `import()` desde `diferidas.tsx`.
 import { PantallaDelPanel } from '@/components/admin/pantallas/PantallaDelPanel';
 import { useScrollDelPanel } from '@/components/admin/useScrollDelPanel';
+import { DESTINOS_DE_PARA_REVISAR } from '@/lib/paraRevisar';
 import {
   ParaRevisarBadge,
   PendientesBadge,
@@ -311,34 +312,42 @@ export function AdminApp() {
    * las escribe cada pantalla, y acá no se pisan.
    */
   const hashAplicado = useRef(false);
+  /*
+   * El link a una actividad (`#actividad/<id>/<día>`), que el calendario abre
+   * en una pestaña nueva — al entrar, o pegado con el panel ya abierto (B-2256).
+   * La lectura va por `import()` por el corte del bundle (B-09, D-51), como
+   * `usuarios.ts` más abajo. Si trae el día, «Volver» lleva al calendario parado
+   * en ese día. Si la actividad no existe o las reglas no la dejan leer, la
+   * barra vuelve a `siFalla` y no queda mintiendo.
+   */
+  const abrirActividadDelHash = (
+    { id, dia }: { id: string; dia: string | null },
+    siFalla: string,
+  ): void => {
+    if (!rol || !puedeVer(rol, 'editar')) {
+      escribirHash(siFalla);
+      return;
+    }
+    void import('@/lib/actividades')
+      .then((m) => m.leerActividad(id))
+      .then((actividad) => {
+        if (!actividad) throw new Error('no existe');
+        if (dia) {
+          setPosicionDelCalendario({ mes: dia.slice(0, 7), modo: 'mes', dia });
+          setVolverA('calendario');
+        } else setVolverA('lista');
+        setEtiquetasSinRegistrar([]);
+        setVista({ tipo: 'editar', actividad });
+      })
+      .catch(() => escribirHash(siFalla));
+  };
   useEffect(() => {
     if (!rol || hashAplicado.current) return;
     hashAplicado.current = true;
-    /*
-     * El link a una actividad (`#actividad/<id>/<día>`), que el calendario abre
-     * en una pestaña nueva. La lectura va por `import()` por el corte del bundle
-     * (B-09, D-51), como `usuarios.ts` más abajo. Si trae el día, «Volver» lleva
-     * al calendario parado en ese día. Si la actividad no existe o las reglas no
-     * la dejan leer, queda el listado y la barra deja de mentir.
-     */
+    // El link a una actividad: ver `abrirActividadDelHash`, arriba.
     const actividadPedida = actividadDelHash(globalThis.location?.hash ?? '');
     if (actividadPedida) {
-      if (!puedeVer(rol, 'editar')) {
-        escribirHash('');
-        return;
-      }
-      const { id, dia } = actividadPedida;
-      void import('@/lib/actividades')
-        .then((m) => m.leerActividad(id))
-        .then((actividad) => {
-          if (!actividad) throw new Error('no existe');
-          if (dia) {
-            setPosicionDelCalendario({ mes: dia.slice(0, 7), modo: 'mes', dia });
-            setVolverA('calendario');
-          } else setVolverA('lista');
-          setVista({ tipo: 'editar', actividad });
-        })
-        .catch(() => escribirHash(''));
+      abrirActividadDelHash(actividadPedida, '');
       return;
     }
     const pedida = vistaDelHash(globalThis.location?.hash ?? '');
@@ -351,12 +360,37 @@ export function AdminApp() {
     if (!hashAplicado.current) return;
     const actual = globalThis.location?.hash ?? '';
     if (actual.startsWith(`#${vista.tipo}/`)) return;
+    /*
+     * B-2256 — con una actividad abierta, la barra dice cuál: copiar el link
+     * comparte la actividad y no la pantalla de la que se vino. Si ya dice esa
+     * actividad —con el día del calendario, al entrar por una pestaña nueva—,
+     * no se toca, así recargar sigue volviendo a ese día.
+     */
+    if (vista.tipo === 'editar') {
+      if (actividadDelHash(actual)?.id !== vista.actividad.id)
+        escribirHash(hashDeActividad(vista.actividad.id));
+      return;
+    }
     const hash = hashDeVista(vista.tipo);
     if (hash !== null) escribirHash(hash);
-  }, [vista.tipo]);
+  }, [vista]);
   useEffect(() => {
     const alCambiar = (e: HashChangeEvent) => {
+      const anteriorHash = e.oldURL ? new URL(e.oldURL).hash : '';
+      /*
+       * B-2256 — un link a una actividad pegado con el panel abierto. Si es la
+       * misma que ya está en el formulario, no hay nada que hacer; si no, se sale
+       * por el aviso de cambios sin guardar, como cualquier otra salida.
+       */
+      const actividadPedida = actividadDelHash(globalThis.location?.hash ?? '');
+      if (actividadPedida && rol) {
+        if (vista.tipo === 'editar' && vista.actividad.id === actividadPedida.id) return;
+        if (!salirDe(() => abrirActividadDelHash(actividadPedida, anteriorHash)))
+          escribirHash(anteriorHash);
+        return;
+      }
       const pedida = vistaDelHash(globalThis.location?.hash ?? '');
+      // La sub-pestaña de la misma pantalla la lee la pantalla (Estadísticas).
       if (!pedida || !rol || pedida.tipo === vista.tipo) return;
       /*
        * B-2244 — si la pantalla no es para este rol, o la persona cancela el
@@ -393,7 +427,7 @@ export function AdminApp() {
   const destinoDeVolver = (): Vista =>
     tieneFormulario(vista.tipo)
       ? { tipo: volverA }
-      : ({ tipo: pantallaDeVolver(vista.tipo, recorrido.current.previa) } as Vista);
+      : ({ tipo: pantallaDeVolver(vista.tipo, recorrido.current.previa, DESTINOS_DE_PARA_REVISAR) } as Vista);
 
   /**
    * B-2244 — de qué pantalla sin formulario se llegó a la actual, para que

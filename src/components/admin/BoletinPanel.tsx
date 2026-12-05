@@ -26,6 +26,7 @@ import { fechaCompleta, hora } from '@/lib/fechasPublicas';
 import { RUTA_SUSCRIBIRSE } from '@/lib/rutasPublicas';
 import { LISTA_DE_CORREO } from '@/lib/enlaces';
 import type { Indice } from '@/lib/eventsJson';
+import { useEstadoRecordado } from '@/components/admin/useEstadoRecordado';
 
 /**
  * **El borrador del correo semanal** — B-1230.
@@ -198,9 +199,19 @@ export function Recordatorio({
   onEditar?: (a: ActividadConId, sesion: string) => void;
 }) {
   const labels = useLabelsTaxonomia();
+  /*
+   * B-2256 — el texto ya armado se recuerda: «Cancelar o cambiar» abre el
+   * formulario y desmonta el boletín, y al volver había que armarlo de nuevo.
+   * Solo el texto listo, no el estado: un «cargando» recordado de una pantalla
+   * que se desmontó a mitad de la lectura quedaría colgado para siempre.
+   */
+  const [textoRecordado, recordarTexto] = useEstadoRecordado<string | null>(
+    `boletin/${e.clave}`,
+    null,
+  );
   const [estado, setEstado] = useState<
     { tipo: 'nada' } | { tipo: 'cargando' } | { tipo: 'listo'; texto: string } | { tipo: 'error'; motivo: string }
-  >({ tipo: 'nada' });
+  >(() => (textoRecordado ? { tipo: 'listo', texto: textoRecordado } : { tipo: 'nada' }));
 
   const armar = async () => {
     const id = idDe(e.slug);
@@ -211,6 +222,7 @@ export function Recordatorio({
       if (!actividad) return setEstado({ tipo: 'error', motivo: 'Esa actividad ya no está en la base.' });
       const r = recordatorioDeEncuentro(actividad as unknown as ActividadParaRedes, e.sesionId, labels, e.slug);
       setEstado(r.ok ? { tipo: 'listo', texto: r.texto } : { tipo: 'error', motivo: r.motivo });
+      if (r.ok) recordarTexto(r.texto);
     } catch {
       setEstado({ tipo: 'error', motivo: 'No pude leer la actividad. Probá de nuevo.' });
     }
