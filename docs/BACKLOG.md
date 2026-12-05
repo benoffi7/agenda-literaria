@@ -69,20 +69,6 @@ Las ya resueltas, con sus tablas
 
 ## P1 — bloquean el objetivo del proyecto
 
-### B-2251 · Publicidad pierde una campaña o un anunciante a medio cargar sin avisar · P1
-
-Barrido de navegación del panel (2026-12-05), verificado en el código. «Nueva
-campaña» → escribir → «← Volver», el menú o el atrás del navegador: el formulario
-se pierde **sin el aviso de cambios sin guardar**, y «Volver» deja en Actividades
-y no en la lista de campañas. **Causa:** los formularios son estado local
-(`editando`) adentro de una sola vista (`PublicidadPanel.tsx:99,128-146`); la vista
-`publicidad` no está marcada `formulario` en `registroDeVistas.ts`, así que
-`debeConfirmarSalida` da `false`; y `CampanaFormulario`/`AnuncianteFormulario` no
-usan `useFormularioSucio`, así que tampoco salta `beforeunload`. El comentario de
-`PublicidadPanel.tsx:50-54` («solo se sale por Volver») dejó de ser cierto con el
-menú en todas las pantallas (B-2243). **Arreglo:** partir en `publicidad` + una
-vista de formulario, como la Guía (B-2241); como mínimo, registrar el estado sucio.
-
 ## P2 — mejoras reales
 
 ### B-2252 · Las bandejas de Espacios olvidan «Solo para revisar» y «Ver cerradas» al editar una ficha · P2

@@ -80,10 +80,13 @@ describe('todas las salidas del panel pasan por el aviso (B-35)', () => {
      * hashchange, el formulario de actividad, el de efeméride y el de la Guía)
      * más la definición.
      *
+     * B-2251 — el «Cancelar» de Publicidad (campaña y anunciante, una sola rama)
+     * suma el noveno: hasta ahí su formulario era estado local y no avisaba.
+     *
      * MUTACIÓN PROBADA: sacarle el `salirDe` al `onCancelar` de la bandeja de
      * la Guía deja este caso en rojo.
      */
-    expect([...ADMIN_APP.matchAll(/salirDe\(/g)]).toHaveLength(9); // 8 usos + la definición
+    expect([...ADMIN_APP.matchAll(/salirDe\(/g)]).toHaveLength(10); // 9 usos + la definición
   });
 
   it('la salida del formulario respeta a dónde volver', () => {
@@ -101,3 +104,17 @@ describe('todas las salidas del panel pasan por el aviso (B-35)', () => {
     expect(ADMIN_APP).not.toMatch(/onGuardado=\{\(\) => salirDe/);
   });
 });
+
+describe('B-2251 · los formularios de Publicidad avisan al salir', () => {
+  it('son su propia vista con formulario, y marcan lo cargado', () => {
+    expect(debeConfirmarSalida('anuncio', true)).toBe(true);
+    expect(debeConfirmarSalida('publicidad', true)).toBe(false);
+    for (const f of [
+      'components/admin/PublicidadPanel.tsx',
+      'components/admin/publicidad/CampanaFormulario.tsx',
+    ]) {
+      expect(fuente(f), f).toMatch(/useFormularioSucio\(f\)/);
+    }
+  });
+});
+

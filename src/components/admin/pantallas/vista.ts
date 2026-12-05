@@ -6,6 +6,7 @@ import type { BibliotecaConId } from '@/types/biblioteca';
 import type { EmprendimientoConId } from '@/types/emprendimiento';
 import type { FeriaConId } from '@/types/feria';
 import type { EfemerideConId } from '@/types/efemeride';
+import type { AnuncianteConId, CampanaConId } from '@/types/publicidad';
 import {
   esFichaDeDirectorio,
   type FichaDeDirectorio,
@@ -103,7 +104,19 @@ export type Vista =
    * vista** con las pestañas y los formularios adentro: se entra solo desde el
    * listado y se sale por «Volver» o «Cancelar» (D-1279).
    */
-  | { tipo: 'publicidad' };
+  | { tipo: 'publicidad' }
+  /*
+   * B-2251 — el formulario de una campaña o de un anunciante. Era estado local
+   * adentro de `publicidad`, así que ninguna salida avisaba de los cambios sin
+   * guardar. Dos vistas que montan el mismo componente, como las efemérides:
+   * la pestaña elegida y la suscripción sobreviven al abrir y cerrar.
+   */
+  | { tipo: 'anuncio'; editando: EdicionDePublicidad };
+
+/** B-2251 — qué formulario de Publicidad está abierto; sin el documento, es un alta. */
+export type EdicionDePublicidad =
+  | { tipo: 'campana'; campana?: CampanaConId }
+  | { tipo: 'anunciante'; anunciante?: AnuncianteConId };
 
 /**
  * **La ficha que edita el formulario de cada directorio** — B-2241. Es la única
@@ -152,6 +165,8 @@ export type DestinoDeVolver =
   | 'boletin'
   // B-2233 — después de completar una ficha se vuelve a la lista de lo que falta.
   | 'faltantes'
+  // B-2251 — de una campaña o un anunciante se vuelve a las pestañas de Publicidad.
+  | 'publicidad'
   | IdDirectorio;
 
 /**
@@ -172,6 +187,10 @@ export const tituloDeLaVista = (vista: Vista): string => {
       return `Propuesta de ${vista.tituloOrigen}`;
     case 'efemeride':
       return vista.efemeride ? vista.efemeride.titulo : REGISTRO_DE_VISTAS.efemeride.titulo;
+    case 'anuncio':
+      if (vista.editando.tipo === 'campana')
+        return vista.editando.campana?.nombre ?? 'Campaña nueva';
+      return vista.editando.anunciante?.nombre ?? 'Anunciante nuevo';
   }
   if (esFichaDeDirectorio(vista.tipo) && 'ficha' in vista && vista.ficha) return vista.ficha.nombre;
   return REGISTRO_DE_VISTAS[vista.tipo].titulo;

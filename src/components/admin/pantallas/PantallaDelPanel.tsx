@@ -247,7 +247,22 @@ export function PantallaDelPanel({
       )}
 
       {/* B-2231 — la publicidad: sus pestañas y formularios van adentro. */}
-      {vista.tipo === 'publicidad' && <PublicidadPanel usuario={{ uid: usuario.uid }} />}
+      {/* B-2251 — las dos vistas montan el mismo componente: la pestaña sobrevive. */}
+      {(vista.tipo === 'publicidad' || vista.tipo === 'anuncio') && (
+        <PublicidadPanel
+          usuario={{ uid: usuario.uid }}
+          editando={vista.tipo === 'anuncio' ? vista.editando : null}
+          onAbrirFormulario={(editando) => {
+            setVolverA('publicidad');
+            setVista({ tipo: 'anuncio', editando });
+          }}
+          onGuardado={() => {
+            avisarGuardado(null);
+            setVista({ tipo: 'publicidad' });
+          }}
+          onCancelar={() => salirDe(() => setVista(destinoDeVolver()))}
+        />
+      )}
 
       {vista.tipo === 'reportes' && (
         <ReportesPanel usuario={{ uid: usuario.uid, email: usuario.email }} />

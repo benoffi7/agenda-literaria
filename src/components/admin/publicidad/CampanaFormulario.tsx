@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useFormularioSucio } from '@/components/admin/useFormularioSucio';
 import { irAlPrimerError, textoDeFaltantes } from '@/components/publico/primerError';
 import {
   Campo,
@@ -65,7 +66,10 @@ interface Props {
   uid: string;
   inicial?: CampanaConId;
   anunciantes: AnuncianteConId[];
-  onListo: () => void;
+  /** Guardó o borró: vuelve a la bandeja sin preguntar. */
+  onGuardado: () => void;
+  /** «Cancelar»: pasa por el aviso de cambios sin guardar (B-2251). */
+  onCancelar: () => void;
 }
 
 /**
@@ -133,8 +137,10 @@ function SelectorDeZonas({
   );
 }
 
-export function CampanaFormulario({ uid, inicial, anunciantes, onListo }: Props) {
+export function CampanaFormulario({ uid, inicial, anunciantes, onGuardado, onCancelar }: Props) {
   const [f, setF] = useState<CampanaForm>(() => (inicial ? campanaAForm(inicial) : campanaVacia()));
+  // B-2251 — sin esto, ninguna salida avisaba de lo cargado (B-35).
+  useFormularioSucio(f);
   const [intento, setIntento] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [fallo, setFallo] = useState<string | null>(null);
@@ -163,7 +169,7 @@ export function CampanaFormulario({ uid, inicial, anunciantes, onListo }: Props)
     try {
       if (inicial) await guardarCampana(inicial.id, f, uid);
       else await crearCampana(f, uid);
-      onListo();
+      onGuardado();
     } catch (e) {
       setFallo(textoDeFallo(e, { respaldo: 'No se pudo guardar la campaña' }));
     } finally {
@@ -177,7 +183,7 @@ export function CampanaFormulario({ uid, inicial, anunciantes, onListo }: Props)
       return;
     try {
       await borrarCampana(inicial.id);
-      onListo();
+      onGuardado();
     } catch (e) {
       setFallo(textoDeFallo(e, { respaldo: 'No se pudo borrar la campaña' }));
     }
@@ -308,7 +314,7 @@ export function CampanaFormulario({ uid, inicial, anunciantes, onListo }: Props)
           className={claseBotonPrimario}>
           {guardando ? 'Guardando…' : 'Guardar'}
         </button>
-        <button type="button" onClick={onListo} className={claseBotonSecundario}>
+        <button type="button" onClick={onCancelar} className={claseBotonSecundario}>
           Cancelar
         </button>
         {inicial && (

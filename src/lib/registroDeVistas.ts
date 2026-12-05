@@ -145,6 +145,7 @@ const VISTAS_FIJAS = {
     titulo: 'Publicidad',
     ayuda: 'publicidad',
     enlace: true,
+    volverA: true,
     menu: { grupo: 'difusion', etiqueta: 'Publicidad' },
   }),
   estadisticas: vista({
@@ -182,6 +183,13 @@ const VISTAS_FIJAS = {
     ayuda: 'efemerides',
     formulario: true,
     dentroDe: 'agenda',
+  }),
+  // B-2251 — el formulario de una campaña o un anunciante.
+  anuncio: vista({
+    titulo: 'Publicidad',
+    ayuda: 'publicidad',
+    formulario: true,
+    dentroDe: 'difusion',
   }),
 } as const satisfies Record<string, DefinicionDeVista>;
 

@@ -2,6 +2,8 @@
 
 ## Sin publicar
 
+- **Publicidad avisa si salís de una campaña o un anunciante a medio cargar** (B-2251). Antes, «Volver», el menú o cerrar la pestaña lo perdían sin preguntar, y «Volver» dejaba en Actividades: ahora pregunta, y vuelve a Publicidad en la misma pestaña que estabas.
+
 - **Calendario del panel: cada actividad se abre en una pestaña nueva, y «Volver»
   deja en el día que se miraba** (pedido del dueño, B-2250). El calendario queda
   donde estaba y se pueden revisar varias actividades seguidas. La actividad tiene

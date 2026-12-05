@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useFormularioSucio } from '@/components/admin/useFormularioSucio';
+import type { EdicionDePublicidad } from '@/components/admin/pantallas/vista';
 import {
   Campo,
   claseBotonPrimario,
@@ -48,10 +50,13 @@ import {
 /**
  * **La sección «Publicidad» del panel** — B-2231, D-1279. Solo del admin.
  *
- * Es **una** vista del router (`publicidad`) con sus pestañas adentro, y no una
- * por formulario como la Guía: se entra solo desde el listado y se sale por
- * «Volver», así que no hay otra puerta por la que abandonar un formulario a
- * medias (B-35). Los formularios tienen su «Cancelar».
+ * Son **dos** vistas del router que montan este mismo componente: `publicidad`,
+ * con sus pestañas, y `anuncio`, con el formulario de una campaña o de un
+ * anunciante (B-2251). Hasta B-2251 era una sola y el formulario era estado
+ * local, con la idea de que solo se salía por «Volver»; desde que el menú está
+ * en todas las pantallas (B-2243) eso dejó de ser cierto, y lo cargado se perdía
+ * sin el aviso de cambios sin guardar (B-35). Montar el mismo componente en las
+ * dos es lo que mantiene la pestaña elegida y la suscripción al volver.
  *
  * Lee `/anunciantes` y `/campanas` con `onSnapshot`, como las pantallas de la
  * Guía: con dos admins mirando, lo que uno pausa se ve pausado en la pantalla
@@ -60,6 +65,13 @@ import {
 
 interface Props {
   usuario: { uid: string };
+  /** El formulario abierto, o `null` con la bandeja a la vista (B-2251). */
+  editando: EdicionDePublicidad | null;
+  onAbrirFormulario: (e: EdicionDePublicidad) => void;
+  /** Guardó o borró: vuelve a la bandeja sin preguntar. */
+  onGuardado: () => void;
+  /** «Cancelar»: pasa por el aviso de cambios sin guardar. */
+  onCancelar: () => void;
 }
 
 type Pestania = 'campanas' | 'ocupacion' | 'anunciantes' | 'reportes';
@@ -70,11 +82,6 @@ const PESTANIAS_DE_PUBLICIDAD = [
   ['anunciantes', 'Anunciantes'],
   ['reportes', 'Reportes'],
 ] as const satisfies readonly (readonly [Pestania, string])[];
-
-type Editando =
-  | { tipo: 'campana'; campana?: CampanaConId }
-  | { tipo: 'anunciante'; anunciante?: AnuncianteConId }
-  | null;
 
 const ESTILO_ESTADO_DE_BANNER: Record<EstadoDeBanner, string> = {
   'fuera-de-aire': 'bg-black/[0.05] text-tinta/70',
@@ -92,11 +99,16 @@ const fecha = (x: unknown): string => {
   return `${dia}/${m}/${a}`;
 };
 
-export function PublicidadPanel({ usuario }: Props) {
+export function PublicidadPanel({
+  usuario,
+  editando,
+  onAbrirFormulario,
+  onGuardado,
+  onCancelar,
+}: Props) {
   const [pestania, setPestania] = useState<Pestania>('campanas');
   const [anunciantes, setAnunciantes] = useState<AnuncianteConId[]>([]);
   const [campanas, setCampanas] = useState<CampanaConId[]>([]);
-  const [editando, setEditando] = useState<Editando>(null);
   const [fallo, setFallo] = useState<string | null>(null);
   const [moviendo, setMoviendo] = useState<string | null>(null);
   const [ahora, setAhora] = useState(() => new Date());
@@ -131,7 +143,8 @@ export function PublicidadPanel({ usuario }: Props) {
         uid={usuario.uid}
         inicial={editando.campana}
         anunciantes={ordenados}
-        onListo={() => setEditando(null)}
+        onGuardado={onGuardado}
+        onCancelar={onCancelar}
       />
     );
   }
@@ -141,7 +154,8 @@ export function PublicidadPanel({ usuario }: Props) {
         uid={usuario.uid}
         inicial={editando.anunciante}
         campanas={campanas.filter((c) => c.anuncianteId === editando.anunciante?.id).length}
-        onListo={() => setEditando(null)}
+        onGuardado={onGuardado}
+        onCancelar={onCancelar}
       />
     );
   }
@@ -198,7 +212,7 @@ export function PublicidadPanel({ usuario }: Props) {
               <button
                 type="button"
                 disabled={anunciantes.length === 0}
-                onClick={() => setEditando({ tipo: 'campana' })}
+                onClick={() => onAbrirFormulario({ tipo: 'campana' })}
                 className={claseBotonPrimario}
               >
                 Cargar una campaña
@@ -288,7 +302,7 @@ export function PublicidadPanel({ usuario }: Props) {
                   <div className="mt-2 flex flex-wrap gap-2">
                     <button
                       type="button"
-                      onClick={() => setEditando({ tipo: 'campana', campana: c })}
+                      onClick={() => onAbrirFormulario({ tipo: 'campana', campana: c })}
                       className={claseBotonSecundario}
                     >
                       Abrir
@@ -333,7 +347,7 @@ export function PublicidadPanel({ usuario }: Props) {
             <div>
               <button
                 type="button"
-                onClick={() => setEditando({ tipo: 'anunciante' })}
+                onClick={() => onAbrirFormulario({ tipo: 'anunciante' })}
                 className={claseBotonPrimario}
               >
                 Cargar un anunciante
@@ -361,7 +375,7 @@ export function PublicidadPanel({ usuario }: Props) {
                   </div>
                   <button
                     type="button"
-                    onClick={() => setEditando({ tipo: 'anunciante', anunciante: a })}
+                    onClick={() => onAbrirFormulario({ tipo: 'anunciante', anunciante: a })}
                     className={claseBotonSecundario}
                   >
                     Abrir
@@ -385,16 +399,20 @@ function AnuncianteFormulario({
   uid,
   inicial,
   campanas,
-  onListo,
+  onGuardado,
+  onCancelar,
 }: {
   uid: string;
   inicial?: AnuncianteConId;
   campanas: number;
-  onListo: () => void;
+  onGuardado: () => void;
+  onCancelar: () => void;
 }) {
   const [f, setF] = useState<AnuncianteForm>(() =>
     inicial ? anuncianteAForm(inicial) : anuncianteVacio(),
   );
+  // B-2251 — sin esto, ninguna salida avisaba de lo cargado (B-35).
+  useFormularioSucio(f);
   const [intento, setIntento] = useState(false);
   const [fallo, setFallo] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
@@ -422,7 +440,7 @@ function AnuncianteFormulario({
     try {
       if (inicial) await guardarAnunciante(inicial.id, f, uid);
       else await crearAnunciante(f, uid);
-      onListo();
+      onGuardado();
     } catch (e) {
       setFallo(textoDeFallo(e, { respaldo: 'No se pudo guardar el anunciante' }));
     } finally {
@@ -439,7 +457,7 @@ function AnuncianteFormulario({
     if (!confirm(`¿Borrar a «${inicial.nombre}»? No se recupera.`)) return;
     try {
       await borrarAnunciante(inicial.id);
-      onListo();
+      onGuardado();
     } catch (e) {
       setFallo(textoDeFallo(e, { respaldo: 'No se pudo borrar el anunciante' }));
     }
@@ -502,7 +520,7 @@ function AnuncianteFormulario({
         <button type="button" disabled={guardando} onClick={() => void guardar()} className={claseBotonPrimario}>
           {guardando ? 'Guardando…' : 'Guardar'}
         </button>
-        <button type="button" onClick={onListo} className={claseBotonSecundario}>Cancelar</button>
+        <button type="button" onClick={onCancelar} className={claseBotonSecundario}>Cancelar</button>
         {inicial && (
           <button type="button" onClick={() => void borrar()} className={`${claseBotonSecundario} ml-auto`}>
             Borrar

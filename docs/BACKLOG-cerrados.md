@@ -15832,6 +15832,22 @@ la prosa larga de las reglas a `docs/07-seguridad.md`, dejando una línea con el
 porqué y la referencia D/B. Antes hay que ajustar los ~49 tests que leen el texto
 de las reglas. **Bloquea B-2230.**
 
+### B-2251 · Publicidad pierde una campaña o un anunciante a medio cargar sin avisar · P1 — ✅ hecho (2026-12-05)
+
+Barrido de navegación del panel (2026-12-05), verificado en el código. «Nueva
+campaña» → escribir → «← Volver», el menú o el atrás del navegador: el formulario
+se pierde **sin el aviso de cambios sin guardar**, y «Volver» deja en Actividades
+y no en la lista de campañas. **Causa:** los formularios son estado local
+(`editando`) adentro de una sola vista (`PublicidadPanel.tsx:99,128-146`); la vista
+`publicidad` no está marcada `formulario` en `registroDeVistas.ts`, así que
+`debeConfirmarSalida` da `false`; y `CampanaFormulario`/`AnuncianteFormulario` no
+usan `useFormularioSucio`, así que tampoco salta `beforeunload`. El comentario de
+`PublicidadPanel.tsx:50-54` («solo se sale por Volver») dejó de ser cierto con el
+menú en todas las pantallas (B-2243). **Arreglo:** partir en `publicidad` + una
+vista de formulario, como la Guía (B-2241); como mínimo, registrar el estado sucio.
+
+**Hecho:** el formulario de una campaña o de un anunciante es ahora su propia vista del router (`anuncio`, marcada `formulario`), montando el mismo `PublicidadPanel` que la bandeja —como las efemérides—, así que la pestaña elegida sobrevive; los dos formularios usan `useFormularioSucio`, «Cancelar» pasa por `salirDe` y «Volver» lleva a Publicidad. Red: `tests/salida-del-panel.test.ts`.
+
 ## P2 — mejoras reales
 
 ### B-1113 · La red de D-88 no ve las dos copias que existen hoy, y su firma no puede verlas — ✅ hecho (2026-09-21) · P2 — del `auditor-trampas` (2026-09-17)

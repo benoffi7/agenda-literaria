@@ -65,6 +65,14 @@ export interface Novedad {
  */
 export const NOVEDADES: Novedad[] = [
   {
+    id: 'publicidad-avisa-al-salir',
+    fecha: '2026-12-05',
+    version: '1.11.0',
+    titulo: 'Publicidad ya no pierde lo que estabas cargando',
+    detalle: 'Si salís de una campaña o de un anunciante con cambios sin guardar, el panel te pregunta antes, como en el resto de los formularios. Y «Volver» te deja en Publicidad, en la pestaña donde estabas.',
+    donde: 'Difusión → Publicidad.',
+  },
+  {
     id: 'calendario-abre-en-pestania-nueva',
     fecha: '2026-12-05',
     version: '1.11.0',
