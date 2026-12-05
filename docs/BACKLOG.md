@@ -69,7 +69,58 @@ Las ya resueltas, con sus tablas
 
 ## P1 — bloquean el objetivo del proyecto
 
+### B-2251 · Publicidad pierde una campaña o un anunciante a medio cargar sin avisar · P1
+
+Barrido de navegación del panel (2026-12-05), verificado en el código. «Nueva
+campaña» → escribir → «← Volver», el menú o el atrás del navegador: el formulario
+se pierde **sin el aviso de cambios sin guardar**, y «Volver» deja en Actividades
+y no en la lista de campañas. **Causa:** los formularios son estado local
+(`editando`) adentro de una sola vista (`PublicidadPanel.tsx:99,128-146`); la vista
+`publicidad` no está marcada `formulario` en `registroDeVistas.ts`, así que
+`debeConfirmarSalida` da `false`; y `CampanaFormulario`/`AnuncianteFormulario` no
+usan `useFormularioSucio`, así que tampoco salta `beforeunload`. El comentario de
+`PublicidadPanel.tsx:50-54` («solo se sale por Volver») dejó de ser cierto con el
+menú en todas las pantallas (B-2243). **Arreglo:** partir en `publicidad` + una
+vista de formulario, como la Guía (B-2241); como mínimo, registrar el estado sucio.
+
 ## P2 — mejoras reales
+
+### B-2252 · Las bandejas de Espacios olvidan «Solo para revisar» y «Ver cerradas» al editar una ficha · P2
+
+Barrido de navegación (2026-12-05). Librerías → «Solo para revisar» → Editar →
+Guardar/Cancelar → la bandeja vuelve a mostrar todo. **Causa:** los dos filtros son
+estado local (`DirectorioPanel.tsx:140,142`), y además `EnEspacios`
+(`PantallaDelPanel.tsx:24-39`) cambia `<PestaniasDeEspacios>` por un fragmento al
+abrir la ficha: es otro tipo de elemento, la bandeja se **remonta entera** y se cae
+la promesa de B-901 de mantener viva la suscripción (relee, y se vuelve a medir
+`librerias-abrir`). **Arreglo:** el mismo envoltorio siempre (las pestañas
+escondidas por prop) y los filtros al chasis por directorio, como
+`PosicionDelCalendario` (B-2250).
+
+### B-2253 · «Datos que faltan» vuelve siempre al hueco «punto en el mapa» · P2
+
+Barrido de navegación (2026-12-05). Elegir «Foto» → abrir una ficha → Guardar → la
+lista vuelve a «geo». **Causa:** `hueco` es estado local
+(`DatosFaltantesPanel.tsx:40`) y la pantalla se desmonta. **Arreglo:** subirlo al
+chasis o al hash (`#faltantes/foto`).
+
+### B-2254 · «Volver» desde una pantalla abierta en «Para revisar» lleva a Actividades · P2
+
+Barrido de navegación (2026-12-05). Para revisar → Librerías (u Opciones, o
+Publicidad) → «← Volver» → Actividades. **Causa:** `pantallaDeVolver`
+(`registroDeVistas.ts:274-277`) solo vuelve al padre declarado en `dentroDe`, y
+solo `propuestas` y `faltantes` lo declaran, aunque `paraRevisar.ts` enlaza también
+a cada directorio, a `taxonomias` y a `publicidad`. **Arreglo:** volver a `vieneDe`
+siempre que sea `'revisar'`.
+
+### B-2255 · Al volver a una lista larga se queda arriba de todo · P2
+
+Barrido de navegación (2026-12-05). Actividades → bajar hasta la tarjeta 30 →
+Editar → Cancelar → arriba de todo; igual en Estadísticas, las bandejas y Boletín.
+**Causa:** nadie guarda el scroll, y `titulo.current?.focus()` (`AdminApp.tsx`, el
+efecto de B-2242) lleva al título en cada cambio de vista. **Arreglo:**
+`focus({ preventScroll: true })`, guardar `scrollY` por vista en el chasis al salir y
+restaurarlo —o `scrollIntoView` sobre el ítem tocado— cuando la lista cargó.
 
 ### B-2249 · «Mi perfil»: cuentas para el público, favoritos de Espacios, preferencias, novedades y agenda propia · P2 — PRD escrito (2026-12-04), sin construir
 
@@ -213,6 +264,21 @@ B-2173 (antes el formulario no mostraba el barrio fuera de CABA y no había qué
 cierra cuando el aviso deje de marcarla.
 
 ## P3 — cuando sobre tiempo
+
+### B-2256 · Tres flecos de navegación del panel: el boletín, el hash del formulario y el link pegado · P3
+
+Barrido de navegación (2026-12-05), verificados en el código:
+
+- **Boletín:** los textos de recordatorio ya armados se pierden al abrir un
+  encuentro y volver; `estado` es local por fila (`BoletinPanel.tsx:201`).
+- **La barra miente con un formulario abierto:** Estadísticas → Editar deja
+  `#estadisticas`; `hashDeVista` da `null` para formularios. Con `#actividad/<id>`
+  ya existente (B-2250), `editar` podría escribirlo y el link copiado sería el de
+  la actividad.
+- **Pegar `#actividad/<id>` en una pestaña ya abierta no hace nada:** el listener
+  de `hashchange` de `AdminApp.tsx` solo entiende `vistaDelHash`, y el link de
+  actividad se lee una vez al entrar. Cambiar solo la sub-pestaña
+  (`#estadisticas/x` estando en estadísticas) tampoco, por `pedida.tipo === vista.tipo`.
 
 ## Vigilado — sin trabajo hasta que se cumpla su condición
 
