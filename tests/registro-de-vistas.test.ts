@@ -96,6 +96,13 @@ describe('«← Volver» desde una pantalla sin formulario — B-2244', () => {
     expect(pantallaDeVolver('propuestas', 'revisar')).toBe('revisar');
   });
 
+  it('B-2254 — y desde toda pantalla a la que lleva «Para revisar»', () => {
+    for (const t of ['librerias', 'taxonomias', 'publicidad']) {
+      expect(pantallaDeVolver(t, 'revisar'), t).toBe('revisar');
+      expect(pantallaDeVolver(t, null), t).toBe('lista');
+    }
+  });
+
   it('con un link directo, o viniendo de otra pantalla, vuelve al listado como antes', () => {
     expect(pantallaDeVolver('faltantes', null)).toBe('lista');
     expect(pantallaDeVolver('faltantes', 'calendario')).toBe('lista');

@@ -22,6 +22,7 @@
  */
 import { DIRECTORIOS, type FichaDeDirectorio, type IdDirectorio } from '@/lib/directorios';
 import type { ContextoAyuda } from '@/lib/ayuda';
+import { DESTINOS_DE_PARA_REVISAR } from '@/lib/paraRevisar';
 
 /**
  * **Los seis grupos del menú del panel** — B-2243, propuesta de la revisión de
@@ -281,7 +282,10 @@ export const grupoDeLaVista = (tipo: string): GrupoDelMenu | null => {
  */
 export const pantallaDeVolver = (tipo: string, vieneDe: string | null): TipoDeVista => {
   const padre = definicionDeVista(tipo)?.dentroDe;
-  return padre && vieneDe === padre && esTipoDeVista(vieneDe) ? vieneDe : 'lista';
+  if (padre && vieneDe === padre && esTipoDeVista(vieneDe)) return vieneDe;
+  // B-2254 — y toda pantalla a la que lleva «Para revisar», si se vino de ahí.
+  if (vieneDe === 'revisar' && DESTINOS_DE_PARA_REVISAR.has(tipo as TipoDeVista)) return 'revisar';
+  return 'lista';
 };
 
 /**

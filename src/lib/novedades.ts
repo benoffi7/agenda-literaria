@@ -65,6 +65,14 @@ export interface Novedad {
  */
 export const NOVEDADES: Novedad[] = [
   {
+    id: 'volver-a-para-revisar',
+    fecha: '2026-12-05',
+    version: '1.11.0',
+    titulo: '«Volver» te devuelve a «Para revisar»',
+    detalle: 'Si entrás a una bandeja de Espacios, a Opciones o a Publicidad desde «Para revisar», «Volver» te lleva de nuevo ahí y no al listado de actividades.',
+    donde: 'Para revisar.',
+  },
+  {
     id: 'publicidad-avisa-al-salir',
     fecha: '2026-12-05',
     version: '1.11.0',

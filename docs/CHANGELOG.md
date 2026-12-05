@@ -2,6 +2,8 @@
 
 ## Sin publicar
 
+- **«Volver» desde Librerías, Opciones o Publicidad abiertas en «Para revisar» vuelve a «Para revisar»** (B-2254), y no al listado de actividades.
+
 - **Publicidad avisa si salís de una campaña o un anunciante a medio cargar** (B-2251). Antes, «Volver», el menú o cerrar la pestaña lo perdían sin preguntar, y «Volver» dejaba en Actividades: ahora pregunta, y vuelve a Publicidad en la misma pestaña que estabas.
 
 - **Calendario del panel: cada actividad se abre en una pestaña nueva, y «Volver»

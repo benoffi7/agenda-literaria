@@ -100,3 +100,17 @@ export const filasParaRevisar = (c: ConteoParaRevisar): FilaParaRevisar[] => [
     cuantas: c.banners,
   },
 ];
+
+/**
+ * **Las pantallas a las que lleva «Para revisar»** — B-2254. Salen de las mismas
+ * filas, así que un destino nuevo trae su «Volver» solo. `pantallaDeVolver` las
+ * usa para devolver a «Para revisar» a quien llegó desde ahí: antes solo
+ * volvían las que lo declaraban como padre (`dentroDe`), y Librerías, Opciones
+ * o Publicidad abiertas desde la bandeja mandaban al listado.
+ */
+export const DESTINOS_DE_PARA_REVISAR: ReadonlySet<TipoDeVista> = new Set(
+  filasParaRevisar({ propuestas: 0, fichas: {} as Record<IdDirectorio, number>, opciones: 0, banners: 0 }).map(
+    (f) => f.destino,
+  ),
+);
+

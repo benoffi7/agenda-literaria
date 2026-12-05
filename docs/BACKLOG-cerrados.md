@@ -19301,6 +19301,17 @@ montarse. En el mismo cambio, tocar una actividad del calendario la abre en una
 Tests: `tests/enlace-del-panel.test.ts` y
 `tests/calendario-solo-lectura.render.test.tsx`.
 
+### B-2254 · «Volver» desde una pantalla abierta en «Para revisar» lleva a Actividades · P2 — ✅ hecho (2026-12-05)
+
+Barrido de navegación (2026-12-05). Para revisar → Librerías (u Opciones, o
+Publicidad) → «← Volver» → Actividades. **Causa:** `pantallaDeVolver`
+(`registroDeVistas.ts:274-277`) solo vuelve al padre declarado en `dentroDe`, y
+solo `propuestas` y `faltantes` lo declaran, aunque `paraRevisar.ts` enlaza también
+a cada directorio, a `taxonomias` y a `publicidad`. **Arreglo:** volver a `vieneDe`
+siempre que sea `'revisar'`.
+
+**Hecho:** `pantallaDeVolver` devuelve a «Para revisar» toda pantalla de `DESTINOS_DE_PARA_REVISAR` (`lib/paraRevisar.ts`, derivada de las filas de la bandeja) cuando se vino de ahí. Red: `tests/registro-de-vistas.test.ts`.
+
 ## P3 — cuando sobre tiempo
 
 ### B-1132 · Un `rejects.toThrow()` pelado en un test de reglas sigue sin red, y es más débil que lo que B-1130 sacó — ✅ hecho (2026-09-21) · P3 — del `auditor-trampas` sobre el cierre de B-1130 (2026-09-18)

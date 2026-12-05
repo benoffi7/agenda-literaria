@@ -90,15 +90,6 @@ lista vuelve a «geo». **Causa:** `hueco` es estado local
 (`DatosFaltantesPanel.tsx:40`) y la pantalla se desmonta. **Arreglo:** subirlo al
 chasis o al hash (`#faltantes/foto`).
 
-### B-2254 · «Volver» desde una pantalla abierta en «Para revisar» lleva a Actividades · P2
-
-Barrido de navegación (2026-12-05). Para revisar → Librerías (u Opciones, o
-Publicidad) → «← Volver» → Actividades. **Causa:** `pantallaDeVolver`
-(`registroDeVistas.ts:274-277`) solo vuelve al padre declarado en `dentroDe`, y
-solo `propuestas` y `faltantes` lo declaran, aunque `paraRevisar.ts` enlaza también
-a cada directorio, a `taxonomias` y a `publicidad`. **Arreglo:** volver a `vieneDe`
-siempre que sea `'revisar'`.
-
 ### B-2255 · Al volver a una lista larga se queda arriba de todo · P2
 
 Barrido de navegación (2026-12-05). Actividades → bajar hasta la tarjeta 30 →
