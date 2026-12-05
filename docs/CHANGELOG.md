@@ -2,6 +2,8 @@
 
 ## Sin publicar
 
+- **Volver de un formulario deja la lista donde estaba** (B-2255): el listado, Estadísticas, las bandejas y el Boletín ya no vuelven arriba de todo al cancelar o guardar.
+
 - **«Datos que faltan» recuerda el hueco elegido** (B-2253): elegir «Foto», completar una ficha y volver ya no lleva de nuevo a «punto en el mapa».
 
 - **Espacios recuerda «Solo para revisar» y «Ver publicadas y descartadas» al editar una ficha y volver** (B-2252), y la bandeja ya no se vuelve a leer entera cada vez que se abre una ficha.

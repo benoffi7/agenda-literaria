@@ -71,15 +71,6 @@ Las ya resueltas, con sus tablas
 
 ## P2 — mejoras reales
 
-### B-2255 · Al volver a una lista larga se queda arriba de todo · P2
-
-Barrido de navegación (2026-12-05). Actividades → bajar hasta la tarjeta 30 →
-Editar → Cancelar → arriba de todo; igual en Estadísticas, las bandejas y Boletín.
-**Causa:** nadie guarda el scroll, y `titulo.current?.focus()` (`AdminApp.tsx`, el
-efecto de B-2242) lleva al título en cada cambio de vista. **Arreglo:**
-`focus({ preventScroll: true })`, guardar `scrollY` por vista en el chasis al salir y
-restaurarlo —o `scrollIntoView` sobre el ítem tocado— cuando la lista cargó.
-
 ### B-2249 · «Mi perfil»: cuentas para el público, favoritos de Espacios, preferencias, novedades y agenda propia · P2 — PRD escrito (2026-12-04), sin construir
 
 **Pedido del dueño del 2026-12-03, con las decisiones tomadas (D-1299).** El

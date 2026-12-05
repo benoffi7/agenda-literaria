@@ -19335,6 +19335,17 @@ chasis o al hash (`#faltantes/foto`).
 
 **Hecho:** `hueco` va por `useEstadoRecordado('faltantes/hueco')`, el mismo de B-2252.
 
+### B-2255 · Al volver a una lista larga se queda arriba de todo · P2 — ✅ hecho (2026-12-05)
+
+Barrido de navegación (2026-12-05). Actividades → bajar hasta la tarjeta 30 →
+Editar → Cancelar → arriba de todo; igual en Estadísticas, las bandejas y Boletín.
+**Causa:** nadie guarda el scroll, y `titulo.current?.focus()` (`AdminApp.tsx`, el
+efecto de B-2242) lleva al título en cada cambio de vista. **Arreglo:**
+`focus({ preventScroll: true })`, guardar `scrollY` por vista en el chasis al salir y
+restaurarlo —o `scrollIntoView` sobre el ítem tocado— cuando la lista cargó.
+
+**Hecho:** `useScrollDelPanel` (`components/admin/useScrollDelPanel.ts`) anota el scroll de cada pantalla sin formulario y lo restaura al volver de un formulario, con reintentos mientras la lista carga y abandonando si la persona mueve la rueda, toca o teclea; el foco al título va con `preventScroll` mientras restaura. Vale para todas las pantallas a la vez. Red: `tests/scroll-del-panel.render.test.tsx`.
+
 ## P3 — cuando sobre tiempo
 
 ### B-1132 · Un `rejects.toThrow()` pelado en un test de reglas sigue sin red, y es más débil que lo que B-1130 sacó — ✅ hecho (2026-09-21) · P3 — del `auditor-trampas` sobre el cierre de B-1130 (2026-09-18)

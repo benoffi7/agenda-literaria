@@ -78,6 +78,7 @@ import { fijarRolActivo } from '@/lib/rolActivo';
 // Los dos son estáticos y no rompen el corte de B-09: todo lo que toca
 // Firestore sigue entrando por `import()` desde `diferidas.tsx`.
 import { PantallaDelPanel } from '@/components/admin/pantallas/PantallaDelPanel';
+import { useScrollDelPanel } from '@/components/admin/useScrollDelPanel';
 import {
   ParaRevisarBadge,
   PendientesBadge,
@@ -277,6 +278,8 @@ export function AdminApp() {
    */
   const titulo = useRef<HTMLHeadingElement>(null);
   const primeraVista = useRef(true);
+  // B-2255 — al volver de un formulario, la lista queda donde estaba.
+  const { restaurando } = useScrollDelPanel(vista.tipo);
   useEffect(() => {
     if (typeof document === 'undefined') return;
     document.title = `${tituloDeLaVista(vista)} · Panel · ${NOMBRE}`;
@@ -284,7 +287,8 @@ export function AdminApp() {
       primeraVista.current = false;
       return;
     }
-    titulo.current?.focus();
+    // B-2255 — si se está restaurando el scroll, el foco no lo lleva arriba.
+    titulo.current?.focus({ preventScroll: restaurando.current });
   }, [vista]);
 
   /**

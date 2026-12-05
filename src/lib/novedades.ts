@@ -65,6 +65,14 @@ export interface Novedad {
  */
 export const NOVEDADES: Novedad[] = [
   {
+    id: 'volver-al-mismo-lugar',
+    fecha: '2026-12-05',
+    version: '1.11.0',
+    titulo: 'Al volver de editar, la lista queda donde estabas',
+    detalle: 'Si bajaste hasta una actividad o una ficha, la abriste y después guardaste o cancelaste, la lista vuelve a ese mismo lugar en vez de arrancar arriba de todo.',
+    donde: 'Todo el panel.',
+  },
+  {
     id: 'espacios-recuerda-filtros',
     fecha: '2026-12-05',
     version: '1.11.0',
