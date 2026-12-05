@@ -22,14 +22,22 @@ interface Props {
   actual: IdDirectorio;
   irA: (id: IdDirectorio) => void;
   children: ReactNode;
+  /** B-2252 — con el formulario de una ficha abierto: sin pestañas, sin remontar la bandeja. */
+  oculta?: boolean;
 }
 
-export function PestaniasDeEspacios({ actual, irA, children }: Props) {
+export function PestaniasDeEspacios({ actual, irA, children, oculta }: Props) {
   const pestanias = PESTANIAS_DE_ESPACIOS.map(
     (id) => [id, directorioPorId(id)?.tituloCorto ?? id] as const,
   );
   return (
-    <Pestanias etiqueta="Secciones de Espacios" pestanias={pestanias} actual={actual} irA={irA}>
+    <Pestanias
+      etiqueta="Secciones de Espacios"
+      pestanias={pestanias}
+      actual={actual}
+      irA={irA}
+      oculta={oculta}
+    >
       {children}
     </Pestanias>
   );

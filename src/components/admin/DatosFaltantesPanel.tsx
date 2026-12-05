@@ -12,6 +12,7 @@ import {
   type Hueco,
   type Leidas,
 } from '@/lib/datosFaltantes';
+import { useEstadoRecordado } from '@/components/admin/useEstadoRecordado';
 
 /**
  * **«Datos que faltan»** — B-2233, pedido del dueño del 2026-11-30.
@@ -37,7 +38,8 @@ const publicadas = async <T,>(coleccion: string): Promise<T[]> => {
 export function DatosFaltantesPanel({ onAbrir }: Props) {
   const [leidas, setLeidas] = useState<Leidas | null>(null);
   const [fallo, setFallo] = useState<string | null>(null);
-  const [hueco, setHueco] = useState<Hueco>('geo');
+  // B-2253 — recordado: abrir una ficha desmonta la pantalla, y volvía a «geo».
+  const [hueco, setHueco] = useEstadoRecordado<Hueco>('faltantes/hueco', 'geo');
 
   useEffect(() => {
     let vivo = true;

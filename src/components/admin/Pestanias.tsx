@@ -18,6 +18,12 @@ interface Props<T extends string> {
   actual: T;
   irA: (id: T) => void;
   children: ReactNode;
+  /**
+   * B-2252 — sin la fila de pestañas, pero con el mismo árbol: el contenido no
+   * se remonta al esconderlas. Lo usa Espacios con el formulario de una ficha
+   * abierto, para que la bandeja de abajo siga montada.
+   */
+  oculta?: boolean;
 }
 
 export function Pestanias<T extends string>({
@@ -26,6 +32,7 @@ export function Pestanias<T extends string>({
   actual,
   irA,
   children,
+  oculta = false,
 }: Props<T>) {
   const idBase = useId();
   const botones = useRef<(HTMLButtonElement | null)[]>([]);
@@ -48,6 +55,7 @@ export function Pestanias<T extends string>({
   return (
     <div className="flex flex-col gap-4">
       <div
+        hidden={oculta}
         role="tablist"
         aria-label={etiqueta}
         className="flex gap-1 overflow-x-auto border-b border-borde"
@@ -79,7 +87,11 @@ export function Pestanias<T extends string>({
           );
         })}
       </div>
-      <div role="tabpanel" id={idPanel} aria-labelledby={idTab(actual)}>
+      <div
+        role={oculta ? undefined : 'tabpanel'}
+        id={idPanel}
+        aria-labelledby={oculta ? undefined : idTab(actual)}
+      >
         {children}
       </div>
     </div>

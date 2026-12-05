@@ -10,6 +10,7 @@ import {
   type EstadoDirectorio,
   type IdDirectorio,
 } from '@/lib/directorios';
+import { useEstadoRecordado } from '@/components/admin/useEstadoRecordado';
 
 /**
  * **La bandeja de un directorio, una sola para todos** — B-834, tajada 2
@@ -136,10 +137,14 @@ export function DirectorioPanel({
   detalle,
   queRevisar = QUE_REVISAR_POR_DEFECTO,
 }: Props) {
+  /*
+   * B-2252 — los dos filtros se recuerdan por directorio: abrir una ficha
+   * desmonta la bandeja, y al volver nacían apagados.
+   */
   /** Apagado por defecto: la bandeja arranca mostrando lo que espera decisión. */
-  const [verCerradas, setVerCerradas] = useState(false);
+  const [verCerradas, setVerCerradas] = useEstadoRecordado(`${directorio}/verCerradas`, false);
   /** El contador de B-1411 apretado: solo las que piden revisión, de cualquier estado. */
-  const [soloRevisar, setSoloRevisar] = useState(false);
+  const [soloRevisar, setSoloRevisar] = useEstadoRecordado(`${directorio}/soloRevisar`, false);
   /** Id de la que se está moviendo, para no tocar el botón dos veces. */
   const [moviendo, setMoviendo] = useState<string | null>(null);
 

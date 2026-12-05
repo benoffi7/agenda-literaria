@@ -65,6 +65,14 @@ export interface Novedad {
  */
 export const NOVEDADES: Novedad[] = [
   {
+    id: 'espacios-recuerda-filtros',
+    fecha: '2026-12-05',
+    version: '1.11.0',
+    titulo: 'Espacios y «Datos que faltan» recuerdan lo que elegiste',
+    detalle: 'Si en una bandeja de Espacios tenías puesto «Solo para revisar» o «Ver publicadas y descartadas», o en «Datos que faltan» elegiste «Foto», al editar una ficha y volver lo encontrás igual.',
+    donde: 'Espacios y Para revisar → Datos que faltan.',
+  },
+  {
     id: 'volver-a-para-revisar',
     fecha: '2026-12-05',
     version: '1.11.0',

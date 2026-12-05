@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+- **«Datos que faltan» recuerda el hueco elegido** (B-2253): elegir «Foto», completar una ficha y volver ya no lleva de nuevo a «punto en el mapa».
+
+- **Espacios recuerda «Solo para revisar» y «Ver publicadas y descartadas» al editar una ficha y volver** (B-2252), y la bandeja ya no se vuelve a leer entera cada vez que se abre una ficha.
+
 - **«Volver» desde Librerías, Opciones o Publicidad abiertas en «Para revisar» vuelve a «Para revisar»** (B-2254), y no al listado de actividades.
 
 - **Publicidad avisa si salís de una campaña o un anunciante a medio cargar** (B-2251). Antes, «Volver», el menú o cerrar la pestaña lo perdían sin preguntar, y «Volver» dejaba en Actividades: ahora pregunta, y vuelve a Publicidad en la misma pestaña que estabas.

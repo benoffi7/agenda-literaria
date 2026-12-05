@@ -15,4 +15,8 @@ import { beforeEach } from 'vitest';
 beforeEach(async () => {
   const { olvidarActividadesLeidas } = await import('@/components/admin/useActividades');
   olvidarActividadesLeidas();
+  // Barrido de navegación (2026-12-05) — lo mismo para los filtros recordados de
+  // las bandejas: un caso no puede heredar el «Solo para revisar» del anterior.
+  const { olvidarEstadosRecordados } = await import('@/components/admin/useEstadoRecordado');
+  olvidarEstadosRecordados();
 });

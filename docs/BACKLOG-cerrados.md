@@ -19312,6 +19312,29 @@ siempre que sea `'revisar'`.
 
 **Hecho:** `pantallaDeVolver` devuelve a «Para revisar» toda pantalla de `DESTINOS_DE_PARA_REVISAR` (`lib/paraRevisar.ts`, derivada de las filas de la bandeja) cuando se vino de ahí. Red: `tests/registro-de-vistas.test.ts`.
 
+### B-2252 · Las bandejas de Espacios olvidan «Solo para revisar» y «Ver cerradas» al editar una ficha · P2 — ✅ hecho (2026-12-05)
+
+Barrido de navegación (2026-12-05). Librerías → «Solo para revisar» → Editar →
+Guardar/Cancelar → la bandeja vuelve a mostrar todo. **Causa:** los dos filtros son
+estado local (`DirectorioPanel.tsx:140,142`), y además `EnEspacios`
+(`PantallaDelPanel.tsx:24-39`) cambia `<PestaniasDeEspacios>` por un fragmento al
+abrir la ficha: es otro tipo de elemento, la bandeja se **remonta entera** y se cae
+la promesa de B-901 de mantener viva la suscripción (relee, y se vuelve a medir
+`librerias-abrir`). **Arreglo:** el mismo envoltorio siempre (las pestañas
+escondidas por prop) y los filtros al chasis por directorio, como
+`PosicionDelCalendario` (B-2250).
+
+**Hecho:** los dos filtros van por `useEstadoRecordado` (`components/admin/useEstadoRecordado.ts`, un `useState` con clave que vive lo que la pestaña), por directorio. Y `EnEspacios` monta siempre `PestaniasDeEspacios`, con `oculta` para el formulario (`Pestanias` esconde la fila sin cambiar el árbol), así que la bandeja ya no se remonta y la suscripción de B-901 sigue viva. Red: `tests/directorio-panel.render.test.tsx`.
+
+### B-2253 · «Datos que faltan» vuelve siempre al hueco «punto en el mapa» · P2 — ✅ hecho (2026-12-05)
+
+Barrido de navegación (2026-12-05). Elegir «Foto» → abrir una ficha → Guardar → la
+lista vuelve a «geo». **Causa:** `hueco` es estado local
+(`DatosFaltantesPanel.tsx:40`) y la pantalla se desmonta. **Arreglo:** subirlo al
+chasis o al hash (`#faltantes/foto`).
+
+**Hecho:** `hueco` va por `useEstadoRecordado('faltantes/hueco')`, el mismo de B-2252.
+
 ## P3 — cuando sobre tiempo
 
 ### B-1132 · Un `rejects.toThrow()` pelado en un test de reglas sigue sin red, y es más débil que lo que B-1130 sacó — ✅ hecho (2026-09-21) · P3 — del `auditor-trampas` sobre el cierre de B-1130 (2026-09-18)

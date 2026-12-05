@@ -71,25 +71,6 @@ Las ya resueltas, con sus tablas
 
 ## P2 — mejoras reales
 
-### B-2252 · Las bandejas de Espacios olvidan «Solo para revisar» y «Ver cerradas» al editar una ficha · P2
-
-Barrido de navegación (2026-12-05). Librerías → «Solo para revisar» → Editar →
-Guardar/Cancelar → la bandeja vuelve a mostrar todo. **Causa:** los dos filtros son
-estado local (`DirectorioPanel.tsx:140,142`), y además `EnEspacios`
-(`PantallaDelPanel.tsx:24-39`) cambia `<PestaniasDeEspacios>` por un fragmento al
-abrir la ficha: es otro tipo de elemento, la bandeja se **remonta entera** y se cae
-la promesa de B-901 de mantener viva la suscripción (relee, y se vuelve a medir
-`librerias-abrir`). **Arreglo:** el mismo envoltorio siempre (las pestañas
-escondidas por prop) y los filtros al chasis por directorio, como
-`PosicionDelCalendario` (B-2250).
-
-### B-2253 · «Datos que faltan» vuelve siempre al hueco «punto en el mapa» · P2
-
-Barrido de navegación (2026-12-05). Elegir «Foto» → abrir una ficha → Guardar → la
-lista vuelve a «geo». **Causa:** `hueco` es estado local
-(`DatosFaltantesPanel.tsx:40`) y la pantalla se desmonta. **Arreglo:** subirlo al
-chasis o al hash (`#faltantes/foto`).
-
 ### B-2255 · Al volver a una lista larga se queda arriba de todo · P2
 
 Barrido de navegación (2026-12-05). Actividades → bajar hasta la tarjeta 30 →

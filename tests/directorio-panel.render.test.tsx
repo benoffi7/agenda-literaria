@@ -303,3 +303,28 @@ describe('la ficha descartada se apaga sin opacity (B-1750)', () => {
     }
   });
 });
+
+/**
+ * **B-2252** — abrir una ficha desmonta la bandeja; al volver, el filtro que
+ * estaba puesto tiene que seguir puesto.
+ */
+describe('los filtros sobreviven a abrir una ficha y volver — B-2252', () => {
+  it('«Ver publicadas y descartadas» sigue tildado al volver a montar la bandeja', async () => {
+    const { unmount } = montar();
+    await verTodas();
+    expect(screen.getByText('Eterna Cadencia')).toBeTruthy();
+    unmount();
+    montar();
+    expect((screen.getByLabelText('Ver publicadas y descartadas') as HTMLInputElement).checked).toBe(true);
+    expect(screen.getByText('Eterna Cadencia')).toBeTruthy();
+  });
+
+  it('se recuerda por directorio: otra bandeja arranca con el suyo', async () => {
+    const { unmount } = montar();
+    await verTodas();
+    unmount();
+    montar({ directorio: 'lugares' });
+    expect((screen.getByLabelText('Ver publicadas y descartadas') as HTMLInputElement).checked).toBe(false);
+  });
+});
+

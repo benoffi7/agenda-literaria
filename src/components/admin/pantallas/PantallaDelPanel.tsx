@@ -20,22 +20,31 @@ import { directorioDeFicha, directorioPorId, type IdDirectorio } from '@/lib/dir
 import { PestaniasDeEspacios } from '@/components/admin/PestaniasDeEspacios';
 import { rutaDeDetalle } from '@/lib/rutasPublicas';
 
-/** Las pestañas de Espacios, solo con una bandeja abierta (`actual`); con un formulario, nada. */
+/**
+ * Las pestañas de Espacios, a la vista solo con una bandeja abierta; con el
+ * formulario de una ficha, escondidas.
+ *
+ * B-2252 — **siempre el mismo elemento.** Antes, con el formulario abierto,
+ * devolvía un fragmento en lugar de `PestaniasDeEspacios`: otro tipo de
+ * elemento, así que React remontaba la bandeja entera al abrir y al cerrar una
+ * ficha, y se perdía la suscripción viva que B-901 promete (relectura y una
+ * medición `*-abrir` de más).
+ */
 function EnEspacios({
   actual,
+  oculta,
   irA,
   children,
 }: {
-  actual: IdDirectorio | null;
+  actual: IdDirectorio;
+  oculta: boolean;
   irA: (id: IdDirectorio) => void;
   children: ReactNode;
 }) {
-  return actual ? (
-    <PestaniasDeEspacios actual={actual} irA={irA}>
+  return (
+    <PestaniasDeEspacios actual={actual} irA={irA} oculta={oculta}>
       {children}
     </PestaniasDeEspacios>
-  ) : (
-    <>{children}</>
   );
 }
 import type {
@@ -305,7 +314,8 @@ export function PantallaDelPanel({
           se sale por «Volver» o «Cancelar», que avisan si quedó algo sin guardar.
         */
         <EnEspacios
-          actual={vista.tipo === directorio.id ? directorio.id : null}
+          actual={directorio.id}
+          oculta={vista.tipo !== directorio.id}
           irA={(id) => setVista({ tipo: id })}
         >
         <BandejaDeDirectorio
