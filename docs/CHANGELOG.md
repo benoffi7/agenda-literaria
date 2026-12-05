@@ -2,6 +2,13 @@
 
 ## Sin publicar
 
+- **Calendario del panel: cada actividad se abre en una pestaña nueva, y «Volver»
+  deja en el día que se miraba** (pedido del dueño, B-2250). El calendario queda
+  donde estaba y se pueden revisar varias actividades seguidas. La actividad tiene
+  ahora su propio link, `/admin#actividad/<id>/<día>`: si no existe o la cuenta no
+  la puede leer, abre el listado. El mes, el modo y el día del calendario pasaron
+  al chasis del panel, así que ya no se pierden al abrir un formulario y volver.
+
 - **«Mi perfil»: las preguntas del diseño, respondidas** (B-2249, D-1299). El perfil
   se guarda en el servidor con el primer «Guardar»; la página es `/mi-perfil`; el
   responsable de los datos es Gonzalo Benoffi, con contacto agendaleh@gmail.com; no se

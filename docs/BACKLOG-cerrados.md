@@ -19267,6 +19267,24 @@ El §12 de `16-analitica-del-sitio.md` tiene el detalle completo de cada uno.
 | **B-502** | La pestaña «El sitio público»: el andamiaje honesto de lo que B-374 va a mostrar, sin un solo número inventado | ✅ hecho (2026-09-03) — estado vacío deliberado, con la fecha de arranque de la medición (3 de septiembre de 2026) y qué falta para que deje de estar vacío. D-272 |
 | **B-2236** | Las visitas del sitio en el tiempo — gráfico de líneas con filtros por día, semana, mes e histórico (pedido del dueño) | ✅ hecho (2026-12-03) — ver `BACKLOG-cerrados.md` |
 
+### B-2250 · «Volver» desde una actividad abierta en el calendario no volvía al día que se miraba · P2 — ✅ hecho (2026-12-05)
+
+Lo reportó el dueño: «el volver de una actividad me va al calendario cuando
+debería ir al día que estaba mirando». **Causa:** el mes y el modo (mes/agenda)
+eran estado local de `CalendarioActividades`, que se desmonta al abrir el
+formulario; al volver nacía de cero y abría en el mes del primer problema
+(`mesInicial`), no en el que se estaba mirando. El comentario de `volverA` en
+`AdminApp.tsx` decía que preservaba el mes, y no era cierto.
+
+**Arreglo:** la posición (mes, modo y el día al que llevar la vista) subió al
+chasis como `PosicionDelCalendario` (`pantallas/vista.ts`), igual que los
+filtros del listado en B-955, y el calendario scrollea y enfoca ese día al
+montarse. En el mismo cambio, tocar una actividad del calendario la abre en una
+**pestaña nueva** (`/admin#actividad/<id>/<día>`, `lib/enlaceDelPanel.ts`), y
+«Volver» en esa pestaña lleva al calendario parado en el día de donde salió.
+Tests: `tests/enlace-del-panel.test.ts` y
+`tests/calendario-solo-lectura.render.test.tsx`.
+
 ## P3 — cuando sobre tiempo
 
 ### B-1132 · Un `rejects.toThrow()` pelado en un test de reglas sigue sin red, y es más débil que lo que B-1130 sacó — ✅ hecho (2026-09-21) · P3 — del `auditor-trampas` sobre el cierre de B-1130 (2026-09-18)

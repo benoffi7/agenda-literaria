@@ -40,14 +40,20 @@ import {
   type EstadoPublicacion,
   type GrupoPublicacion,
 } from '@/lib/calendarioPanel';
+import type { PosicionDelCalendario } from '@/components/admin/pantallas/vista';
+import { hashDeActividad } from '@/lib/enlaceDelPanel';
 import type { RolDelPanel } from '@/lib/rolDelPanel';
 // B-919 — la misma pregunta que decide los botones de la fila del listado y si el
 // formulario se puede guardar. Una sola función para las tres puertas (B-175).
 import { esSoloLectura } from '@/lib/formulario/autoria';
-import type { ActividadConId } from '@/types/actividad';
 
 interface Props {
-  onEditar: (a: ActividadConId) => void;
+  /**
+   * Mes, modo y día que se están mirando. Vienen del chasis para sobrevivir al
+   * desmontaje (pedido del dueño, 2026-12-05) — ver `PosicionDelCalendario`.
+   */
+  posicion: PosicionDelCalendario;
+  setPosicion: (cambio: (p: PosicionDelCalendario) => PosicionDelCalendario) => void;
   /** Cambia cuando se guarda algo, para refrescar la vista. */
   version: number;
   /**
@@ -301,7 +307,14 @@ function FilaEncuentro({
  * ese ancho se ve siempre la agenda: los días con algo —encuentros o cierres—,
  * uno abajo del otro, con blancos táctiles de 44px.
  */
-export function CalendarioActividades({ onEditar, version, rol, uid, ciudad = '' }: Props) {
+export function CalendarioActividades({
+  posicion,
+  setPosicion,
+  version,
+  rol,
+  uid,
+  ciudad = '',
+}: Props) {
   // La carga vive en el hook: era el mismo `useEffect` verbatim en las dos
   // pantallas, y el flag de cancelación era el único lugar donde vivía (B-215).
   const { actividades, cargando, fallo } = useActividades(
@@ -310,35 +323,38 @@ export function CalendarioActividades({ onEditar, version, rol, uid, ciudad = ''
     uid,
     ciudad,
   );
-  const [mesElegido, setMesElegido] = useState<string | null>(null);
-  const [modo, setModo] = useState<'mes' | 'agenda'>('mes');
+  const { mes: mesElegido, modo, dia: diaAMostrar } = posicion;
+  const setMesElegido = (mes: string) => setPosicion((p) => ({ ...p, mes }));
+  const setModo = (modo: PosicionDelCalendario['modo']) => setPosicion((p) => ({ ...p, modo }));
   /*
-   * El día al que llevar la agenda cuando se toca «+N más» en la grilla. Antes
-   * solo cambiaba de vista y quedaba arriba de todo, lejos del día (lo reportó el
-   * dueño, 2026-12-03). Se resuelve en un efecto porque el día recién existe en
-   * el DOM después de que la agenda se pinta.
+   * El día al que llevar la vista: el de «+N más» en la grilla (antes solo
+   * cambiaba de vista y quedaba arriba de todo, lo reportó el dueño,
+   * 2026-12-03), o el de la actividad desde la que se vuelve (2026-12-05). Se
+   * resuelve en un efecto porque el día recién existe en el DOM después de que
+   * la vista se pinta, y se espera a que termine la carga por lo mismo.
+   *
+   * La agenda y la grilla tienen cada una su id por día; se elige el que se ve
+   * (`offsetParent`), porque abajo de sm la grilla existe pero está escondida.
    */
-  const [diaAMostrar, setDiaAMostrar] = useState<string | null>(null);
+  const setDiaAMostrar = (dia: string | null) => setPosicion((p) => ({ ...p, dia }));
   useEffect(() => {
-    if (modo !== 'agenda' || !diaAMostrar) return;
-    const el = document.getElementById(`agenda-dia-${diaAMostrar}`);
+    if (!diaAMostrar || cargando) return;
+    const candidatos = [`agenda-dia-${diaAMostrar}`, `mes-dia-${diaAMostrar}`]
+      .map((id) => document.getElementById(id))
+      .filter((e): e is HTMLElement => e !== null);
+    const el = candidatos.find((e) => e.offsetParent !== null) ?? candidatos[0];
     if (el) {
       const quieto = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       el.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' });
       el.focus({ preventScroll: true });
     }
     setDiaAMostrar(null);
-  }, [modo, diaAMostrar]);
+  }, [modo, diaAMostrar, cargando]);
   const [grupo, setGrupo] = useState<GrupoPublicacion | null>(null);
 
   // El reloj se captura una vez: si cada render preguntara la hora, "ya pasó"
   // podría cambiar en medio de una interacción.
   const [ahora] = useState(() => new Date());
-
-  const porIdActividad = useMemo(
-    () => new Map(actividades.map((a) => [a.id, a])),
-    [actividades],
-  );
 
   /**
    * B-919 — los ids de las actividades que esta cuenta puede ver y **no** tocar.
@@ -392,12 +408,17 @@ export function CalendarioActividades({ onEditar, version, rol, uid, ciudad = ''
    * La unidad de edición es la actividad (§2.2, D-70): tanto un encuentro como
    * un cierre de inscripción abren la misma pantalla.
    */
-  const abrirId = (actividadId: string) => {
-    const actividad = porIdActividad.get(actividadId);
-    if (actividad) onEditar(actividad);
+  /*
+   * Se abre en una **pestaña nueva** (pedido del dueño, 2026-12-05): el
+   * calendario queda donde estaba y se pueden revisar varias seguidas. El link
+   * lleva el día, que es a donde vuelve «Volver» en la pestaña nueva
+   * (`enlaceDelPanel.ts`).
+   */
+  const abrirId = (actividadId: string, dia: string) => {
+    globalThis.open?.(hashDeActividad(actividadId, dia), '_blank', 'noopener');
   };
 
-  const abrir = (encuentro: Encuentro) => abrirId(encuentro.actividadId);
+  const abrir = (encuentro: Encuentro) => abrirId(encuentro.actividadId, encuentro.dia);
 
   const agenda = (
     <div className="flex flex-col gap-4">
@@ -430,7 +451,7 @@ export function CalendarioActividades({ onEditar, version, rol, uid, ciudad = ''
               cierre={c}
               estado={estadoCierre(c, ahora)}
               soloLectura={soloLectura.has(c.actividadId)}
-              onAbrir={() => abrirId(c.actividadId)}
+              onAbrir={() => abrirId(c.actividadId, c.dia)}
             />
           ))}
         </div>
@@ -545,7 +566,7 @@ export function CalendarioActividades({ onEditar, version, rol, uid, ciudad = ''
               <li key={`vencido-${c.actividadId}`}>
                 <button
                   type="button"
-                  onClick={() => abrirId(c.actividadId)}
+                  onClick={() => abrirId(c.actividadId, c.dia)}
                   className="min-h-touch text-left underline decoration-dotted hover:text-acento sm:min-h-0"
                 >
                   {c.titulo} · cerró el {diaLegible(c.dia)} · {c.hora}
@@ -716,7 +737,9 @@ export function CalendarioActividades({ onEditar, version, rol, uid, ciudad = ''
                   return (
                     <div
                       key={dia}
-                      className={`flex min-h-24 min-w-0 flex-col gap-0.5 rounded-md border p-1 ${
+                      id={`mes-dia-${dia}`}
+                      tabIndex={-1}
+                      className={`flex min-h-24 min-w-0 scroll-mt-4 flex-col gap-0.5 rounded-md border p-1 outline-none focus:ring-2 focus:ring-acento ${
                         dia === hoy
                           ? 'border-acento bg-acento/[0.04]'
                           : dia < hoy
@@ -752,7 +775,7 @@ export function CalendarioActividades({ onEditar, version, rol, uid, ciudad = ''
                           <button
                             key={`cierre-${c.actividadId}`}
                             type="button"
-                            onClick={() => abrirId(c.actividadId)}
+                            onClick={() => abrirId(c.actividadId, c.dia)}
                             title={`${c.hora} · ${c.titulo} — ${INFO_CIERRE[estado].etiqueta}`}
                             className="flex min-w-0 items-center gap-1 rounded px-1 py-0.5 text-left text-xs hover:bg-black/5"
                           >

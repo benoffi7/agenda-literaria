@@ -38,7 +38,11 @@ function EnEspacios({
     <>{children}</>
   );
 }
-import type { DestinoDeVolver, Vista } from '@/components/admin/pantallas/vista';
+import type {
+  DestinoDeVolver,
+  PosicionDelCalendario,
+  Vista,
+} from '@/components/admin/pantallas/vista';
 // B-919 — puro: la misma pregunta que decide los botones de la fila del listado.
 import { esSoloLectura } from '@/lib/formulario/autoria';
 import type { Filtros, Orden } from '@/lib/filtrosActividades';
@@ -75,6 +79,8 @@ interface Props {
   version: number;
   setVersion: Dispatch<SetStateAction<number>>;
   volverA: DestinoDeVolver;
+  posicionDelCalendario: PosicionDelCalendario;
+  setPosicionDelCalendario: Dispatch<SetStateAction<PosicionDelCalendario>>;
   setVolverA: Dispatch<SetStateAction<DestinoDeVolver>>;
   setVista: Dispatch<SetStateAction<Vista>>;
   setEtiquetasSinRegistrar: Dispatch<SetStateAction<readonly string[]>>;
@@ -102,6 +108,8 @@ export function PantallaDelPanel({
   version,
   setVersion,
   volverA,
+  posicionDelCalendario,
+  setPosicionDelCalendario,
   setVolverA,
   setVista,
   setEtiquetasSinRegistrar,
@@ -178,11 +186,10 @@ export function PantallaDelPanel({
           rol={rol}
           uid={usuario.uid}
           ciudad={ciudad}
-          onEditar={(a) => {
-            setVolverA('calendario');
-            setEtiquetasSinRegistrar([]);
-            setVista({ tipo: 'editar', actividad: a });
-          }}
+          // Las actividades se abren en una pestaña nueva (`#actividad/<id>/<día>`),
+          // así que el calendario no cambia la vista de esta.
+          posicion={posicionDelCalendario}
+          setPosicion={setPosicionDelCalendario}
         />
       )}
 

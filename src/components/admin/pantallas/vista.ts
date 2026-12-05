@@ -176,3 +176,25 @@ export const tituloDeLaVista = (vista: Vista): string => {
   if (esFichaDeDirectorio(vista.tipo) && 'ficha' in vista && vista.ficha) return vista.ficha.nombre;
   return REGISTRO_DE_VISTAS[vista.tipo].titulo;
 };
+
+/**
+ * **Dónde está parado el calendario del panel** — pedido del dueño
+ * (2026-12-05): «el volver de una actividad me va al calendario cuando debería
+ * ir al día que estaba mirando».
+ *
+ * Vive en el chasis (`AdminApp`) y no en `CalendarioActividades` por lo mismo
+ * que los filtros del listado (B-955): la vista se desmonta al abrir un
+ * formulario, y su estado nacía de cero al volver. `dia` es el día al que
+ * llevar la vista al montarse; se consume una vez.
+ */
+export interface PosicionDelCalendario {
+  mes: string | null;
+  modo: 'mes' | 'agenda';
+  dia: string | null;
+}
+
+export const POSICION_INICIAL_DEL_CALENDARIO: PosicionDelCalendario = {
+  mes: null,
+  modo: 'mes',
+  dia: null,
+};

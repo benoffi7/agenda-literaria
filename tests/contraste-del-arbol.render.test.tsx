@@ -44,7 +44,7 @@
  */
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { ReactElement } from 'react';
+import { useState, type ReactElement } from 'react';
 import ts from 'typescript';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -121,6 +121,16 @@ import {
   token,
   unaVez,
 } from './fixtures/contraste-del-panel';
+import { POSICION_INICIAL_DEL_CALENDARIO } from '@/components/admin/pantallas/vista';
+
+/** El calendario con su posición en un estado local, como se la da el chasis. */
+function CalendarioConPosicion(
+  props: Omit<Parameters<typeof CalendarioActividades>[0], 'posicion' | 'setPosicion'>,
+) {
+  const [posicion, setPosicion] = useState(POSICION_INICIAL_DEL_CALENDARIO);
+  return <CalendarioActividades {...props} posicion={posicion} setPosicion={setPosicion} />;
+}
+
 
 beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();
@@ -630,7 +640,7 @@ const CASOS: Caso[] = [
       vi.useFakeTimers({ shouldAdvanceTime: true });
       vi.setSystemTime(new Date('2026-09-15T12:00:00Z'));
       vi.mocked(listarActividades).mockResolvedValue([actividadDelCalendario()]);
-      return <CalendarioActividades onEditar={nada} version={0} rol="admin" uid="uid-de-prueba" />;
+      return <CalendarioConPosicion version={0} rol="admin" uid="uid-de-prueba" />;
     },
     despues: async () => {
       await screen.findByRole('alert');

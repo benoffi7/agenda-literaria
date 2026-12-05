@@ -1,7 +1,13 @@
 /** Pedido del dueño (2026-12-03): un link por sección del panel. */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { VISTAS_CON_ENLACE, hashDeVista, vistaDelHash } from '@/lib/enlaceDelPanel';
+import {
+  VISTAS_CON_ENLACE,
+  actividadDelHash,
+  hashDeActividad,
+  hashDeVista,
+  vistaDelHash,
+} from '@/lib/enlaceDelPanel';
 import { PANTALLAS_DEL_PANEL } from '@/lib/rolDelPanel';
 
 describe('enlaceDelPanel', () => {
@@ -32,5 +38,22 @@ describe('enlaceDelPanel', () => {
   it('el panel abre el link solo si el rol lo ve', () => {
     const app = readFileSync(new URL('../src/components/admin/AdminApp.tsx', import.meta.url), 'utf8');
     expect(app).toMatch(/pedida && puedeVer\(rol, pedida\.tipo\)/);
+  });
+
+  // Pedido del dueño (2026-12-05): el calendario abre la actividad en otra pestaña.
+  it('el link a una actividad lleva el id y, si viene del calendario, el día', () => {
+    expect(hashDeActividad('abc123')).toBe('#actividad/abc123');
+    expect(hashDeActividad('abc123', '2026-12-09')).toBe('#actividad/abc123/2026-12-09');
+    expect(hashDeActividad('abc123', 'cualquiera')).toBe('#actividad/abc123');
+    expect(actividadDelHash('#actividad/abc123')).toEqual({ id: 'abc123', dia: null });
+    expect(actividadDelHash('#actividad/abc123/2026-12-09')).toEqual({ id: 'abc123', dia: '2026-12-09' });
+    expect(actividadDelHash(hashDeActividad('a b/c', '2026-01-02'))).toEqual({ id: 'a b/c', dia: '2026-01-02' });
+  });
+
+  it('un hash de actividad mal formado no abre nada, y no es una pantalla', () => {
+    for (const h of ['#actividad', '#actividad/', '#actividad/x/no-es-dia', '#actividad/x/2026-12-09/y', '#actividad/%E0%A4%A']) {
+      expect(actividadDelHash(h), h).toBeNull();
+    }
+    expect(vistaDelHash('#actividad/abc123')).toBeNull();
   });
 });

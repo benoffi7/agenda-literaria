@@ -891,8 +891,17 @@ reporte salir). El mecanismo y el triaje completo están en
 `/admin#estadisticas/sitio-publico`, `#publicidad`, `#faltantes`…): la barra de
 direcciones cambia al moverse y se copia de ahí. Quien lo abre entra a esa sección
 después de iniciar sesión, si su rol la puede ver; si no, cae en el listado. Los
-formularios no tienen link. La lista de pantallas y la lectura del hash viven en
+formularios no tienen link, salvo **el de una actividad**
+(`/admin#actividad/<id>`, con el día del calendario opcional:
+`#actividad/<id>/2026-12-09`), que es como el calendario abre cada actividad en
+una **pestaña nueva** (B-2250). Si el link trae el día, «Volver» lleva al
+calendario parado en ese día; si la actividad no existe o la cuenta no la puede
+leer, se queda en el listado. La lista de pantallas y la lectura del hash viven en
 `src/lib/enlaceDelPanel.ts`.
+
+El calendario recuerda **el mes, el modo (mes o agenda) y el día** que se estaba
+mirando: esa posición vive en el chasis (`PosicionDelCalendario`) y no en la
+vista, que se desmonta al abrir un formulario (B-2250).
 
 Botón **"Ayuda"** en el encabezado, visible en todas las pantallas. Abre una
 capa —no una vista del router (D-61)— con dos pestañas: **Guía** y

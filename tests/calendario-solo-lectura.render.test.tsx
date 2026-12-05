@@ -32,6 +32,17 @@ vi.mock('@/components/admin/useOpciones', () => ({
 import { listarActividades } from '@/lib/actividades';
 import { CalendarioActividades } from '@/components/admin/CalendarioActividades';
 import { claseFilaApagada } from '@/components/campos/Campo';
+import { useState } from 'react';
+import { POSICION_INICIAL_DEL_CALENDARIO } from '@/components/admin/pantallas/vista';
+
+/** El calendario con su posición en un estado local, como se la da el chasis. */
+function CalendarioConPosicion(
+  props: Omit<Parameters<typeof CalendarioActividades>[0], 'posicion' | 'setPosicion'>,
+) {
+  const [posicion, setPosicion] = useState(POSICION_INICIAL_DEL_CALENDARIO);
+  return <CalendarioActividades {...props} posicion={posicion} setPosicion={setPosicion} />;
+}
+
 
 const UID_PROPIO = 'uid_propio';
 const UID_OTRA = 'uid_otra_cuenta';
@@ -84,8 +95,7 @@ const ajena = () =>
 
 const montar = async (rol: 'admin' | 'publicador') => {
   render(
-    <CalendarioActividades
-      onEditar={vi.fn()}
+    <CalendarioConPosicion
       version={0}
       rol={rol}
       uid={UID_PROPIO}
@@ -190,7 +200,7 @@ describe('lo que ya pasó se apaga sin opacity — B-1750', () => {
         ],
       }),
     ]);
-    render(<CalendarioActividades onEditar={vi.fn()} version={0} rol="admin" uid={UID_PROPIO} />);
+    render(<CalendarioConPosicion version={0} rol="admin" uid={UID_PROPIO} />);
     await screen.findAllByText('Taller propio');
   };
 
@@ -235,7 +245,7 @@ describe('«+N más» en la grilla del mes', () => {
       visto.push(this.id);
     };
     try {
-      render(<CalendarioActividades onEditar={vi.fn()} version={0} rol="admin" uid={UID_PROPIO} ciudad="" />);
+      render(<CalendarioConPosicion version={0} rol="admin" uid={UID_PROPIO} ciudad="" />);
       const mas = (await screen.findAllByRole('button', { name: /\+1 más/ }))[0];
       fireEvent.click(mas);
       await vi.waitFor(() => expect(visto).toContain('agenda-dia-2026-09-20'));
@@ -244,3 +254,48 @@ describe('«+N más» en la grilla del mes', () => {
     }
   });
 });
+
+/**
+ * **Pestaña nueva y «Volver» al día** — pedido del dueño (2026-12-05): tocar una
+ * actividad la abre en otra pestaña, y al volver del formulario el calendario
+ * queda en el día que se estaba mirando.
+ */
+describe('abrir una actividad desde el calendario', () => {
+  it('la abre en una pestaña nueva con el link de la actividad y el día', async () => {
+    vi.mocked(listarActividades).mockResolvedValue([acto({ id: 'd1', titulo: 'Taller uno', slug: 'taller-uno' })]);
+    const abrir = vi.spyOn(window, 'open').mockReturnValue(null);
+    try {
+      render(<CalendarioConPosicion version={0} rol="admin" uid={UID_PROPIO} ciudad="" />);
+      const fila = (await screen.findAllByText('Taller uno'))[0]!.closest('button')!;
+      fireEvent.click(fila);
+      expect(abrir).toHaveBeenCalledWith('#actividad/d1/2026-09-20', '_blank', 'noopener');
+    } finally {
+      abrir.mockRestore();
+    }
+  });
+
+  it('con un día en la posición, se monta parado en ese mes y lo lleva hasta el día', async () => {
+    vi.mocked(listarActividades).mockResolvedValue([acto({ id: 'd1', titulo: 'Taller uno', slug: 'taller-uno' })]);
+    const visto: string[] = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element) {
+      visto.push(this.id);
+    };
+    try {
+      render(
+        <CalendarioActividades
+          version={0}
+          rol="admin"
+          uid={UID_PROPIO}
+          ciudad=""
+          posicion={{ mes: '2026-09', modo: 'mes', dia: '2026-09-20' }}
+          setPosicion={() => {}}
+        />,
+      );
+      await vi.waitFor(() => expect(visto.some((id) => id.endsWith('2026-09-20'))).toBe(true));
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+});
+

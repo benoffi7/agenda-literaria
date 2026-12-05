@@ -65,6 +65,17 @@ export interface Novedad {
  */
 export const NOVEDADES: Novedad[] = [
   {
+    id: 'calendario-abre-en-pestania-nueva',
+    fecha: '2026-12-05',
+    version: '1.11.0',
+    titulo: 'El calendario abre cada actividad en una pestaña nueva',
+    detalle:
+      'Tocar un encuentro o un cierre de inscripción abre la actividad en otra pestaña, y el ' +
+      'calendario queda donde estabas. Y si volvés desde la actividad, el calendario te deja en ' +
+      'el día que estabas mirando.',
+    donde: 'Agenda → Calendario.',
+  },
+  {
     id: 'tablero-calculado-en-el-servidor',
     fecha: '2026-12-03',
     titulo: 'Estadísticas abre al toque',

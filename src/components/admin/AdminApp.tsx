@@ -65,7 +65,11 @@ import {
 // Puro: la tabla de qué ve cada rol. No toca Firestore, así que puede ser un
 // import estático del chunk del login (B-09, D-51).
 import { puedeVer, type RolDelPanel } from '@/lib/rolDelPanel';
-import { escribirHash, hashDeVista, vistaDelHash } from '@/lib/enlaceDelPanel';
+import {
+  POSICION_INICIAL_DEL_CALENDARIO,
+  type PosicionDelCalendario,
+} from '@/components/admin/pantallas/vista';
+import { actividadDelHash, escribirHash, hashDeVista, vistaDelHash } from '@/lib/enlaceDelPanel';
 // Store de módulo, sin Firestore ni React context (mismo patrón que
 // `formulario-sucio.ts`): es lo que le permite a `campos-del-panel.tsx` decidir
 // si ofrece «Otro…» sin cablear un booleano por seis componentes.
@@ -222,10 +226,14 @@ export function AdminApp() {
 
   /**
    * A dónde vuelve el formulario al guardar o cancelar. Sin esto, editar desde
-   * el calendario devolvía al listado y se perdía el mes que se estaba
-   * mirando — que en una vista de calendario es la mitad del contexto.
+   * el calendario devolvía al listado. El mes y el día que se miraban los
+   * guarda `posicionDelCalendario`, abajo (B-2250): esto solo dice a qué pantalla.
    */
   const [volverA, setVolverA] = useState<DestinoDeVolver>('lista');
+  /** Mes, modo y día del calendario: sobreviven a abrir una actividad y volver. */
+  const [posicionDelCalendario, setPosicionDelCalendario] = useState<PosicionDelCalendario>(
+    POSICION_INICIAL_DEL_CALENDARIO,
+  );
 
   /**
    * B-177 — las etiquetas nuevas que el último guardado no llegó a registrar.
@@ -302,6 +310,33 @@ export function AdminApp() {
   useEffect(() => {
     if (!rol || hashAplicado.current) return;
     hashAplicado.current = true;
+    /*
+     * El link a una actividad (`#actividad/<id>/<día>`), que el calendario abre
+     * en una pestaña nueva. La lectura va por `import()` por el corte del bundle
+     * (B-09, D-51), como `usuarios.ts` más abajo. Si trae el día, «Volver» lleva
+     * al calendario parado en ese día. Si la actividad no existe o las reglas no
+     * la dejan leer, queda el listado y la barra deja de mentir.
+     */
+    const actividadPedida = actividadDelHash(globalThis.location?.hash ?? '');
+    if (actividadPedida) {
+      if (!puedeVer(rol, 'editar')) {
+        escribirHash('');
+        return;
+      }
+      const { id, dia } = actividadPedida;
+      void import('@/lib/actividades')
+        .then((m) => m.leerActividad(id))
+        .then((actividad) => {
+          if (!actividad) throw new Error('no existe');
+          if (dia) {
+            setPosicionDelCalendario({ mes: dia.slice(0, 7), modo: 'mes', dia });
+            setVolverA('calendario');
+          } else setVolverA('lista');
+          setVista({ tipo: 'editar', actividad });
+        })
+        .catch(() => escribirHash(''));
+      return;
+    }
     const pedida = vistaDelHash(globalThis.location?.hash ?? '');
     if (pedida && puedeVer(rol, pedida.tipo)) setVista({ tipo: pedida.tipo } as Vista);
     // B-2244 — un link a una pantalla que este rol no ve abre el listado y no
@@ -751,6 +786,8 @@ export function AdminApp() {
         version={version}
         setVersion={setVersion}
         volverA={volverA}
+        posicionDelCalendario={posicionDelCalendario}
+        setPosicionDelCalendario={setPosicionDelCalendario}
         setVolverA={setVolverA}
         setVista={setVista}
         setEtiquetasSinRegistrar={setEtiquetasSinRegistrar}
