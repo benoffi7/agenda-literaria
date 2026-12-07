@@ -7,6 +7,7 @@ import { PuestosEditor } from '@/components/admin/PuestosEditor';
 import {
   MarcoDeFicha,
   useEtiquetasNuevas,
+  useEtiquetasQueLlegaron,
   useFichaDeDirectorio,
 } from '@/components/admin/useFichaDeDirectorio';
 import { conProvincia, subdivisionDe } from '@/lib/geografia.mjs';
@@ -42,6 +43,12 @@ interface Props {
 
 export function FeriaFormulario({ uid, inicial, onGuardado, onCancelar }: Props) {
   const { recordar, registrarTodas } = useEtiquetasNuevas();
+  // B-2259 — la ciudad o el barrio que llegó de afuera sin estar en la lista.
+  useEtiquetasQueLlegaron(
+    { barrio: inicial?.barrio ?? '', ciudad: inicial?.ciudad ?? '' },
+    recordar,
+    uid,
+  );
   const { form, set, errorDe, fallo, aviso, guardando, slugResultante, congelado, guardar } =
     useFichaDeDirectorio<FeriaForm, FeriaConId>({
       inicial,

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { claseBotonSecundario } from '@/components/campos/Campo';
 import { esFalloDeCarga } from '@/lib/carga-diferida';
 import type { Imagen } from '@/types/actividad';
@@ -20,9 +20,17 @@ import type { Imagen } from '@/types/actividad';
 export function LogoPropuesto({
   storagePath,
   onUsar,
+  automatico = false,
 }: {
   storagePath: string;
   onUsar: (imagen: Imagen) => void;
+  /**
+   * B-2259 — pasarlo a la ficha **sin esperar el botón**, apenas se trae. Lo pide
+   * el formulario cuando la ficha no tiene imagen: el logo que mandaron es la
+   * imagen, y el paso manual hacía que se publicaran fichas sin logo. Si el
+   * admin cancela, la copia que quedó sin dueño la barre `limpieza-imagenes`.
+   */
+  automatico?: boolean;
 }) {
   const [url, setUrl] = useState<string | null>(null);
   const [fallo, setFallo] = useState<string | null>(null);
@@ -50,6 +58,14 @@ export function LogoPropuesto({
     };
   }, [storagePath]);
 
+  const yaAutomatico = useRef(false);
+  useEffect(() => {
+    if (!automatico || !url || yaAutomatico.current) return;
+    yaAutomatico.current = true;
+    void usar();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- una sola vez, con la URL ya traída
+  }, [automatico, url]);
+
   const usar = async () => {
     setUsando(true);
     setFallo(null);
@@ -61,7 +77,7 @@ export function LogoPropuesto({
       setFallo(
         esFalloDeCarga(e)
           ? 'No se pudo cargar esa parte del panel. Recargá la página y probá de nuevo.'
-          : 'No se pudo pasar el logo a las fotos. Probá de nuevo en un rato.',
+          : 'No se pudo poner el logo en la ficha. Probá con «Usar como logo» en un rato.',
       );
     } finally {
       setUsando(false);
@@ -92,7 +108,7 @@ export function LogoPropuesto({
           disabled={usando}
           onClick={() => void usar()}
         >
-          {usando ? 'Pasándolo a las fotos…' : 'Usar como foto'}
+          {usando ? 'Poniéndolo como logo…' : 'Usar como logo'}
         </button>
       )}
     </div>

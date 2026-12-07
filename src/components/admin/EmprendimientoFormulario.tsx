@@ -1,3 +1,4 @@
+import { MAXIMO_IMAGENES_EMPRENDIMIENTO } from '@/lib/imagenes';
 import { Campo, claseInput } from '@/components/campos/Campo';
 import { TagsInput, TaxonomiaSelect } from '@/components/admin/campos-del-panel';
 import { CoordenadasSede } from '@/components/admin/CoordenadasSede';
@@ -7,6 +8,7 @@ import { LogoPropuesto } from '@/components/admin/LogoPropuesto';
 import {
   MarcoDeFicha,
   useEtiquetasNuevas,
+  useEtiquetasQueLlegaron,
   useFichaDeDirectorio,
 } from '@/components/admin/useFichaDeDirectorio';
 import { conProvincia, subdivisionDe } from '@/lib/geografia.mjs';
@@ -71,6 +73,12 @@ interface Props {
 
 export function EmprendimientoFormulario({ uid, inicial, onGuardado, onCancelar }: Props) {
   const { recordar, recordarMultivalor, registrarTodas } = useEtiquetasNuevas();
+  // B-2259 — la ciudad o el barrio que llegó de afuera sin estar en la lista.
+  useEtiquetasQueLlegaron(
+    { barrio: inicial?.barrio ?? '', ciudad: inicial?.ciudad ?? '' },
+    recordar,
+    uid,
+  );
   /*
    * El logo que mandaron desde el formulario público. Al usarlo pasa a la
    * galería y la ficha lo suelta al guardar (`soltarLogo`). Un ref además del
@@ -78,6 +86,7 @@ export function EmprendimientoFormulario({ uid, inicial, onGuardado, onCancelar 
    */
   const [logoPendiente, setLogoPendiente] = useState(inicial?.logoPropuesto?.storagePath ?? null);
   const soltarLogo = useRef(false);
+  const sinImagenAlAbrir = useRef((inicial?.imagenes ?? []).length === 0);
   const { form, set, errorDe, fallo, aviso, guardando, slugResultante, congelado, guardar } =
     useFichaDeDirectorio<EmprendimientoForm, EmprendimientoConId>({
       inicial,
@@ -428,15 +437,21 @@ export function EmprendimientoFormulario({ uid, inicial, onGuardado, onCancelar 
           label="Logo que mandaron"
           htmlFor="emp-logo-propuesto"
           comoGrupo
-          ayuda="Llegó con el formulario público. Para que se vea en la ficha, pasalo a las fotos."
+          ayuda={
+            form.imagenes.length === 0
+              ? 'Llegó con el formulario público y se pone solo como logo de la ficha.'
+              : 'Llegó con el formulario público. «Usar como logo» reemplaza la imagen de la ficha.'
+          }
         >
+          {/*
+            B-2259 — sin imagen en la ficha, el logo se pone solo; con una, el
+            botón la reemplaza (un emprendimiento lleva una sola).
+          */}
           <LogoPropuesto
             storagePath={logoPendiente}
+            automatico={sinImagenAlAbrir.current}
             onUsar={(imagen) => {
-              set('imagenes', [
-                ...form.imagenes,
-                { ...imagen, portada: !form.imagenes.some((i) => i.portada) },
-              ]);
+              set('imagenes', [{ ...imagen, portada: true }]);
               soltarLogo.current = true;
               setLogoPendiente(null);
             }}
@@ -444,12 +459,19 @@ export function EmprendimientoFormulario({ uid, inicial, onGuardado, onCancelar 
         </Campo>
       )}
 
-      <Campo label="Fotos" htmlFor="lib-imagenes" comoGrupo error={errorDe('imagenes')}>
+      <Campo
+        label="Logo"
+        htmlFor="lib-imagenes"
+        comoGrupo
+        error={errorDe('imagenes')}
+        ayuda="Una sola imagen: se ve chica al lado del nombre en la guía y en la ficha."
+      >
         <GaleriaEditor
           imagenes={form.imagenes}
           onChange={(imagenes) => set('imagenes', imagenes)}
           tituloActividad={form.nombre}
           errorDe={errorDe}
+          maximo={MAXIMO_IMAGENES_EMPRENDIMIENTO}
         />
       </Campo>
 

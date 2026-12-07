@@ -179,14 +179,15 @@ describe.skipIf(!vivo)('emprendimientos contra el emulador — B-831', () => {
       expect(d.geo).toBeNull();
     });
 
-    it('acepta la geo y las cuatro imágenes, que son los topes', async () => {
+    // B-2259 — una sola imagen, el logo: es el tope.
+    it('acepta la geo y una imagen, que son los topes', async () => {
       await setDoc(
         doc(db(), 'emprendimientos', 'l_topes'),
         documento(
           {},
           form({
             geo: { lat: '-34.5983', lng: '-58.4375' },
-            imagenes: Array.from({ length: 4 }, (_, i) => ({
+            imagenes: Array.from({ length: 1 }, (_, i) => ({
               id: `img_${i}`,
               url: `https://x.test/${i}.jpg`,
               epigrafe: '',
@@ -198,7 +199,7 @@ describe.skipIf(!vivo)('emprendimientos contra el emulador — B-831', () => {
       );
       const d = (await getDoc(doc(db(), 'emprendimientos', 'l_topes'))).data() as Emprendimiento;
       expect(d.geo).toEqual({ lat: -34.5983, lng: -58.4375 });
-      expect(d.imagenes).toHaveLength(4);
+      expect(d.imagenes).toHaveLength(1);
     });
   });
 
@@ -226,6 +227,16 @@ describe.skipIf(!vivo)('emprendimientos contra el emulador — B-831', () => {
     it('un campo de más no entra', async () => {
       // `hasOnly` — es lo que impide que alguien invente un campo y lo guarde.
       await rechaza('extra', { notaInterna: 'no publicar' });
+      // B-2259 — dos imágenes ya no entran: un emprendimiento lleva solo su logo.
+      await rechaza('dos_imagenes', {
+        imagenes: [0, 1].map((i) => ({
+          id: `img_${i}`,
+          url: `https://x.test/${i}.jpg`,
+          epigrafe: '',
+          origen: 'externa',
+          portada: i === 0,
+        })),
+      });
     });
 
     it('un campo de menos tampoco, incluidos los que pueden ser null', async () => {

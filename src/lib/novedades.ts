@@ -65,6 +65,14 @@ export interface Novedad {
  */
 export const NOVEDADES: Novedad[] = [
   {
+    id: 'emprendimientos-con-logo',
+    fecha: '2026-12-07',
+    version: '1.11.0',
+    titulo: 'Los emprendimientos muestran su logo',
+    detalle: 'Cada emprendimiento lleva una sola imagen, su logo, y se ve al lado del nombre en la guía. El que mandan desde el formulario público se pone solo al abrir la ficha: revisalo y guardá. Si la ciudad que escribieron no estaba en la lista, se suma al guardar.',
+    donde: 'Espacios → Emprendimientos.',
+  },
+  {
     id: 'contacto-del-organizador-solo',
     fecha: '2026-12-06',
     version: '1.11.0',

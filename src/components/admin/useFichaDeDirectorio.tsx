@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { irAlPrimerError, textoDeFaltantes } from '@/components/publico/primerError';
 import type { z } from 'zod';
 import { claseBotonPrimario, claseBotonSecundario } from '@/components/campos/Campo';
@@ -8,6 +8,8 @@ import type { Funcion } from '@/lib/analytics-eventos';
 import { slugBloqueado, type EstadoDirectorio } from '@/lib/directorios';
 import { textoDeFallo } from '@/lib/fallosDelPanel';
 import { upsertOpcion, upsertOpciones } from '@/lib/opciones';
+import { etiquetaDesdeSlug } from '@/lib/etiquetaDesdeSlug';
+import { useOpciones } from '@/components/admin/useOpciones';
 import type { CampoMultivalor, CampoTaxonomia } from '@/types/actividad';
 
 /**
@@ -309,4 +311,37 @@ export function MarcoDeFicha({
       <p className="text-xs text-tinta/65">{esAlta ? pie.alCrear : pie.alEditar}</p>
     </section>
   );
+}
+
+/**
+ * **La ciudad o el barrio que llegó del formulario público y no está en la
+ * lista** — B-2259.
+ *
+ * Desde afuera, «Otro…» viaja como slug y no da de alta nada; la etiqueta la
+ * tenía que dar de alta el admin, tipeándola. Si abría la ficha y la publicaba
+ * sin tocar ese campo, la opción no nacía nunca y el sitio mostraba
+ * «lomas-del-mirador». Esto mira lo que la ficha trajo **al abrir** y, si el
+ * slug no está en `/opciones/{campo}`, lo recuerda con una etiqueta adivinada
+ * (`etiquetaDesdeSlug`) para que el guardado la dé de alta como cualquier otra.
+ */
+export function useEtiquetasQueLlegaron(
+  alAbrir: { barrio: string; ciudad: string },
+  recordar: (campo: CampoTaxonomia, label?: string) => void,
+  uid: string,
+) {
+  const barrios = useOpciones('barrio', uid);
+  const ciudades = useOpciones('ciudad', uid);
+  const valores = useRef(alAbrir);
+  const hecho = useRef(false);
+  useEffect(() => {
+    if (hecho.current || barrios.cargando || ciudades.cargando) return;
+    hecho.current = true;
+    const pares = [
+      ['barrio', valores.current.barrio, barrios.valores],
+      ['ciudad', valores.current.ciudad, ciudades.valores],
+    ] as const;
+    for (const [campo, slug, lista] of pares) {
+      if (slug && !lista.some((v) => v.slug === slug)) recordar(campo, etiquetaDesdeSlug(slug));
+    }
+  }, [barrios.cargando, ciudades.cargando, barrios.valores, ciudades.valores, recordar]);
 }

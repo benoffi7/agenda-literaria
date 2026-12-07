@@ -14759,3 +14759,22 @@ Borrar la cuenta y exportar los datos son parte de la primera tajada y valen
 para todos los tipos de cuenta. En la tajada 5 se suma **entrar con un link por
 mail, sin contraseña**, ofrecido primero; mail y contraseña queda como
 alternativa.
+
+## D-1300 · Un emprendimiento lleva una sola imagen, su logo, y se ve en el listado
+
+**B-2259, decidido por el dueño el 2026-12-07.** Es **una excepción a D-146** (las
+filas del listado son tipográficas), acotada a `/guia/emprendimientos`:
+
+- **La fila muestra el logo** a 56 px al lado del nombre, `loading="lazy"`, con
+  `width`/`height` y `alt=""` (el nombre está al lado). Sin logo, la fila queda
+  como antes. El listado de la agenda y las otras guías siguen sin imágenes.
+- **Una sola imagen por emprendimiento**: `MAXIMO_IMAGENES_EMPRENDIMIENTO = 1`, en
+  el schema, el editor y `firestore.rules`.
+- **El logo del formulario público se pone solo** al abrir en el panel una ficha
+  sin imagen (antes esperaba «Usar como foto»). Con imagen, «Usar como logo» la
+  reemplaza. La copia que queda sin dueño si se cancela la barre
+  `limpieza-imagenes`.
+
+**Por qué:** en un directorio de marcas chicas el logo es lo que se reconoce, y
+con el paso manual se publicaban fichas sin él.
+

@@ -1822,6 +1822,14 @@ libros».
 - **El local es opcional.** Una casilla «Tiene local a la calle» muestra
   dirección, horario y coordenadas; sin ella la ficha dice «Vende online» y el
   JSON-LD es una `Organization` sin `streetAddress` en vez de un `Store`.
+- **Una sola imagen, el logo** (B-2259, D-1300): se ve chica (56 px) al lado del
+  nombre en el listado —la única fila de la Guía con imagen— y es la portada de la
+  ficha. El logo que llega del formulario público se pone solo al abrir la ficha
+  en el panel si no tiene imagen; si tiene, «Usar como logo» la reemplaza.
+- **La ciudad o el barrio que llegó de afuera sin estar en la lista se da de alta
+  al guardar** (B-2259, también en librerías, bibliotecas y ferias), con una
+  etiqueta adivinada del slug (`etiquetaDesdeSlug`): sin acentos, se corrige en
+  Opciones sin tocar la ficha.
 - `/emprendimientos.json` es su índice propio, como los otros cuatro; el trigger
   `rebuildPorEmprendimientos` rehace el sitio y escribe la marca de B-905.
 

@@ -154,6 +154,14 @@ const FUERA_DEL_LISTADO: Record<string, string> = {
    */
   'src/components/publico/BannerDeCiudad.tsx':
     'el banner de la ciudad filtrada — B-961. Su contenido es una imagen, y no es una fila del listado.',
+  /*
+   * B-2259 — **una excepción a D-146 que decidió el dueño el 2026-12-07**: la
+   * fila de `/guia/emprendimientos` muestra el logo chico al lado del nombre. Es
+   * la única imagen que un emprendimiento lleva, y en un directorio de marcas
+   * chicas es lo que se reconoce. No habilita imágenes en el listado de la agenda.
+   */
+  'src/components/publico/FichaDeEmprendimientoFila.tsx':
+    'la fila de un emprendimiento — B-2259: el logo, chico, por decisión del dueño. No es el listado de la agenda.',
   // B-2243 — la miniatura del logo que alguien acaba de subir en «Sumá tu emprendimiento».
   'src/components/publico/SumarEmprendimiento.tsx':
     'el formulario público de emprendimientos — B-2243: muestra el logo que se acaba de subir. No es una fila.',

@@ -2,6 +2,14 @@
 
 ## Sin publicar
 
+- **Emprendimientos con logo** (B-2259, D-1300). El listado de `/guia/emprendimientos`
+  muestra el logo chico al lado del nombre; cada emprendimiento lleva una sola
+  imagen, su logo, y el que mandan desde el formulario público se pone solo al abrir
+  la ficha en el panel. Y la zona de las fichas de fuera de CABA ya no sale con
+  guiones («Lomas del Mirador · Buenos Aires») en emprendimientos, librerías,
+  bibliotecas y ferias: el buscador no traducía la ciudad ni la provincia, y la
+  ciudad escrita en el formulario público ahora se suma a la lista al guardar.
+
 - **Al elegir un organizador de la lista, su Instagram y su web se completan solos**
   (B-2258). Solo los campos vacíos, con un aviso debajo; si se sigue escribiendo
   otro nombre, lo completado se borra. Al abrir una actividad ya cargada no cambia

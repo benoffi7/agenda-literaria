@@ -110,10 +110,10 @@ export const MIN_MAIL_EMPRENDIMIENTO = 3;
 /** El `searchText` normalizado (§6). Lo deriva el armado; ningún humano lo escribe. */
 export const TOPE_SEARCH_TEXT_EMPRENDIMIENTO = 2000;
 /**
- * Cuántas imágenes entran. **Es `MAXIMO_IMAGENES` de `src/lib/imagenes.ts`, no
- * un número propio**: la galería es la misma pieza que la de una actividad.
+ * Cuántas imágenes entran: **una, el logo** (B-2259). Vive en `src/lib/imagenes.ts`
+ * al lado del techo de una actividad, y la regla de Firestore dice el mismo número.
  */
-export { MAXIMO_IMAGENES as MAX_IMAGENES_EMPRENDIMIENTO } from '@/lib/imagenes';
+export { MAXIMO_IMAGENES_EMPRENDIMIENTO as MAX_IMAGENES_EMPRENDIMIENTO } from '@/lib/imagenes';
 
 /**
  * Un emprendimiento del directorio.
@@ -190,7 +190,7 @@ export interface Emprendimiento {
    *
    * Sube por la misma callable que el flyer de `/proponer`
    * (`subirFlyerDePropuesta`, App Check + saneado en el servidor), y desde el
-   * panel se pasa a la galería con «Usar como foto», que lo vuelve `null`. El
+   * panel se pasa a la ficha —solo al abrirla si no tiene imagen, o con «Usar como logo» (B-2259)—, y eso lo vuelve `null`. El
    * objeto que nadie nombra lo borra el barrido de `retencion-flyers` — y una
    * ficha que lo nombra lo protege (`fichasQueNombran`).
    *

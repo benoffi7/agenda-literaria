@@ -1274,8 +1274,10 @@ export const CAPITULOS: CapituloAyuda[] = [
           'Un emprendimiento también puede llegar solo, desde el formulario público de «Sumar un ' +
           'emprendimiento» que está en Espacios. Entra a la bandeja esperando decisión, y se ' +
           'borra solo a los 30 días si nadie lo publica, igual que en las otras secciones. Si ' +
-          'mandó su logo, al abrirlo aparece «Logo que mandaron»: «Usar como foto» lo pasa a ' +
-          'las fotos de la ficha.',
+          'mandó su logo, al abrirlo se pone solo como logo de la ficha —revisalo antes de ' +
+          'publicar—. Un emprendimiento lleva una sola imagen, el logo, y se ve chica al lado del ' +
+          'nombre en la guía. Si la ciudad o el barrio que escribió no estaban en la lista, se ' +
+          'suman al guardar: si el nombre quedó sin acentos, corregilo en Opciones.',
         cuidado: true,
       },
     ],

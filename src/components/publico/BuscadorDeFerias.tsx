@@ -34,7 +34,14 @@ const CONFIG: ConfiguracionDelBuscador<IndiceDeFerias, FeriaPublica, EjeDeFeria,
     ciudad: (f, slug) => f.ciudad === slug,
   },
   todos: 'Todas',
-  ficha: (f, etiqueta) => fichaDeFeria(f, { etiquetaDeBarrio: etiqueta('barrio', f.barrio) }),
+  ficha: (f, etiqueta) =>
+    fichaDeFeria(f, {
+      etiquetaDeBarrio: etiqueta('barrio', f.barrio),
+      // B-2259 — la ciudad y la provincia también: sin ellas, fuera de CABA la
+      // fila decía «lomas-del-mirador · buenos-aires» al hidratar.
+      etiquetaDeCiudad: etiqueta('ciudad', f.ciudad),
+      etiquetaDeProvincia: etiqueta('provincia', f.provincia),
+    }),
   Fila: FichaDeFeriaFila,
   placeholder: 'Feria, puesto o barrio',
   contar: contadorDe('feria', 'ferias', 'Ninguna feria'),

@@ -49,6 +49,10 @@ vi.mock('@/components/admin/campos-del-panel', () => ({
 }));
 vi.mock('@/lib/analytics', () => ({ medirFuncion: h.medir }));
 vi.mock('@/lib/opciones', () => ({ upsertOpcion: h.upsertOpcion, upsertOpciones: h.upsertOpciones }));
+// B-2259 — `useEtiquetasQueLlegaron` lee barrio y ciudad: acá, listas vacías y ya cargadas.
+vi.mock('@/components/admin/useOpciones', () => ({
+  useOpciones: () => ({ valores: [], elegibles: [], cargando: false }),
+}));
 
 vi.mock('@/lib/libreria-schema', async (original) => ({
   ...(await original<object>()),

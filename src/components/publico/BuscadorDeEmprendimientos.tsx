@@ -44,6 +44,10 @@ const CONFIG: ConfiguracionDelBuscador<
   ficha: (e, etiqueta) =>
     fichaDeEmprendimiento(e, {
       etiquetaDeBarrio: etiqueta('barrio', e.barrio),
+      // B-2259 — la ciudad y la provincia también: sin ellas, fuera de CABA la
+      // fila decía «lomas-del-mirador · buenos-aires» al hidratar.
+      etiquetaDeCiudad: etiqueta('ciudad', e.ciudad),
+      etiquetaDeProvincia: etiqueta('provincia', e.provincia),
       etiquetasDeRubros: Object.fromEntries(
         e.rubros.map((r) => [r, etiqueta('rubro-emprendimiento', r) ?? r]),
       ),

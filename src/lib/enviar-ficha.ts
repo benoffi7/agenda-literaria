@@ -136,7 +136,7 @@ export const enviarBiblioteca = async (f: BibliotecaForm): Promise<string> => {
 /**
  * `logo` es el `storagePath` que devolvió la callable del flyer
  * (`subirFlyerPorCallable`), o `null`. Va aparte de `imagenes`, que desde afuera
- * nace vacía: lo pasa a la galería el admin con «Usar como foto».
+ * nace vacía: el panel lo pone solo como logo al abrir la ficha (B-2259).
  */
 export const enviarEmprendimiento = async (
   f: EmprendimientoForm,

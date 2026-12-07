@@ -45,6 +45,13 @@ export const nuevaImagenId = (): string => {
 export const MAXIMO_IMAGENES = 4;
 
 /**
+ * B-2259 — **un emprendimiento lleva una sola imagen: su logo** (pedido del
+ * dueño del 2026-12-07). Es la que se ve chica al lado del nombre en
+ * `/guia/emprendimientos` y la portada de la ficha.
+ */
+export const MAXIMO_IMAGENES_EMPRENDIMIENTO = 1;
+
+/**
  * DEC-7b — tamaño máximo de un archivo propio, en bytes.
  *
  * **El mismo número está en `storage.rules`**, y los ata

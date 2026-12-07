@@ -387,7 +387,9 @@ describe('el schema — lo que se le avisa a quien completa antes de mandar', ()
         }),
       ),
     ).toContain('imagenes');
-    expect(valida({ imagenes: [imagen(0, true), imagen(1, false)] }).success).toBe(true);
+    // B-2259 — una sola imagen, el logo: dos ya no entran.
+    expect(rutas(valida({ imagenes: [imagen(0, true), imagen(1, false)] }))).toContain('imagenes');
+    expect(valida({ imagenes: [imagen(0, true)] }).success).toBe(true);
     // Cero imágenes es válido: una ficha sin foto se publica igual.
     expect(valida({ imagenes: [] }).success).toBe(true);
   });

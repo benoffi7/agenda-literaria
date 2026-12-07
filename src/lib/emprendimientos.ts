@@ -187,7 +187,7 @@ export const guardarEmprendimiento = async (
   id: string,
   f: EmprendimientoForm,
   /**
-   * `soltarLogo`: el logo que mandaron ya pasó a la galería («Usar como foto»),
+   * `soltarLogo`: el logo que mandaron ya pasó a la ficha (B-2259: solo, o con «Usar como logo»),
    * así que la ficha deja de nombrarlo y el barrido de `propuestas/` se lleva el
    * original. Sin esto, `logoPropuesto` no se toca: `updateDoc` no lo pisa.
    */

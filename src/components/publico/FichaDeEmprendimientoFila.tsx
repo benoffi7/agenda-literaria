@@ -10,18 +10,13 @@ import type { FichaDeEmprendimiento } from '@/lib/emprendimientoPublico';
  * la lista cambia de aspecto al cargar el JSON —el parpadeo que el §6.3 evita— y
  * cualquier corrección hay que hacerla dos veces (la clase de B-88).
  *
- * ── Sin imágenes, como el listado de la agenda ────────────────────────────
- * `ListaDeActividades` lo dice de su propia lista: «el listado no tiene imágenes,
- * así que no hay nada que priorizar y la página no pide un solo byte de imagen. Es
- * la mejora de rendimiento más grande del rediseño y salió de una decisión de
- * diseño, no de una optimización». Vale igual acá y por partida doble: lo que se
- * recorre en un directorio es el **nombre y el barrio**, y una tira de fotos
- * convierte la lista en una pared —que es `/cartelera`, la página de al lado—.
- *
- * ⚠️ Esto revisa el criterio de aceptación 10 del PRD («el peso de
- * `/guia/emprendimientos` con 40 fichas **y sus miniaturas** se mide y se anota»): sin
- * imágenes en el listado no hay miniaturas que medir, y el peso que queda es
- * texto. Las fotos siguen estando, en la ficha (§ 4 del PRD, criterio de B-296).
+ * ── El logo, chico, al lado del nombre — B-2259 ──────────────────────────
+ * Hasta el 2026-12-07 el listado no tenía imágenes, como el de la agenda. El
+ * dueño pidió ver el logo de cada emprendimiento: es la única imagen que lleva
+ * (`MAXIMO_IMAGENES_EMPRENDIMIENTO`) y en un directorio de marcas chicas es lo que
+ * se reconoce. Va a 56 px, `loading="lazy"` y con `width`/`height` para no mover
+ * la página al cargar; `alt=""` porque el nombre está al lado y leerlo dos veces
+ * no suma. Sin logo, la fila queda como antes.
  *
  * Es puro: recibe la ficha ya armada por `emprendimientoPublico.ts` y no deriva nada
  * del documento. No importa nada de `components/admin/`, que es lo que
@@ -39,11 +34,24 @@ export function FichaDeEmprendimientoFila({ ficha }: { ficha: FichaDeEmprendimie
         {[...ficha.zona.map((p) => p.texto), ficha.rubros.join(', ')].filter(Boolean).join(' · ')}
       </p>
 
-      <h2 className="headline-sm mt-1 text-tinta">
-        <a className={claseEnlace} href={ficha.ruta}>
-          {ficha.nombre}
-        </a>
-      </h2>
+      <div className="mt-1 flex items-center gap-3">
+        {ficha.imagenes[0] && (
+          <img
+            src={ficha.imagenes[0].url}
+            alt=""
+            width={56}
+            height={56}
+            loading="lazy"
+            decoding="async"
+            className="h-14 w-14 shrink-0 border border-borde bg-white object-contain"
+          />
+        )}
+        <h2 className="headline-sm min-w-0 text-tinta">
+          <a className={claseEnlace} href={ficha.ruta}>
+            {ficha.nombre}
+          </a>
+        </h2>
+      </div>
 
       <p className="body-sm mt-1 text-super">{ficha.direccion || 'Vende online'}</p>
 

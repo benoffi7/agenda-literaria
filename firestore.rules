@@ -1272,7 +1272,7 @@ service cloud.firestore {
         && d.slug.matches('^[a-z0-9]+(-[a-z0-9]+)*$')
         && (d.get('descripcion', null) == null
              || (d.descripcion is string && d.descripcion.size() <= 1000))
-        && d.imagenes is list && d.imagenes.size() <= 4
+        && d.imagenes is list && d.imagenes.size() <= 1
         && logoPropuestoValido(d.get('logoPropuesto', null))
         && d.rubros is list && d.rubros.size() <= 8
         && (d.get('rubrosOtro', null) == null

@@ -19,7 +19,7 @@ import { ESTADO_INICIAL, type EstadoDirectorio, slugDeFicha } from '@/lib/direct
 import { handleInstagram, urlSegura } from '@/lib/enlaceSeguro';
 import { esProvincia, geografiaNormalizada } from '@/lib/geografia.mjs';
 import { imagenSchema } from '@/lib/imagen-schema';
-import { MAXIMO_IMAGENES } from '@/lib/imagenes';
+import { MAXIMO_IMAGENES_EMPRENDIMIENTO } from '@/lib/imagenes';
 import { searchTextDeEmprendimiento } from '@/lib/emprendimientoPublico';
 import {
   CIUDAD_POR_DEFECTO,
@@ -245,14 +245,15 @@ export const emprendimientoFormSchema = base.superRefine((v, ctx) => {
   }
 
   /*
-   * La galería, con las mismas dos reglas que una actividad: el techo de
-   * `MAXIMO_IMAGENES` y **exactamente una portada**, que es la que va a Open
+   * La galería: **una sola imagen, el logo** (B-2259, antes el techo de una
+   * actividad) y **exactamente una portada**, que es la que va a Open
    * Graph y a la tarjeta. Cero imágenes es válido —una ficha sin foto se publica
    * igual—; dos portadas no, porque entonces «cuál es la imagen» la contesta el
    * orden del array.
    */
-  if (v.imagenes.length > MAXIMO_IMAGENES) {
-    falta(['imagenes'], `Hasta ${MAXIMO_IMAGENES} imágenes por emprendimiento`);
+  // B-2259 — una sola: el logo.
+  if (v.imagenes.length > MAXIMO_IMAGENES_EMPRENDIMIENTO) {
+    falta(['imagenes'], 'Un emprendimiento lleva una sola imagen, su logo: quitá las demás');
   }
   const portadas = v.imagenes.filter((i) => i.portada).length;
   if (v.imagenes.length > 0 && portadas !== 1) {

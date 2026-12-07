@@ -58,12 +58,23 @@ interface Props {
    * es el de una fila puntual («URL inválida», al publicar).
    */
   errorDe: (path: string) => string | undefined;
+  /**
+   * B-2259 — el techo, si no es el de una actividad. Un emprendimiento lleva una
+   * sola imagen, su logo (`MAXIMO_IMAGENES_EMPRENDIMIENTO`).
+   */
+  maximo?: number;
 }
 
 /** Estado de la vista previa de cada fila, por id. */
 type EstadoPrevia = 'cargando' | 'lista' | 'rota';
 
-export function GaleriaEditor({ imagenes, onChange, tituloActividad, errorDe }: Props) {
+export function GaleriaEditor({
+  imagenes,
+  onChange,
+  tituloActividad,
+  errorDe,
+  maximo = MAXIMO_IMAGENES,
+}: Props) {
   const [previas, setPrevias] = useState<Record<string, EstadoPrevia>>({});
   const [urlNueva, setUrlNueva] = useState('');
   const [subiendo, setSubiendo] = useState(false);
@@ -236,7 +247,7 @@ export function GaleriaEditor({ imagenes, onChange, tituloActividad, errorDe }: 
     }
   };
 
-  const lleno = imagenes.length >= MAXIMO_IMAGENES;
+  const lleno = imagenes.length >= maximo;
 
   return (
     <div className="flex flex-col gap-3">
@@ -502,8 +513,9 @@ export function GaleriaEditor({ imagenes, onChange, tituloActividad, errorDe }: 
 
       {lleno ? (
         <p className="text-xs text-tinta/65">
-          Llegaste a {MAXIMO_IMAGENES} imágenes, que es el máximo. Para agregar otra, quitá
-          una.
+          {maximo === 1
+            ? 'Lleva una sola imagen. Para cambiarla, quitá la que está.'
+            : `Llegaste a ${maximo} imágenes, que es el máximo. Para agregar otra, quitá una.`}
         </p>
       ) : (
         <>

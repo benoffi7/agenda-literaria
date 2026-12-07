@@ -19359,6 +19359,30 @@ render del cambio de A a B devolvía todavía el de A, y con el completado solo 
 le habría puesto a B el Instagram de A. Tests en
 `tests/contacto-del-organizador.render.test.tsx`.
 
+### B-2259 · Emprendimientos: el logo no se veía, se podían subir varias fotos, y la zona salía con guiones · P2 — ✅ hecho (2026-12-07)
+
+**Reporte del dueño del 2026-12-07**, con una captura de `/guia/emprendimientos`.
+Tres cosas:
+
+- **El logo no se veía.** El listado no pintaba imágenes (D-146), y además Fat Cat
+  Tienda y Labor Cuadernos estaban publicados con **cero** imágenes: el logo del
+  formulario público quedaba en `logoPropuesto` hasta que alguien tocara «Usar como
+  foto». **Ahora** la fila muestra el logo a 56 px (D-1300, excepción a D-146) y el
+  panel lo pone solo como logo al abrir una ficha sin imagen.
+- **Se podían subir hasta 4 fotos.** Un emprendimiento lleva **una**, el logo:
+  `MAXIMO_IMAGENES_EMPRENDIMIENTO`, en el schema, en `GaleriaEditor` (`maximo`) y
+  en `firestore.rules`.
+- **La zona decía «LOMAS-DEL-MIRADOR · BUENOS-AIRES».** Dos causas: (a) las islas
+  de emprendimientos, librerías, bibliotecas y ferias no pasaban la etiqueta de la
+  ciudad ni de la provincia, así que al hidratar fuera de CABA salía el slug; (b)
+  la ciudad llegó por «Otro…» del formulario público, que no da de alta etiquetas,
+  y nadie la dio de alta en el panel. Arreglado (a) en las cuatro islas y (b) con
+  `useEtiquetasQueLlegaron`: al guardar, el panel da de alta la ciudad o el barrio
+  que falta con una etiqueta adivinada del slug.
+
+**Para que se vea ya:** abrir Fat Cat Tienda y Labor Cuadernos en el panel, revisar
+el logo y guardar.
+
 ## P3 — cuando sobre tiempo
 
 ### B-1132 · Un `rejects.toThrow()` pelado en un test de reglas sigue sin red, y es más débil que lo que B-1130 sacó — ✅ hecho (2026-09-21) · P3 — del `auditor-trampas` sobre el cierre de B-1130 (2026-09-18)

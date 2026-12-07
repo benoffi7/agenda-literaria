@@ -36,7 +36,14 @@ const CONFIG: ConfiguracionDelBuscador<
     ciudad: (l, slug) => l.ciudad === slug,
   },
   todos: 'Todos',
-  ficha: (l, etiqueta) => fichaDeLibreria(l, { etiquetaDeBarrio: etiqueta('barrio', l.barrio) }),
+  ficha: (l, etiqueta) =>
+    fichaDeLibreria(l, {
+      etiquetaDeBarrio: etiqueta('barrio', l.barrio),
+      // B-2259 — la ciudad y la provincia también: sin ellas, fuera de CABA la
+      // fila decía «lomas-del-mirador · buenos-aires» al hidratar.
+      etiquetaDeCiudad: etiqueta('ciudad', l.ciudad),
+      etiquetaDeProvincia: etiqueta('provincia', l.provincia),
+    }),
   Fila: FichaDeLibreriaFila,
   placeholder: 'Nombre, dirección o barrio',
   contar: contadorDe('librería', 'librerías', 'Ninguna librería'),
