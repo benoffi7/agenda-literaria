@@ -71,6 +71,28 @@ Las ya resueltas, con sus tablas
 
 ## P2 — mejoras reales
 
+### B-2257 · El «Texto para redes» no arroba al organizador que la ficha sí muestra · P2
+
+**Lo vio el dueño el 2026-12-06 armando un posteo de 8 actividades:** la ficha
+de vista previa mostraba el `@` de cada organizador, pero en 5 de las 8 el
+documento tiene `organizador.instagram` vacío (La Libre, The Book Club,
+Librería del Fondo, entre otras). El organizador está normalizado, y el handle
+existe en **otras** actividades suyas.
+
+- **Por qué difieren:** la ficha y `/organiza/{slug}` usan
+  `contactoDeOrganizador` (`src/lib/contactoDeOrganizador.ts`), que toma el
+  handle más repetido entre todas las actividades del organizador. El pie del
+  texto para redes (`handlesDe` en `src/lib/textoRedes.ts`) lee solo el campo
+  de la propia actividad. Son dos respuestas distintas a la misma pregunta
+  (D-20).
+- **Por qué vale la pena:** el texto existe para etiquetar a quien organiza; sin
+  el `@`, el posteo sale sin la arroba que más difusión trae, y nada avisa.
+- **Arreglo probable:** que `handlesDe` use `contactoDeOrganizador` como
+  respaldo cuando el campo propio está vacío. Necesita las actividades del
+  organizador en el panel, que el formulario ya tiene para ofrecerlo al cargar
+  (roadmap 2.6). Alternativa más chica: que el guardado complete el campo vacío
+  con ese mismo respaldo.
+
 ### B-2249 · «Mi perfil»: cuentas para el público, favoritos de Espacios, preferencias, novedades y agenda propia · P2 — PRD escrito (2026-12-04), sin construir
 
 **Pedido del dueño del 2026-12-03, con las decisiones tomadas (D-1299).** El
