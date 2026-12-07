@@ -37,17 +37,19 @@ export const useContactoDeOrganizador = (
   uid: string,
   ciudad: string,
 ): ContactoDeOrganizador | null => {
-  const [contacto, setContacto] = useState<ContactoDeOrganizador | null>(null);
+  // B-2258 — el contacto va con el slug del que es. Sin eso, en el render en
+  // que el slug pasa de A a B todavía se devolvía el de A, y el completado
+  // automático de `SeccionQuien` le ponía a B el Instagram de A.
+  const [leido, setLeido] = useState<{ slug: string; contacto: ContactoDeOrganizador } | null>(null);
   useEffect(() => {
     let vivo = true;
-    setContacto(null);
     if (!slug) return;
     void actividadesDeLaSesion(rol, uid, ciudad).then((as) => {
-      if (vivo) setContacto(contactoDeOrganizador(slug, as));
+      if (vivo) setLeido({ slug, contacto: contactoDeOrganizador(slug, as) });
     });
     return () => {
       vivo = false;
     };
   }, [slug, rol, uid, ciudad]);
-  return contacto;
+  return slug && leido?.slug === slug ? leido.contacto : null;
 };

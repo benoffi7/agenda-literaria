@@ -65,6 +65,14 @@ export interface Novedad {
  */
 export const NOVEDADES: Novedad[] = [
   {
+    id: 'contacto-del-organizador-solo',
+    fecha: '2026-12-06',
+    version: '1.11.0',
+    titulo: 'El contacto del organizador se completa solo',
+    detalle: 'Al elegir un organizador que ya cargaste, su Instagram y su web se completan con los de sus otras actividades. Solo si estaban vacíos, y te avisa abajo para que lo revises.',
+    donde: 'Una actividad → Quién.',
+  },
+  {
     id: 'link-de-la-actividad-en-la-barra',
     fecha: '2026-12-05',
     version: '1.11.0',

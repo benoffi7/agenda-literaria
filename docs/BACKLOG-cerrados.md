@@ -19346,6 +19346,19 @@ restaurarlo —o `scrollIntoView` sobre el ítem tocado— cuando la lista carg�
 
 **Hecho:** `useScrollDelPanel` (`components/admin/useScrollDelPanel.ts`) anota el scroll de cada pantalla sin formulario y lo restaura al volver de un formulario, con reintentos mientras la lista carga y abandonando si la persona mueve la rueda, toca o teclea; el foco al título va con `preventScroll` mientras restaura. Vale para todas las pantallas a la vez. Red: `tests/scroll-del-panel.render.test.tsx`.
 
+### B-2258 · Al elegir un organizador de la lista, su contacto tiene que completarse solo · P2 — ✅ hecho (2026-12-06)
+
+**Pedido del dueño del 2026-12-06**, con una captura de «Quién»: elegido «The Book
+Club» de la lista, el Instagram y la web quedaban vacíos y había que tocar
+«Completar» (roadmap 2.6, que a propósito solo ofrecía). **Ahora se completan
+solos** los campos vacíos, con un cartel que lo dice. Guardas: no al abrir una
+actividad (abrir no ensucia el formulario; ahí sigue «Completar»), nunca pisa lo
+escrito, y si el nombre sigue cambiando lo completado se borra. De paso,
+`useContactoDeOrganizador` devuelve el contacto solo si es del slug pedido: en el
+render del cambio de A a B devolvía todavía el de A, y con el completado solo eso
+le habría puesto a B el Instagram de A. Tests en
+`tests/contacto-del-organizador.render.test.tsx`.
+
 ## P3 — cuando sobre tiempo
 
 ### B-1132 · Un `rejects.toThrow()` pelado en un test de reglas sigue sin red, y es más débil que lo que B-1130 sacó — ✅ hecho (2026-09-21) · P3 — del `auditor-trampas` sobre el cierre de B-1130 (2026-09-18)

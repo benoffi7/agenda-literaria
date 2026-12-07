@@ -445,9 +445,12 @@ lo cargado en «Arrobar al publicar» sale igual. Nacen apagadas.
   **Y avisa del relleno** (2026-10-06): «A conf», una cuenta de Instagram, el barrio o
   la ciudad, o un nombre con un `|` muestran un cartel debajo del campo con qué hacer
   (`avisoDelFormulario`, la misma regla que el aviso del tablero). No frena el guardado.
-  **Y ofrece su contacto** (roadmap 2.6): si lo escrito es un organizador que ya
-  existe y falta su Instagram o su web, debajo dice «Sus otras actividades dicen …» con
-  un botón **Completar**, que llena solo los campos vacíos. Nada se completa solo. Lee
+  **Y completa su contacto** (roadmap 2.6, B-2258): al elegir un organizador que ya
+  existe, su Instagram y su web de las otras actividades **se completan solos** en los
+  campos vacíos, con el aviso «Completamos su contacto…»; si el nombre sigue cambiando,
+  lo completado se borra. Con el organizador con el que se abrió la actividad no se
+  completa nada solo —abrir no ensucia el formulario—: ahí debajo dice «Sus otras
+  actividades dicen …» con un botón **Completar**. Nunca pisa lo escrito. Lee
   las actividades una vez por sesión y a pedido, con la misma `listarActividades` del
   listado (respeta lo que cada rol puede ver), y elige con `contactoDeOrganizador`, la
   regla de la página del organizador.

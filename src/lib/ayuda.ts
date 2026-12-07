@@ -2470,8 +2470,8 @@ export const CAPITULOS: CapituloAyuda[] = [
           'la lista al guardar; fijate antes que no esté escrito de otra forma. Si escribís algo ' +
           'que no es un organizador —«A conf», una cuenta de Instagram, el barrio—, el campo ' +
           'te avisa: no frena el guardado, pero así sale en el sitio. Y si es uno que ya cargaste ' +
-          'antes, abajo te ofrece su Instagram y su web: «Completar» los pone, sin pisar lo que ' +
-          'ya escribiste.',
+          'antes, su Instagram y su web se completan solos, sin pisar lo que ya escribiste; si ' +
+          'abriste una actividad que ya lo tenía, abajo te los ofrece y «Completar» los pone.',
       },
       {
         texto:

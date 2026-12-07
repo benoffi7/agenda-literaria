@@ -3,9 +3,10 @@ import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 /**
- * Roadmap 2.6 — al elegir un organizador que ya existe, se **ofrecen** su
- * Instagram y su web de las otras actividades, y se aplican con un clic. Nada
- * se completa solo.
+ * Roadmap 2.6 y B-2258 — al elegir un organizador que ya existe, su Instagram y
+ * su web de las otras actividades **se completan solos** en los campos vacíos.
+ * Con el organizador con el que se abrió la actividad, en cambio, se **ofrecen**
+ * con «Completar»: abrir no ensucia el formulario.
  */
 vi.mock('@/lib/analytics', () => ({
   medir: vi.fn(),
@@ -57,7 +58,47 @@ function Arnes({ inicial = '' }: { inicial?: string }) {
   );
 }
 
-describe('el contacto del organizador, ofrecido', () => {
+const nombre = () => document.getElementById('org-nombre') as HTMLInputElement;
+const instagram = () => screen.getByLabelText(/^instagram del organizador/i) as HTMLInputElement;
+const web = () => screen.getByLabelText(/^web del organizador/i) as HTMLInputElement;
+
+describe('el contacto del organizador, completado al elegirlo', () => {
+  it('elegir un organizador que ya existe completa su Instagram y su web, y lo dice', () => {
+    render(<Arnes />);
+    fireEvent.change(nombre(), { target: { value: 'Casa Brandon' } });
+    expect(instagram().value).toBe('@casabrandon');
+    expect(web().value).toBe('https://casabrandon.com.ar');
+    expect(screen.getByText(/Completamos su contacto/)).toBeTruthy();
+  });
+
+  it('si el nombre sigue cambiando, lo completado se va', () => {
+    render(<Arnes />);
+    fireEvent.change(nombre(), { target: { value: 'Casa Brandon' } });
+    fireEvent.change(nombre(), { target: { value: 'Casa Brandon Sur' } });
+    expect(instagram().value).toBe('');
+    expect(web().value).toBe('');
+    expect(screen.queryByText(/Completamos su contacto/)).toBeNull();
+  });
+
+  it('no pisa lo que ya estaba escrito, ni lo que se corrigió después', () => {
+    render(<Arnes />);
+    fireEvent.change(web(), { target: { value: 'https://otra.com' } });
+    fireEvent.change(nombre(), { target: { value: 'Casa Brandon' } });
+    expect(instagram().value).toBe('@casabrandon');
+    expect(web().value).toBe('https://otra.com');
+    fireEvent.change(instagram(), { target: { value: '' } });
+    expect(instagram().value).toBe('');
+  });
+});
+
+describe('el contacto del organizador, ofrecido al abrir', () => {
+  it('volver a escribir el mismo organizador con el que se abrió no completa nada', () => {
+    render(<Arnes inicial="Casa Brandon" />);
+    fireEvent.change(nombre(), { target: { value: 'casa brandon' } });
+    expect(instagram().value).toBe('');
+    expect(screen.getByRole('button', { name: 'Completar' })).toBeTruthy();
+  });
+
   it('con un organizador que ya existe, ofrece su Instagram y su web, y «Completar» los pone', () => {
     render(<Arnes inicial="casa brandon" />);
     expect(screen.getByText(/Sus otras actividades dicen @casabrandon · https:\/\/casabrandon.com.ar/)).toBeTruthy();

@@ -2,7 +2,7 @@
  * Organizador siempre; tallerista o autor invitado según el tipo (§11), y el
  * libro presentado en presentación y charla (DEC-1).
  */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Seccion, TextoConSugerencias } from '@/components/admin/campos-del-panel';
 import { Campo, claseInput } from '@/components/campos/Campo';
 import { handleInstagram } from '@/lib/enlaceSeguro';
@@ -11,6 +11,7 @@ import { avisoDelFormulario } from '@/lib/organizadorDeRelleno';
 import { opcionDeOrganizador } from '@/lib/formulario/organizador';
 import { useOpciones } from '@/components/admin/useOpciones';
 import { useContactoDeOrganizador } from '@/components/admin/useContactoDeOrganizador';
+import { slugify } from '@/lib/slugify';
 import type { RolDelPanel } from '@/lib/rolDelPanel';
 import type { PropsSeccion } from '@/components/admin/formulario/PropsSeccion';
 
@@ -195,6 +196,47 @@ export function SeccionQuien({
   );
   const ofrecerInstagram = sinInstagram ? (contacto?.instagram ?? null) : null;
   const ofrecerWeb = sinWeb ? (contacto?.web ?? null) : null;
+  /*
+   * B-2258 — **al elegir un organizador de la lista, su contacto se completa
+   * solo** (pedido del dueño del 2026-12-06; antes, roadmap 2.6, solo se ofrecía
+   * con «Completar»). Tres guardas, y cada una evita un caso real:
+   *
+   *  - **No al abrir.** El organizador con el que se abrió la actividad no se
+   *    completa solo: abrir no puede ensuciar el formulario ni disparar el
+   *    autoguardado. Para ése sigue el botón «Completar». Se compara **el
+   *    nombre escrito al abrir** y no la opción: la lista de organizadores llega
+   *    después del primer render, y con la opción el organizador de siempre
+   *    parecía «recién elegido» en cuanto la lista cargaba.
+   *  - **Solo los campos vacíos.** Lo que alguien escribió no se pisa.
+   *  - **Se deshace si el nombre cambia.** Tipear «Casa Brandon» y seguir a
+   *    «Casa Brandon Sur» no puede dejar puesto el Instagram de la primera: lo
+   *    completado se borra si sigue igual a como se puso.
+   */
+  const nombreAlAbrir = useRef(slugify(form.organizador.nombre));
+  const completado = useRef<{ slug: string; instagram: string; web: string } | null>(null);
+  const [avisoCompletado, setAvisoCompletado] = useState(false);
+  const slugActual = existente?.slug ?? null;
+  useEffect(() => {
+    const previo = completado.current;
+    if (previo && previo.slug !== slugActual) {
+      completado.current = null;
+      setAvisoCompletado(false);
+      const instagram = form.organizador.instagram === previo.instagram ? '' : form.organizador.instagram;
+      const web = form.organizador.web === previo.web ? '' : form.organizador.web;
+      if (instagram !== form.organizador.instagram || web !== form.organizador.web) {
+        set('organizador', { ...form.organizador, instagram, web });
+        return;
+      }
+    }
+    if (!slugActual || completado.current) return;
+    if (slugify(form.organizador.nombre) === nombreAlAbrir.current) return;
+    if (!ofrecerInstagram && !ofrecerWeb) return;
+    const instagram = ofrecerInstagram ? ofrecerInstagram.texto : form.organizador.instagram;
+    const web = ofrecerWeb ? ofrecerWeb.texto : form.organizador.web;
+    completado.current = { slug: slugActual, instagram, web };
+    setAvisoCompletado(true);
+    set('organizador', { ...form.organizador, instagram, web });
+  }, [slugActual, ofrecerInstagram, ofrecerWeb, form.organizador, set]);
   const avisoOrganizador = avisoDelFormulario(
     form.organizador.nombre,
     form.modalidades.flatMap((m) => [m.sede?.barrio ?? '', m.sede?.ciudad ?? '']).filter(Boolean),
@@ -227,10 +269,15 @@ export function SeccionQuien({
             </p>
           )}
           {/*
-            Roadmap 2.6 — se ofrece, no se completa solo: rellenar a escondidas
-            podría pisar algo sin que nadie lo note. Solo los campos vacíos.
+            B-2258 — lo que se completó solo se dice, para que nada cambie a
+            escondidas. El botón queda para el organizador con el que se abrió.
           */}
-          {(ofrecerInstagram || ofrecerWeb) && (
+          {avisoCompletado && (
+            <p role="status" className="text-xs text-tinta/70">
+              Completamos su contacto con el de sus otras actividades. Revisalo.
+            </p>
+          )}
+          {!avisoCompletado && (ofrecerInstagram || ofrecerWeb) && (
             <p className="text-xs text-tinta/70">
               Sus otras actividades dicen{' '}
               {[ofrecerInstagram?.texto, ofrecerWeb?.texto].filter(Boolean).join(' · ')}.{' '}

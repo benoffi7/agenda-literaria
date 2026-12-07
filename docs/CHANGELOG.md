@@ -2,6 +2,11 @@
 
 ## Sin publicar
 
+- **Al elegir un organizador de la lista, su Instagram y su web se completan solos**
+  (B-2258). Solo los campos vacíos, con un aviso debajo; si se sigue escribiendo
+  otro nombre, lo completado se borra. Al abrir una actividad ya cargada no cambia
+  nada solo: ahí sigue el botón «Completar».
+
 - **Tres arreglos menores de navegación** (B-2256): el Boletín recuerda los recordatorios ya armados al volver de un encuentro; con una actividad abierta, la barra muestra su link para copiarlo; y pegar el link de una actividad, o de otra pestaña de Estadísticas, con el panel ya abierto, la abre.
 
 - **Volver de un formulario deja la lista donde estaba** (B-2255): el listado, Estadísticas, las bandejas y el Boletín ya no vuelven arriba de todo al cancelar o guardar.
