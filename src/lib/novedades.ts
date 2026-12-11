@@ -65,6 +65,14 @@ export interface Novedad {
  */
 export const NOVEDADES: Novedad[] = [
   {
+    id: 'placas-combinaciones-de-colores',
+    fecha: '2026-12-11',
+    version: '1.11.0',
+    titulo: 'Combinaciones de colores para las placas',
+    detalle: 'Ocho combinaciones de fondo y ribetes que combinan entre sí: Atardecer, Mar, Bosque, Frambuesa, Noche, Terracota, Lavanda y Limón. Un toque y las placas cambian; después podés retocar cada color.',
+    donde: 'Difusión → Placas de la agenda.',
+  },
+  {
     id: 'placas-de-la-agenda',
     fecha: '2026-12-11',
     version: '1.11.0',

@@ -32,11 +32,14 @@ import { mapaDeEtiquetas } from '@/lib/listadoPublico';
 import {
   COLORES_POR_DEFECTO,
   LIMITE_DEL_COPY,
+  PRESETS_DE_COLOR,
   TITULO_POR_DEFECTO,
   copyDeLaAgenda,
   diasParaElegir,
   fichasDeLosDias,
   placasDe,
+  presetDe,
+  type ColoresDePlaca,
   type FichaDeLaAgenda,
   type FilaDePlaca,
 } from '@/lib/placasDeLaAgenda';
@@ -183,9 +186,7 @@ export function PlacasDeLaAgendaPanel() {
   const [dias, setDias] = useState<string[]>([]);
   const [elegidas, setElegidas] = useState<Set<string>>(new Set());
   const [titulo, setTitulo] = useState<string>(TITULO_POR_DEFECTO);
-  const [colores, setColores] = useState<{ ribetes: string; fondoArriba: string; fondoAbajo: string }>({
-    ...COLORES_POR_DEFECTO,
-  });
+  const [colores, setColores] = useState<ColoresDePlaca>({ ...COLORES_POR_DEFECTO });
 
   useEffect(() => {
     let vigente = true;
@@ -317,6 +318,32 @@ export function PlacasDeLaAgendaPanel() {
         <>
           <section className="flex flex-col gap-3 border-t border-borde pt-6">
             <h2 className="font-serif text-lg font-semibold">3. Las placas</h2>
+            <div className="flex flex-col gap-1">
+              <p className="text-sm">Combinaciones</p>
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Combinaciones de colores">
+                {PRESETS_DE_COLOR.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    aria-pressed={presetDe(colores) === p.id}
+                    onClick={() => setColores({ ribetes: p.ribetes, fondoArriba: p.fondoArriba, fondoAbajo: p.fondoAbajo })}
+                    className={`flex items-center gap-2 rounded-md border px-2 py-1.5 text-xs ${presetDe(colores) === p.id ? 'border-tinta ring-2 ring-tinta' : 'border-borde'}`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="relative h-8 w-6 rounded-sm"
+                      style={{ background: `linear-gradient(${p.fondoArriba}, ${p.fondoAbajo})` }}
+                    >
+                      <span
+                        className="absolute -top-1 -right-1 h-3 w-3 rounded-full border border-white"
+                        style={{ background: p.ribetes }}
+                      />
+                    </span>
+                    {p.nombre}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="flex flex-wrap items-end gap-4">
               <label className="flex min-w-64 flex-1 flex-col gap-1 text-sm">
                 Título

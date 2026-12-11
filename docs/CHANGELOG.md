@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+- **Combinaciones de colores para las placas de la agenda** (B-2262). Ocho presets
+  de degradé y ribetes que combinan —el primero es la plantilla—, elegibles con un
+  toque; el test exige que el título blanco se lea sobre el color de arriba.
+
 - **Placas de la agenda** (B-2260, D-1301). Pantalla nueva en Difusión: se eligen
   días, se marcan las actividades de esos días (cada ficha abre su página en otra
   pestaña) y salen las placas «Próximos eventos» de a cuatro, con el título y los

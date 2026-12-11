@@ -19392,6 +19392,13 @@ pestaña, selección, placas de a cuatro con título y colores editables, y el c
 con hashtags hasta 2000 caracteres. Decisión en D-1301; doc en
 `04-funcionalidades.md`, «Las placas de la agenda».
 
+### B-2262 · Placas de la agenda: combinaciones de degradé y ribetes · P3 — ✅ hecho (2026-12-11)
+
+**Pedido del dueño del 2026-12-11**, después de B-2260: presets de degradado y
+ribetes que combinen. Ocho en `PRESETS_DE_COLOR` (`src/lib/placasDeLaAgenda.ts`),
+probados dibujados sobre la plantilla; el test fija el contraste del título blanco
+sobre el color de arriba y el de los ribetes contra el fondo.
+
 ## P3 — cuando sobre tiempo
 
 ### B-1132 · Un `rejects.toThrow()` pelado en un test de reglas sigue sin red, y es más débil que lo que B-1130 sacó — ✅ hecho (2026-09-21) · P3 — del `auditor-trampas` sobre el cierre de B-1130 (2026-09-18)

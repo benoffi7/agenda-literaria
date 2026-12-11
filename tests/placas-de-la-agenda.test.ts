@@ -10,6 +10,9 @@ import {
   fichasDeLosDias,
   horarioDe,
   placasDe,
+  presetDe,
+  PRESETS_DE_COLOR,
+  COLORES_POR_DEFECTO,
 } from '@/lib/placasDeLaAgenda';
 import { DOMINIO } from '@/lib/rutasPublicas';
 import { toPublic } from '@/lib/toPublic';
@@ -161,5 +164,33 @@ describe('el copy', () => {
 
   it('sin nada elegido, no hay copy', () => {
     expect(copyDeLaAgenda([]).texto).toBe('');
+  });
+});
+
+// Contraste WCAG entre dos colores `#rrggbb`.
+const luminancia = (hex: string): number => {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+};
+const contraste = (a: string, b: string): number => {
+  const [x, y] = [luminancia(a), luminancia(b)].sort((m, n) => n - m);
+  return (x! + 0.05) / (y! + 0.05);
+};
+
+describe('las combinaciones de colores (B-2262)', () => {
+  it('la primera es la plantilla del dueño, y se reconoce', () => {
+    expect(presetDe(COLORES_POR_DEFECTO)).toBe(PRESETS_DE_COLOR[0]!.id);
+    expect(presetDe({ ...COLORES_POR_DEFECTO, ribetes: '#000000' })).toBeNull();
+  });
+
+  it('en todas, el título blanco se lee sobre el color de arriba y los ribetes se distinguen del fondo', () => {
+    for (const p of PRESETS_DE_COLOR) {
+      expect(contraste('#ffffff', p.fondoArriba), `${p.nombre}: título`).toBeGreaterThanOrEqual(4.5);
+      expect(contraste(p.ribetes, p.fondoArriba), `${p.nombre}: ribetes arriba`).toBeGreaterThanOrEqual(1.5);
+    }
+    expect(new Set(PRESETS_DE_COLOR.map((p) => p.id)).size).toBe(PRESETS_DE_COLOR.length);
   });
 });

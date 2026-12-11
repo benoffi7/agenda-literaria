@@ -1383,8 +1383,16 @@ export const CAPITULOS: CapituloAyuda[] = [
       },
       {
         texto:
-          'Podés cambiar el título y los colores de los ribetes y del fondo (arriba y abajo; ' +
-          'el mismo en los dos da un fondo liso). «Volver a la plantilla» deja todo como era.',
+          'Las «Combinaciones» cambian de una vez el degradé y los ribetes, con colores que ' +
+          'combinan y un título que se lee. También podés cambiar el título y cada color a mano ' +
+          '(el fondo arriba y abajo; el mismo en los dos da un fondo liso). «Volver a la ' +
+          'plantilla» deja todo como era.',
+        atadoA: [
+          {
+            archivo: 'tests/placas-de-la-agenda.test.ts',
+            it: 'en todas, el título blanco se lee sobre el color de arriba y los ribetes se distinguen del fondo',
+          },
+        ],
       },
       {
         texto:

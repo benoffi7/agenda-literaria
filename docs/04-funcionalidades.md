@@ -2052,7 +2052,11 @@ un sábado con cuarenta actividades que no se arma a mano.
   «Va en las placas» la elige.
 - **Placas**: 1080 × 1350, de a cuatro, en orden de día y de hora; cada fila dice
   el día, el mes y el título. Se cambian el título (se achica si no entra en dos
-  renglones), el color de los ribetes y el fondo arriba y abajo. Se bajan de a una
+  renglones), el color de los ribetes y el fondo arriba y abajo, a mano o con una
+  de las ocho **combinaciones** (`PRESETS_DE_COLOR`, B-2262: Atardecer —la
+  plantilla—, Mar, Bosque, Frambuesa, Noche, Terracota, Lavanda y Limón). En todas
+  el color de arriba es oscuro, porque el título va en blanco encima; el test exige
+  contraste 4.5 para el título y 1.5 entre los ribetes y el fondo. Se bajan de a una
   o todas juntas. El dibujo está en
   `src/components/admin/placa/dibujarPlacaDeLaAgenda.ts`.
 - **Copy**: un renglón por día si hay varios, cada actividad con su emoji, el reloj

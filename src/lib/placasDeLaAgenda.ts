@@ -36,12 +36,44 @@ export const LIMITE_DEL_COPY = 2000;
 
 export const TITULO_POR_DEFECTO = 'Próximos eventos';
 
-/** Los colores de la plantilla tal como la pasó el dueño. */
-export const COLORES_POR_DEFECTO = {
+export interface ColoresDePlaca {
+  ribetes: string;
+  fondoArriba: string;
+  fondoAbajo: string;
+}
+
+/**
+ * **Combinaciones listas** — B-2262, pedido del dueño el 2026-12-11. La primera
+ * es la plantilla tal como la pasó. En todas, el color de arriba es oscuro —el
+ * título va en blanco encima, `tests/placas-de-la-agenda.test.ts` exige el
+ * contraste— y los ribetes contrastan con los dos extremos del degradé.
+ */
+export const PRESETS_DE_COLOR: readonly ({ id: string; nombre: string } & ColoresDePlaca)[] = [
+  { id: 'atardecer', nombre: 'Atardecer', fondoArriba: '#7a2c9e', fondoAbajo: '#f7d23a', ribetes: '#ff7a1f' },
+  { id: 'mar', nombre: 'Mar', fondoArriba: '#12355b', fondoAbajo: '#2ec4b6', ribetes: '#ffbf3f' },
+  { id: 'bosque', nombre: 'Bosque', fondoArriba: '#1f4d3a', fondoAbajo: '#a7c957', ribetes: '#f28f3b' },
+  { id: 'frambuesa', nombre: 'Frambuesa', fondoArriba: '#8e1b4f', fondoAbajo: '#ffb3c6', ribetes: '#ffd23f' },
+  { id: 'noche', nombre: 'Noche', fondoArriba: '#1b1b3a', fondoAbajo: '#6c63ff', ribetes: '#ff6fb5' },
+  { id: 'terracota', nombre: 'Terracota', fondoArriba: '#6b2414', fondoAbajo: '#e9b872', ribetes: '#3f9c86' },
+  { id: 'lavanda', nombre: 'Lavanda', fondoArriba: '#4b3f8c', fondoAbajo: '#e6c8f0', ribetes: '#ff8a5b' },
+  { id: 'limon', nombre: 'Limón', fondoArriba: '#0f5257', fondoAbajo: '#f6e27f', ribetes: '#ff6b6b' },
+];
+
+/** Los colores de la plantilla tal como la pasó el dueño: el primer preset. */
+export const COLORES_POR_DEFECTO: ColoresDePlaca = {
   ribetes: '#ff7a1f',
   fondoArriba: '#7a2c9e',
   fondoAbajo: '#f7d23a',
-} as const;
+};
+
+/** El preset que coincide con estos colores, o `null` si están retocados a mano. */
+export const presetDe = (c: ColoresDePlaca): string | null =>
+  PRESETS_DE_COLOR.find(
+    (p) =>
+      p.ribetes === c.ribetes.toLowerCase() &&
+      p.fondoArriba === c.fondoArriba.toLowerCase() &&
+      p.fondoAbajo === c.fondoAbajo.toLowerCase(),
+  )?.id ?? null;
 
 /** Un encuentro de los días elegidos, ya resuelto en strings para la ficha y el copy. */
 export interface FichaDeLaAgenda {
