@@ -467,6 +467,7 @@ nueva o una puerta nueva se agrega acá**, una ruta por línea. Vivía en el
 - `src/components/publico/BannerDeCiudad.tsx`
 - `src/lib/textoRedes.ts`
 - `src/lib/placas.ts`
+- `src/lib/placasDeLaAgenda.ts`
 - `src/lib/difusionDeLaSemana.ts`
 - `scripts/resumen-de-la-bandeja.mjs`
 - `scripts/resumen-para-organizadores.mjs`

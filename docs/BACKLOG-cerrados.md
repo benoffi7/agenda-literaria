@@ -19383,6 +19383,15 @@ Tres cosas:
 **Para que se vea ya:** abrir Fat Cat Tienda y Labor Cuadernos en el panel, revisar
 el logo y guardar.
 
+### B-2260 · Placas de la agenda: varias actividades por placa y su copy · P2 — ✅ hecho (2026-12-11)
+
+**Pedido del dueño del 2026-12-11**, con la plantilla «Próximos eventos» y un copy
+de ejemplo: un sábado con cuarenta actividades no se arma a mano. Pantalla nueva
+en Difusión → Placas de la agenda: días, fichas que abren el detalle en otra
+pestaña, selección, placas de a cuatro con título y colores editables, y el copy
+con hashtags hasta 2000 caracteres. Decisión en D-1301; doc en
+`04-funcionalidades.md`, «Las placas de la agenda».
+
 ## P3 — cuando sobre tiempo
 
 ### B-1132 · Un `rejects.toThrow()` pelado en un test de reglas sigue sin red, y es más débil que lo que B-1130 sacó — ✅ hecho (2026-09-21) · P3 — del `auditor-trampas` sobre el cierre de B-1130 (2026-09-18)

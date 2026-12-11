@@ -210,6 +210,11 @@ export const BoletinPanel = diferido<NonNullable<Parameters<typeof TipoBoletin>[
   import('@/components/admin/BoletinPanel').then((m) => ({ default: m.BoletinPanel })),
 );
 
+// B-2260 — diferida como el correo: no lee Firestore, pero el dibujo no tiene por qué ir en el chunk del login.
+export const PlacasDeLaAgendaPanel = diferido<Record<string, never>>(() =>
+  import('@/components/admin/PlacasDeLaAgendaPanel').then((m) => ({ default: m.PlacasDeLaAgendaPanel })),
+);
+
 // B-2233 — diferida como las otras: lee seis colecciones de Firestore (B-09, D-51).
 export const DatosFaltantesPanel = diferido<Parameters<typeof TipoDatosFaltantes>[0]>(() =>
   import('@/components/admin/DatosFaltantesPanel').then((m) => ({

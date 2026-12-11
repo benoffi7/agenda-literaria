@@ -141,6 +141,14 @@ const VISTAS_FIJAS = {
     volverA: true,
     menu: { grupo: 'difusion', etiqueta: 'Correo semanal' },
   }),
+  // B-2260 — elegir días y actividades, bajar las placas «Próximos eventos» y su copy.
+  placas: vista({
+    titulo: 'Placas de la agenda',
+    ayuda: 'placas',
+    aTodoAncho: true,
+    enlace: true,
+    menu: { grupo: 'difusion', etiqueta: 'Placas de la agenda' },
+  }),
   publicidad: vista({
     titulo: 'Publicidad',
     ayuda: 'publicidad',

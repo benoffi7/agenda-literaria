@@ -23,6 +23,7 @@ const CASOS: [Vista, string][] = [
   [{ tipo: 'taxonomias' }, 'Opciones de los desplegables'],
   [{ tipo: 'estadisticas' }, 'Estado del catálogo'],
   [{ tipo: 'boletin' }, 'Correo semanal'],
+  [{ tipo: 'placas' }, 'Placas de la agenda'],
   [{ tipo: 'propuestas' }, 'Propuestas'],
   [
     {

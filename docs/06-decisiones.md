@@ -14778,3 +14778,29 @@ filas del listado son tipográficas), acotada a `/guia/emprendimientos`:
 **Por qué:** en un directorio de marcas chicas el logo es lo que se reconoce, y
 con el paso manual se publicaban fichas sin él.
 
+
+## D-1301 · Las placas de la agenda llevan varias actividades, salen del índice publicado y el copy tiene tope de 2000
+
+**B-2260, pedido del dueño el 2026-12-11**, con la plantilla «Próximos eventos»
+(cuatro filas: el día y el título) y un copy de ejemplo. **Amplía D-1278** —que
+sumó la placa de una actividad y la de una efeméride— con una tercera: **varias
+actividades por placa, elegidas a mano**.
+
+- **Una pantalla propia**, Difusión → Placas de la agenda: se eligen uno o varios
+  días de los próximos 14, se marcan las actividades de esos días y salen las
+  placas de a cuatro (`FILAS_POR_PLACA`), en orden de día y de hora, y el copy.
+- **Sale del `events.json` publicado, como el correo (D-801)**, y no de Firestore:
+  lo que se anuncia es lo que el sitio muestra, y nada de lo que el índice no lleva
+  —dirección, contacto, link de la reunión— está a mano. Por eso el copy nombra al
+  organizador y **no lo arroba**: los handles no están en el índice. Una actividad
+  recién guardada aparece después del próximo build, y la pantalla lo dice.
+- **La plantilla es la del dueño, no la identidad del sitio**: degradé, ribetes y
+  tarjeta blanca con tabla azul. Se eligen el título, el color de los ribetes y el
+  fondo como **dos colores (arriba y abajo)** para conservar el degradé; el mismo
+  color en los dos da uno liso. Las tipografías sí son las del sitio (Public Sans
+  700 con trazo, Archivo Narrow), para no bajar otra familia.
+- **El copy tiene tope de 2000 caracteres** (pedido explícito; Instagram corta en
+  2200, `LIMITE_DEL_POSTEO`). Si no entra, primero saca los «Organiza …» y después
+  corta del final **diciendo** «…y N más», el criterio de `posteoDeLaSemana`. Se
+  puede retocar en la pantalla antes de copiarlo.
+- **Nada se publica solo** (D-1278): las placas se bajan como PNG y el copy se copia.

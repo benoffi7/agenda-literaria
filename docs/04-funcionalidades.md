@@ -2039,6 +2039,33 @@ subirlas a mano: **nada se publica solo**. Lo compartido vive en
   La tabla está en el docblock de `placas.ts` y la verifica `tests/placas.test.ts`
   con los centinelas del formulario lleno.
 
+### Las placas de la agenda (B-2260, D-1301)
+
+Difusión → **Placas de la agenda**: las placas «Próximos eventos» con varias
+actividades cada una, y el copy del posteo. Pedido del dueño del 2026-12-11, para
+un sábado con cuarenta actividades que no se arma a mano.
+
+- **Días**: los próximos 14, con cuántos encuentros tiene cada uno; se eligen uno o
+  varios. **Fichas**: cada encuentro de esos días con tipo, título, horario
+  («18 a 20», «Desde las 19», «Horario a confirmar»), lugar, arancel y
+  organizador. Tocar la ficha abre la página pública en otra pestaña; la casilla
+  «Va en las placas» la elige.
+- **Placas**: 1080 × 1350, de a cuatro, en orden de día y de hora; cada fila dice
+  el día, el mes y el título. Se cambian el título (se achica si no entra en dos
+  renglones), el color de los ribetes y el fondo arriba y abajo. Se bajan de a una
+  o todas juntas. El dibujo está en
+  `src/components/admin/placa/dibujarPlacaDeLaAgenda.ts`.
+- **Copy**: un renglón por día si hay varios, cada actividad con su emoji, el reloj
+  de su hora, el lugar y el arancel, «Organiza …», la agenda y los hashtags (los
+  fijos más los del tipo: `#clubdelectura`, `#talleresdeescritura`…, y
+  `#buenosaires` si alguna es de CABA). Hasta 2000 caracteres: si no entra, saca
+  los «Organiza» y después corta del final diciendo cuántas faltan. Se puede
+  retocar antes de copiar.
+- **Sale del `events.json` publicado**, como el correo (D-801), así que no lleva
+  nada que el sitio no publique; los organizadores se nombran, no se arroban. Todo
+  el criterio está en `src/lib/placasDeLaAgenda.ts` y lo fijan
+  `tests/placas-de-la-agenda.test.ts` y su `.render.test.tsx`.
+
 **La lista de efemérides se filtra** desde B-2225: arranca en el mes de hoy (hora
 de Buenos Aires), con «Todo el año» en el mismo desplegable y un buscador que
 compara sin acentos contra el título y el dato (`filtrarEfemerides`). Con la

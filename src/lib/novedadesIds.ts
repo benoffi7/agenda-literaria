@@ -11,6 +11,7 @@
 
 /** Lo más nuevo arriba, igual que `NOVEDADES`. */
 export const NOVEDADES_IDS: readonly string[] = [
+  'placas-de-la-agenda',
   'emprendimientos-con-logo',
   'contacto-del-organizador-solo',
   'link-de-la-actividad-en-la-barra',

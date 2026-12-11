@@ -96,6 +96,8 @@ export type Vista =
    * única vista del panel que no depende de la sesión más que para llegar.
    */
   | { tipo: 'boletin' }
+  // B-2260 — las placas de la agenda. Como el correo, lee el `events.json` y no lleva estado.
+  | { tipo: 'placas' }
   // B-2233 — la bandeja de datos que faltan (el punto en el mapa, la foto). No
   // lleva estado: la pantalla lee las fichas publicadas sola.
   | { tipo: 'faltantes' }

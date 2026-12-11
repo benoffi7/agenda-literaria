@@ -6,6 +6,7 @@ import {
   CalendarioActividades,
   EfemeridesPanel,
   EstadisticasPanel,
+  PlacasDeLaAgendaPanel,
   HistorialActividad,
   ListaActividades,
   PANELES_DE_DIRECTORIO,
@@ -226,6 +227,9 @@ export function PantallaDelPanel({
           }}
         />
       )}
+
+      {/* B-2260 — las placas de la agenda: lee el `events.json`, como el correo. */}
+      {vista.tipo === 'placas' && <PlacasDeLaAgendaPanel />}
 
       {/*
         B-2233 — la bandeja de datos que faltan. Abre el formulario de cada

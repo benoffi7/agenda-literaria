@@ -65,6 +65,14 @@ export interface Novedad {
  */
 export const NOVEDADES: Novedad[] = [
   {
+    id: 'placas-de-la-agenda',
+    fecha: '2026-12-11',
+    version: '1.11.0',
+    titulo: 'Las placas «Próximos eventos», armadas solas',
+    detalle: 'Elegís uno o varios días, marcás las actividades que querés y salen las placas de a cuatro, listas para bajar, con el texto del posteo y sus hashtags. Podés cambiar el título y los colores.',
+    donde: 'Difusión → Placas de la agenda.',
+  },
+  {
     id: 'emprendimientos-con-logo',
     fecha: '2026-12-07',
     version: '1.11.0',

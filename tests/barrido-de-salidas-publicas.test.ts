@@ -38,6 +38,7 @@
  * | `tests/salidas/11-paginas-de-organizador.test.ts` | barrido de las páginas de organizador (§5, salida 11, B-2172) |
  * | `tests/salidas/01-que-hay-ahora.test.ts` | barrido del tríptico de «¿qué hay ahora?» (§5, salida 1 · 7º productor, B-600) |
  * | `tests/salidas/29-correo-semanal.test.ts` | barrido del correo semanal (§5, salida 29, B-1230) |
+ * | `tests/salidas/05-placas-de-la-agenda.test.ts` | barrido de las placas de la agenda y su copy (§5, salida 5, B-2260) |
  *
  * La trampa 5 del §13 —el link de la reunión en lo público— la sostienen sobre
  * todo los barridos de la proyección, del evento de Calendar y del detalle; el

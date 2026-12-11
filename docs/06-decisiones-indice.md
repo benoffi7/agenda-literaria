@@ -354,6 +354,7 @@ cambio.
 - [D-1298](06-decisiones.md#d-1298--el-tablero-del-catálogo-lo-calcula-la-function-de-frescura-con-el-código-del-panel-empaquetado-y-el-panel-lo-lee-de-un-documento) · El tablero del catálogo lo calcula la Function de frescura con el código del panel empaquetado, y el panel lo lee de un documento
 - [D-1299](06-decisiones.md#d-1299--el-público-del-sitio-tiene-perfil-y-cuentas-y-d-630-queda-reemplazada) · El público del sitio tiene perfil y cuentas, y D-630 queda reemplazada
 - [D-1300](06-decisiones.md#d-1300--un-emprendimiento-lleva-una-sola-imagen-su-logo-y-se-ve-en-el-listado) · Un emprendimiento lleva una sola imagen, su logo, y se ve en el listado
+- [D-1301](06-decisiones.md#d-1301--las-placas-de-la-agenda-llevan-varias-actividades-salen-del-índice-publicado-y-el-copy-tiene-tope-de-2000) · Las placas de la agenda llevan varias actividades, salen del índice publicado y el copy tiene tope de 2000
 
 ## Otras secciones del registro
 

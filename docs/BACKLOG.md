@@ -236,6 +236,16 @@ cierra cuando el aviso deje de marcarla.
 
 ## P3 — cuando sobre tiempo
 
+### B-2261 · La tarjeta dice «Online por On line» cuando la plataforma se cargó como «On line» · P3
+
+Visto el 2026-12-11 armando el copy de las placas con el `events.json` real: tres
+actividades virtuales del sábado 12 salen «Online por On line». `lugarDeTarjeta`
+arma «Online por <plataforma>», y alguien dio de alta la plataforma «On line» con
+«Otro…». Se ve igual en la tarjeta del sitio, el correo y el copy. **Arreglo
+posible:** borrar o unir esa opción en Opciones de los desplegables, y que
+`lugarDeTarjeta` diga solo «Online» cuando la etiqueta de la plataforma ya dice
+online. Vale la pena porque es una frase rota en tres salidas públicas.
+
 ## Vigilado — sin trabajo hasta que se cumpla su condición
 
 ### B-2208 · Dependencias mayores atrasadas · P3 — vigilado (2026-12-03): todo hecho salvo TypeScript 7, que espera a `@astrojs/check`

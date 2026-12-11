@@ -2,6 +2,13 @@
 
 ## Sin publicar
 
+- **Placas de la agenda** (B-2260, D-1301). Pantalla nueva en Difusión: se eligen
+  días, se marcan las actividades de esos días (cada ficha abre su página en otra
+  pestaña) y salen las placas «Próximos eventos» de a cuatro, con el título y los
+  colores de los ribetes y del fondo editables, más el copy para redes con
+  hashtags, hasta 2000 caracteres. Sale del `events.json` publicado, como el
+  correo (D-801). Capítulo de ayuda nuevo y novedad del panel.
+
 - **Emprendimientos con logo** (B-2259, D-1300). El listado de `/guia/emprendimientos`
   muestra el logo chico al lado del nombre; cada emprendimiento lleva una sola
   imagen, su logo, y el que mandan desde el formulario público se pone solo al abrir

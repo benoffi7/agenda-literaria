@@ -1352,6 +1352,55 @@ export const CAPITULOS: CapituloAyuda[] = [
     ],
   },
   {
+    id: 'placas-de-la-agenda',
+    titulo: 'Las placas de la agenda',
+    paraQue:
+      'Armar las placas «Próximos eventos» para Instagram —cuatro actividades por placa— y el ' +
+      'texto del posteo, eligiendo los días y las actividades.',
+    impacto:
+      'No publica nada: las placas se bajan como imagen y el texto se copia, y se suben a mano. ' +
+      'Sale de lo que el sitio ya publica (el último build), así que una actividad recién ' +
+      'guardada aparece cuando el sitio se rehace.',
+    ejemplo:
+      'El sábado tiene cuarenta actividades: elegís «sábado 12», marcás las veinte que más ' +
+      'valen, y quedan cinco placas para bajar y el texto con las veinte, por horario.',
+    puntos: [
+      {
+        texto:
+          'Se abre desde el menú: Difusión → Placas de la agenda. Elegís uno o varios días ' +
+          '(entre paréntesis, cuántos encuentros tiene cada uno) y aparecen sus fichas.',
+      },
+      {
+        texto:
+          'Tocar una ficha abre la actividad publicada en otra pestaña. «Va en las placas» la ' +
+          'suma; entran en orden de día y de hora, de a cuatro por placa.',
+        atadoA: [
+          {
+            archivo: 'tests/placas-de-la-agenda.test.ts',
+            it: 'parte las elegidas de a cuatro, con el día y el mes',
+          },
+        ],
+      },
+      {
+        texto:
+          'Podés cambiar el título y los colores de los ribetes y del fondo (arriba y abajo; ' +
+          'el mismo en los dos da un fondo liso). «Volver a la plantilla» deja todo como era.',
+      },
+      {
+        texto:
+          'El texto para redes tiene hasta 2000 caracteres. Si no entra, primero saca los ' +
+          '«Organiza …» y después corta del final y dice cuántas faltan. Lo podés retocar antes ' +
+          'de copiarlo.',
+        atadoA: [
+          {
+            archivo: 'tests/placas-de-la-agenda.test.ts',
+            it: 'si no entra, saca los organizadores y después corta y lo dice',
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: 'datos-que-faltan',
     titulo: 'Datos que faltan',
     paraQue:
@@ -2999,6 +3048,8 @@ export const CAPITULO_POR_CONTEXTO = {
   publicidad: 'publicidad',
   // B-2243 — la bandeja «Para revisar».
   revisar: 'para-revisar',
+  // B-2260 — las placas de la agenda.
+  placas: 'placas-de-la-agenda',
 } as const;
 
 export type ContextoAyuda = keyof typeof CAPITULO_POR_CONTEXTO;
