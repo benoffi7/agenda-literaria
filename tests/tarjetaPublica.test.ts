@@ -24,6 +24,7 @@ import {
 } from '@/lib/tarjetaPublica';
 import { MODALIDADES } from '@/types/actividad';
 import { toPublic } from '@/lib/toPublic';
+import { plataformaDiceOnline } from '@/lib/modalidades';
 import { entradaDeIndice } from '@/lib/eventsJson';
 import { actividadDePrueba, entradaDePrueba } from './fixtures/indice';
 
@@ -245,6 +246,31 @@ describe('la línea de lugar', () => {
     expect(linea).toBe('Online, plataforma a confirmar');
     expect(linea).not.toContain('Online por A confirmar');
   });
+
+  /**
+   * B-2261 — alguien dio de alta la plataforma «On line» con «Otro…» y la
+   * tarjeta, el correo y las placas decían «Online por On line».
+   *
+   * MUTACIÓN PROBADA: sacar el `!plataformaDiceOnline(plataforma)` de
+   * `lugarDeTarjeta`. Sale «Online por On line» y falla.
+   */
+  it('B-2261 — una plataforma que ya dice online no se repite: «Online» a secas', () => {
+    const base = entradaDePrueba({ modalidades: ['virtual'] });
+    const e = { ...base, online: { ...base.online!, plataforma: 'on-line' } };
+    const etiquetas = mapaDeEtiquetas({ plataforma: [{ slug: 'on-line', label: 'On line' }] });
+    expect(lugarDeTarjeta(e, etiquetas)).toBe('Online');
+  });
+});
+
+describe('plataformaDiceOnline — B-2261', () => {
+  it.each(['Online', 'On line', 'on-line', 'ON LINE', 'Virtual', ' virtual ', 'En línea'])(
+    '«%s» ya dice online',
+    (etiqueta) => expect(plataformaDiceOnline(etiqueta)).toBe(true),
+  );
+  it.each(['Zoom', 'Google Meet', 'Online por Zoom', 'A confirmar', '', null, undefined])(
+    '«%s» es una plataforma (o nada)',
+    (etiqueta) => expect(plataformaDiceOnline(etiqueta)).toBe(false),
+  );
 });
 
 // ───────────────────────────────────────────────────────────────────────────

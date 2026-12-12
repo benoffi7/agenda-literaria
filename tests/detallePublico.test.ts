@@ -973,6 +973,30 @@ describe('la meta description y el título', () => {
     expect(donde).not.toContain('Online por A confirmar');
     expect(d.meta.titulo).toContain('Taller online —');
   });
+
+  it('B-2261 — una plataforma cargada como «On line» no dice «Online por On line»', () => {
+    /*
+     * MUTACIÓN PROBADA: sacar el `plataformaDiceOnline(m.plataforma)` de
+     * `dondeCorto`. Sale «Online por On line» y falla.
+     */
+    const d = detalleDe(
+      { titulo: 'Club online' },
+      {
+        modalidades: [
+          {
+            id: 'mod_0',
+            modalidad: 'virtual',
+            inicio: null,
+            fin: null,
+            sede: null,
+            online: { plataforma: 'on-line', url: '', urlPublica: false },
+          },
+        ],
+      },
+    );
+    const donde = d.donde.map((p) => p.texto);
+    expect(donde).toEqual(['Online']);
+  });
 });
 
 // ───────────────────────────────────────────────────────────────────────────

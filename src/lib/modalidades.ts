@@ -23,6 +23,7 @@
  */
 import * as derivados from '../../functions/derivados.js';
 import { deDatetimeLocal } from '@/lib/sesiones';
+import { slugify } from '@/lib/slugify';
 import { ZONA, claveDeDia } from '@/lib/fechasPublicas';
 import type { Modalidad, ModalidadFila, ModalidadFilaForm, Online, Sede } from '@/types/actividad';
 
@@ -36,6 +37,20 @@ import type { Modalidad, ModalidadFila, ModalidadFilaForm, Online, Sede } from '
  * en ninguno.
  */
 export const SLUG_PLATAFORMA_A_CONFIRMAR = 'a-confirmar';
+
+/**
+ * B-2261 — ¿la etiqueta de la plataforma ya dice «online»? Alguien dio de alta
+ * «On line» con «Otro…», y las salidas que arman «Online por <plataforma>»
+ * publicaban «Online por On line». Se compara el label pasado por `slugify` y
+ * sin guiones (B-919: una sola normalización en el repo), no el slug guardado:
+ * un label renombrado sigue aplicando. Es la única detección: la usan
+ * `lugarDeTarjeta`, la ficha del detalle y el texto para redes.
+ */
+const PLATAFORMAS_QUE_DICEN_ONLINE = new Set(['online', 'virtual', 'enlinea']);
+
+export const plataformaDiceOnline = (etiqueta: string | null | undefined): boolean =>
+  !!etiqueta &&
+  PLATAFORMAS_QUE_DICEN_ONLINE.has(slugify(etiqueta).replace(/-/g, ''));
 
 /*
  * **No hay lectura de compatibilidad, y se sacó a propósito.** Hubo una que

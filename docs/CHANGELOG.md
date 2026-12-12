@@ -2,6 +2,13 @@
 
 ## Sin publicar
 
+- **Ya no sale «Online por On line»** (B-2261). Cuando la plataforma de una
+  actividad virtual se cargó con una etiqueta que ya dice online («On line»,
+  «Online», «Virtual», «En línea»), la tarjeta del sitio, el correo semanal, el
+  copy de las placas y la ficha dicen «Online» a secas, y el texto para redes
+  «Encuentro virtual» en vez de «Por On line». Una sola detección,
+  `plataformaDiceOnline` en `src/lib/modalidades.ts`.
+
 - **Combinaciones de colores para las placas de la agenda** (B-2262). Ocho presets
   de degradé y ribetes que combinan —el primero es la plantilla—, elegibles con un
   toque; el test exige que el título blanco se lea sobre el color de arriba.

@@ -383,6 +383,18 @@ describe('dónde, arancel e inscripción', () => {
     expect(salida).not.toContain('a-confirmar');
   });
 
+  it('B-2261 — una plataforma que ya dice online no sale «Por On line»', () => {
+    // MUTACIÓN PROBADA: sacar el `plataformaDiceOnline` de `textoRedes.ts`.
+    const virtual = act({
+      modalidad: 'virtual',
+      sede: null,
+      online: { plataforma: 'on-line', url: '', urlPublica: false },
+    });
+    const salida = texto(virtual);
+    expect(salida).toContain('Virtual\nEncuentro virtual · el link se envía a quienes se inscriban');
+    expect(salida).not.toContain('Por On line');
+  });
+
   it('una presencial no habla de plataforma', () => {
     const presencial = act({ modalidad: 'presencial', online: null });
     const salida = texto(presencial);

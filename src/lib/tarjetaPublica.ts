@@ -49,6 +49,7 @@ import {
   filaPideOnline,
   filaPideSede,
   modalidadResultante,
+  plataformaDiceOnline,
 } from '@/lib/modalidades';
 import type { Modalidad } from '@/types/actividad';
 
@@ -215,11 +216,15 @@ export const lugarDeTarjeta = (entrada: EntradaDeIndice, etiquetas: MapaDeEtique
    * hubs — cuatro salidas indexadas). Se mira el slug, no el label resuelto,
    * mismo criterio que `dondeCorto` en `detallePublico.ts`.
    */
+  const plataforma = entrada.online?.plataforma
+    ? etiquetaDe(etiquetas, 'plataforma', entrada.online.plataforma)
+    : '';
+  // B-2261 — una plataforma cargada como «On line» no se nombra: «Online por On line».
   const enLinea =
     entrada.online?.plataforma === SLUG_PLATAFORMA_A_CONFIRMAR
       ? 'Online, plataforma a confirmar'
-      : entrada.online?.plataforma
-        ? `Online por ${etiquetaDe(etiquetas, 'plataforma', entrada.online.plataforma)}`
+      : plataforma && !plataformaDiceOnline(plataforma)
+        ? `Online por ${plataforma}`
         : 'Online';
 
   if (presencial && entrada.sede) {

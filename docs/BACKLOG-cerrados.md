@@ -24122,6 +24122,24 @@ Barrido de navegación (2026-12-05), verificados en el código:
 
 **Hecho:** los tres. Boletín: el texto armado de cada recordatorio va por `useEstadoRecordado` (solo el texto listo, nunca un «cargando»). La barra: con `editar` abierto se escribe `hashDeActividad(id)`, salvo que ya diga esa actividad con su día. El link pegado: el `hashchange` de `AdminApp` entiende `#actividad/…` y sale por `salirDe`; Estadísticas escucha `hashchange` para su sub-pestaña. Red: `tests/enlace-del-panel.test.ts`, `tests/salida-del-panel.test.ts`.
 
+### B-2261 · La tarjeta dice «Online por On line» cuando la plataforma se cargó como «On line» · P3 — ✅ hecho (2026-12-12)
+
+Visto el 2026-12-11 armando el copy de las placas con el `events.json` real: tres
+actividades virtuales del sábado 12 salen «Online por On line». `lugarDeTarjeta`
+arma «Online por <plataforma>», y alguien dio de alta la plataforma «On line» con
+«Otro…». Se ve igual en la tarjeta del sitio, el correo y el copy. **Arreglo
+posible:** borrar o unir esa opción en Opciones de los desplegables, y que
+`lugarDeTarjeta` diga solo «Online» cuando la etiqueta de la plataforma ya dice
+online. Vale la pena porque es una frase rota en tres salidas públicas.
+
+**Hecho:** `plataformaDiceOnline` (`src/lib/modalidades.ts`) mira el label
+normalizado —«online», «on line», «on-line», «virtual», «en línea», sin acentos ni
+mayúsculas— y es la única detección: `lugarDeTarjeta` (tarjeta, correo, placas,
+«qué hay ahora»), el «Dónde» de la ficha (`detallePublico.ts`) y el texto para
+redes (`textoRedes.ts`, que decía «Por On line») dicen «Online» / «Encuentro
+virtual» a secas. Los datos no se tocaron: la opción «On line» sigue en Opciones
+de los desplegables, y unirla con otra queda a cargo del dueño desde el panel.
+
 ## Pendiente de acción manual del dueño
 
 ### B-836a · App Check: registrado y cableado, **falta publicar, verificar y exigir** — ✅ hecho (cerrado el 2026-09-23) · P1

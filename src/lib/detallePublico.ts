@@ -55,7 +55,7 @@ import {
 import { pluralDeTipo } from '@/lib/hubsPublicos';
 import { imagenesPublicables } from '@/lib/imagenes';
 import { etiquetaDe, type MapaDeEtiquetas, type TonosDeTipo } from '@/lib/listadoPublico';
-import { SLUG_PLATAFORMA_A_CONFIRMAR, modalidadResultante } from '@/lib/modalidades';
+import { SLUG_PLATAFORMA_A_CONFIRMAR, modalidadResultante, plataformaDiceOnline } from '@/lib/modalidades';
 import {
   DOMINIO,
   RUTA_AGENDA,
@@ -891,7 +891,10 @@ const dondeCorto = (modalidades: ModalidadDeDetalle[]): PiezaDeDonde[] => {
         // plataforma todavía no está decidida.
         m.plataformaAConfirmar
         ? 'Online, plataforma a confirmar'
-        : `Online por ${m.plataforma}`
+        : // B-2261 — «Online por On line» cuando la plataforma ya dice online.
+          plataformaDiceOnline(m.plataforma)
+          ? 'Online'
+          : `Online por ${m.plataforma}`
       : m.etiqueta;
     if (texto) piezas.push({ texto, href: null });
   }

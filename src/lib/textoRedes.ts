@@ -78,7 +78,7 @@ import { admiteMonto, montoLegible } from '@/lib/arancel';
 import { formADocumento } from '@/lib/actividades';
 import { cuandoLegible, encuentrosDe, fechaHoraLegible } from '@/lib/calendarioPanel';
 import { ETIQUETA_MODALIDAD, proximoEncuentro } from '@/lib/filtrosActividades';
-import { SLUG_PLATAFORMA_A_CONFIRMAR } from '@/lib/modalidades';
+import { SLUG_PLATAFORMA_A_CONFIRMAR, plataformaDiceOnline } from '@/lib/modalidades';
 import { agregarChips } from '@/lib/formulario/chips';
 // B-1142 — cómo se escribe un handle de Instagram lo decide `arrobaInstagram`
 // (B-1141), no un regex de acá: ver `handlesDe`.
@@ -381,10 +381,12 @@ const bloqueDonde = (actividad: ActividadParaRedes, labels: LabelsTaxonomia): st
     // B-190 — «Por A confirmar» se lee como si «A confirmar» fuera el nombre
     // de una plataforma. Se mira el slug (no el label, que se puede renombrar
     // sin que esto deje de aplicar) para publicar lo que se sabe de verdad.
-    const plataforma =
+    // B-2261 — una plataforma cargada como «On line» tampoco: «Por On line».
+    const etiquetaDePlataforma =
       online.plataforma === SLUG_PLATAFORMA_A_CONFIRMAR
         ? null
         : etiqueta(labels, 'plataforma', online.plataforma);
+    const plataforma = plataformaDiceOnline(etiquetaDePlataforma) ? null : etiquetaDePlataforma;
     lineas.push(
       `${plataforma ? `Por ${plataforma}` : 'Encuentro virtual'} · el link se envía a quienes se inscriban`,
     );
